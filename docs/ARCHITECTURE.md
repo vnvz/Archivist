@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Estado: **Fase 2 concluída — pesquisa e visualização de cartas**. Este documento descreve a estrutura atual e as decisões que
+> Estado: **Fase 3 concluída — criação, edição e persistência de decks**. Este documento descreve a estrutura atual e as decisões que
 > orientam as próximas fases. Atualize-o sempre que uma decisão mudar.
 
 ## 1. Stack
@@ -19,7 +19,14 @@ Segue a stack preferencial definida nas instruções do projeto:
 
 Princípio: **nenhuma dependência sem justificativa**. Dependências de runtime: `react` e
 `react-dom` (web) e `elysia` (servidor). Validação de JSON externo, cliente HTTP, cache
-(IndexedDB) e compressão usam APIs nativas do navegador/Bun.
+(IndexedDB), roteamento (hash), comunicação entre abas (`BroadcastChannel`) e compressão usam
+APIs nativas do navegador/Bun.
+
+Dependências só de desenvolvimento com justificativa específica:
+- `fake-indexeddb` (web): implementação de IndexedDB em memória para testar o repositório de
+  decks real no `bun test` (o Bun não tem IndexedDB).
+- `playwright-core` (raiz): driver do protocolo do Chromium para os testes ponta a ponta em
+  `e2e/`; usa o Edge/Chrome já instalado (não baixa navegadores).
 
 ## 2. Organização (monorepo com Bun workspaces)
 
@@ -27,13 +34,19 @@ Princípio: **nenhuma dependência sem justificativa**. Dependências de runtime
 .
 ├── apps/
 │   ├── web/                     # @ga-deckbuilder/web — React + Vite (somente UI)
-│   │   └── src/
-│   │       ├── main.tsx, App.tsx, theme.css
-│   │       ├── services.ts      # instâncias compartilhadas (cache, cliente do servidor)
-│   │       ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
-│   │       ├── features/
-│   │       │   └── catalog-browser/  # busca, filtros, grade e detalhe da carta
-│   │       └── ui/              # componentes genéricos (ChipGroup, CardImage)
+│   │   ├── src/
+│   │   │   ├── main.tsx, App.tsx, theme.css
+│   │   │   ├── routing.ts       # navegação por hash (#/decks, #/decks/:id, #/catalog)
+│   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositório de decks)
+│   │   │   ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
+│   │   │   ├── persistence/     # repositório de decks (IndexedDB), salvamento automático, avisos entre abas
+│   │   │   ├── features/
+│   │   │   │   ├── catalog-browser/  # busca, filtros, grade e detalhe (com modo "adicionar ao deck")
+│   │   │   │   ├── decks/            # lista de decks e ações (criar, renomear, duplicar, excluir)
+│   │   │   │   └── deck-editor/      # editor: painel do deck, indicador de salvamento
+│   │   │   ├── lib/idb.ts       # utilitários do IndexedDB
+│   │   │   └── ui/              # componentes genéricos (ChipGroup, CardImage, Modal)
+│   │   └── test/                # testes do repositório e do salvamento automático
 │   └── server/                  # @ga-deckbuilder/server — Bun + Elysia
 │       ├── src/
 │       │   ├── index.ts         # bootstrap (config, serviços, listen)
@@ -51,6 +64,7 @@ Princípio: **nenhuma dependência sem justificativa**. Dependências de runtime
 │   └── gatcg-api/               # @ga-deckbuilder/gatcg-api — integração com api.gatcg.com
 │       ├── src/                 # config, http, errors, dto, parse, mappers, client
 │       └── test/                # testes + fixtures reais da API
+├── e2e/                         # testes ponta a ponta em navegador headless (bun run e2e)
 ├── docs/
 └── package.json                 # workspaces e scripts raiz
 ```
@@ -100,6 +114,9 @@ web: loadCatalog ◄────────────────────
 | Módulo | Responsabilidade | Fase |
 | --- | --- | --- |
 | `core/domain` | `CatalogCard`, `Deck`, `DeckEntry`, zonas, helpers puros | 0 |
+| `core/domain/deck-ops.ts` | Operações puras de deck (adicionar, quantidade, mover, renomear, formato, duplicar) | 3 |
+| `core/domain/deck-schema.ts` | Leitura validada e migração de decks salvos (`schemaVersion`) | 3 |
+| `core/domain/deck-repository.ts` | Contrato `DeckRepository`, controle de revisão, implementação em memória | 3 |
 | `core/catalog` | `CatalogSnapshot`/`CatalogMeta`, guardas estruturais, `loadCatalog` | 1 |
 | `core/interchange/types.ts` | Contratos `DeckExporter`, `DeckImporter`, `CardLookup` | 0 (impl. na 5) |
 | `gatcg-api` | HTTP (timeout, retry, erros tipados), validação de JSON, mapeamento | 0 |
@@ -112,7 +129,8 @@ web: loadCatalog ◄────────────────────
 | `core/validation` | Motor que interpreta o ruleset oficial | 4 |
 | `core/interchange/*` | Omnidex, texto, JSON, imagem | 5 |
 | `core/stats` | Estatísticas por zona | 6 |
-| `web/persistence` | Repositório de decks (IndexedDB), migrações, backup | 3 |
+| `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
+| `web/features/decks`, `deck-editor` | Lista de decks e editor | 3 |
 
 ## 5. Decisões principais
 
@@ -122,9 +140,21 @@ web: loadCatalog ◄────────────────────
 - `nameSnapshot` guarda o nome da carta ao ser adicionada: o deck continua legível e exportável
   em texto mesmo sem catálogo. O catálogo segue sendo a fonte da verdade.
 - `editionId` opcional guarda a impressão preferida (para imagem/exportação visual).
-- `schemaVersion` permite migrações seguras na persistência.
-- Todas as zonas existem em todo deck (listas vazias), inclusive `pantheon`, que só é exibida
-  e validada no formato PANTHEON.
+- `schemaVersion` permite migrações seguras na persistência (atual: **2**; a versão 1 não tinha
+  `revision`). Migrações em `core/domain/deck-schema.ts`, testadas.
+- `revision`: número de gravações; o repositório só grava se a revisão armazenada for a esperada
+  (detecta edição em outra aba e prepara sincronização futura).
+- **Uma entrada por carta em cada zona**; quantidades inteiras ≥ 1. A mesma carta pode estar em
+  zonas diferentes. As operações não impõem regras do jogo (limites de cópias etc.): isso é
+  validação (Fase 4) — um deck em construção pode estar temporariamente ilegal.
+- Todas as zonas existem em todo deck (listas vazias). **A zona `pantheon` só existe em decks
+  criados no formato PANTHEON** (decisão do usuário, 2026-11-13): o formato Pantheon é escolhido
+  na criação e não pode ser trocado depois, nem para outro formato nem a partir de outro, para que
+  cartas da zona Pantheon nunca fiquem escondidas. Trocas entre STANDARD e DRAFT são livres.
+- A zona de destino ao adicionar cartas é sempre a escolhida pelo usuário (sem sugestão
+  automática por tipo de carta nesta fase).
+- Sem catálogo, o deck é exibido e editado pelo `nameSnapshot`; com catálogo, nomes alterados
+  (errata) são atualizados automaticamente e cartas ausentes são marcadas "fora do catálogo".
 
 ### 5.2 Catálogo servido pelo backend (decidido em 2026-11-13)
 A carga completa direto da API oficial leva ~48 s (51 requisições de até 50 cartas). O servidor
@@ -135,8 +165,21 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
 - **Servidor:** snapshot do catálogo em arquivo JSON (`CATALOG_SNAPSHOT_PATH`), gravado de forma
   atômica. Não há banco de dados.
 - **Navegador:** IndexedDB com bancos separados: `ga-deckbuilder-cache` (catálogo, descartável)
-  e, na Fase 3, um banco próprio para os decks do usuário. Decks permanecem locais; o repositório
-  de decks será uma interface para permitir sincronização remota futura.
+  e `ga-deckbuilder-user` (decks, object store `decks`, chave `id`). Apagar o cache nunca afeta os
+  decks. A versão do banco cuida só da estrutura; a forma de cada deck é versionada por
+  `schemaVersion` e migrada na leitura.
+- **Registros ilegíveis** (corrompidos ou gravados por versão mais nova do app) aparecem na lista
+  como "Deck ilegível" e nunca são apagados ou sobrescritos automaticamente.
+- **Salvamento automático (`DeckSaver`):** grava ~400 ms após a última alteração; gravações
+  serializadas (sempre o estado completo); salva também ao ocultar/fechar a página; falhas são
+  repetidas com espera crescente (1 s, 3 s, 10 s, 30 s) e as alterações ficam na aba, com aviso
+  ao tentar fechar. Leitura da revisão e gravação ocorrem na mesma transação.
+- **Várias abas:** `BroadcastChannel` avisa as outras abas a cada gravação. Uma aba sem alterações
+  pendentes recarrega sozinha; com alterações, a gravação detecta o conflito e pausa até o usuário
+  escolher "carregar a versão salva" ou "manter as alterações desta aba".
+- O app pede `navigator.storage.persist()` para reduzir o risco de remoção automática dos dados.
+- Decks permanecem locais; `DeckRepository` é uma interface para permitir sincronização remota
+  futura.
 
 ### 5.4 Validação (Fase 4)
 Baseada no **ruleset oficial em JSON** (`GET /omnidex/decklist-validator?format=`), já incluído no
@@ -164,7 +207,10 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
 - **Erros:** a camada de API lança apenas `ApiError` com `kind` tipado; a UI decide a mensagem
   pelo `kind`. Dados externos inválidos geram erro com o caminho do campo, nunca valores inventados.
 - **Testes:** `bun test`. Arquivos `*.test.ts` ao lado do código (`core`) ou em `test/`
-  (`gatcg-api`, `server`). Fixtures apenas de dados reais, com origem e data registradas.
+  (`gatcg-api`, `server`, `web`). Fixtures apenas de dados reais, com origem e data registradas.
+- **Testes ponta a ponta:** `e2e/*.e2e.mjs`, executados com `bun run e2e` contra `bun run dev`
+  em execução, num Edge/Chrome instalado (`E2E_BROWSER_PATH` para outro caminho). Não fazem
+  parte do `bun run check` (precisam de servidores e navegador). Capturas em `e2e/screenshots/`.
 
 ## 8. Critérios mínimos de qualidade por entrega
 

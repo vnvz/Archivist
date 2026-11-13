@@ -37,6 +37,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo e decks). Requer `bun run dev` em execução e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
 
 ## Estrutura
 
@@ -45,6 +46,7 @@ apps/web/            Frontend React + Vite
 apps/server/         Servidor Bun + Elysia (catálogo da API oficial, REST)
 packages/core/       Domínio puro: cartas, decks, zonas, catálogo, contratos de import/export
 packages/gatcg-api/  Cliente da API oficial (HTTP, validação e mapeamento)
+e2e/                 Testes ponta a ponta (navegador headless)
 docs/                Documentação técnica
 ```
 
