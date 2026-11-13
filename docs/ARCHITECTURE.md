@@ -142,7 +142,11 @@ web: loadCatalog ◄────────────────────
   A zona é a lista onde a entrada está (`deck.zones[zone]`), nunca texto livre.
 - `nameSnapshot` guarda o nome da carta ao ser adicionada: o deck continua legível e exportável
   em texto mesmo sem catálogo. O catálogo segue sendo a fonte da verdade.
-- `editionId` opcional guarda a impressão preferida (para imagem/exportação visual).
+- `editionId` opcional guarda a impressão preferida (versão alternativa/arte), usada na imagem do
+  deck e futuramente na exportação visual; `null` = edição padrão do catálogo. É escolhida no
+  detalhe da carta aberto a partir do deck ("Usar esta edição em {zona}"), por entrada (zona).
+  Se a edição sumir do catálogo, a exibição volta à padrão sem alterar o deck. Nomes e regras não
+  dependem da edição.
 - `schemaVersion` permite migrações seguras na persistência (atual: **3**; a versão 1 não tinha
   `revision` e a 2 não tinha a zona `tokens`). Migrações em `core/domain/deck-schema.ts`, testadas.
 - `revision`: número de gravações; o repositório só grava se a revisão armazenada for a esperada

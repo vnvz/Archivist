@@ -183,6 +183,10 @@ consultar suas informações sem atrasos ou navegação desnecessária.
     demais no Main; Sideboard/Maybeboard por escolha explícita.)*
 -   [x] Exibir o deck com as imagens das cartas, separado por zona.
     *(Cópias empilhadas com quantidade; lista compacta opcional.)*
+-   [x] Trocar a versão (edição/arte) de uma carta do deck. *(No
+    detalhe aberto pelo deck: a edição em uso é marcada "no deck" e a
+    selecionada pode ser aplicada à entrada daquela zona; grava
+    `editionId`. Pedido do usuário em 2026-11-13; 6 verificações e2e.)*
 -   [x] Remover cartas e alterar quantidades.
 -   [x] Implementar movimentação de cartas entre categorias. *(1 cópia
     ou todas; soma no destino.)*

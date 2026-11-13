@@ -6,6 +6,7 @@ import {
   getDefaultEdition,
   moveCard,
   removeCard,
+  setEdition,
   setNotes,
   type CatalogCard,
   type Deck,
@@ -46,7 +47,11 @@ interface EntryView {
 
 /** Deck separado por zona, em imagens (padrão) ou lista compacta. */
 export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly }: DeckViewProps) {
-  const [selected, setSelected] = useState<CatalogCard | null>(null);
+  const [selected, setSelected] = useState<{ card: CatalogCard; zone: ZoneId } | null>(null);
+  // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
+  const selectedEntry = selected
+    ? deck.zones[selected.zone].find((e) => e.cardId === selected.card.id)
+    : undefined;
 
   const view = (entry: DeckEntry, zone: ZoneId): EntryView => {
     const card = data?.byId.get(entry.cardId) ?? null;
@@ -95,7 +100,7 @@ export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly
                     view={e}
                     apply={apply}
                     readOnly={readOnly}
-                    onOpen={setSelected}
+                    onOpen={(card) => setSelected({ card, zone })}
                   />
                 ))}
               </ul>
@@ -108,7 +113,7 @@ export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly
                     catalogLoaded={data !== null}
                     apply={apply}
                     readOnly={readOnly}
-                    onOpen={setSelected}
+                    onOpen={(card) => setSelected({ card, zone })}
                   />
                 ))}
               </ul>
@@ -133,10 +138,21 @@ export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly
 
       {data && (
         <CardDetailDialog
-          card={selected}
+          card={selected?.card ?? null}
           data={data}
           onClose={() => setSelected(null)}
           deck={deckAdd}
+          entry={
+            selected && selectedEntry
+              ? {
+                  zoneLabel: ZONES[selected.zone].label,
+                  editionId: selectedEntry.editionId,
+                  readOnly,
+                  onChoose: (editionId) =>
+                    apply((d) => setEdition(d, selected.zone, selected.card.id, editionId)),
+                }
+              : undefined
+          }
         />
       )}
     </div>
