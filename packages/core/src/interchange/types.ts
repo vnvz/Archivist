@@ -1,4 +1,4 @@
-import type { CatalogCard } from '../domain/card';
+import type { CatalogCard, EditionId, FormatId } from '../domain/card';
 import type { Deck } from '../domain/deck';
 import type { ZoneId } from '../domain/zones';
 
@@ -26,7 +26,8 @@ export interface ExportOptions {
 }
 
 export interface ExportWarning {
-  readonly code: 'zone-not-supported' | 'card-not-in-catalog' | 'image-unavailable';
+  readonly code:
+    'zone-not-supported' | 'card-not-in-catalog' | 'image-unavailable' | 'ambiguous-name';
   readonly message: string;
   readonly zone?: ZoneId;
 }
@@ -71,12 +72,17 @@ export interface ImportCandidate {
   readonly matches: readonly CatalogCard[];
   /** Para nomes não reconhecidos: cartas com nomes parecidos. */
   readonly suggestions: readonly CatalogCard[];
+  /** Edição escolhida, quando o formato a representa (código do deck). */
+  readonly editionId?: EditionId | null;
 }
 
 export interface ImportPreview {
   readonly formatId: string;
   readonly candidates: readonly ImportCandidate[];
   readonly issues: readonly ImportIssue[];
+  /** Nome e formato do deck, quando o formato de origem os representa (código do deck). */
+  readonly deckName?: string;
+  readonly deckFormat?: FormatId;
 }
 
 export interface DeckImporter {

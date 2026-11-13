@@ -194,8 +194,9 @@ export function resolveCandidate(
   );
 }
 
-/** Formato sugerido: Pantheon se a lista tiver a seção Pantheon. */
+/** Formato sugerido: o do código do deck; senão Pantheon se a lista tiver a seção Pantheon. */
 export function suggestedImportFormat(preview: ImportPreview, fallback: FormatId): FormatId {
+  if (preview.deckFormat) return preview.deckFormat;
   return preview.candidates.some((c) => c.zone === 'pantheon') ? PANTHEON_FORMAT : fallback;
 }
 
@@ -242,7 +243,15 @@ export function buildImportedDeck({
       skipped.push(candidate);
       continue;
     }
-    deck = addCard(deck, candidate.zone, { cardId: card.id, name: card.name }, candidate.quantity);
+    const editionId = card.editions.some((e) => e.id === candidate.editionId)
+      ? (candidate.editionId ?? null)
+      : null;
+    deck = addCard(
+      deck,
+      candidate.zone,
+      { cardId: card.id, name: card.name, editionId },
+      candidate.quantity,
+    );
   }
   return { deck, skipped };
 }
