@@ -37,7 +37,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo e decks). Requer `bun run dev` em execução e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks e importação). Requer `bun run dev` em execução e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
 
 ## Estrutura
 

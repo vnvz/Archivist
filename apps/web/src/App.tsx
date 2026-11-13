@@ -4,6 +4,7 @@ import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
 import { DeckEditor } from './features/deck-editor/DeckEditor';
 import { DeckList } from './features/decks/DeckList';
+import { ImportDeck } from './features/import/ImportDeck';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 
@@ -34,6 +35,7 @@ export function App() {
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'catalog' && <CatalogBrowser />}
         {route.name === 'decks' && <DeckList />}
+        {route.name === 'import' && <ImportDeck />}
         {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
       </main>
       <footer className="app-footer muted small">

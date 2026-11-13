@@ -128,7 +128,9 @@ web: loadCatalog ◄────────────────────
 | `web/features/catalog-browser` | Tela de catálogo: busca, filtros, grade, diálogo de detalhes | 2 |
 | `web/ui` | Componentes genéricos reutilizáveis | 2 |
 | `core/validation` | Motor que interpreta o ruleset oficial | 4 |
-| `core/interchange/*` | Omnidex, texto, JSON, imagem | 5 |
+| `core/interchange/omnidex-text.ts`, `card-lookup.ts` | Importação do texto do Omnidex (prévia, ambiguidades, sugestões, criação do deck) | 5 |
+| `core/interchange/*` (demais) | Exportadores: Omnidex, texto, JSON, imagem | 5 |
+| `web/features/import` | Tela de importação com prévia | 5 |
 | `core/stats` | Estatísticas por zona | 6 |
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
 | `web/features/decks`, `deck-editor` | Lista de decks e editor | 3 |

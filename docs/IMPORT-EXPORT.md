@@ -1,6 +1,7 @@
 # Importação e exportação
 
-> Estado: **pesquisa concluída, nada implementado** (implementação na Fase 5).
+> Estado: **importação do formato de texto do Omnidex implementada** (2026-11-13, §2.5).
+> Exportadores ainda não implementados (Fase 5).
 > Contratos já definidos em `packages/core/src/interchange/types.ts`.
 
 ## 1. Arquitetura
@@ -81,6 +82,36 @@ a carta existente é "Reduce to Ash". Bom caso de teste para cartas não reconhe
 - [ ] Obter um exemplo exportado pelo próprio Omnidex para verificar ordem das seções, linhas em
       branco e eventuais comentários.
 - [ ] Testar o cabeçalho da zona Pantheon.
+
+### 2.5 Importador implementado (`core/interchange/omnidex-text.ts`)
+
+Tela **Decks → Importar decklist** (`#/import`): colar o texto ou abrir um arquivo `.txt`; a
+prévia é atualizada enquanto se digita e nada é gravado antes de "Criar deck".
+
+Regras (todas com testes em `omnidex-text.test.ts`):
+
+| Entrada | Comportamento |
+| --- | --- |
+| Títulos de seção | Nomes oficiais de `metadata.decks.*.name` dos rulesets (`Material Deck`, `Main Deck`, `Sideboard`, `Pantheon`) e as zonas do app `Tokens` e `Maybeboard`. Maiúsculas e espaço após `#` opcionais |
+| Seção desconhecida | Erro na linha do título; as cartas dela não são importadas |
+| `N Nome` | Nome resolvido no catálogo local ignorando maiúsculas, espaços repetidos e apóstrofos tipográficos |
+| Mesma carta em várias linhas | Quantidades somadas na mesma zona |
+| `4x Nome`, linha sem quantidade | Erro `MALFORMED_LINE` (como no validador oficial), com dica para o `4x` |
+| Carta antes de qualquer seção | Erro `MISSING_SECTION` |
+| Quantidade 0 | Erro `INVALID_QUANTITY` |
+| Nome inexistente | Aviso `CARD_NOT_FOUND`; o usuário escolhe "Não importar" (padrão) ou uma **sugestão** de nome parecido (distância de edição ou nome contido) |
+| Nome ambíguo (ex.: 18× "Nameless Champion") | Aviso `AMBIGUOUS_NAME`; nenhuma carta é escolhida sozinha — o usuário escolhe entre as opções (classes, elementos e coleção) ou não importa |
+| Seção `# Pantheon` | Formato sugerido Pantheon; em outro formato a criação é bloqueada com aviso |
+| Carta numa seção que o ruleset não aceita | Importada como está, marcada "zona incorreta" na prévia e no editor |
+
+A prévia mostra as cartas por seção, os erros por linha e um resumo com o total que será
+importado e as linhas que ficarão de fora (nunca em silêncio). O deck é criado com o nome e o
+formato escolhidos e abre no editor. Ainda **não** há opção de substituir o conteúdo de um deck
+existente pela importação.
+
+Verificado com a decklist real `silvie-slime.standard.txt`: 79 cartas reconhecidas, "Reduce to
+Ashes" (linha 40) não encontrada com sugestão "Reduce to Ash"; escolhendo a sugestão, o deck é
+criado com Material 12, Main 60 e Sideboard 9 (`bun run e2e:import`, 19 verificações).
 
 ## 3. Texto simples (Fase 5)
 Lista legível por zona, com título do deck e totais. Pode diferir do Omnidex (ex.: incluir

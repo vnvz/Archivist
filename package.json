@@ -23,9 +23,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run build",
-    "e2e": "bun run e2e:catalog && bun run e2e:decks",
+    "e2e": "bun run e2e:catalog && bun run e2e:decks && bun run e2e:import",
     "e2e:catalog": "bun e2e/catalog.e2e.mjs",
-    "e2e:decks": "bun e2e/decks.e2e.mjs"
+    "e2e:decks": "bun e2e/decks.e2e.mjs",
+    "e2e:import": "bun e2e/import.e2e.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.29.0",

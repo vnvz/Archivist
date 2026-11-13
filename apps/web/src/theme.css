@@ -1381,6 +1381,136 @@ div.deck-tile__image {
   color: var(--warn);
 }
 
+/* ---------- Importação ---------- */
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.import-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 960px) {
+  .import-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+
+  .import-input {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+.import-input,
+.import-preview,
+.import-settings,
+.import-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.import-input > *,
+.import-settings > *,
+.import-summary > * {
+  margin: 0;
+}
+
+.import-textarea {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  min-height: 280px;
+}
+
+.import-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.import-file .button {
+  cursor: pointer;
+}
+
+.import-file .button:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.import-example {
+  font-family: var(--font-mono);
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  overflow-x: auto;
+}
+
+.import-issues {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+
+.import-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.import-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-1) 0;
+}
+
+.import-row + .import-row {
+  border-top: 1px solid var(--surface-2);
+}
+
+.import-row__qty {
+  min-width: 2ch;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.import-row__name {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.import-row[data-status='ok'] .import-row__name > span[aria-hidden] {
+  color: var(--ok);
+}
+
+.import-row[data-status='missing'] .import-row__raw,
+.import-row[data-status='ambiguous'] .import-row__raw {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.import-row__choice {
+  flex: 1 1 100%;
+  min-height: 36px;
+  font-size: 0.875rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

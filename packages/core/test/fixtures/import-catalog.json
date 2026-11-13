@@ -1,0 +1,2775 @@
+[
+  {
+    "id": "80yu75k0hl",
+    "slug": "atmos-shield",
+    "name": "Atmos Shield",
+    "types": ["TOKEN", "ALLY"],
+    "subtypes": ["GUARDIAN", "AUTOMATON"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 0,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST: The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "effectMarkup": "[REST]**:** The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "571itod02g",
+    "editions": [
+      {
+        "id": "571itod02g",
+        "slug": "atmos-shield-mrc",
+        "collectorNumber": "171",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/571itod02g.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt Tris",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:24:37.748Z"
+  },
+  {
+    "id": "0hsncz1fz2",
+    "slug": "baby-gray-slime",
+    "name": "Baby Gray Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept\n\nOn Enter: You may reveal two Slime cards from your hand and/or memory. If you do, draw a card.",
+    "effectMarkup": "**Intercept**\n\n**On Enter:** You may reveal two Slime cards from your hand and/or memory. If you do, draw a card.",
+    "flavor": "A common species of slime. Though they exhibit no biologically remarkable traits, other slimes seem to naturally be drawn to them.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gwsde1eioh",
+    "editions": [
+      {
+        "id": "gwsde1eioh",
+        "slug": "baby-gray-slime-rec-slm",
+        "collectorNumber": "013",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/gwsde1eioh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-20T21:26:39.817Z"
+  },
+  {
+    "id": "r7oifozaog",
+    "slug": "baby-red-slime",
+    "name": "Baby Red Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Attack: You may discard a card. If you do, draw a card into your memory. If the discarded card was a fire element card, Baby Red Slime gets +1 POWER until end of turn. (Apply this effect only if your champion’s class matches this card’s class.)",
+    "effectMarkup": "[Class Bonus] **On Attack:** You may discard a card. If you do, draw a card into your memory. If the discarded card was a fire element card, CARDNAME gets +1 [POWER] until end of turn. *(Apply this effect only if your champion’s class matches this card’s class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4ejkr74opc",
+    "editions": [
+      {
+        "id": "4ejkr74opc",
+        "slug": "baby-red-slime-rec-slm",
+        "collectorNumber": "019",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/4ejkr74opc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T10:00:53.892Z"
+  },
+  {
+    "id": "62lVDTOToR",
+    "slug": "baby-silver-slime",
+    "name": "Baby Silver Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "As long as you control another Slime ally, Baby Silver Slime has taunt.\n\nOn Death: You may reveal a Slime card from your hand or memory. If you do, draw a card.",
+    "effectMarkup": "As long as you control another Slime ally, Baby Silver Slime has **taunt**.\n\n**On Death:** You may reveal a Slime card from your hand or memory. If you do, draw a card.",
+    "flavor": "An invasive species, often mistaken for its gray cousin.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "mcP32REygX",
+    "editions": [
+      {
+        "id": "mcP32REygX",
+        "slug": "baby-silver-slime-rec-slm",
+        "collectorNumber": "034",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/mcP32REygX.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-04T21:47:07.570Z"
+  },
+  {
+    "id": "xjuCkODVRx",
+    "slug": "beastbond-boots",
+    "name": "Beastbond Boots",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "ACCESSORY"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Beastbond Boots: Your champion gains spellshroud until end of turn. Activate this ability only if you control an Animal or Beast ally. (Units with spellshroud can't be targeted by Spells.)",
+    "effectMarkup": "**Banish CARDNAME:** Your champion gains **spellshroud** until end of turn. Activate this ability only if you control an Animal or Beast ally. *(Units with **spellshroud** can't be targeted by Spells.)*",
+    "flavor": "A tamer's bond with their beast goes beyond simple empathy.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "wb4y7e22tk",
+    "editions": [
+      {
+        "id": "wb4y7e22tk",
+        "slug": "beastbond-boots-doa-alter",
+        "collectorNumber": "023",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/wb4y7e22tk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T10:28:21.072Z"
+  },
+  {
+    "id": "YOjdZJpOO1",
+    "slug": "blissful-calling",
+    "name": "Blissful Calling",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SKILL", "MELODY"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Look at the top five cards of your deck. You may reveal an Animal or Beast card from among them and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    "effectMarkup": "Look at the top five cards of your deck. You may reveal an Animal or Beast card from among them and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    "flavor": "Sincere tunes can draw in even the wariest of beasts.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nacqadnk8i",
+    "editions": [
+      {
+        "id": "nacqadnk8i",
+        "slug": "blissful-calling-doa-alter",
+        "collectorNumber": "073",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/nacqadnk8i.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-18T17:40:17.152Z"
+  },
+  {
+    "id": "BqDw4Mei4C",
+    "slug": "creative-shock",
+    "name": "Creative Shock",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Draw two cards, then discard a card.\nClass Bonus: If a fire element card was discarded, you may choose a unit and deal 2 damage to it. (Apply the additional effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "Draw two cards, then discard a card.\n**Class Bonus:** If a fire element card was discarded, you may choose a unit and deal 2 damage to it. *(Apply the additional effect only if your champion's class matches this card's class.)*",
+    "flavor": "Varuck holds many fiery insights.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4e5veutczb",
+    "editions": [
+      {
+        "id": "4e5veutczb",
+        "slug": "creative-shock-doa-alter",
+        "collectorNumber": "125",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/4e5veutczb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:46:42.568Z"
+  },
+  {
+    "id": "KCXN59ldAi",
+    "slug": "creative-tinder",
+    "name": "Creative Tinder",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Draw two cards, then discard a card.",
+    "effectMarkup": "Draw two cards, then discard a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "Llu4x8ySBz",
+    "editions": [
+      {
+        "id": "Llu4x8ySBz",
+        "slug": "creative-tinder-prd",
+        "collectorNumber": "111",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/Llu4x8ySBz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"When will you reach your melting point, I wonder?\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "Pr48kXnasw",
+    "slug": "cremation-ritual",
+    "name": "Cremation Ritual",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "effectMarkup": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "flavor": "Embellished by flames, the former warrior's mighty countenance bred conviction in their compatriots.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "25m5c8ljze",
+    "editions": [
+      {
+        "id": "25m5c8ljze",
+        "slug": "cremation-ritual-doa-alter",
+        "collectorNumber": "126",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/25m5c8ljze.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:15:59.224Z"
+  },
+  {
+    "id": "em6eEh9q8y",
+    "slug": "dungeon-guide",
+    "name": "Dungeon Guide",
+    "types": ["ALLY"],
+    "subtypes": ["MAGE", "HUMAN"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: You may banish two cards at random from your memory. If you do, level up your champion. (Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)",
+    "effectMarkup": "**On Enter:** You may banish two cards at random from your memory. If you do, level up your champion. *(Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)*",
+    "flavor": "\"Shortcuts are not without risks.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "0hsmbz1fz2",
+    "editions": [
+      {
+        "id": "0hsmbz1fz2",
+        "slug": "dungeon-guide-doa-alter",
+        "collectorNumber": "081",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/0hsmbz1fz2.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:46:12.618Z"
+  },
+  {
+    "id": "q2svd53zc9",
+    "slug": "escape-the-wreckage",
+    "name": "Escape the Wreckage",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SKILL"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+    "effectMarkup": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+    "flavor": "A sudden and dangerous rescue in enemy lands.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tbvgf2u82v",
+    "editions": [
+      {
+        "id": "tbvgf2u82v",
+        "slug": "escape-the-wreckage-alc",
+        "collectorNumber": "053",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/tbvgf2u82v.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Rachel Liu",
+        "effectText": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:52:29.174Z"
+  },
+  {
+    "id": "n06zlhihka",
+    "slug": "ethereal-slime",
+    "name": "Ethereal Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["CRUX"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 3, Stealth, True Sight\n\n[Class Bonus] On Enter: You may banish a Tamer card from your material deck. If you do, draw a card and put a buff counter on Ethereal Slime.\n\n[Level 5+] Prevent all non-combat damage that would be dealt to Ethereal Slime.",
+    "effectMarkup": "**Pride 3**, **Stealth**, **True Sight**\n\n[Class Bonus] **On Enter:** You may banish a Tamer card from your material deck. If you do, draw a card and put a **buff** counter on CARDNAME.\n\n[Level 5+] Prevent all non-combat damage that would be dealt to CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8ohovrLf9B",
+    "editions": [
+      {
+        "id": "8ohovrLf9B",
+        "slug": "ethereal-slime-rec-slm",
+        "collectorNumber": "030",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8ohovrLf9B.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:27:02.861Z"
+  },
+  {
+    "id": "ymhDYTPfi1",
+    "slug": "gaias-blessing",
+    "name": "Gaia's Blessing",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "BAUBLE"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Element Bonus] You may banish four Animal and/or Beast ally cards from your graveyard to activate this card from your material deck without paying its costs. \n\nPlay with the top card of your deck revealed.\n\nYou may activate Animal and Beast ally cards from the top of your deck.",
+    "effectMarkup": "[Element Bonus] You may banish four Animal and/or Beast ally cards from your graveyard to activate this card from your material deck without paying its costs. \n\nPlay with the top card of your deck revealed.\n\nYou may activate Animal and Beast ally cards from the top of your deck.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "3ynacqadnk",
+    "editions": [
+      {
+        "id": "3ynacqadnk",
+        "slug": "gaias-blessing-doa-alter",
+        "collectorNumber": "067",
+        "rarity": 5,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/3ynacqadnk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T14:35:10.969Z"
+  },
+  {
+    "id": "sHzSmygjWY",
+    "slug": "gaias-songbird",
+    "name": "Gaia's Songbird",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "BIRD"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 1,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Reveal cards from the top of your deck until you reveal a Beast ally card. Put that card into your hand and the rest on the bottom of your deck in a random order. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] **On Enter:** Reveal cards from the top of your deck until you reveal a Beast ally card. Put that card into your hand and the rest on the bottom of your deck in a random order. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "2lkvoqk2m7",
+    "editions": [
+      {
+        "id": "2lkvoqk2m7",
+        "slug": "gaias-songbird-doa-alter",
+        "collectorNumber": "270",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/2lkvoqk2m7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T16:28:46.056Z"
+  },
+  {
+    "id": "XFWU8KTVW9",
+    "slug": "ghastly-slime",
+    "name": "Ghastly Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "SPECTER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "As long as Ghastly Slime is ephemeral, it gets +2 POWER. \n\n[Class Bonus] Ephemerate — (2) (You may activate this card from your graveyard by paying this cost. Ally cards played this way become ephemeral as they enter the field.)",
+    "effectMarkup": "As long as CARDNAME is **ephemeral**, it gets +2 [POWER]. \n\n[Class Bonus] **Ephemerate —** (2) *(You may activate this card from your graveyard by paying this cost. Ally cards played this way become **ephemeral** as they enter the field.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "lCPHta6UUx",
+    "editions": [
+      {
+        "id": "lCPHta6UUx",
+        "slug": "ghastly-slime-ptm",
+        "collectorNumber": "183",
+        "rarity": 3,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/lCPHta6UUx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "MRiM1fnOWC",
+    "slug": "heirloom-of-libra",
+    "name": "Heirloom of Libra",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ARTIFACT"],
+    "classes": ["CLERIC"],
+    "elements": ["EXALTED", "NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Heirloom of Libra: Choose one— \n• Each champion you don’t control gets -5 level until end of turn.\n• Until end of turn, your opponents can’t glimpse.\n\n(3), Banish Heirloom of Libra: Draw a card into your memory.",
+    "effectMarkup": "**Banish CARDNAME:** Choose one— \n• Each champion you don’t control gets -5 level until end of turn.\n• Until end of turn, your opponents can’t **glimpse**.\n\n(3), **Banish CARDNAME: **Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8girItkcVL",
+    "editions": [
+      {
+        "id": "8girItkcVL",
+        "slug": "heirloom-of-libra-rdo",
+        "collectorNumber": "019",
+        "rarity": 3,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8girItkcVL.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "6e7lRnczfL",
+    "slug": "horn-of-beastcalling",
+    "name": "Horn of Beastcalling",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "INSTRUMENT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Horn of Beastcalling: The next Beast ally card you activate this turn costs 3 less to activate. Class Bonus: Draw a card. (Apply the additional effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "**Banish CARDNAME:** The next Beast ally card you activate this turn costs 3 less to activate. **Class Bonus:** Draw a card. *(Apply the additional effect only if your champion's class matches this card's class.)*",
+    "flavor": "Few beasts can resist Gaia's call.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "9pcx7uycha",
+    "editions": [
+      {
+        "id": "9pcx7uycha",
+        "slug": "horn-of-beastcalling-doa-alter",
+        "collectorNumber": "068",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/9pcx7uycha.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-18T20:47:58.804Z"
+  },
+  {
+    "id": "2vQVsdHJqI",
+    "slug": "inferno-slime",
+    "name": "Inferno Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 3,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 2 (This ally won’t obey you unless your champion is level 2 or higher. You can’t attack with, intercept with, or activate abilities of allies that don’t obey you.)\n\n[Class Bonus] On Death: You may banish two fire element cards from your graveyard. If you do, deal 4 damage to each champion.",
+    "effectMarkup": "**Pride 2** *(This ally won’t obey you unless your champion is level 2 or higher. You can’t attack with, intercept with, or activate abilities of allies that don’t obey you.)*\n\n[Class Bonus] **On Death:** You may banish two fire element cards from your graveyard. If you do, deal 4 damage to each champion.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "hoiTaBh4rP",
+    "editions": [
+      {
+        "id": "hoiTaBh4rP",
+        "slug": "inferno-slime-rdo",
+        "collectorNumber": "192",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/hoiTaBh4rP.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "nbKHFHcvzd",
+    "slug": "lesser-boon-of-agni",
+    "name": "Lesser Boon of Agni",
+    "types": ["LESSER BOON"],
+    "subtypes": ["SPIRIT", "SPELL"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Fire element is enabled for you.",
+    "effectMarkup": "Fire element is enabled for you.",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "iiYDQVR98s",
+    "editions": [
+      {
+        "id": "iiYDQVR98s",
+        "slug": "lesser-boon-of-agni-rdop",
+        "collectorNumber": "015",
+        "rarity": 3,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/iiYDQVR98s.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "All are made equal in Agni’s flames. Should they ever turn toward you, know that fire never gives without taking.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "s4vxfy51ec",
+    "slug": "limitless-slime",
+    "name": "Limitless Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] [Level 1+] Floating Memory\n\n[Class Bonus] [Level 2+] Limitless Slime gets +1 POWER and +2 LIFE.\n\n[Class Bonus] [Level 3+] On Attack: Put a buff counter on Limitless Slime.",
+    "effectMarkup": "[Class Bonus] [Level 1+] **Floating Memory**\n\n[Class Bonus] [Level 2+] CARDNAME gets +1 [POWER] and +2 [LIFE].\n\n[Class Bonus] [Level 3+] **On Attack:** Put a **buff** counter on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "5j36ge2btt",
+    "editions": [
+      {
+        "id": "5j36ge2btt",
+        "slug": "limitless-slime-rec-slm",
+        "collectorNumber": "016",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/5j36ge2btt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:48:00.467Z"
+  },
+  {
+    "id": "ejvddohjdu",
+    "slug": "lustrous-slime",
+    "name": "Lustrous Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["LUXEM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 5,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 5, Taunt\n\nOn Enter: Reveal any amount of Slime cards from your memory. For each card revealed this way, put a buff counter on Lustrous Slime.\n\nOn Death: Recover X, where X is the amount of buff counters that were on Lustrous Slime.",
+    "effectMarkup": "**Pride 5**, **Taunt**\n\n**On Enter:** Reveal any amount of Slime cards from your memory. For each card revealed this way, put a **buff** counter on CARDNAME.\n\n**On Death:** **Recover X**, where **X** is the amount of **buff** counters that were on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "23c8lTGAdN",
+    "editions": [
+      {
+        "id": "23c8lTGAdN",
+        "slug": "lustrous-slime-rec-slm",
+        "collectorNumber": "031",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/23c8lTGAdN.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:28:11.424Z"
+  },
+  {
+    "id": "0794z3ffck",
+    "slug": "nameless-champion-at",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "TAMER", "HUMAN"],
+    "classes": ["ASSASSIN", "TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "30p9gr2akz",
+    "editions": [
+      {
+        "id": "30p9gr2akz",
+        "slug": "nameless-champion-at-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/30p9gr2akz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:31:38.043Z"
+  },
+  {
+    "id": "86flbytki3",
+    "slug": "nameless-champion-ac",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "CLERIC", "HUMAN"],
+    "classes": ["ASSASSIN", "CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "2vtrwnliip",
+    "editions": [
+      {
+        "id": "2vtrwnliip",
+        "slug": "nameless-champion-ac-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/2vtrwnliip.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:32:10.153Z"
+  },
+  {
+    "id": "98i5ak5nwo",
+    "slug": "nameless-champion-tw",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "WARRIOR", "HUMAN"],
+    "classes": ["TAMER", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "L6VGGTAzqb",
+    "editions": [
+      {
+        "id": "L6VGGTAzqb",
+        "slug": "nameless-champion-tw-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/L6VGGTAzqb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:33:37.191Z"
+  },
+  {
+    "id": "9tmr8iel1m",
+    "slug": "nameless-champion-mr",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["MAGE", "RANGER", "HUMAN"],
+    "classes": ["MAGE", "RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "b42jji1qlk",
+    "editions": [
+      {
+        "id": "b42jji1qlk",
+        "slug": "nameless-champion-mr-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/b42jji1qlk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:34:18.343Z"
+  },
+  {
+    "id": "as8yfa8ptg",
+    "slug": "nameless-champion-gm",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["GUARDIAN", "MAGE", "HUMAN"],
+    "classes": ["GUARDIAN", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "brz7jqrrf6",
+    "editions": [
+      {
+        "id": "brz7jqrrf6",
+        "slug": "nameless-champion-gm-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/brz7jqrrf6.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:35:03.400Z"
+  },
+  {
+    "id": "b53ccl9ipn",
+    "slug": "nameless-champion-cr",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "RANGER", "HUMAN"],
+    "classes": ["CLERIC", "RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "92g6iuwxbr",
+    "editions": [
+      {
+        "id": "92g6iuwxbr",
+        "slug": "nameless-champion-cr-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/92g6iuwxbr.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:35:55.223Z"
+  },
+  {
+    "id": "f4rlv5dsrb",
+    "slug": "nameless-champion-cw",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "WARRIOR", "HUMAN"],
+    "classes": ["CLERIC", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "ae9571kqtk",
+    "editions": [
+      {
+        "id": "ae9571kqtk",
+        "slug": "nameless-champion-cw-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/ae9571kqtk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:32:47.999Z"
+  },
+  {
+    "id": "foV3VG5iOr",
+    "slug": "nameless-champion-rw",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["RANGER", "WARRIOR", "HUMAN"],
+    "classes": ["RANGER", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "ihrHMMh7wB",
+    "editions": [
+      {
+        "id": "ihrHMMh7wB",
+        "slug": "nameless-champion-rw-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/ihrHMMh7wB.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-16T13:12:09.290Z"
+  },
+  {
+    "id": "j9fiu22ltl",
+    "slug": "nameless-champion-gw",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["GUARDIAN", "WARRIOR", "HUMAN"],
+    "classes": ["GUARDIAN", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "1njyb8wmq9",
+    "editions": [
+      {
+        "id": "1njyb8wmq9",
+        "slug": "nameless-champion-gw-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/1njyb8wmq9.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:35:42.545Z"
+  },
+  {
+    "id": "jk9w4buhwk",
+    "slug": "nameless-champion-ar",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "RANGER", "HUMAN"],
+    "classes": ["ASSASSIN", "RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "e6m1yc55ka",
+    "editions": [
+      {
+        "id": "e6m1yc55ka",
+        "slug": "nameless-champion-ar-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/e6m1yc55ka.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:32:33.894Z"
+  },
+  {
+    "id": "K7jYO9IibV",
+    "slug": "nameless-champion-mt",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["MAGE", "TAMER", "HUMAN"],
+    "classes": ["MAGE", "TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "kcFYrolkb2",
+    "editions": [
+      {
+        "id": "kcFYrolkb2",
+        "slug": "nameless-champion-mt-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/kcFYrolkb2.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-16T13:12:09.290Z"
+  },
+  {
+    "id": "k7sz76vn6u",
+    "slug": "nameless-champion-cg",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "GUARDIAN", "HUMAN"],
+    "classes": ["CLERIC", "GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "igbth5jtj2",
+    "editions": [
+      {
+        "id": "igbth5jtj2",
+        "slug": "nameless-champion-cg-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/igbth5jtj2.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:34:51.688Z"
+  },
+  {
+    "id": "LahboNoSRx",
+    "slug": "nameless-champion",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "WARRIOR", "HUMAN"],
+    "classes": ["ASSASSIN", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "MvwI5r8Uc8",
+    "editions": [
+      {
+        "id": "MvwI5r8Uc8",
+        "slug": "nameless-champion-aw-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/MvwI5r8Uc8.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-16T13:12:09.290Z"
+  },
+  {
+    "id": "mic7hijxlg",
+    "slug": "nameless-champion-rt",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["RANGER", "TAMER", "HUMAN"],
+    "classes": ["RANGER", "TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "hoh8adw0s7",
+    "editions": [
+      {
+        "id": "hoh8adw0s7",
+        "slug": "nameless-champion-rt-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/hoh8adw0s7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:33:51.893Z"
+  },
+  {
+    "id": "nq6nhjy85f",
+    "slug": "nameless-champion-gt",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["GUARDIAN", "TAMER", "HUMAN"],
+    "classes": ["GUARDIAN", "TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "n7be3plaha",
+    "editions": [
+      {
+        "id": "n7be3plaha",
+        "slug": "nameless-champion-gt-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/n7be3plaha.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:34:05.661Z"
+  },
+  {
+    "id": "pv6ichyxj0",
+    "slug": "nameless-champion-am",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "MAGE", "HUMAN"],
+    "classes": ["ASSASSIN", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "a14vcjvZ41",
+    "editions": [
+      {
+        "id": "a14vcjvZ41",
+        "slug": "nameless-champion-am-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/a14vcjvZ41.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:35:26.438Z"
+  },
+  {
+    "id": "thaqwi9apy",
+    "slug": "nameless-champion-mw",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["MAGE", "WARRIOR", "HUMAN"],
+    "classes": ["MAGE", "WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "8ms5ms6sd2",
+    "editions": [
+      {
+        "id": "8ms5ms6sd2",
+        "slug": "nameless-champion-mw-ambdp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/8ms5ms6sd2.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:34:32.989Z"
+  },
+  {
+    "id": "ztjuymn2ge",
+    "slug": "nameless-champion-cm",
+    "name": "Nameless Champion",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "MAGE", "HUMAN"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 20,
+    "durability": null,
+    "speed": null,
+    "effectText": "This champion can't level up.\n\n(6): Draw a card and put a level counter on Nameless Champion. Activate this ability only once. (Champions get +1 level for each level counter on them.)",
+    "effectMarkup": "This champion can't level up.\n\n(6)**:** Draw a card and put a **level** counter on CARDNAME. Activate this ability only once. *(Champions get +1 level for each **level** counter on them.)*",
+    "flavor": null,
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "rqQNKxOd3C",
+    "editions": [
+      {
+        "id": "rqQNKxOd3C",
+        "slug": "nameless-champion-cm-prddp",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "23d09174ea",
+          "name": ".asphodel/paradise Draft Pack",
+          "prefix": "PRDDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/rqQNKxOd3C.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:33:07.988Z"
+  },
+  {
+    "id": "urKxcUjz9a",
+    "slug": "nullifying-lantern",
+    "name": "Nullifying Lantern",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ACCESSORY"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Cards in graveyards are norm element. (They are not any other element.)",
+    "effectMarkup": "Cards in graveyards are norm element. *(They are not any other element.)*",
+    "flavor": "Cleansing impurities of the soul, these lanterns are indispensable for those seeking enlightenment.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "t6kxtm8eed",
+    "editions": [
+      {
+        "id": "t6kxtm8eed",
+        "slug": "nullifying-lantern-doa-alter",
+        "collectorNumber": "279",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/t6kxtm8eed.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T14:24:59.746Z"
+  },
+  {
+    "id": "sbalegbscx",
+    "slug": "reduce-to-ash",
+    "name": "Reduce to Ash",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Destroy target item or weapon with memory cost 0 or reserve cost 4 or less.",
+    "effectMarkup": "Destroy target item or weapon with memory cost 0 or reserve cost 4 or less.",
+    "flavor": "Ashes to ashes. Dust to dust. ",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "87aqv0lut4",
+    "editions": [
+      {
+        "id": "87aqv0lut4",
+        "slug": "reduce-to-ash-mrc",
+        "collectorNumber": "096",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/87aqv0lut4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-22T13:04:10.588Z"
+  },
+  {
+    "id": "mdwbkuhtjm",
+    "slug": "silvie-slime-sovereign",
+    "name": "Silvie, Slime Sovereign",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 3
+    },
+    "level": 3,
+    "power": null,
+    "life": 25,
+    "durability": null,
+    "speed": null,
+    "effectText": "Silvie Lineage\n\nOn Enter: The next Slime ally card you activate this turn costs 2 less to activate and enters the field with two additional buff counters on it.\n\nIgnore the elemental requirements of advanced element Slime cards you activate.",
+    "effectMarkup": "**Silvie Lineage**\n\n**On Enter:** The next Slime ally card you activate this turn costs 2 less to activate and enters the field with two additional **buff** counters on it.\n\nIgnore the elemental requirements of advanced element Slime cards you activate.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "f6p4dnamcf",
+    "editions": [
+      {
+        "id": "f6p4dnamcf",
+        "slug": "silvie-slime-sovereign-rec-slm",
+        "collectorNumber": "004",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/f6p4dnamcf.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:12:57.981Z"
+  },
+  {
+    "id": "RfPP8h16Wv",
+    "slug": "silvie-wilds-whisperer",
+    "name": "Silvie, Wilds Whisperer",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 19,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: The next Animal or Beast ally card you activate this turn enters the field with an additional buff counter on it. (Allies get +1 power and +1 life for each buff counter on them.)",
+    "effectMarkup": "**On Enter:** The next Animal or Beast ally card you activate this turn enters the field with an additional **buff** counter on it. *(Allies get +1 power and +1 life for each **buff** counter on them.)*",
+    "flavor": "\"Hey, look! Aren't my new friends cute?\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "yeavwjn06z",
+    "editions": [
+      {
+        "id": "yeavwjn06z",
+        "slug": "silvie-wilds-whisperer-doa-alter",
+        "collectorNumber": "010",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/yeavwjn06z.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T15:11:55.749Z"
+  },
+  {
+    "id": "nllCALIXDT",
+    "slug": "silvie-with-the-pack",
+    "name": "Silvie, With the Pack",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": 2,
+    "power": null,
+    "life": 22,
+    "durability": null,
+    "speed": null,
+    "effectText": "Silvie Lineage (Silvie, With the Pack must be leveled from a previous level \"Silvie\" champion.)\n\nOn Enter: If you control an Animal ally, draw a card. If you control a Beast ally, draw a card.",
+    "effectMarkup": "**Silvie Lineage** *(Silvie, With the Pack must be leveled from a previous level \"Silvie\" champion.)*\n\n**On Enter:** If you control an Animal ally, draw a card. If you control a Beast ally, draw a card.",
+    "flavor": "\"Let's see if we can find your family!\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "q8id2pr5ps",
+    "editions": [
+      {
+        "id": "q8id2pr5ps",
+        "slug": "silvie-with-the-pack-doa-alter",
+        "collectorNumber": "011",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/q8id2pr5ps.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T15:11:29.429Z"
+  },
+  {
+    "id": "m3zkl7lpvn",
+    "slug": "slime-eruption",
+    "name": "Slime Eruption",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SLIME", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8do76hac6o",
+    "editions": [
+      {
+        "id": "8do76hac6o",
+        "slug": "slime-eruption-rec-slm",
+        "collectorNumber": "021",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8do76hac6o.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T19:49:32.940Z"
+  },
+  {
+    "id": "f0ymeslfpw",
+    "slug": "slime-king",
+    "name": "Slime King",
+    "types": ["UNIQUE", "ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 4,
+    "life": 5,
+    "durability": null,
+    "speed": null,
+    "effectText": "As an additional cost to activate this card, banish three Slime ally cards each with different elements from your graveyard.\n\nPride 4, Taunt\n\n[Element Bonus] On Leave: You may put any number of the Slime ally cards banished by Slime King onto the field under your control.",
+    "effectMarkup": "As an additional cost to activate this card, banish three Slime ally cards each with different elements from your graveyard.\n\n**Pride 4**, **Taunt**\n\n[Element Bonus] **On Leave:** You may put any number of the Slime ally cards banished by CARDNAME onto the field under your control.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nymuibGANq",
+    "editions": [
+      {
+        "id": "nymuibGANq",
+        "slug": "slime-king-rec-slm",
+        "collectorNumber": "032",
+        "rarity": 5,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/nymuibGANq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:29:32.748Z"
+  },
+  {
+    "id": "LMyKyVC2O9",
+    "slug": "spirit-of-fire",
+    "name": "Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Smoldering flames burn bright from within the soul, sparking a hunger for insight and destruction. \n",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "eslfpwkkbb",
+    "editions": [
+      {
+        "id": "eslfpwkkbb",
+        "slug": "spirit-of-fire-doa-alter",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/eslfpwkkbb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:30:22.466Z"
+  },
+  {
+    "id": "sphwpjsznn",
+    "slug": "stonescale-band",
+    "name": "Stonescale Band",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "ARTIFACT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n(2), REST: The next ally card you activate this turn can be activated as though it had fast activation.",
+    "effectMarkup": "[Class Bonus] **On Enter:** Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n**(2), [REST]:** The next ally card you activate this turn can be activated as though it had **fast activation**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "womivs8n48",
+    "editions": [
+      {
+        "id": "womivs8n48",
+        "slug": "stonescale-band-prxy",
+        "collectorNumber": "002B",
+        "rarity": 6,
+        "set": {
+          "id": "jg8mf9jqee",
+          "name": "Proxia's Vault",
+          "prefix": "PRXY",
+          "language": "EN",
+          "releaseDate": "2023-04-15T00:00:00"
+        },
+        "imagePath": "/cards/images/womivs8n48.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-04-20T08:55:48.924Z"
+  },
+  {
+    "id": "blqryebvwj",
+    "slug": "storm-slime",
+    "name": "Storm Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 3,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 3\n\nOn Enter: As a Spell, deal damage to target unit equal to the number of Slime cards in your banishment.\n\n[Class Bonus] On Death: You may banish two cards at random from your memory. If you do, draw two cards.",
+    "effectMarkup": "**Pride 3**\n\n**On Enter:** As a Spell, deal damage to target unit equal to the number of Slime cards in your banishment.\n\n[Class Bonus] **On Death:** You may banish two cards at random from your memory. If you do, draw two cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vvY316lUg0",
+    "editions": [
+      {
+        "id": "vvY316lUg0",
+        "slug": "storm-slime-rec-slm",
+        "collectorNumber": "029",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/vvY316lUg0.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:26:33.604Z"
+  },
+  {
+    "id": "xnrw8qq1uw",
+    "slug": "tariff-ring",
+    "name": "Tariff Ring",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["GUARDIAN", "ACCESSORY"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Tariff Ring: Until end of turn, players can't declare attacks unless they pay (2) for each attack declaration. Activate this ability only during an opponent's recollection phase.",
+    "effectMarkup": "**Banish CARDNAME:** Until end of turn, players can't declare attacks unless they pay (2) for each attack declaration. Activate this ability only during an opponent's recollection phase.",
+    "flavor": "If profits are to be made, bring enough to share.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ip4d4vdtsc",
+    "editions": [
+      {
+        "id": "ip4d4vdtsc",
+        "slug": "tariff-ring-ftc",
+        "collectorNumber": "008",
+        "rarity": 1,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/ip4d4vdtsc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T20:13:31.280Z"
+  },
+  {
+    "id": "2Ojrn7buPe",
+    "slug": "tera-sight",
+    "name": "Tera Sight",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Preserve (Put this card into its owner's material deck preserved as it resolves. As you materialize, you may instead return a preserved card to your hand.)\n\nDraw a card.",
+    "effectMarkup": "**Preserve** *(Put this card into its owner's material deck **preserved** as it resolves. As you materialize, you may instead return a **preserved** card to your hand.)*\n\nDraw a card.",
+    "flavor": "See the heartbeat of life.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "9kmoi0a5ui",
+    "editions": [
+      {
+        "id": "9kmoi0a5ui",
+        "slug": "tera-sight-doa-alter",
+        "collectorNumber": "274",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/9kmoi0a5ui.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": "Preserve (Put this card into its owner's material deck preserved as it resolves. As you materialize, you may instead return a preserved card to your hand.)\n\nDraw a card.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T16:52:25.456Z"
+  },
+  {
+    "id": "7wsxirq146",
+    "slug": "verdant-scepter",
+    "name": "Verdant Scepter",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "MAGE", "SCEPTER"],
+    "classes": ["TAMER", "MAGE"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: You may banish a Slime ally you control. If you do, put an amount of refinement counters on Verdant Scepter equal to the banished ally's power plus 1.\n\nREST, Remove a refinement counter from Verdant Scepter: Put a buff counter on each of up to two Slime allies you control then draw a card.",
+    "effectMarkup": "[Class Bonus] **On Enter:** You may banish a Slime ally you control. If you do, put an amount of refinement counters on CARDNAME equal to the banished ally's power plus 1.\n\n[REST]**, Remove a refinement counter from CARDNAME:** Put a **buff** counter on each of up to two Slime allies you control then draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "l0hb9hs3i9",
+    "editions": [
+      {
+        "id": "l0hb9hs3i9",
+        "slug": "verdant-scepter-rec-slm",
+        "collectorNumber": "012",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/l0hb9hs3i9.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:29:50.353Z"
+  },
+  {
+    "id": "kkbbu08s5r",
+    "slug": "verdant-slime",
+    "name": "Verdant Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 5\n\n[Class Bonus] Taunt\n\nOn Enter: Destroy up to one target regalia with memory cost 0. If you don't, put two buff counters on Verdant Slime.",
+    "effectMarkup": "**Pride 5**\n\n[Class Bonus] **Taunt**\n\n**On Enter:** Destroy up to one target regalia with memory cost 0. If you don't, put two **buff** counters on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1dmec8kiyn",
+    "editions": [
+      {
+        "id": "1dmec8kiyn",
+        "slug": "verdant-slime-rec-slm",
+        "collectorNumber": "033",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/1dmec8kiyn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:30:12.360Z"
+  },
+  {
+    "id": "s3572j3oda",
+    "slug": "viridian-protective-trinket",
+    "name": "Viridian Protective Trinket",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ACCESSORY"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "During your turn, water element cards your opponents activate cost 2 more to activate.",
+    "effectMarkup": "During your turn, water element cards your opponents activate cost 2 more to activate.",
+    "flavor": "A charmed ring that funnels and tapers torrential downpours into a revitalizing mist.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ydupmu6gvm",
+    "editions": [
+      {
+        "id": "ydupmu6gvm",
+        "slug": "viridian-protective-trinket-ftc",
+        "collectorNumber": "010",
+        "rarity": 2,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/ydupmu6gvm.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": " During your turn, water element cards your opponents activate cost 2 more to activate.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-18T17:40:17.152Z"
+  },
+  {
+    "id": "bHGUNMFLg9",
+    "slug": "wind-resonance-bauble",
+    "name": "Wind Resonance Bauble",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "BAUBLE"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Wind Resonance Bauble: Draw a card. Activate this ability only if an opponent controls a wind element champion.",
+    "effectMarkup": "**Banish CARDNAME:** Draw a card. Activate this ability only if an opponent controls a wind element champion.",
+    "flavor": "“It’s no use going back to yesterday, because I was a different person then.”",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "jm4wuq20gv",
+    "editions": [
+      {
+        "id": "jm4wuq20gv",
+        "slug": "wind-resonance-bauble-doa-alter",
+        "collectorNumber": "060",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/jm4wuq20gv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-02-20T08:06:33.789Z"
+  }
+]

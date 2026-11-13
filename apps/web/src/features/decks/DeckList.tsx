@@ -51,9 +51,14 @@ export function DeckList() {
     <section className="deck-list" aria-labelledby="deck-list-title">
       <div className="page-header">
         <h2 id="deck-list-title">Meus decks</h2>
-        <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
-          Novo deck
-        </button>
+        <div className="page-header__actions">
+          <a className="button button--secondary" href={routeHref({ name: 'import' })}>
+            Importar decklist
+          </a>
+          <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
+            Novo deck
+          </button>
+        </div>
       </div>
       <p className="muted small">
         Os decks ficam salvos neste navegador e as alterações são gravadas automaticamente.
