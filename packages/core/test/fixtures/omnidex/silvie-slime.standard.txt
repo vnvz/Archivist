@@ -1,0 +1,41 @@
+# Material Deck
+1 Spirit of Fire
+1 Silvie, Wilds Whisperer
+1 Silvie, With the Pack
+1 Silvie, Slime Sovereign
+1 Beastbond Boots
+1 Heirloom of Libra
+1 Nullifying Lantern
+1 Wind Resonance Bauble
+1 Gaia's Blessing
+1 Horn of Beastcalling
+1 Stonescale Band
+1 Verdant Scepter
+
+# Main Deck
+3 Baby Gray Slime
+4 Baby Silver Slime
+4 Blissful Calling
+4 Dungeon Guide
+3 Escape the Wreckage
+4 Limitless Slime
+4 Baby Red Slime
+4 Creative Shock
+4 Cremation Ritual
+2 Reduce to Ash
+4 Slime Eruption
+4 Storm Slime
+4 Ethereal Slime
+3 Lustrous Slime
+3 Gaia's Songbird
+1 Slime King
+2 Tera Sight
+2 Verdant Slime
+1 Ghastly Slime
+
+# Sideboard
+2 Creative Tinder
+3 Inferno Slime
+1 Viridian Protective Trinket
+2 Reduce to Ashes
+1 Tariff Ring

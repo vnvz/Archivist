@@ -1,0 +1,13 @@
+{
+  "name": "@ga-deckbuilder/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Modelo de domínio e regras de negócio (decks, validação, intercâmbio). Sem UI, HTTP ou persistência.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  }
+}

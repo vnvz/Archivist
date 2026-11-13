@@ -1,0 +1,16 @@
+{
+  "name": "@ga-deckbuilder/gatcg-api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Cliente da API oficial de Grand Archive (api.gatcg.com): HTTP, validação e mapeamento para o domínio.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ga-deckbuilder/core": "workspace:*"
+  }
+}

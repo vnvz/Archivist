@@ -1,0 +1,17 @@
+{
+  "name": "@ga-deckbuilder/server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Servidor do deckbuilder (Bun + ElysiaJS): mantém e serve o snapshot do catálogo oficial.",
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "start": "bun src/index.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ga-deckbuilder/core": "workspace:*",
+    "@ga-deckbuilder/gatcg-api": "workspace:*",
+    "elysia": "^1.3.0"
+  }
+}

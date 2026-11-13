@@ -1,0 +1,243 @@
+[
+  {
+    "id": "LMyKyVC2O9",
+    "slug": "spirit-of-fire",
+    "name": "Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Smoldering flames burn bright from within the soul, sparking a hunger for insight and destruction. \n",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "eslfpwkkbb",
+    "editions": [
+      {
+        "id": "eslfpwkkbb",
+        "slug": "spirit-of-fire-doa-alter",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/eslfpwkkbb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "gx83sfhvfi",
+        "slug": "spirit-of-fire-alc",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/gx83sfhvfi.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": "The leyline within Flagma flares to life once more, bathing intrepid souls in a fiery vortex of might.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:30:22.466Z"
+  },
+  {
+    "id": "m3zkl7lpvn",
+    "slug": "slime-eruption",
+    "name": "Slime Eruption",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SLIME", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8do76hac6o",
+    "editions": [
+      {
+        "id": "8do76hac6o",
+        "slug": "slime-eruption-rec-slm",
+        "collectorNumber": "021",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8do76hac6o.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T19:49:32.940Z"
+  },
+  {
+    "id": "6ce5rzrjd9",
+    "slug": "fabled-azurite-fatestone",
+    "name": "Fabled Azurite Fatestone",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "memory",
+      "value": 10
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Immortality, Spellshroud\n\n[Guo Jia Bonus] At the beginning of your end phase, you may banish a card at random from your memory. If you do, draw a card.\n\n[Guo Jia Bonus] Whenever you banish a card from your memory, put a quest counter on your champion. \n\nREST: You may remove ten quest counters from your champion. If you do, wake up and transform Fabled Azurite Fatestone.",
+    "effectMarkup": "**Immortality**, **Spellshroud**\n\n[Guo Jia Bonus] At the beginning of your end phase, you may banish a card at random from your memory. If you do, draw a card.\n\n[Guo Jia Bonus] Whenever you banish a card from your memory, put a **quest** counter on your champion. \n\n[REST]: You may remove ten **quest** counters from your champion. If you do, wake up and transform CARDNAME.",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [
+      {
+        "title": "ERRATA",
+        "description": "Immortal -> Immortality",
+        "dateAdded": "2025-03-02"
+      }
+    ],
+    "defaultEditionId": "o1yp6dnpyk",
+    "editions": [
+      {
+        "id": "o1yp6dnpyk",
+        "slug": "fabled-azurite-fatestone-rec-hvf",
+        "collectorNumber": "011",
+        "rarity": 5,
+        "set": {
+          "id": "3qci8c2wz3",
+          "name": "Re:Collection Heaven's Favored",
+          "prefix": "ReC-HVF",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/o1yp6dnpyk.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "fcfxhkqda6",
+            "name": "Seiryuu, Azure Dragon",
+            "slug": "seiryuu-azure-dragon",
+            "editionId": "tf5f2n38g0",
+            "imagePath": "/cards/images/tf5f2n38g0.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2026-08-22T02:35:43.346Z"
+  },
+  {
+    "id": "egbscxwjbq",
+    "slug": "lost-in-thought",
+    "name": "Lost in Thought",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SKILL"],
+    "classes": ["MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": "X"
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish up to X cards with floating memory from your graveyard. Draw a card for each card banished this way.",
+    "effectMarkup": "You may banish up to **X** cards with **floating memory** from your graveyard. Draw a card for each card banished this way.",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [
+      {
+        "title": null,
+        "description": "The value of X can be any number regardless of number of cards with floating memory you select to banish during resolution.",
+        "dateAdded": "2024-05-17"
+      }
+    ],
+    "defaultEditionId": "v0lut4793k",
+    "editions": [
+      {
+        "id": "v0lut4793k",
+        "slug": "lost-in-thought-mrc",
+        "collectorNumber": "122",
+        "rarity": 3,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/v0lut4793k.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Rachel Liu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-25T07:38:24.159Z"
+  }
+]
