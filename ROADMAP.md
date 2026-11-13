@@ -262,11 +262,12 @@ outras ferramentas, além de facilitar o compartilhamento.
 
 ### Arquitetura
 
--   [ ] Criar uma camada independente para importadores e exportadores.
--   [ ] Separar o modelo interno do deck dos formatos externos.
--   [ ] Definir como cada formato representa categorias, quantidades e
-    identificadores.
--   [ ] Criar testes com exemplos reais de entrada e saída.
+-   [x] Criar uma camada independente para importadores e exportadores.
+    *(`core/interchange`.)*
+-   [x] Separar o modelo interno do deck dos formatos externos.
+-   [x] Definir como cada formato representa categorias, quantidades e
+    identificadores. *(`docs/IMPORT-EXPORT.md`.)*
+-   [x] Criar testes com exemplos reais de entrada e saída.
 
 ### Exportação Omnidex
 
@@ -283,10 +284,12 @@ outras ferramentas, além de facilitar o compartilhamento.
     Sideboard. *(`# Material Deck`, `# Main Deck`, `# Sideboard`.)*
 -   [x] Identificar limitações para Maybeboard. *(Não suportado; seção
     ignorada em silêncio pelo validador.)*
--   [ ] Implementar exportação compatível com a especificação
+-   [x] Implementar exportação compatível com a especificação
     confirmada.
--   [ ] Testar a saída por importação no Omnidex, se o fluxo permitir.
--   [ ] Documentar compatibilidade, limitações e exemplos em
+-   [x] Testar a saída por importação no Omnidex, se o fluxo permitir.
+    *(Formato confirmado pelo usuário; a saída das 26 decklists do
+    oráculo recebe do validador oficial o mesmo resultado do original.)*
+-   [x] Documentar compatibilidade, limitações e exemplos em
     `docs/IMPORT-EXPORT.md`.
 
 **Importante:** não implementar um formato presumido. A compatibilidade
@@ -295,28 +298,33 @@ contra exemplos oficiais confiáveis.
 
 ### Outros formatos
 
--   [ ] Implementar exportação em texto simples.
--   [ ] Implementar exportação em formato estruturado para
-    backup/intercâmbio, como JSON.
--   [ ] Definir opções para incluir ou excluir categorias.
--   [ ] Garantir que Maybeboard seja excluído por padrão em exportações
+-   [x] ~~Implementar exportação em texto simples.~~ *(Substituída pelo
+    código do deck, decisão do usuário em 2026-11-13; o texto do
+    Omnidex já é legível.)*
+-   [x] Implementar exportação em formato estruturado para
+    backup/intercâmbio. *(Código do deck `GADB1`, com importação.)*
+-   [x] Definir opções para incluir ou excluir categorias.
+-   [x] Garantir que Maybeboard seja excluído por padrão em exportações
     competitivas.
--   [ ] Informar quando o formato escolhido não suportar alguma
+-   [x] Informar quando o formato escolhido não suportar alguma
     categoria.
 
 ### Exportação para imagem
 
--   [ ] Definir layouts de imagem para compartilhamento.
--   [ ] Incluir nome do deck e categorias selecionadas.
--   [ ] Exibir nome e quantidade de cada carta.
--   [ ] Utilizar imagens oficiais quando disponíveis e apropriadas.
--   [ ] Permitir selecionar quais categorias serão exibidas.
--   [ ] Definir dimensões e proporções adequadas para compartilhamento
+-   [x] Definir layouts de imagem para compartilhamento. *(Referências
+    do usuário: 9:16, 4:5, 1:1, 16:9.)*
+-   [x] Incluir nome do deck e categorias selecionadas.
+-   [x] Exibir nome e quantidade de cada carta.
+-   [x] Utilizar imagens oficiais quando disponíveis e apropriadas.
+-   [x] Permitir selecionar quais categorias serão exibidas.
+-   [x] Definir dimensões e proporções adequadas para compartilhamento
     digital.
--   [ ] Garantir legibilidade em telas menores.
--   [ ] Evitar cortes, distorções e conteúdo omitido silenciosamente.
--   [ ] Implementar geração e download de um arquivo de imagem.
--   [ ] Testar a exportação nos navegadores suportados.
+-   [x] Garantir legibilidade em telas menores. *(Aviso quando as
+    cartas ficam pequenas; diálogo sem rolagem horizontal no celular.)*
+-   [x] Evitar cortes, distorções e conteúdo omitido silenciosamente.
+-   [x] Implementar geração e download de um arquivo de imagem.
+-   [ ] Testar a exportação nos navegadores suportados. *(Testado no
+    Edge; Firefox e Safari pendentes.)*
 
 ### Importação
 
@@ -335,7 +343,7 @@ contra exemplos oficiais confiáveis.
 -   [x] Testar listas incompletas, inválidas e com dados duplicados.
     *(Testes unitários com a decklist real e 19 verificações e2e.)*
 -   [ ] Importar substituindo o conteúdo de um deck existente.
--   [ ] Importar o formato JSON de backup (junto com o exportador).
+-   [x] Importar o código do deck (substitui o JSON de backup).
 
 **Critério de conclusão:** o usuário consegue exportar decks em texto,
 formato Omnidex validado, formato estruturado e imagem; consegue
@@ -491,6 +499,11 @@ Use esta seção para registrar decisões que afetem o roadmap.
                                       (INCORRECT_DECK   (INCORRECT_DECK);
                                       no oficial)       implementado
 
+  2026-11-13        Código do deck    Texto simples e   Decidido pelo
+                    no lugar de       JSON de backup    usuário;
+                    texto simples e   não serão         implementado
+                    JSON              implementados     (GADB1)
+
   2026-11-13        Testes e2e no     playwright-core   Decidido;
                     repositório       (devDependency)   implementado
                     (`e2e/`)          com Edge/Chrome
@@ -524,5 +537,9 @@ Atualize esta seção conforme o desenvolvimento avançar.
     oficial, conferida contra o validador oficial do Omnidex com 26
     decklists reais (mesmo resultado em todas); painel no editor e
     status na lista de decks.
--   **Próxima entrega sugerida:** Fase 5 --- exportação (Omnidex,
-    texto, JSON de backup e imagem).
+-   **Fase 5 quase concluída** (2026-11-13): exportação Omnidex
+    (conferida no validador oficial), código do deck com importação e
+    imagem em 4 formatos. Pendentes: importar substituindo um deck
+    existente e testar a imagem em Firefox/Safari.
+-   **Próxima entrega sugerida:** Fase 6 --- estatísticas no editor
+    (o cálculo já existe em `core/stats`).

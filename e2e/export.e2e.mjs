@@ -1,0 +1,213 @@
+// Verificação ponta a ponta da exportação (imagem, Omnidex e código do deck).
+// Requer `bun run dev` em execução. Uso: bun run e2e:export
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import {
+  BASE,
+  SHOTS,
+  collectErrors,
+  createReport,
+  horizontalOverflow,
+  launchBrowser,
+} from './lib.mjs';
+
+const FIXTURE = fileURLToPath(
+  new URL('../packages/core/test/fixtures/omnidex/silvie-slime.standard.txt', import.meta.url),
+);
+const silvie = readFileSync(FIXTURE, 'utf8').replace('Reduce to Ashes', 'Reduce to Ash');
+
+const report = createReport();
+const { ok } = report;
+const browser = await launchBrowser();
+
+const zoneCount = async (page, zone) =>
+  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
+
+/** Importa um texto e abre o deck criado no editor. */
+async function importDeck(page, text, name) {
+  await page.goto(`${BASE}#/import`);
+  await page.locator('.import-textarea').waitFor({ timeout: 30000 });
+  await page.locator('.import-textarea').fill(text);
+  await page.locator('.import-summary').waitFor();
+  if (name) await page.getByLabel('Nome do deck').fill(name);
+  await page.getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+}
+
+/** Lê largura e altura do cabeçalho de um PNG. */
+const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) });
+
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 900 },
+    acceptDownloads: true,
+  });
+  await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: new URL(BASE).origin,
+  });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'desktop');
+
+  await importDeck(page, silvie, 'Silvie export');
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.getByRole('heading', { name: 'Exportar deck' }).waitFor();
+
+  // ---------- Imagem ----------
+  const presets = {
+    'Stories e Reels': [1080, 1920],
+    'Post do Instagram': [1080, 1350],
+    Quadrado: [1080, 1080],
+    'X e Facebook': [1600, 900],
+  };
+  for (const [label, [w, h]] of Object.entries(presets)) {
+    await dialog.getByRole('radio', { name: new RegExp(`^${label}`) }).check();
+    const download = dialog.getByRole('button', { name: 'Baixar imagem' });
+    await page.waitForFunction(
+      () => !document.querySelector('dialog[open] .export-image__preview p'),
+      null,
+      { timeout: 30000 },
+    );
+    await download.waitFor();
+    const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
+    const path = `${SHOTS}export-${label.replace(/\W+/g, '-').toLowerCase()}.png`;
+    await file.saveAs(path);
+    const size = pngSize(readFileSync(path));
+    ok(
+      `imagem ${label}: PNG ${w}×${h} baixado`,
+      size.width === w && size.height === h && file.suggestedFilename().endsWith('.png'),
+      `${size.width}×${size.height} ${file.suggestedFilename()}`,
+    );
+  }
+  const pixels = await dialog.locator('canvas').evaluate((canvas) => {
+    const c = canvas.getContext('2d');
+    // Amostra no centro da grade: deve ter conteúdo variado (imagens de cartas).
+    const data = c.getImageData(canvas.width * 0.6, canvas.height * 0.45, 200, 200).data;
+    const colors = new Set();
+    for (let i = 0; i < data.length; i += 40)
+      colors.add(`${data[i]},${data[i + 1]},${data[i + 2]}`);
+    return colors.size;
+  });
+  ok(
+    'imagem com as cartas desenhadas (canvas exportável, sem CORS)',
+    pixels > 100,
+    `${pixels} cores`,
+  );
+  ok(
+    'nenhuma imagem de carta faltando',
+    !(await dialog.getByText(/não puderam? ser carregadas/).isVisible()),
+  );
+  const zonesOffered = await dialog.locator('.export-zones label').allTextContents();
+  ok(
+    'zonas da imagem: as do deck, marcadas',
+    zonesOffered.join('|') === 'Material Deck (12)|Main Deck (60)|Sideboard (9)',
+    zonesOffered.join('|'),
+  );
+
+  // ---------- Omnidex ----------
+  await dialog.getByRole('tab', { name: 'Omnidex' }).click();
+  const text = await dialog.locator('.export-text').inputValue();
+  ok(
+    'texto do Omnidex com as seções oficiais',
+    text.startsWith('# Material Deck\n') &&
+      text.includes('\n\n# Main Deck\n') &&
+      text.includes('\n\n# Sideboard\n') &&
+      text.includes('4 Slime Eruption') &&
+      !text.includes('# Maybeboard'),
+    text.slice(0, 80),
+  );
+  await dialog.getByRole('button', { name: 'Copiar texto' }).click();
+  await dialog
+    .getByRole('button', { name: /^(Copiado!|Não foi possível copiar)$/ })
+    .waitFor({ timeout: 5000 })
+    .catch(() => {});
+  const copyState = await dialog.locator('.export-actions .button').first().textContent();
+  const clipboard = await page
+    .evaluate(() => navigator.clipboard.readText())
+    .catch((e) => `erro: ${e}`);
+  ok(
+    'copiar texto do Omnidex',
+    // A área de transferência do Windows converte LF em CRLF.
+    copyState === 'Copiado!' && clipboard.replaceAll('\r\n', '\n') === text,
+    `${copyState} | ${clipboard.slice(0, 40)}`,
+  );
+  const [txt] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Baixar .txt' }).click(),
+  ]);
+  ok('baixar .txt', txt.suggestedFilename() === 'silvie-export.txt', txt.suggestedFilename());
+
+  // ---------- Código do deck ----------
+  await dialog.getByRole('tab', { name: 'Código do deck' }).click();
+  const code = await dialog.locator('.export-code').inputValue();
+  ok(
+    'código do deck gerado',
+    code.startsWith('GADB1;Silvie%20export;STANDARD;'),
+    code.slice(0, 40),
+  );
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  // Ida e volta: texto do Omnidex e código geram o mesmo deck.
+  await importDeck(page, text, 'Do texto exportado');
+  ok(
+    'texto exportado reimportado: mesmas zonas',
+    (await zoneCount(page, 'material')) === 12 &&
+      (await zoneCount(page, 'main')) === 60 &&
+      (await zoneCount(page, 'sideboard')) === 9 &&
+      (await page.locator('.validation__status').textContent()) === '✓Deck válido para Standard',
+  );
+  await page.goto(`${BASE}#/import`);
+  await page.locator('.import-textarea').fill(code);
+  await page.locator('.import-summary').waitFor();
+  ok(
+    'código: nome sugerido vem do código',
+    (await page.getByLabel('Nome do deck').getAttribute('placeholder')) === 'Silvie export',
+  );
+  await page.getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+  ok(
+    'código reimportado: mesmo deck e nome',
+    (await zoneCount(page, 'material')) === 12 &&
+      (await zoneCount(page, 'main')) === 60 &&
+      (await zoneCount(page, 'sideboard')) === 9 &&
+      (await page.getByLabel('Nome do deck').inputValue()) === 'Silvie export',
+  );
+
+  ok('sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
+  await ctx.close();
+}
+
+// ---------- Celular ----------
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'mobile');
+  await importDeck(page, silvie, 'Silvie mobile');
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.getByRole('button', { name: 'Baixar imagem' }).waitFor();
+  await page.waitForFunction(
+    () => !document.querySelector('dialog[open] .export-image__preview p'),
+    null,
+    {
+      timeout: 30000,
+    },
+  );
+  const o = await horizontalOverflow(page);
+  const dialogFits = await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth);
+  ok(
+    'mobile-360: exportação sem rolagem horizontal',
+    o.scrollWidth <= o.width && dialogFits,
+    `${o.scrollWidth}/${o.width} ${o.offenders.join(', ')}`,
+  );
+  await page.screenshot({ path: `${SHOTS}mobile-360-export.png`, fullPage: true });
+  ok('mobile-360: sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
+  await ctx.close();
+}
+
+await browser.close();
+process.exit(report.finish());

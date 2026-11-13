@@ -7,6 +7,8 @@ import {
   createCardLookup,
   getDefaultEdition,
   omnidexSections,
+  isDeckCode,
+  parseDeckCode,
   parseOmnidexText,
   resolveCandidate,
   suggestedImportFormat,
@@ -100,7 +102,12 @@ function Importer({
 
   const deferredText = useDeferredValue(text);
   const preview = useMemo(
-    () => (deferredText.trim() ? parseOmnidexText(deferredText, lookup, sections) : null),
+    () =>
+      !deferredText.trim()
+        ? null
+        : isDeckCode(deferredText)
+          ? parseDeckCode(deferredText, lookup)
+          : parseOmnidexText(deferredText, lookup, sections),
     [deferredText, lookup, sections],
   );
 
@@ -139,7 +146,7 @@ function Importer({
         preview,
         choices,
         id: newDeckId(),
-        name: name.trim() || 'Deck importado',
+        name: name.trim() || preview.deckName || 'Deck importado',
         format,
         now: nowIso(),
       });
@@ -155,7 +162,7 @@ function Importer({
     <div className="import-layout">
       <div className="import-input panel">
         <label className="field">
-          <span className="field__label">Decklist (formato do Omnidex)</span>
+          <span className="field__label">Decklist (formato do Omnidex) ou código do deck</span>
           <textarea
             className="import-textarea"
             value={text}
@@ -195,6 +202,11 @@ function Importer({
             É o formato exportado e aceito pelo Omnidex. Também são aceitas as seções{' '}
             <code># Tokens</code> e <code># Maybeboard</code>, deste app.
           </p>
+          <p>
+            Também é possível colar um <strong>código do deck</strong> (começa com{' '}
+            <code>GADB1;</code>), gerado em Exportar → Código do deck no editor. Ele traz todas as
+            zonas, as edições escolhidas, o nome e o formato.
+          </p>
           <pre className="import-example">{EXAMPLE}</pre>
         </details>
       </div>
@@ -211,7 +223,7 @@ function Importer({
                   type="text"
                   value={name}
                   maxLength={DECK_NAME_MAX_LENGTH}
-                  placeholder="Deck importado"
+                  placeholder={preview.deckName || 'Deck importado'}
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>

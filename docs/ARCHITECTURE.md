@@ -130,8 +130,11 @@ web: loadCatalog ◄────────────────────
 | `core/rules/validate-deck.ts` | Validação do deck pelo ruleset oficial (status válido/inválido/incompleto, erros por regra e carta) | 4 |
 | `web/features/deck-editor/validation.tsx` | Painel de validação, selos por carta e status na lista de decks | 4 |
 | `core/interchange/omnidex-text.ts`, `card-lookup.ts` | Importação do texto do Omnidex (prévia, ambiguidades, sugestões, criação do deck) | 5 |
-| `core/interchange/*` (demais) | Exportadores: Omnidex, texto, JSON, imagem | 5 |
-| `web/features/import` | Tela de importação com prévia | 5 |
+| `core/interchange/omnidex-text-export.ts` | Exportação no texto do Omnidex | 5 |
+| `core/interchange/deck-code.ts` | Código do deck (`GADB1`): exportar e importar o deck inteiro | 5 |
+| `core/stats/deck-stats.ts` | Estatísticas por zona (curva de custo, elementos, tipos) | 5/6 |
+| `web/features/import` | Tela de importação com prévia (texto do Omnidex ou código) | 5 |
+| `web/features/export` | Diálogo Exportar: imagem (canvas), Omnidex e código | 5 |
 | `core/stats` | Estatísticas por zona | 6 |
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
 | `web/features/decks`, `deck-editor` | Lista de decks e editor | 3 |

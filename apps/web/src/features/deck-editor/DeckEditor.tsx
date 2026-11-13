@@ -18,6 +18,7 @@ import { useFormatOptions } from '../decks/formats';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
+import { ExportDialog } from '../export/ExportDialog';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
@@ -81,6 +82,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [target, setTarget] = useState<AddTarget>('deck');
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
   const [pane, setPane] = useState<'search' | 'deck'>('search');
+  const [exporting, setExporting] = useState(false);
   const targeting = useZoneTargeting(deck);
   const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
@@ -146,6 +148,13 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             ))}
           </select>
         </label>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => setExporting(true)}
+        >
+          Exportar
+        </button>
         <SaveIndicator
           status={saveStatus}
           onRetry={editor.retrySave}
@@ -153,6 +162,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           onOverwrite={editor.overwrite}
         />
       </div>
+
+      {/* Fora das abas: no celular a aba do deck pode estar oculta (display: none). */}
+      <ExportDialog
+        open={exporting}
+        onClose={() => setExporting(false)}
+        deck={deck}
+        formatLabel={labelOf(deck.format)}
+        validation={validation}
+      />
 
       {editor.operationError && (
         <p className="alert alert--error" role="alert">

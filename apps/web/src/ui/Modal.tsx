@@ -5,13 +5,15 @@ interface ModalProps {
   readonly title: string;
   readonly onClose: () => void;
   readonly children: ReactNode;
+  /** Classe extra (ex.: `modal--wide`). */
+  readonly className?: string;
 }
 
 /**
  * Diálogo modal nativo (`<dialog>`) para formulários curtos e confirmações:
  * foco preso, Esc e clique fora fecham.
  */
-export function Modal({ open, title, onClose, children }: ModalProps) {
+export function Modal({ open, title, onClose, children, className }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -25,7 +27,7 @@ export function Modal({ open, title, onClose, children }: ModalProps) {
   return (
     <dialog
       ref={dialog}
-      className="modal"
+      className={className ? `modal ${className}` : 'modal'}
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(event) => {
