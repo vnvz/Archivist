@@ -1,7 +1,7 @@
 # Importação e exportação
 
-> Estado: **importação do formato de texto do Omnidex implementada** (2026-11-13, §2.5).
-> Exportadores ainda não implementados (Fase 5).
+> Estado (2026-11-13): importação e exportação do texto do Omnidex (§2.5, §2.6), código do deck
+> (§3) e exportação em imagem (§4) implementados.
 > Contratos já definidos em `packages/core/src/interchange/types.ts`.
 
 ## 1. Arquitetura
@@ -78,7 +78,8 @@ a carta existente é "Reduce to Ash". Bom caso de teste para cartas não reconhe
 ### 2.4 Pendências antes de declarar compatibilidade
 - [x] Formato aceito pela importação do Omnidex — confirmado pelo usuário em 2026-11-13 com a
       decklist de exemplo (`packages/core/test/fixtures/omnidex/silvie-slime.standard.txt`).
-- [ ] Testar no Omnidex a saída gerada pelo exportador, quando implementado (Fase 5).
+- [x] Saída do exportador conferida no validador oficial (26 decklists, mesmo resultado do texto
+      original); formato confirmado pelo usuário na importação do Omnidex.
 - [ ] Obter um exemplo exportado pelo próprio Omnidex para verificar ordem das seções, linhas em
       branco e eventuais comentários.
 - [ ] Testar o cabeçalho da zona Pantheon.
@@ -113,17 +114,69 @@ Verificado com a decklist real `silvie-slime.standard.txt`: 79 cartas reconhecid
 Ashes" (linha 40) não encontrada com sugestão "Reduce to Ash"; escolhendo a sugestão, o deck é
 criado com Material 12, Main 60 e Sideboard 9 (`bun run e2e:import`, 19 verificações).
 
-## 3. Texto simples (Fase 5)
-Lista legível por zona, com título do deck e totais. Pode diferir do Omnidex (ex.: incluir
-Maybeboard e totais por seção). Não precisa ser re-importável, mas o importador deve aceitar
-texto no formato Omnidex.
+### 2.6 Exportador implementado (`core/interchange/omnidex-text-export.ts`)
 
-## 4. JSON (backup/intercâmbio, Fase 5)
-Formato próprio, documentado e versionado (`schemaVersion`), contendo decks completos
-(IDs oficiais, quantidades, zonas, `nameSnapshot`, `editionId`, metadados). Usado para backup e
-restauração. A especificação será escrita aqui ao implementar.
+Editor → **Exportar → Omnidex**: texto com as seções oficiais (`metadata.decks.*.name`, na ordem
+do ruleset do formato) e uma linha `quantidade nome` por carta, em ordem alfabética, seções
+separadas por linha em branco. Zonas vazias são omitidas. Copiar ou baixar `.txt`.
 
-## 5. Imagem (Fase 5)
-Canvas 2D nativo → `toBlob('image/png')` → download. Imagens oficiais (500×700 JPG, CORS `*`)
-carregadas com `crossOrigin='anonymous'`. Zonas selecionáveis; aviso quando alguma imagem não
-carregar. Layouts e dimensões serão definidos na fase.
+- Tokens e Maybeboard ficam **desmarcados por padrão**; se marcados, saem como `# Tokens` /
+  `# Maybeboard` com aviso de que o Omnidex ignora essas seções (comportamento verificado no
+  validador oficial).
+- Avisos: nomes que existem em mais de uma carta (ex.: "Nameless Champion") e cartas fora do
+  catálogo (exportadas pelo nome salvo). Nada é omitido em silêncio.
+- **Compatibilidade verificada (2026-11-13):** as 26 decklists de `validation-oracle.json`,
+  importadas e exportadas pelo app, receberam do `POST /omnidex/decklist-validator` exatamente o
+  mesmo resultado (válido/erros) que o texto original; nos testes, exportar e reimportar preserva
+  zonas e quantidades. O usuário confirmou que o formato é aceito pela importação do Omnidex.
+
+## 3. Código do deck (substitui texto simples e JSON)
+
+Decisão do usuário (2026-11-13): em vez de exportar texto simples e JSON de backup, o app gera um
+**código do deck** que pode ser copiado e colado em **Decks → Importar decklist** para recriar o
+deck. Implementação: `core/interchange/deck-code.ts`, testes em `export.test.ts`.
+
+```
+GADB1;{nome};{formato};{zona};{zona}…
+zona    = letra (M Material, D Main, S Sideboard, P Pantheon, T Tokens, Y Maybeboard)
+          + entradas separadas por ","
+entrada = uuid oficial da carta (10 caracteres) + quantidade [+ "*" + uuid da edição]
+```
+
+- Nome e formato com `encodeURIComponent`. Espaços e quebras de linha são ignorados ao ler.
+- Contém o deck inteiro: todas as zonas (inclusive Tokens e Maybeboard), quantidades, edições
+  escolhidas, nome e formato. **Não** inclui as notas.
+- Versionado pelo prefixo (`GADB1`); códigos de versão desconhecida dão erro claro.
+- Na importação, a prévia é a mesma do texto do Omnidex; cartas fora do catálogo aparecem como
+  não reconhecidas (nunca somem) e o nome/formato do código são sugeridos.
+- Exemplo real (deck da fixture Silvie): menos de 500 caracteres.
+
+## 4. Imagem (`web/features/export/deck-image.ts`)
+
+Editor → **Exportar → Imagem**. Gerada com o `<canvas>` nativo (sem dependências) e baixada como
+PNG (`toBlob`); "Compartilhar" usa o Web Share API quando o navegador aceita arquivos. As imagens
+oficiais (500×700 JPG, `Access-Control-Allow-Origin: *`) são carregadas com
+`crossOrigin='anonymous'`, então o canvas pode ser exportado.
+
+Formatos (referências do usuário em `referências/ref_exported_*`):
+
+| Opção | Proporção | Pixels |
+| --- | --- | --- |
+| Stories e Reels | 9:16 | 1080×1920 |
+| Post do Instagram | 4:5 | 1080×1350 |
+| Quadrado | 1:1 | 1080×1080 |
+| X e Facebook | 16:9 | 1600×900 |
+
+Conteúdo: carta de destaque (Champion de maior nível do Material; senão a primeira carta), nome
+do deck, contagem por zona, formato (com ✓ **só** se a validação completa deu "válido"), data da
+última alteração; grade por zona com a imagem da edição escolhida, ×quantidade e o nome abaixo
+de cada carta; painel opcional de estatísticas do Main Deck (curva de custo, média, elementos e
+tipos — uma carta com dois tipos conta nos dois); rodapé com o crédito da API oficial.
+
+- Zonas selecionáveis; Tokens e Maybeboard desmarcados por padrão.
+- O tamanho das cartas é o maior que faz todas as zonas caberem; abaixo de 80 px a tela sugere
+  outro formato ou menos zonas. Nomes longos são reduzidos ou cortados com "…".
+- Imagem que não carrega: a carta é desenhada com o nome e a tela lista quais faltaram.
+- Sem QR code (exigiria publicar o app num endereço público).
+- Verificado em `bun run e2e:export`: PNG com as dimensões certas nos 4 formatos, canvas com as
+  imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal. Testado no Edge.
