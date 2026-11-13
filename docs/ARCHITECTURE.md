@@ -141,25 +141,29 @@ web: loadCatalog ◄────────────────────
 - `nameSnapshot` guarda o nome da carta ao ser adicionada: o deck continua legível e exportável
   em texto mesmo sem catálogo. O catálogo segue sendo a fonte da verdade.
 - `editionId` opcional guarda a impressão preferida (para imagem/exportação visual).
-- `schemaVersion` permite migrações seguras na persistência (atual: **2**; a versão 1 não tinha
-  `revision`). Migrações em `core/domain/deck-schema.ts`, testadas.
+- `schemaVersion` permite migrações seguras na persistência (atual: **3**; a versão 1 não tinha
+  `revision` e a 2 não tinha a zona `tokens`). Migrações em `core/domain/deck-schema.ts`, testadas.
 - `revision`: número de gravações; o repositório só grava se a revisão armazenada for a esperada
   (detecta edição em outra aba e prepara sincronização futura).
 - **Uma entrada por carta em cada zona**; quantidades inteiras ≥ 1. A mesma carta pode estar em
   zonas diferentes. As operações não impõem regras do jogo (limites de cópias etc.): isso é
   validação (Fase 4) — um deck em construção pode estar temporariamente ilegal.
+- **Zona `tokens`** (decisão do usuário, 2026-11-13): categoria de apoio, não oficial, para
+  cartas geradas pelo jogo ou fora dos decks — tipos **TOKEN, MASTERY e STATUS** (47 cartas no
+  catálogo de 2026-11-13). Existe em todos os formatos, não conta para a legalidade e não entra
+  em exportações competitivas por padrão.
 - Todas as zonas existem em todo deck (listas vazias). **A zona `pantheon` só existe em decks
   criados no formato PANTHEON** (decisão do usuário, 2026-11-13): o formato Pantheon é escolhido
   na criação e não pode ser trocado depois, nem para outro formato nem a partir de outro, para que
   cartas da zona Pantheon nunca fiquem escondidas. Trocas entre STANDARD e DRAFT são livres.
 - **Destino ao adicionar** (revisado pelo usuário em 2026-11-13): o padrão "Deck" coloca cada
   carta na zona que o **ruleset oficial** do formato aceita (Pantheon → Material → Main, nessa
-  ordem; ver `GAME-RULES.md` §4.4). Cartas que não entram em nenhuma (tokens, Masteries) não podem
-  ser adicionadas ao deck, só ao Sideboard ou Maybeboard, escolhidos explicitamente. "Mover"
-  oferece apenas zonas que o ruleset aceita; decks antigos com carta em zona proibida mostram
-  "zona incorreta". Sem catálogo (sem ruleset), nada é restringido.
+  ordem; ver `GAME-RULES.md` §4.4) e, por fim, TOKEN/MASTERY/STATUS em Tokens. Sideboard e
+  Maybeboard são escolhidos explicitamente. "Mover" oferece apenas zonas que aceitam a carta;
+  decks antigos com carta em zona proibida mostram "zona incorreta". Sem catálogo (sem ruleset),
+  nada é restringido.
 - **Editor:** catálogo à esquerda e deck à direita (mais largo), separado por zona (Material,
-  Main, Pantheon, Sideboard, Maybeboard), com imagens oficiais, cópias empilhadas e quantidade;
+  Main, Pantheon, Sideboard, Tokens, Maybeboard), com imagens oficiais, cópias empilhadas e quantidade;
   alternativa em lista compacta (preferência guardada no navegador).
 - Sem catálogo, o deck é exibido e editado pelo `nameSnapshot`; com catálogo, nomes alterados
   (errata) são atualizados automaticamente e cartas ausentes são marcadas "fora do catálogo".

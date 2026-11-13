@@ -9,8 +9,9 @@
 - Exportadores só leem o `Deck`. Importadores produzem um `ImportPreview` (candidatos, erros e
   ambiguidades por linha), que a UI mostra antes de criar ou substituir um deck.
 - Cartas são resolvidas por um `CardLookup` (catálogo local), nunca por chamadas HTTP por linha.
-- Cada exportador declara `supportedZones` e `defaultZones`. O Maybeboard **nunca** está em
-  `defaultZones`; a UI avisa quando uma zona selecionada não é suportada pelo formato.
+- Cada exportador declara `supportedZones` e `defaultZones`. Maybeboard e Tokens (zonas do app,
+  não oficiais) **nunca** estão em `defaultZones`; a UI avisa quando uma zona selecionada não é
+  suportada pelo formato.
 
 ## 2. Formato Omnidex (texto)
 
@@ -55,6 +56,8 @@ Conclusões:
   ruleset — **ainda não testado** no `raw`.
 - **Maybeboard não é suportado**: deve ser excluído da exportação Omnidex, com aviso explícito
   se o usuário tentar incluí-lo.
+- **Tokens não é uma zona oficial**: excluída da exportação Omnidex pelo mesmo motivo. Como o
+  validador oficial reage a uma seção `# Tokens` **não foi testado**; não exportá-la.
 - Exportar **uma linha por carta**, quantidades agregadas.
 
 ### 2.2 Exemplo real fornecido pelo usuário

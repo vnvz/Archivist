@@ -239,8 +239,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
               <p className="muted small deck-toolbar__hint">
                 “Deck” coloca cada carta na zona que as regras oficiais do formato aceitam:
                 Champions e Regalias no Material Deck
-                {deck.format === PANTHEON_FORMAT ? ', Boons na zona Pantheon' : ''} e as demais no
-                Main Deck.
+                {deck.format === PANTHEON_FORMAT ? ', Boons na zona Pantheon' : ''}, Tokens,
+                Masteries e Status em Tokens e as demais no Main Deck.
               </p>
             )}
           </div>

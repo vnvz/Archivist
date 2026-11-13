@@ -82,6 +82,12 @@ function parseZones(raw: unknown): { zones: Deck['zones']; normalized: boolean }
 const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
   // 1 → 2: adiciona `revision`.
   1: (raw) => ({ ...raw, schemaVersion: 2, revision: 0 }),
+  // 2 → 3: adiciona a zona `tokens` (vazia).
+  2: (raw) => ({
+    ...raw,
+    schemaVersion: 3,
+    zones: isObject(raw['zones']) ? { ...raw['zones'], tokens: [] } : raw['zones'],
+  }),
 };
 
 export function parseStoredDeck(value: unknown): ParseStoredDeckResult {

@@ -4,10 +4,20 @@
  * - `main`, `material` e `sideboard` correspondem às zonas oficiais usadas pelo
  *   validador oficial (`GET /omnidex/decklist-validator`).
  * - `pantheon` é a zona oficial de Boons do formato Pantheon (mesma fonte).
+ * - `tokens` é uma categoria de apoio, NÃO oficial, para cartas que o jogo gera
+ *   ou que ficam fora dos decks (tipos TOKEN, MASTERY e STATUS — decisão do
+ *   usuário em 2026-11-13). Não participa da legalidade.
  * - `maybeboard` é uma categoria pessoal, NÃO oficial: nunca participa da
  *   validação de legalidade e é excluída por padrão das exportações competitivas.
  */
-export const ZONE_IDS = ['main', 'material', 'sideboard', 'pantheon', 'maybeboard'] as const;
+export const ZONE_IDS = [
+  'main',
+  'material',
+  'sideboard',
+  'pantheon',
+  'tokens',
+  'maybeboard',
+] as const;
 
 export type ZoneId = (typeof ZONE_IDS)[number];
 
@@ -23,6 +33,7 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDefinition>> = {
   material: { id: 'material', label: 'Material Deck', official: true },
   sideboard: { id: 'sideboard', label: 'Sideboard', official: true },
   pantheon: { id: 'pantheon', label: 'Pantheon', official: true },
+  tokens: { id: 'tokens', label: 'Tokens', official: false },
   maybeboard: { id: 'maybeboard', label: 'Maybeboard', official: false },
 };
 

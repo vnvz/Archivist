@@ -57,7 +57,7 @@ export function CardGrid({
               {deck && destination && (
                 <>
                   {inDeck > 0 && destination.label !== null && (
-                    <span className="card-tile__count" title={`${inDeck} no ${destination.label}`}>
+                    <span className="card-tile__count" title={`${inDeck} em ${destination.label}`}>
                       {inDeck}
                     </span>
                   )}
@@ -65,8 +65,8 @@ export function CardGrid({
                     <button
                       type="button"
                       className="card-tile__add"
-                      aria-label={`Adicionar ${card.name} ao ${destination.label}`}
-                      title={`Adicionar ao ${destination.label}`}
+                      aria-label={`Adicionar ${card.name} em ${destination.label}`}
+                      title={`Adicionar em ${destination.label}`}
                       onClick={() => deck.onAdd(card)}
                     >
                       +

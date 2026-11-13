@@ -16,7 +16,7 @@ import { useCatalogContext } from '../../catalog/CatalogContext';
  * Destino das cartas adicionadas pelo catálogo:
  * - `deck`: zona decidida pelo ruleset oficial do formato (Material para
  *   Champions/Regalias de custo de memória, Pantheon para Boons em decks
- *   Pantheon, Main para o resto);
+ *   Pantheon, Main para o resto) e Tokens para TOKEN/MASTERY/STATUS;
  * - `sideboard` / `maybeboard`: escolha explícita do usuário.
  */
 export type AddTarget = 'deck' | 'sideboard' | 'maybeboard';
@@ -33,6 +33,7 @@ const DISPLAY_ORDER: readonly ZoneId[] = [
   'main',
   'pantheon',
   'sideboard',
+  'tokens',
   'maybeboard',
 ];
 
@@ -73,8 +74,8 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
         : {
             zone: null,
             reason:
-              'Pelas regras oficiais do formato, esta carta não entra no Main nem no Material ' +
-              'Deck. Use Sideboard ou Maybeboard para guardá-la.',
+              'Esta carta não entra em nenhuma zona do deck. ' +
+              'Use Sideboard ou Maybeboard para guardá-la.',
           };
     };
 
