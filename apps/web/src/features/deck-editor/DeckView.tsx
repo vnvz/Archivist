@@ -27,6 +27,8 @@ interface DeckViewProps {
   readonly data: CatalogData | null;
   readonly mode: DeckViewMode;
   readonly targeting: ZoneTargeting;
+  /** Problemas de validação por carta e zona (ex.: "banida"). */
+  readonly issueBadges: (cardId: string, zone: ZoneId) => readonly string[];
   readonly deckAdd: DeckAddOptions | undefined;
   readonly apply: (operation: (deck: Deck) => Deck) => void;
   readonly readOnly: boolean;
@@ -43,10 +45,20 @@ interface EntryView {
   readonly imageUrl: string | null;
   readonly moveTargets: readonly ZoneId[];
   readonly misplaced: boolean;
+  readonly issues: readonly string[];
 }
 
 /** Deck separado por zona, em imagens (padrão) ou lista compacta. */
-export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly }: DeckViewProps) {
+export function DeckView({
+  deck,
+  data,
+  mode,
+  targeting,
+  issueBadges,
+  deckAdd,
+  apply,
+  readOnly,
+}: DeckViewProps) {
   const [selected, setSelected] = useState<{ card: CatalogCard; zone: ZoneId } | null>(null);
   // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
   const selectedEntry = selected
@@ -66,6 +78,7 @@ export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly
       imageUrl: data ? editionImageUrl(data.imageBaseUrl, edition) : null,
       moveTargets: targeting.moveTargets(card, zone),
       misplaced: targeting.isMisplaced(card, zone),
+      issues: issueBadges(entry.cardId, zone),
     };
   };
 
@@ -166,8 +179,20 @@ interface EntryProps {
   readonly onOpen: (card: CatalogCard) => void;
 }
 
-function MisplacedBadge({ view }: { readonly view: EntryView }) {
-  if (!view.misplaced) return null;
+function EntryBadges({ view }: { readonly view: EntryView }) {
+  return (
+    <>
+      {view.misplaced && <ZoneBadge view={view} />}
+      {view.issues.map((issue) => (
+        <span key={issue} className="badge badge--error">
+          {issue}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function ZoneBadge({ view }: { readonly view: EntryView }) {
   return (
     <span
       className="badge badge--warn"
@@ -270,7 +295,7 @@ function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
           <MoveSelect view={view} apply={apply} readOnly={readOnly} />
         </div>
       </div>
-      <MisplacedBadge view={view} />
+      <EntryBadges view={view} />
     </li>
   );
 }
@@ -298,7 +323,7 @@ function ListRow({
             fora do catálogo
           </span>
         )}
-        <MisplacedBadge view={view} />
+        <EntryBadges view={view} />
       </span>
       <span className="deck-entry__controls">
         <QuantityControls view={view} apply={apply} readOnly={readOnly} />

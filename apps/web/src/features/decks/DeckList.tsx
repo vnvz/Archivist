@@ -10,6 +10,7 @@ import {
   type FormatId,
 } from '@ga-deckbuilder/core';
 import { navigate, routeHref } from '../../routing';
+import { useDeckValidation } from '../deck-editor/validation';
 import { Modal } from '../../ui/Modal';
 import {
   createNewDeck,
@@ -95,6 +96,7 @@ export function DeckList() {
                 {dateFormat.format(new Date(record.deck.updatedAt))}
               </p>
               <ZoneCounts deck={record.deck} />
+              <DeckStatus deck={record.deck} />
               <div className="deck-card__actions">
                 <button
                   type="button"
@@ -330,5 +332,24 @@ function CreateDeckForm(props: {
         </button>
       </div>
     </form>
+  );
+}
+
+const DECK_STATUS = {
+  valid: ['válido', 'deck-status--valid'],
+  invalid: ['inválido', 'deck-status--invalid'],
+  incomplete: ['validação incompleta', 'deck-status--incomplete'],
+} as const;
+
+/** Resultado da validação oficial (sem catálogo carregado: "validação incompleta"). */
+function DeckStatus({ deck }: { readonly deck: Deck }) {
+  const { status, issues } = useDeckValidation(deck);
+  const [text, className] = DECK_STATUS[status];
+  const errors = issues.filter((i) => i.severity === 'error').length;
+  return (
+    <p className={`deck-status small ${className}`}>
+      {text}
+      {errors > 0 && ` (${errors} ${errors === 1 ? 'erro' : 'erros'})`}
+    </p>
   );
 }

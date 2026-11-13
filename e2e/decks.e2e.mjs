@@ -216,21 +216,17 @@ const addButton = (page, card, zoneLabel) =>
     .locator('option')
     .allTextContents();
   ok(
-    'token não pode ser movido para Main/Material',
-    !tokenMoves.some((o) => /Main Deck|Material Deck/.test(o)) &&
-      tokenMoves.some((o) => o.includes('Sideboard')),
+    'token não pode ser movido para Main/Material/Sideboard',
+    !tokenMoves.some((o) => /Main Deck|Material Deck|Sideboard/.test(o)) &&
+      tokenMoves.some((o) => o.includes('Maybeboard')),
     tokenMoves.join(' | '),
   );
   await page.getByRole('radio', { name: 'Sideboard' }).click();
-  await addButton(page, 'Atmos Shield', 'Sideboard').click();
+  const blocked = page.getByRole('img', { name: /^Atmos Shield: Pelas regras oficiais/ }).first();
   ok(
-    'com destino Sideboard, o token entra no Sideboard',
-    (await zoneCount(page, 'sideboard')) === 1,
+    'com destino Sideboard, o token é bloqueado (regra do validador oficial)',
+    (await blocked.isVisible()) && (await zoneCount(page, 'sideboard')) === 0,
   );
-  await page
-    .locator('section[aria-labelledby="zone-sideboard"]')
-    .getByRole('button', { name: 'Remover uma cópia de Atmos Shield de Sideboard' })
-    .click();
   await page
     .locator('section[aria-labelledby="zone-tokens"]')
     .getByRole('button', { name: 'Remover uma cópia de Atmos Shield de Tokens' })
@@ -272,6 +268,28 @@ const addButton = (page, card, zoneLabel) =>
   const inDialog = await dialog.locator('.card-detail__add .muted').textContent();
   await page.keyboard.press('Escape');
   ok('adicionar pelo diálogo de detalhe', (await zoneCount(page, 'main')) === 6, inDialog);
+
+  // Validação pelo ruleset oficial
+  const validation = page.locator('.validation');
+  const issuesText = (await validation.locator('.validation__issues').textContent()) ?? '';
+  ok(
+    'painel de validação: inválido, com regra e cartas',
+    (await validation.locator('.validation__status').textContent()) ===
+      '✕Deck inválido para Standard' &&
+      issuesText.includes('Main Deck tem 6 cartas; deve ter ao menos 60.') &&
+      issuesText.includes('Lost in Thought está banida neste formato.') &&
+      issuesText.includes(
+        'Material Deck precisa de ao menos 1 carta do tipo Champion, da classe Spirit, de nível 0',
+      ) === false,
+    issuesText.slice(0, 300),
+  );
+  ok(
+    'carta banida marcada no deck',
+    (await page
+      .locator('#zone-main ~ .deck-tiles .deck-tile', { hasText: 'banida' })
+      .locator('img')
+      .getAttribute('alt')) === 'Lost in Thought',
+  );
 
   // Quantidades
   const main = page.locator('section[aria-labelledby="zone-main"]');

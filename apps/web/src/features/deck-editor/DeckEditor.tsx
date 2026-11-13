@@ -18,6 +18,7 @@ import { useFormatOptions } from '../decks/formats';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
+import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
@@ -81,6 +82,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
   const [pane, setPane] = useState<'search' | 'deck'>('search');
   const targeting = useZoneTargeting(deck);
+  const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
 
   // Com o catálogo disponível, atualiza nomes salvos de cartas renomeadas.
@@ -190,6 +192,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           <CatalogBrowser deck={deckAdd} compact />
         </section>
         <section className="editor-deck" aria-label={`Deck: ${deck.name}`}>
+          <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
           <div className="deck-toolbar">
             <div className="deck-toolbar__group">
               <span className="field__label" id="add-target-label">
@@ -249,6 +252,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             data={data}
             mode={mode}
             targeting={targeting}
+            issueBadges={cardIssueBadges(validation)}
             deckAdd={deckAdd}
             apply={apply}
             readOnly={readOnly}
