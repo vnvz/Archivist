@@ -3,23 +3,42 @@ import { ZONE_IDS, type ZoneId } from './zones';
 
 /**
  * Versão do esquema persistido de decks. Incrementar ao mudar a forma de
- * `Deck`/`DeckEntry` e adicionar uma migração na camada de persistência.
+ * `Deck`/`DeckEntry` e adicionar uma migração em `deck-schema.ts`.
+ *
+ * Histórico:
+ * - 1: modelo inicial (Fase 0).
+ * - 2: `revision` (controle de concorrência entre abas e sincronização futura).
  */
-export const DECK_SCHEMA_VERSION = 1;
+export const DECK_SCHEMA_VERSION = 2;
 
 export type DeckId = string;
 
 /**
+ * Formato com a zona Pantheon (Boons). Identificador como a API o expõe
+ * (`/option/search` → `gameFormat`, ruleset `GET /omnidex/decklist-validator?format=PANTHEON`).
+ */
+export const PANTHEON_FORMAT: FormatId = 'PANTHEON';
+
+/**
+ * Formatos oferecidos na criação de decks quando o catálogo (que traz os
+ * rulesets oficiais) ainda não está disponível. Decisão registrada no ROADMAP
+ * (2026-11-13): STANDARD, DRAFT e PANTHEON.
+ */
+export const FALLBACK_FORMATS: readonly FormatId[] = ['STANDARD', 'DRAFT', PANTHEON_FORMAT];
+
+/**
  * Entrada de deck: referencia a carta pelo identificador oficial estável e
  * guarda quantidade separadamente. A zona é dada pela lista em que a entrada está.
+ * Invariantes: no máximo uma entrada por `cardId` em cada zona; `quantity` é
+ * inteiro ≥ 1.
  */
 export interface DeckEntry {
   readonly cardId: CardId;
   readonly quantity: number;
   /**
-   * Nome da carta no momento em que foi adicionada. Permite exibir e exportar
-   * o deck mesmo sem o catálogo carregado (API indisponível). O catálogo
-   * continua sendo a fonte da verdade quando disponível.
+   * Nome da carta no momento em que foi adicionada (ou na última atualização
+   * com o catálogo). Permite exibir e exportar o deck sem o catálogo carregado.
+   * O catálogo continua sendo a fonte da verdade quando disponível.
    */
   readonly nameSnapshot: string;
   /** Edição preferida para exibição/exportação de imagem. `null` = edição padrão. */
@@ -34,10 +53,16 @@ export interface Deck {
   readonly name: string;
   /** Formato selecionado para validação (ex.: `STANDARD`). */
   readonly format: FormatId;
+  /** Todas as zonas existem em todo deck (listas vazias quando não usadas). */
   readonly zones: DeckZones;
   readonly notes: string;
   readonly createdAt: string;
   readonly updatedAt: string;
+  /**
+   * Número de gravações bem-sucedidas. Controlado pelo repositório: cada
+   * gravação exige a revisão atual e a incrementa (detecta edição em outra aba).
+   */
+  readonly revision: number;
 }
 
 export function createEmptyZones(): DeckZones {
@@ -62,10 +87,28 @@ export function createDeck({ id, name, format, now }: NewDeckInput): Deck {
     notes: '',
     createdAt: now,
     updatedAt: now,
+    revision: 0,
   };
 }
 
 /** Total de cartas (somando quantidades) de uma zona. */
 export function countZone(deck: Deck, zone: ZoneId): number {
   return deck.zones[zone].reduce((sum, entry) => sum + entry.quantity, 0);
+}
+
+/**
+ * Zonas usadas por um formato, na ordem de exibição. A zona Pantheon existe
+ * apenas em decks criados para o formato Pantheon.
+ */
+export function zonesForFormat(format: FormatId): readonly ZoneId[] {
+  return ZONE_IDS.filter((zone) => zone !== 'pantheon' || format === PANTHEON_FORMAT);
+}
+
+/**
+ * O formato Pantheon é escolhido na criação do deck e não pode ser trocado
+ * depois (nem para outro formato, nem a partir de outro). Assim cartas da zona
+ * Pantheon nunca ficam escondidas. Trocas entre os demais formatos são livres.
+ */
+export function canChangeFormat(from: FormatId, to: FormatId): boolean {
+  return from === to || (from !== PANTHEON_FORMAT && to !== PANTHEON_FORMAT);
 }
