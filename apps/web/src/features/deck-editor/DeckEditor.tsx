@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
-  ZONES,
+  PANTHEON_FORMAT,
   addCard,
   canChangeFormat,
   countZone,
@@ -10,17 +10,36 @@ import {
   setFormat,
   type Deck,
   type DeckId,
-  type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { routeHref } from '../../routing';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { useFormatOptions } from '../decks/formats';
-import { DeckPanel } from './DeckPanel';
+import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
+import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
-/** Tela de edição: busca no catálogo ao lado da lista do deck. */
+const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
+
+/** Preferência de visualização (conveniência por navegador; falha silenciosa). */
+function readViewMode(): DeckViewMode {
+  try {
+    return localStorage.getItem(VIEW_MODE_KEY) === 'list' ? 'list' : 'images';
+  } catch {
+    return 'images';
+  }
+}
+
+function saveViewMode(mode: DeckViewMode): void {
+  try {
+    localStorage.setItem(VIEW_MODE_KEY, mode);
+  } catch {
+    // Armazenamento indisponível (ex.: navegação privada): só não lembra a escolha.
+  }
+}
+
+/** Tela de edição: catálogo à esquerda, deck (imagens por zona) à direita. */
 export function DeckEditor({ id }: { readonly id: DeckId }) {
   const editor = useDeckEditor(id);
   const { state } = editor;
@@ -58,8 +77,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const { data } = useCatalogContext();
   const { options, labelOf } = useFormatOptions();
   const { apply, saveStatus } = editor;
-  const [target, setTarget] = useState<ZoneId>('main');
+  const [target, setTarget] = useState<AddTarget>('deck');
+  const [mode, setMode] = useState<DeckViewMode>(readViewMode);
   const [pane, setPane] = useState<'search' | 'deck'>('search');
+  const targeting = useZoneTargeting(deck);
   const readOnly = saveStatus.state === 'read-only';
 
   // Com o catálogo disponível, atualiza nomes salvos de cartas renomeadas.
@@ -70,11 +91,23 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const deckAdd: DeckAddOptions | undefined = readOnly
     ? undefined
     : {
-        targetLabel: ZONES[target].label,
-        countInTarget: (cardId) =>
-          deck.zones[target].find((e) => e.cardId === cardId)?.quantity ?? 0,
-        onAdd: (card) => apply((d) => addCard(d, target, { cardId: card.id, name: card.name })),
+        destination: (card) => {
+          const r = targeting.resolve(card, target);
+          return r.zone ? { label: r.label } : { label: null, reason: r.reason };
+        },
+        countFor: (card) => {
+          const { zone } = targeting.resolve(card, target);
+          return zone ? (deck.zones[zone].find((e) => e.cardId === card.id)?.quantity ?? 0) : 0;
+        },
+        onAdd: (card) => {
+          const { zone } = targeting.resolve(card, target);
+          if (zone) apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }));
+        },
       };
+  const changeMode = (next: DeckViewMode) => {
+    setMode(next);
+    saveViewMode(next);
+  };
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
   const formatOptions = options.filter((o) => canChangeFormat(deck.format, o.value));
@@ -156,16 +189,71 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           )}
           <CatalogBrowser deck={deckAdd} compact />
         </section>
-        <aside className="editor-deck" aria-label={`Deck: ${deck.name}`}>
-          <DeckPanel
+        <section className="editor-deck" aria-label={`Deck: ${deck.name}`}>
+          <div className="deck-toolbar">
+            <div className="deck-toolbar__group">
+              <span className="field__label" id="add-target-label">
+                Adicionar em
+              </span>
+              <div className="segmented" role="radiogroup" aria-labelledby="add-target-label">
+                {ADD_TARGETS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={target === option.value}
+                    className="segmented__item"
+                    disabled={readOnly}
+                    onClick={() => setTarget(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="deck-toolbar__group">
+              <span className="field__label" id="view-mode-label">
+                Exibir
+              </span>
+              <div className="segmented" role="radiogroup" aria-labelledby="view-mode-label">
+                {(
+                  [
+                    ['images', 'Imagens'],
+                    ['list', 'Lista'],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={mode === value}
+                    className="segmented__item"
+                    onClick={() => changeMode(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {target === 'deck' && (
+              <p className="muted small deck-toolbar__hint">
+                “Deck” coloca cada carta na zona que as regras oficiais do formato aceitam:
+                Champions e Regalias no Material Deck
+                {deck.format === PANTHEON_FORMAT ? ', Boons na zona Pantheon' : ''} e as demais no
+                Main Deck.
+              </p>
+            )}
+          </div>
+          <DeckView
             deck={deck}
             data={data}
-            target={target}
-            onTargetChange={setTarget}
+            mode={mode}
+            targeting={targeting}
+            deckAdd={deckAdd}
             apply={apply}
             readOnly={readOnly}
           />
-        </aside>
+        </section>
       </div>
     </div>
   );

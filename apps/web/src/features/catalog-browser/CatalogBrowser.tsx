@@ -27,14 +27,17 @@ const SORT_OPTIONS: readonly { value: SortKey; label: string }[] = [
   { value: 'set', label: 'Coleção (lançamento)' },
 ];
 
+/** Destino de uma carta no deck: nome da zona, ou o motivo de não poder adicioná-la. */
+export type AddDestination =
+  { readonly label: string } | { readonly label: null; readonly reason: string };
+
 /** Integração opcional com um deck em edição. */
 export interface DeckAddOptions {
-  /** Adiciona uma cópia da carta ao deck. */
+  /** Adiciona uma cópia da carta ao deck (na zona dada por `destination`). */
   readonly onAdd: (card: CatalogCard) => void;
-  /** Nome da zona de destino, usado nos rótulos ("Adicionar ao Main Deck"). */
-  readonly targetLabel: string;
+  readonly destination: (card: CatalogCard) => AddDestination;
   /** Cópias da carta já presentes na zona de destino. */
-  readonly countInTarget: (cardId: string) => number;
+  readonly countFor: (card: CatalogCard) => number;
 }
 
 interface CatalogBrowserProps {

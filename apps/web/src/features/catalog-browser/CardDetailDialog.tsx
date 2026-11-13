@@ -114,16 +114,7 @@ function CardDetail({
           </form>
         </header>
 
-        {deck && (
-          <div className="card-detail__add">
-            <button type="button" className="button" onClick={() => deck.onAdd(card)}>
-              Adicionar ao {deck.targetLabel}
-            </button>
-            <span className="muted small" aria-live="polite">
-              {deck.countInTarget(card.id)} no {deck.targetLabel}
-            </span>
-          </div>
-        )}
+        {deck && <AddToDeck card={card} deck={deck} />}
 
         <p className="card-detail__types">
           {formatList(card.types, facets.types)}
@@ -225,6 +216,27 @@ function CardDetail({
           </ul>
         </section>
       </div>
+    </div>
+  );
+}
+
+function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: DeckAddOptions }) {
+  const destination = deck.destination(card);
+  if (destination.label === null) {
+    return (
+      <p className="alert small card-detail__add" role="note">
+        {destination.reason}
+      </p>
+    );
+  }
+  return (
+    <div className="card-detail__add">
+      <button type="button" className="button" onClick={() => deck.onAdd(card)}>
+        Adicionar ao {destination.label}
+      </button>
+      <span className="muted small" aria-live="polite">
+        {deck.countFor(card)} no {destination.label}
+      </span>
     </div>
   );
 }

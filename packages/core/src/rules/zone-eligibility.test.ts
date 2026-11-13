@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'bun:test';
+import rulesetsFixture from '../../../gatcg-api/test/fixtures/decklist-rulesets.json';
+import cardsFixture from '../../test/fixtures/catalog-cards.json';
+import zoneCardsFixture from '../../test/fixtures/zone-cards.json';
+import type { DeckRuleset } from '../catalog/types';
+import type { CatalogCard } from '../domain/card';
+import { autoZoneForCard, cardZoneEligibility } from './zone-eligibility';
+
+const rulesets = rulesetsFixture as unknown as Record<string, DeckRuleset>;
+const STANDARD = rulesets['STANDARD'] as DeckRuleset;
+const PANTHEON = rulesets['PANTHEON'] as DeckRuleset;
+const DRAFT = rulesets['DRAFT'] as DeckRuleset;
+
+const cards = [...cardsFixture, ...zoneCardsFixture] as unknown as CatalogCard[];
+const card = (name: string) => {
+  const found = cards.find((c) => c.name === name);
+  if (!found) throw new Error(`carta ausente da fixture: ${name}`);
+  return found;
+};
+
+describe('cardZoneEligibility (ruleset oficial)', () => {
+  it('Champion (custo de memória) só no Material', () => {
+    const spirit = card('Spirit of Fire');
+    expect(cardZoneEligibility(spirit, 'material', STANDARD)).toBe('allowed');
+    expect(cardZoneEligibility(spirit, 'main', STANDARD)).toBe('not-allowed');
+  });
+
+  it('Regalia (custo de memória) só no Material', () => {
+    const regalia = card('Fabled Azurite Fatestone');
+    expect(cardZoneEligibility(regalia, 'material', STANDARD)).toBe('allowed');
+    expect(cardZoneEligibility(regalia, 'main', STANDARD)).toBe('not-allowed');
+  });
+
+  it('Action (custo de reserva) só no Main', () => {
+    const action = card('Slime Eruption');
+    expect(cardZoneEligibility(action, 'main', STANDARD)).toBe('allowed');
+    expect(cardZoneEligibility(action, 'material', STANDARD)).toBe('not-allowed');
+  });
+
+  it('Token e Mastery não entram em Main nem Material', () => {
+    for (const name of ['Atmos Shield', 'Divine Comedy']) {
+      expect(cardZoneEligibility(card(name), 'main', STANDARD)).toBe('not-allowed');
+      expect(cardZoneEligibility(card(name), 'material', STANDARD)).toBe('not-allowed');
+    }
+  });
+
+  it('Sideboard sem restrições e Maybeboard aceitam qualquer carta', () => {
+    for (const c of cards) {
+      expect(cardZoneEligibility(c, 'sideboard', STANDARD)).toBe('allowed');
+      expect(cardZoneEligibility(c, 'maybeboard', STANDARD)).toBe('allowed');
+    }
+  });
+
+  it('zona inexistente no ruleset não é permitida', () => {
+    expect(cardZoneEligibility(card('Lesser Boon of Agni'), 'pantheon', STANDARD)).toBe(
+      'not-allowed',
+    );
+  });
+
+  it('Boons entram na zona Pantheon do formato Pantheon', () => {
+    expect(cardZoneEligibility(card('Lesser Boon of Agni'), 'pantheon', PANTHEON)).toBe('allowed');
+    expect(cardZoneEligibility(card('Greater Boon of Astraeus'), 'pantheon', PANTHEON)).toBe(
+      'allowed',
+    );
+    expect(cardZoneEligibility(card('Slime Eruption'), 'pantheon', PANTHEON)).toBe('not-allowed');
+  });
+
+  it('chave desconhecida no ruleset ⇒ unknown (não adivinha)', () => {
+    const odd: DeckRuleset = {
+      ...STANDARD,
+      decks: { ...STANDARD.decks, main: { whitelist: [{ rarity: 5 }] } },
+    };
+    expect(cardZoneEligibility(card('Slime Eruption'), 'main', odd)).toBe('unknown');
+  });
+});
+
+describe('autoZoneForCard', () => {
+  it('direciona cada carta para a zona que o ruleset aceita', () => {
+    expect(autoZoneForCard(card('Spirit of Fire'), 'STANDARD', STANDARD)).toBe('material');
+    expect(autoZoneForCard(card('Fabled Azurite Fatestone'), 'DRAFT', DRAFT)).toBe('material');
+    expect(autoZoneForCard(card('Slime Eruption'), 'STANDARD', STANDARD)).toBe('main');
+  });
+
+  it('Boons: Main no Standard, zona Pantheon no Pantheon', () => {
+    expect(autoZoneForCard(card('Lesser Boon of Agni'), 'STANDARD', STANDARD)).toBe('main');
+    expect(autoZoneForCard(card('Lesser Boon of Agni'), 'PANTHEON', PANTHEON)).toBe('pantheon');
+  });
+
+  it('cartas que não entram em nenhuma zona do deck ⇒ null', () => {
+    expect(autoZoneForCard(card('Atmos Shield'), 'STANDARD', STANDARD)).toBeNull();
+    expect(autoZoneForCard(card('Divine Comedy'), 'STANDARD', STANDARD)).toBeNull();
+  });
+});

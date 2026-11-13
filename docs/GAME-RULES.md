@@ -63,6 +63,14 @@ explicam a intenção e servem para mensagens ao usuário.
    *Não validar* até haver fonte.
 3. **`expect: effectIncludes "Divine Relic" count <= 1`:** no máximo 1 carta com "Divine Relic"
    no material. Semântica exata a confirmar na Fase 4.
-4. **`whitelist.costType`**: interpretação provável — main só aceita cartas com custo de reserva;
-   material só aceita Champion/Regalia com custo de memória. Confirmar com casos reais.
+4. ~~**`whitelist.costType`**~~ — **adotado (2026-11-13):** uma regra de `whitelist`/`blacklist`
+   combina `types` (a carta tem todos os tipos) e `costType` (tipo de custo da carta). Logo, o Main
+   aceita cartas de custo de **reserva** exceto CHAMPION/MASTERY/REGALIA/TOKEN/UNLOCKABLE, e o
+   Material aceita CHAMPION/REGALIA de custo de **memória**. Evidências: (a) aplicada ao catálogo
+   completo (2.535 cartas), a regra separa as cartas sem sobreposição — 1.977 só no Main, 511 só no
+   Material (283 Regalia Item, 133 Champions, 93 Regalia Weapon…), 0 em ambos e 47 em nenhum
+   (tokens, Masteries, Status); (b) o usuário confirmou que Champions, Spirits e cartas de custo de
+   memória são exclusivas do Material Deck. Usada para direcionar cartas ao adicionar e restringir
+   movimentações (`core/rules/zone-eligibility.ts`); chaves desconhecidas ⇒ "indeterminado", nunca
+   palpite.
 5. Formatos "Team Standard" e "3v3" mencionados no TRG não foram analisados.

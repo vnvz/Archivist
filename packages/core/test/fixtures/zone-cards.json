@@ -1,0 +1,205 @@
+[
+  {
+    "id": "80yu75k0hl",
+    "slug": "atmos-shield",
+    "name": "Atmos Shield",
+    "types": ["TOKEN", "ALLY"],
+    "subtypes": ["GUARDIAN", "AUTOMATON"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 0,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST: The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "effectMarkup": "[REST]**:** The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "571itod02g",
+    "editions": [
+      {
+        "id": "571itod02g",
+        "slug": "atmos-shield-mrc",
+        "collectorNumber": "171",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/571itod02g.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt Tris",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:24:37.748Z"
+  },
+  {
+    "id": "ts9VdtFtk1",
+    "slug": "divine-comedy",
+    "name": "Divine Comedy",
+    "types": ["MASTERY"],
+    "subtypes": ["MAGE", "ULTIMATE", "BOOK"],
+    "classes": ["MAGE"],
+    "elements": [],
+    "cost": null,
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Dante Bonus] (4): Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be negated. Cascade— (Each page represents one effect of the cascade ability.)\n• 1— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, recover 4.\n• 3— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 4— Remove all damage counters from your champion, then deal 20+X unpreventable damage to each champion your opponents control, where X is ten times the amount of damage counters removed this way.",
+    "effectMarkup": "[Dante Bonus] **(4):** Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be **negated**. **Cascade—** *(Each page represents one effect of the **cascade** ability.)*\n• 1— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. *(Zero is considered even.)*\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, **recover 4**.\n• 3— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. *(Zero is considered even.)*\n• 4— Remove all damage counters from your champion, then deal 20+**X** unpreventable damage to each champion your opponents control, where **X** is ten times the amount of damage counters removed this way.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "zHu0at9CDs",
+    "editions": [
+      {
+        "id": "zHu0at9CDs",
+        "slug": "divine-comedy-prd",
+        "collectorNumber": "051",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/zHu0at9CDs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Yui",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "nbKHFHcvzd",
+    "slug": "lesser-boon-of-agni",
+    "name": "Lesser Boon of Agni",
+    "types": ["LESSER BOON"],
+    "subtypes": ["SPIRIT", "SPELL"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Fire element is enabled for you.",
+    "effectMarkup": "Fire element is enabled for you.",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "iiYDQVR98s",
+    "editions": [
+      {
+        "id": "iiYDQVR98s",
+        "slug": "lesser-boon-of-agni-rdop",
+        "collectorNumber": "015",
+        "rarity": 3,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/iiYDQVR98s.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "All are made equal in Agni’s flames. Should they ever turn toward you, know that fire never gives without taking.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "B9RzxSut57",
+    "slug": "greater-boon-of-astraeus",
+    "name": "Greater Boon of Astraeus",
+    "types": ["GREATER BOON"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 6
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "This boon costs X+Y less to bestow, where X is the amount of wind element boons in your pantheon, and Y is the amount of wind element cards in your champion’s lineage.\n\nAs you gain this boon, draw a card for each of up to two times you've suppressed an object this turn.",
+    "effectMarkup": "This boon costs **X**+**Y** less to bestow, where **X** is the amount of wind element boons in your pantheon, and **Y** is the amount of wind element cards in your champion’s lineage.\n\nAs you gain this boon, draw a card for each of up to two times you've **suppressed** an object this turn.",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "xm66pkWE8x",
+    "editions": [
+      {
+        "id": "xm66pkWE8x",
+        "slug": "greater-boon-of-astraeus-rdop",
+        "collectorNumber": "006",
+        "rarity": 4,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/xm66pkWE8x.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  }
+]
