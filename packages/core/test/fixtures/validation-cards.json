@@ -1,0 +1,5308 @@
+[
+  {
+    "id": "XigkNI4cqd",
+    "slug": "abiding-figures",
+    "name": "Abiding Figures",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SKILL"],
+    "classes": ["CLERIC"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Deal 2 damage to your champion. Then glimpse 6. (To glimpse, look at that many cards from the top of your deck. Put those cards back on the top or on the bottom of your deck in any order.)",
+    "effectMarkup": "Deal 2 damage to your champion. Then **glimpse 6**. *(To **glimpse**, look at that many cards from the top of your deck. Put those cards back on the top or on the bottom of your deck in any order.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "bkvMpzvU54",
+    "editions": [
+      {
+        "id": "bkvMpzvU54",
+        "slug": "abiding-figures-dtr-alter",
+        "collectorNumber": "223",
+        "rarity": 2,
+        "set": {
+          "id": "098afdde72",
+          "name": "Distorted Reflections Alter Edition",
+          "prefix": "DTR Alter",
+          "language": "EN",
+          "releaseDate": "2026-10-16T00:00:00"
+        },
+        "imagePath": "/cards/images/bkvMpzvU54.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Pekoe",
+        "effectText": null,
+        "flavor": "\"You useless idiots! This isn't going my way at all!\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-10-16T12:15:43.692Z"
+  },
+  {
+    "id": "7JjxD8xRVq",
+    "slug": "abnegation",
+    "name": "Abnegation",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPECTER", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Recover 8+X, where X is twice the amount of Curse cards in your champion's lineage.\n\n[Alice Bonus] As long as a card activation you controlled was negated this turn, this card in your graveyard has \"Ephemerate — (2)\".",
+    "effectMarkup": "**Recover 8+X**, where **X** is twice the amount of Curse cards in your champion's lineage.\n\n[Alice Bonus] As long as a card activation you controlled was **negated** this turn, this card in your graveyard has \"**Ephemerate — **(2)\".",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4MLJvZNYeu",
+    "editions": [
+      {
+        "id": "4MLJvZNYeu",
+        "slug": "abnegation-ptm",
+        "collectorNumber": "178",
+        "rarity": 3,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/4MLJvZNYeu.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "3fbpyhm271",
+    "slug": "absolving-flames",
+    "name": "Absolving Flames",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Draw a card. \n\n[Class Bonus] You may banish four fire element cards from your graveyard. If you do, draw a card. (Apply this effect only if your champion’s class matches this card’s class.)",
+    "effectMarkup": "Draw a card. \n\n[Class Bonus] You may banish four fire element cards from your graveyard. If you do, draw a card. *(Apply this effect only if your champion’s class matches this card’s class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "fcng06fi6r",
+    "editions": [
+      {
+        "id": "fcng06fi6r",
+        "slug": "absolving-flames-amb",
+        "collectorNumber": "094",
+        "rarity": 1,
+        "set": {
+          "id": "7pk8b8vm9v",
+          "name": "Mortal Ambition",
+          "prefix": "AMB",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/fcng06fi6r.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T00:08:52.463Z"
+  },
+  {
+    "id": "m4c8ljyevp",
+    "slug": "academy-attendant",
+    "name": "Academy Attendant",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "AUTOMATON"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] [Memory 4+] Academy Attendant gets +1 POWER. (Apply this effect only if your champion's class matches this card's class and only if there are four or more cards in your memory.)",
+    "effectMarkup": "[Class Bonus] [Memory 4+] CARDNAME gets +1 [POWER]. *(Apply this effect only if your champion's class matches this card's class and only if there are four or more cards in your memory.)*",
+    "flavor": "Capable of cataloging the Academy's vast research.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "fiszdne4n3",
+    "editions": [
+      {
+        "id": "fiszdne4n3",
+        "slug": "academy-attendant-alc",
+        "collectorNumber": "041",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/fiszdne4n3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "砂木烟",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:30:57.119Z"
+  },
+  {
+    "id": "kk39i1f0ht",
+    "slug": "academy-guide",
+    "name": "Academy Guide",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "ANIMAL", "HUMAN"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Champion cards you materialize cost 1 less to materialize.",
+    "effectMarkup": "Champion cards you materialize cost 1 less to materialize.",
+    "flavor": "\"Contained within each exquisite tome is knowledge of the past and limitless potential for our future.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "2l8lbewemh",
+    "editions": [
+      {
+        "id": "2l8lbewemh",
+        "slug": "academy-guide-alc",
+        "collectorNumber": "042",
+        "rarity": 4,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/2l8lbewemh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Leviathan",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:22:20.411Z"
+  },
+  {
+    "id": "6yW2zOwWmU",
+    "slug": "accelerate",
+    "name": "Accelerate",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["EXALTED", "NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "The next card you activate this turn can be activated as though it had fast activation.\n\nDraw a card into your memory.\n",
+    "effectMarkup": "The next card you activate this turn can be activated as though it had **fast activation**.\n\nDraw a card into your memory.\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gPPo3DG5oe",
+    "editions": [
+      {
+        "id": "gPPo3DG5oe",
+        "slug": "accelerate-rdo",
+        "collectorNumber": "039",
+        "rarity": 3,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/gPPo3DG5oe.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Pekoe",
+        "effectText": null,
+        "flavor": "“By oath and breath, may the Gods quicken your hand and carry your motion beyond mortal delay.”",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "uZCyXDNJ6I",
+    "slug": "accepted-contract",
+    "name": "Accepted Contract",
+    "types": ["ACTION"],
+    "subtypes": ["ASSASSIN", "SKILL"],
+    "classes": ["ASSASSIN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 5
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Put three preparation counters on your champion.",
+    "effectMarkup": "Put three **preparation** counters on your champion.",
+    "flavor": "Every job is only taken after detailed planning and consideration. Only the foolish would leave things to chance.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gvcgdmoyde",
+    "editions": [
+      {
+        "id": "gvcgdmoyde",
+        "slug": "accepted-contract-doa-alter",
+        "collectorNumber": "069",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/gvcgdmoyde.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:10:18.063Z"
+  },
+  {
+    "id": "ufvq8tuge1",
+    "slug": "accompanying-guard",
+    "name": "Accompanying Guard",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "HUMAN"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Another target ally you control becomes fostered. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] **On Enter**: Another target ally you control becomes **fostered**. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": "Determined to protect those in need, regardless if they are human or automaton.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "fsw85dhmfq",
+    "editions": [
+      {
+        "id": "fsw85dhmfq",
+        "slug": "accompanying-guard-alc-alter",
+        "collectorNumber": "215",
+        "rarity": 2,
+        "set": {
+          "id": "38iythn2z4",
+          "name": "Alchemical Revolution Alter Edition",
+          "prefix": "ALC Alter",
+          "language": "EN",
+          "releaseDate": "2025-01-10T00:00:00"
+        },
+        "imagePath": "/cards/images/fsw85dhmfq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "檸檬夾心餅",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T20:18:54.475Z"
+  },
+  {
+    "id": "j3fkza233s",
+    "slug": "accursed-strength",
+    "name": "Accursed Strength",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Diana Bonus] This card costs 1 less to activate.\n\nDraw 3+X cards, where X is the amount of Curse cards in your champion's lineage minus your influence. (If the amount of cards you would draw is negative, don't draw any cards.)",
+    "effectMarkup": "[Diana Bonus] This card costs 1 less to activate.\n\nDraw 3+**X** cards, where **X** is the amount of Curse cards in your champion's lineage minus your **influence**. *(If the amount of cards you would draw is negative, don't draw any cards.)*",
+    "flavor": "For justice, she was willing to take any means necessary, even if it meant embrace darkness.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "OAlyCUd1Nc",
+    "editions": [
+      {
+        "id": "OAlyCUd1Nc",
+        "slug": "accursed-strength-mrc-alter",
+        "collectorNumber": "192",
+        "rarity": 3,
+        "set": {
+          "id": "a8950b3290",
+          "name": "Mercurial Heart Alter Edition",
+          "prefix": "MRC Alter",
+          "language": "EN",
+          "releaseDate": "2025-05-30T00:00:00"
+        },
+        "imagePath": "/cards/images/OAlyCUd1Nc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-05-28T03:52:51.411Z"
+  },
+  {
+    "id": "9fRWmhqsNS",
+    "slug": "acheron-express-officer",
+    "name": "Acheron Express Officer",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "DISCORP", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)\n\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant. (Units stay distant until the end of their controller’s turn.)",
+    "effectMarkup": "**Ranged 3** (As long as this unit is distant, its attacks get +3[POWER].)\n\n[Class Bonus] **On Enter:** If you control another DisCorp ally, CARDNAME becomes **distant**. *(Units stay **distant** until the end of their controller’s turn.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vBFaxH52u3",
+    "editions": [
+      {
+        "id": "vBFaxH52u3",
+        "slug": "acheron-express-officer-prd",
+        "collectorNumber": "138",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/vBFaxH52u3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "nsowyyn6jt",
+    "slug": "acolyte-of-cultivation",
+    "name": "Acolyte of Cultivation",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "MAGE", "HUMAN"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] As long as you've activated a Spell card this turn, this card costs 3 less to activate. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] As long as you've activated a Spell card this turn, this card costs 3 less to activate. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1a4oh9wdnr",
+    "editions": [
+      {
+        "id": "1a4oh9wdnr",
+        "slug": "acolyte-of-cultivation-amb",
+        "collectorNumber": "029",
+        "rarity": 3,
+        "set": {
+          "id": "7pk8b8vm9v",
+          "name": "Mortal Ambition",
+          "prefix": "AMB",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/1a4oh9wdnr.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "The pursuit of transcendence by any means.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:26:09.997Z"
+  },
+  {
+    "id": "qwtprd5b5r",
+    "slug": "acquiescing-rejection",
+    "name": "Acquiescing Rejection",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "REACTION"],
+    "classes": ["CLERIC"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Class Bonus] This card costs 1 less to activate.\n\nNegate target card activation you don't control unless its controller has you draw two cards. Banish the card that had its activation negated this way.",
+    "effectMarkup": "[Class Bonus] This card costs 1 less to activate.\n\n**Negate** target card activation you don't control unless its controller has you draw two cards. Banish the card that had its activation **negated** this way.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vollnmkz3x",
+    "editions": [
+      {
+        "id": "vollnmkz3x",
+        "slug": "acquiescing-rejection-rec-idy",
+        "collectorNumber": "017",
+        "rarity": 3,
+        "set": {
+          "id": "f1bxvdbqfu",
+          "name": "Re:Collection Idyll Corsage",
+          "prefix": "ReC-IDY",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/vollnmkz3x.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "砂木烟",
+        "effectText": null,
+        "flavor": "\"The frost grants me what it takes from you.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "txgvf6xpkq",
+    "slug": "adept-swordmaster",
+    "name": "Adept Swordmaster",
+    "types": ["ALLY"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.) \n\n[Class Bonus] Weapons you control get +1 POWER. (Apply this effect only if your champion's class matches this card's class.) ",
+    "effectMarkup": "**Intercept** *(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)* \n\n[Class Bonus] Weapons you control get +1 [POWER]. *(Apply this effect only if your champion's class matches this card's class.)* ",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gfbvwkmmlv",
+    "editions": [
+      {
+        "id": "gfbvwkmmlv",
+        "slug": "adept-swordmaster-amb",
+        "collectorNumber": "165",
+        "rarity": 3,
+        "set": {
+          "id": "7pk8b8vm9v",
+          "name": "Mortal Ambition",
+          "prefix": "AMB",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/gfbvwkmmlv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T19:11:12.276Z"
+  },
+  {
+    "id": "4gdubtwij9",
+    "slug": "adorned-stag",
+    "name": "Adorned Stag",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "DEER"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] This card costs 1 less to activate. (Apply this effect only if your champion’s class matches this card’s class.)",
+    "effectMarkup": "[Class Bonus] This card costs 1 less to activate. *(Apply this effect only if your champion’s class matches this card’s class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "5tzkf48n2l",
+    "editions": [
+      {
+        "id": "5tzkf48n2l",
+        "slug": "adorned-stag-amb",
+        "collectorNumber": "030",
+        "rarity": 1,
+        "set": {
+          "id": "7pk8b8vm9v",
+          "name": "Mortal Ambition",
+          "prefix": "AMB",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/5tzkf48n2l.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "Their jeweled antlers are said to be a cure for many ailments but are hard to procure as they are shed only once every decade.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T00:41:35.002Z"
+  },
+  {
+    "id": "oLzsAj9mKl",
+    "slug": "advantageous-perch",
+    "name": "Advantageous Perch",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SKILL"],
+    "classes": ["RANGER"],
+    "elements": ["EXALTED", "WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\nYour champion becomes distant. Then return up to one target Ranger action card from your graveyard to your hand. Banish Advantageous Perch.",
+    "effectMarkup": "*(Exalted — This element is enabled for you as long as you have another advanced element enabled.)*\n\nYour champion becomes **distant**. Then return up to one target Ranger action card from your graveyard to your hand. Banish CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "EI9bNHWDTs",
+    "editions": [
+      {
+        "id": "EI9bNHWDTs",
+        "slug": "advantageous-perch-ptm",
+        "collectorNumber": "133",
+        "rarity": 3,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/EI9bNHWDTs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "c53tomoaw3",
+    "slug": "advent-of-the-shenju",
+    "name": "Advent of the Shenju",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "FATEBOUND", "SPELL"],
+    "classes": ["TAMER"],
+    "elements": ["LUXEM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "[Guo Jia Bonus] Put target Fatestone card from your banishment onto the field. If that card is a regalia, put five quest counters on your champion. \n\n[Class Bonus] [Element Bonus] Whenever you reveal this card from your memory, you may banish all cards in your memory. Draw a card into your memory for each card banished this way.",
+    "effectMarkup": "[Guo Jia Bonus] Put target Fatestone card from your banishment onto the field. If that card is a regalia, put five **quest** counters on your champion. \n\n[Class Bonus] [Element Bonus] Whenever you reveal this card from your memory, you may banish all cards in your memory. Draw a card into your memory for each card banished this way.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "d8j0llj2we",
+    "editions": [
+      {
+        "id": "d8j0llj2we",
+        "slug": "advent-of-the-shenju-rec-hvf",
+        "collectorNumber": "028",
+        "rarity": 5,
+        "set": {
+          "id": "3qci8c2wz3",
+          "name": "Re:Collection Heaven's Favored",
+          "prefix": "ReC-HVF",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/d8j0llj2we.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "ZSSegCjquB",
+    "slug": "advent-of-the-stormcaller",
+    "name": "Advent of the Stormcaller",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 15
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "[Class Bonus] Efficiency\n\nReveal the top LV cards of your deck. You may banish any amount of arcane element cards from among them. For each card banished this way, choose a unit and deal 2 damage to it. Put the rest of the revealed cards on the top or on the bottom of your deck in any order.",
+    "effectMarkup": "[Class Bonus] **Efficiency**\n\nReveal the top **LV** cards of your deck. You may banish any amount of arcane element cards from among them. For each card banished this way, choose a unit and deal 2 damage to it. Put the rest of the revealed cards on the top or on the bottom of your deck in any order.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "o8jwanjcy4",
+    "editions": [
+      {
+        "id": "o8jwanjcy4",
+        "slug": "advent-of-the-stormcaller-doa-alter",
+        "collectorNumber": "237",
+        "rarity": 4,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/o8jwanjcy4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:10:31.071Z"
+  },
+  {
+    "id": "abipl6gt7l",
+    "slug": "aegis-of-dawn",
+    "name": "Aegis of Dawn",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["GUARDIAN", "SHIELD"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] This card costs 1 less to materialize.\n\nWhenever your champion is dealt four or more damage, summon an Automaton Drone Drone token.",
+    "effectMarkup": "[Class Bonus] This card costs 1 less to materialize.\n\nWhenever your champion is dealt four or more damage, **summon** an Automaton Drone Drone token.",
+    "flavor": "The Dawn Vanguard stride into battle, fearless of death or destruction as another will always rise.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "56cjg0bo2f",
+    "editions": [
+      {
+        "id": "56cjg0bo2f",
+        "slug": "aegis-of-dawn-mrc",
+        "collectorNumber": "030",
+        "rarity": 4,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/56cjg0bo2f.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:40:59.140Z"
+  },
+  {
+    "id": "G8pN8Hackq",
+    "slug": "aella-zephyrs-hand",
+    "name": "Aella, Zephyr's Hand",
+    "types": ["UNIQUE", "ALLY"],
+    "subtypes": ["MAGE", "HUMAN"],
+    "classes": ["MAGE"],
+    "elements": ["EXALTED", "WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Fast Activation\n\n(3): As a Spell, suppress another target ally, item, or weapon. This ability costs (3) less to activate the first time you activate it.",
+    "effectMarkup": "**Fast Activation**\n\n(3): As a Spell, **suppress** another target ally, item, or weapon. This ability costs (3) less to activate the first time you activate it.",
+    "flavor": "\"Are you prepared for the might of the wind?\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "OX21mHMuGf",
+    "editions": [
+      {
+        "id": "OX21mHMuGf",
+        "slug": "aella-zephyrs-hand-rdo",
+        "collectorNumber": "252",
+        "rarity": 4,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/OX21mHMuGf.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "T_Blence",
+        "effectText": "Fast Activation\n\n(3): As a Spell, suppress another target ally, item, or weapon. This ability costs (3) less to activate the first time you activate it.",
+        "flavor": "\"Are you prepared for the might of the wind?\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "NHTouMzz3o",
+    "slug": "aenean-cryosalvo",
+    "name": "Aenean Cryosalvo",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "[Class Bonus] [Level 5+] Until end of turn, if a Fractal source you control would deal damage, it deals that much damage plus 1 instead. \n\nEach Fractal object you control deals 1 damage to target unit.",
+    "effectMarkup": "[Class Bonus] [Level 5+] Until end of turn, if a Fractal source you control would deal damage, it deals that much damage plus 1 instead. \n\nEach Fractal object you control deals 1 damage to target unit.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "DNWIRU9HpE",
+    "editions": [
+      {
+        "id": "DNWIRU9HpE",
+        "slug": "aenean-cryosalvo-prd",
+        "collectorNumber": "139",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/DNWIRU9HpE.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Pekoe",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "YDjxpBd8Fm",
+    "slug": "aenean-crystallization",
+    "name": "Aenean Crystallization",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["EXALTED", "WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\nDestroy target rested ally.\n\n[Class Bonus] [Level 6+] Summon a Core Fractal token.",
+    "effectMarkup": "*(Exalted — This element is enabled for you as long as you have another advanced element enabled.)*\n\nDestroy target rested ally.\n\n[Class Bonus] [Level 6+] **Summon** a Core Fractal token.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tUgkLl3SPi",
+    "editions": [
+      {
+        "id": "tUgkLl3SPi",
+        "slug": "aenean-crystallization-prd",
+        "collectorNumber": "140",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/tUgkLl3SPi.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Yui",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "3GjTPUfsp3",
+    "slug": "aenean-cyclic-winds",
+    "name": "Aenean Cyclic Winds",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 5
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nReturn target Spell card from your graveyard to your memory.\n\n[Class Bonus] [Level 5+] Reveal up to two wind element cards from your memory and return them to your hand. Then empower 2.",
+    "effectMarkup": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nReturn target Spell card from your graveyard to your memory.\n\n[Class Bonus] [Level 5+] Reveal up to two wind element cards from your memory and return them to your hand. Then **empower 2**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "PPfoEDev3P",
+    "editions": [
+      {
+        "id": "PPfoEDev3P",
+        "slug": "aenean-cyclic-winds-prd",
+        "collectorNumber": "172",
+        "rarity": 4,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/PPfoEDev3P.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "KHΩA",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "eCxOH7BgsS",
+    "slug": "aenean-cyclone",
+    "name": "Aenean Cyclone",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["EXALTED", "WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 13
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Class Bonus] Efficiency (This card costs LV less to activate. LV refers to your champion’s level.)\n\nSuppress any amount of target non-champion objects. Banish Aenean Cyclone.",
+    "effectMarkup": "[Class Bonus] **Efficiency** *(This card costs **LV** less to activate. **LV** refers to your champion’s level.)*\n\n**Suppress** any amount of target non-champion objects. Banish CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "WEqwy7sSB3",
+    "editions": [
+      {
+        "id": "WEqwy7sSB3",
+        "slug": "aenean-cyclone-prd",
+        "collectorNumber": "173",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/WEqwy7sSB3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "TaroTarou",
+        "effectText": null,
+        "flavor": "\"Let's finish this before the children wake up.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "6Sv5qIpglQ",
+    "slug": "aenean-flurry-of-fire",
+    "name": "Aenean Flurry of Fire",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Deal 1 damage to target unit twice.\n\n[Class Bonus] [Level 5+] Deal 1 damage to that unit two more times.",
+    "effectMarkup": "Deal 1 damage to target unit twice.\n\n[Class Bonus] [Level 5+] Deal 1 damage to that unit two more times.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "DYAZlcBLNn",
+    "editions": [
+      {
+        "id": "DYAZlcBLNn",
+        "slug": "aenean-flurry-of-fire-prd",
+        "collectorNumber": "104",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/DYAZlcBLNn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "He had always fought for others, but for the first time realized he needed to fight for himself first.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "oCqKBEPemA",
+    "slug": "aenean-flux-generator",
+    "name": "Aenean Flux Generator",
+    "types": ["ITEM"],
+    "subtypes": ["MAGE", "VELTECH", "DEVICE"],
+    "classes": ["MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw a card into your memory.\n\n[Class Bonus] Whenever you activate an empowered Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion.\n\n",
+    "effectMarkup": "**On Enter: **Draw a card into your memory.\n\n[Class Bonus] Whenever you activate an **empowered** Aenean Spell card, you may rest CARDNAME. When you do, as a Spell, deal 2 damage to target champion.\n\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vRRhxJiKNT",
+    "editions": [
+      {
+        "id": "vRRhxJiKNT",
+        "slug": "aenean-flux-generator-prd",
+        "collectorNumber": "174",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/vRRhxJiKNT.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kaze",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "NXGaB1dYwL",
+    "slug": "aenean-frostlance",
+    "name": "Aenean Frostlance",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] If that unit is rested, deal 4 damage to it instead.\n\n[Class Bonus] [Level 6+] If that unit is rested, deal 8 damage to it instead.",
+    "effectMarkup": "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] If that unit is rested, deal 4 damage to it instead.\n\n[Class Bonus] [Level 6+] If that unit is rested, deal 8 damage to it instead.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "FO97yiIbTZ",
+    "editions": [
+      {
+        "id": "FO97yiIbTZ",
+        "slug": "aenean-frostlance-prd",
+        "collectorNumber": "141",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/FO97yiIbTZ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "KHΩA",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "Fkpr1hCUGF",
+    "slug": "aenean-frozen-shunt",
+    "name": "Aenean Frozen Shunt",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL", "REACTION"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "If a unit is attacking, end the combat phase. (As a phase ends, banish all triggers, activations, and materializations on the effects stack.)\n\n[Class Bonus] [Level 4+] Draw a card into your memory.",
+    "effectMarkup": "If a unit is attacking, end the combat phase. *(As a phase ends, banish all triggers, activations, and materializations on the effects stack.)*\n\n[Class Bonus] [Level 4+] Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "KnzTPB8w0t",
+    "editions": [
+      {
+        "id": "KnzTPB8w0t",
+        "slug": "aenean-frozen-shunt-prd",
+        "collectorNumber": "142",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/KnzTPB8w0t.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Siriuf Long",
+        "effectText": null,
+        "flavor": "\"I understand your plight, but I need to stop you here.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "JGQ9LO5DFv",
+    "slug": "aenean-guttering-flames",
+    "name": "Aenean Guttering Flames",
+    "types": ["PHANTASIA"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nOn Enter: Draw a card, then discard a card.\n\n[Class Bonus] If a fire element Aenean Spell source you control would deal damage, it deals that much damage plus 1 instead.",
+    "effectMarkup": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\n**On Enter: **Draw a card, then discard a card.\n\n[Class Bonus] If a fire element Aenean Spell source you control would deal damage, it deals that much damage plus 1 instead.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "uDX4LsaLl3",
+    "editions": [
+      {
+        "id": "uDX4LsaLl3",
+        "slug": "aenean-guttering-flames-prd",
+        "collectorNumber": "105",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/uDX4LsaLl3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "BTapvu1Zvd",
+    "slug": "aenean-pointed-flare",
+    "name": "Aenean Pointed Flare",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Level 3+] This card costs 2 less to activate.\n\nDeal 4 damage to target champion.",
+    "effectMarkup": "[Level 3+] This card costs 2 less to activate.\n\nDeal 4 damage to target champion.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "A7XYrrLmJE",
+    "editions": [
+      {
+        "id": "A7XYrrLmJE",
+        "slug": "aenean-pointed-flare-prd",
+        "collectorNumber": "106",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/A7XYrrLmJE.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Yui",
+        "effectText": null,
+        "flavor": "\"Bring on the heat! I won't forget what I'm fighting for this time!\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "DCzUre54F9",
+    "slug": "aenean-reclaim",
+    "name": "Aenean Reclaim",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Return target ally you control to its owner’s hand.\n\n[Class Bonus] [Level 3+] Draw a card into your memory.",
+    "effectMarkup": "Return target ally you control to its owner’s hand.\n\n[Class Bonus] [Level 3+] Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "uw4mJr4t3R",
+    "editions": [
+      {
+        "id": "uw4mJr4t3R",
+        "slug": "aenean-reclaim-prd",
+        "collectorNumber": "175",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/uw4mJr4t3R.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "KHΩA",
+        "effectText": null,
+        "flavor": "Though the Aenean Disorder made him reliant on the Elysians around him, his power in their presence was unmatched.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "t91W06HOqY",
+    "slug": "aenean-repudiation",
+    "name": "Aenean Repudiation",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["EXALTED", "NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Aenean Progression (This card costs (2) more to activate for each time you've resolved a card with Aenean progression this game.)\n\nEach player discards all but seven cards from their hand and/or memory. If you control an Elysian object, each opponent discards an additional card.",
+    "effectMarkup": "**Aenean Progression** *(This card costs (2) more to activate for each time you've resolved a card with **Aenean progression** this game.)*\n\nEach player discards all but seven cards from their hand and/or memory. If you control an Elysian object, each opponent discards an additional card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "Kser49lfkX",
+    "editions": [
+      {
+        "id": "Kser49lfkX",
+        "slug": "aenean-repudiation-prd",
+        "collectorNumber": "026",
+        "rarity": 4,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/Kser49lfkX.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "50m1nBduUZ",
+    "slug": "aenean-scorching-comet",
+    "name": "Aenean Scorching Comet",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] Deal 4 damage to that unit instead.\n\n[Class Bonus] [Level 6+] Deal 6 damage to that unit instead.",
+    "effectMarkup": "Deal 2 damage to target unit.\n\n[Class Bonus] [Level 3+] Deal 4 damage to that unit instead.\n\n[Class Bonus] [Level 6+] Deal 6 damage to that unit instead.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "LboydFA3hs",
+    "editions": [
+      {
+        "id": "LboydFA3hs",
+        "slug": "aenean-scorching-comet-prd",
+        "collectorNumber": "107",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/LboydFA3hs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "cm1pdhFEz7",
+    "slug": "aenean-spark-alight",
+    "name": "Aenean Spark Alight",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Deal 2 unpreventable damage to target unit.\n\n[Class Bonus][Level 3+] Deal 3 unpreventable damage to that unit instead.\n\n[Class Bonus][Level 6+] Draw a card into your memory.",
+    "effectMarkup": "Deal 2 unpreventable damage to target unit.\n\n[Class Bonus][Level 3+] Deal 3 unpreventable damage to that unit instead.\n\n[Class Bonus][Level 6+] Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "V9WDEL1ZT7",
+    "editions": [
+      {
+        "id": "V9WDEL1ZT7",
+        "slug": "aenean-spark-alight-prd",
+        "collectorNumber": "108",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/V9WDEL1ZT7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "nbznVwdylT",
+    "slug": "aenean-swelling-gusts",
+    "name": "Aenean Swelling Gusts",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nDeal X damage to target unit, where X is the amount of wind element objects you control.\n\n[Class Bonus] [Level 5+] Draw a card into your memory.",
+    "effectMarkup": "[Class Bonus] [Level 3+] This card costs 2 less to activate.\n\nDeal **X** damage to target unit, where **X** is the amount of wind element objects you control.\n\n[Class Bonus] [Level 5+] Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "WNjv9bkwKt",
+    "editions": [
+      {
+        "id": "WNjv9bkwKt",
+        "slug": "aenean-swelling-gusts-prd",
+        "collectorNumber": "176",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/WNjv9bkwKt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "10zrMmtUg2",
+    "slug": "aenean-swelling-tides",
+    "name": "Aenean Swelling Tides",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Recover 3. (To recover, remove that many damage counters from your champion.)\n\n[Class Bonus] [Level 5+] Recover 3.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "**Recover 3**. *(To **recover**, remove that many damage counters from your champion.)*\n\n[Class Bonus] [Level 5+] **Recover 3**.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "fuKcUgeCCs",
+    "editions": [
+      {
+        "id": "fuKcUgeCCs",
+        "slug": "aenean-swelling-tides-prd",
+        "collectorNumber": "143",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/fuKcUgeCCs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Pekoe",
+        "effectText": null,
+        "flavor": "\"The tides propel us forward.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "vNrkfKLlt6",
+    "slug": "aenean-tailwind-boost",
+    "name": "Aenean Tailwind Boost",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "AENEAN", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Wake up target ally. \n\n[Class Bonus] [Level 6+] That ally's next attack this turn gets +4POWER. (Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 6 or higher.)",
+    "effectMarkup": "Wake up target ally. \n\n[Class Bonus] [Level 6+] That ally's next attack this turn gets +4[POWER]. *(Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 6 or higher.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "o9n4HKnBOV",
+    "editions": [
+      {
+        "id": "o9n4HKnBOV",
+        "slug": "aenean-tailwind-boost-prd",
+        "collectorNumber": "177",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/o9n4HKnBOV.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "gqyWZXpxl9",
+    "slug": "aenean-ward",
+    "name": "Aenean Ward",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "AENEAN", "SPELL", "REACTION"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Prevent the next 2 damage that would be dealt to target unit this turn.\n\n[Class Bonus] [Level 3+] Draw a card. (Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 3 or higher.)",
+    "effectMarkup": "Prevent the next 2 damage that would be dealt to target unit this turn.\n\n[Class Bonus] [Level 3+] Draw a card. *(Apply this effect only if your champion’s class matches this card’s class and only if your champion is level 3 or higher.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "J82iDnuNz5",
+    "editions": [
+      {
+        "id": "J82iDnuNz5",
+        "slug": "aenean-ward-prd",
+        "collectorNumber": "027",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/J82iDnuNz5.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "KHΩA",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "heq49UQGvQ",
+    "slug": "aesan-protector",
+    "name": "Aesan Protector",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "HUMAN"],
+    "classes": ["GUARDIAN"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": 3,
+    "life": 4,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)\n\nOn Enter: Return target ally you control to its owner's hand.",
+    "effectMarkup": "**Intercept** *(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)*\n\n**On Enter:** Return target ally you control to its owner's hand.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "437wrwhqq1",
+    "editions": [
+      {
+        "id": "437wrwhqq1",
+        "slug": "aesan-protector-doa-alter",
+        "collectorNumber": "198",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/437wrwhqq1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:28:33.637Z"
+  },
+  {
+    "id": "wd7nuab7f3",
+    "slug": "aethers-embrace",
+    "name": "Aether's Embrace",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "AETHERCHARGE", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target unit becomes distant. If that unit is a defending Ranger ally, wake it up and it gets +2POWER and +2LIFE until end of turn.\n\nYou may load Aether's Embrace into an Aetherwing weapon you control.",
+    "effectMarkup": "Target unit becomes **distant**. If that unit is a defending Ranger ally, wake it up and it gets +2[POWER] and +2[LIFE] until end of turn.\n\nYou may load Aether's Embrace into an Aetherwing weapon you control.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "3t2x4xhnag",
+    "editions": [
+      {
+        "id": "3t2x4xhnag",
+        "slug": "aethers-embrace-dtr",
+        "collectorNumber": "169",
+        "rarity": 1,
+        "set": {
+          "id": "f539744941",
+          "name": "Distorted Reflections",
+          "prefix": "DTR",
+          "language": "EN",
+          "releaseDate": "2025-07-25T00:00:00"
+        },
+        "imagePath": "/cards/images/3t2x4xhnag.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-24T16:15:11.473Z"
+  },
+  {
+    "id": "1mvv1f83ls",
+    "slug": "aethercloak-sentinel",
+    "name": "Aethercloak Sentinel",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "RANGER", "HUMAN"],
+    "classes": ["GUARDIAN", "RANGER"],
+    "elements": ["ASTRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 4,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 4, Spellshroud, Taunt\n\n[Class Bonus] On Enter: You may load an Aethercharge card from your graveyard or hand into an Aetherwing weapon you control. If a card was loaded from your hand this way, draw a card.",
+    "effectMarkup": "**Ranged 4**, **Spellshroud**, **Taunt**\n\n[Class Bonus] **On Enter**: You may load an Aethercharge card from your graveyard or hand into an Aetherwing weapon you control. If a card was loaded from your hand this way, draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "dv7zz5n8h7",
+    "editions": [
+      {
+        "id": "dv7zz5n8h7",
+        "slug": "aethercloak-sentinel-dtr",
+        "collectorNumber": "195",
+        "rarity": 3,
+        "set": {
+          "id": "f539744941",
+          "name": "Distorted Reflections",
+          "prefix": "DTR",
+          "language": "EN",
+          "releaseDate": "2025-07-25T00:00:00"
+        },
+        "imagePath": "/cards/images/dv7zz5n8h7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-24T16:15:11.473Z"
+  },
+  {
+    "id": "ud8s2Kjuyr",
+    "slug": "aetherial-projection",
+    "name": "Aetherial Projection",
+    "types": ["PHANTASIA"],
+    "subtypes": ["RANGER", "AETHERCHARGE", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["ASTRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Diana Bonus] [Element Bonus] Aethercalling\n\n[Diana Bonus] [Element Bonus] You may have Aetherial Projection enter as a copy of any Aetherwing weapon you control, except it has \"Ranger allies you control can attack using this weapon.\"",
+    "effectMarkup": "[Diana Bonus] [Element Bonus] **Aethercalling**\n\n[Diana Bonus] [Element Bonus] You may have CARDNAME enter as a copy of any Aetherwing weapon you control, except it has \"Ranger allies you control can attack using this weapon.\"",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "lWACrzywnQ",
+    "editions": [
+      {
+        "id": "lWACrzywnQ",
+        "slug": "aetherial-projection-ptm1e",
+        "collectorNumber": "164",
+        "rarity": 5,
+        "set": {
+          "id": "c3ecaafb76",
+          "name": "Phantom Monarchs First Edition",
+          "prefix": "PTM 1st",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/lWACrzywnQ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": "[Diana Bonus] [Element Bonus] Aethercalling\n\n[Diana Bonus] [Element Bonus] You may have Aetherial Projection enter as a copy of any Aetherwing weapon you control, except it has \"Ranger allies you control can wield this weapon.\"",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-20T04:45:45.809Z"
+  },
+  {
+    "id": "7l9th23niu",
+    "slug": "aetheric-calibration",
+    "name": "Aetheric Calibration",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "AETHERCHARGE", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Glimpse 4. Then reveal the top card of your deck. If that card is an Aethercharge card, put it into your memory. \n\nYou may load Aetheric Calibration into an Aetherwing weapon you control.",
+    "effectMarkup": "**Glimpse 4**. Then reveal the top card of your deck. If that card is an Aethercharge card, put it into your memory. \n\nYou may load Aetheric Calibration into an Aetherwing weapon you control.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "p39v83auho",
+    "editions": [
+      {
+        "id": "p39v83auho",
+        "slug": "aetheric-calibration-dtrsd",
+        "collectorNumber": "023",
+        "rarity": 2,
+        "set": {
+          "id": "369e36be1f",
+          "name": "Distorted Reflections Starter Decks",
+          "prefix": "DTRSD",
+          "language": "EN",
+          "releaseDate": "2025-07-25T00:00:00"
+        },
+        "imagePath": "/cards/images/p39v83auho.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-24T16:15:11.473Z"
+  },
+  {
+    "id": "yd56vkebu9",
+    "slug": "aetheric-reforging",
+    "name": "Aetheric Reforging",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "AETHERCHARGE", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Banish up to one target card in a graveyard. Then you may load Aetheric Reforging into an Aetherwing weapon you control.",
+    "effectMarkup": "Banish up to one target card in a graveyard. Then you may load Aetheric Reforging into an Aetherwing weapon you control.",
+    "flavor": "Mana is often drawn from within, yet it can also be pulled from the world around us.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "rl8w1ab8pw",
+    "editions": [
+      {
+        "id": "rl8w1ab8pw",
+        "slug": "aetheric-reforging-dtr",
+        "collectorNumber": "044",
+        "rarity": 2,
+        "set": {
+          "id": "f539744941",
+          "name": "Distorted Reflections",
+          "prefix": "DTR",
+          "language": "EN",
+          "releaseDate": "2025-07-25T00:00:00"
+        },
+        "imagePath": "/cards/images/rl8w1ab8pw.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-24T16:15:11.473Z"
+  },
+  {
+    "id": "avTtlUGinE",
+    "slug": "aetherwings-ward",
+    "name": "Aetherwing's Ward",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SKILL", "REACTION"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target Aetherwing weapon you control gains spellshroud until end of turn. If your champion is distant, draw a card. (Objects with spellshroud can’t be targeted by Spells.)",
+    "effectMarkup": "Target Aetherwing weapon you control gains **spellshroud** until end of turn. If your champion is **distant**, draw a card. *(Objects with **spellshroud** can’t be targeted by Spells.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "lW8Lolpz3Z",
+    "editions": [
+      {
+        "id": "lW8Lolpz3Z",
+        "slug": "aetherwings-ward-ptm",
+        "collectorNumber": "028",
+        "rarity": 2,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/lW8Lolpz3Z.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": "\"Distance really makes the heart fonder.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "d53zc9p4lp",
+    "slug": "airship-cannoneer",
+    "name": "Airship Cannoneer",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] Ranged 4 (As long as this unit is distant, its attacks get +4 POWER. Apply this effect only if your champion's class matches this card's class.)\n\nOn Attack: You may banish three fire element cards from your graveyard. If you do, Airship Cannoneer becomes distant.",
+    "effectMarkup": "[Class Bonus] **Ranged 4** *(As long as this unit is **distant**, its attacks get +4 [POWER]. Apply this effect only if your champion's class matches this card's class.)*\n\n**On Attack:** You may banish three fire element cards from your graveyard. If you do, CARDNAME becomes **distant**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "n32l8lbewe",
+    "editions": [
+      {
+        "id": "n32l8lbewe",
+        "slug": "airship-cannoneer-alc",
+        "collectorNumber": "093",
+        "rarity": 2,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/n32l8lbewe.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt Chu",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T16:20:34.177Z"
+  },
+  {
+    "id": "t9hreqhj1t",
+    "slug": "airship-captain",
+    "name": "Airship Captain",
+    "types": ["ALLY"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Whenever a domain enters the field under your control, deal 2 damage to target champion.",
+    "effectMarkup": "Whenever a domain enters the field under your control, deal 2 damage to target champion.",
+    "flavor": "“From the skies, this vast world is ours to explore. Each peak and valley, every kingdom and city, a crown jewel to claim.”",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gocb33mr0k",
+    "editions": [
+      {
+        "id": "gocb33mr0k",
+        "slug": "airship-captain-mrc",
+        "collectorNumber": "079",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/gocb33mr0k.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-22T13:03:06.617Z"
+  },
+  {
+    "id": "609g44vm5k",
+    "slug": "airship-cruiser",
+    "name": "Airship Cruiser",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 2 (As long as this unit is distant, its attacks get +2 POWER.)\n\n[Class Bonus] Floating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
+    "effectMarkup": "**Ranged 2** *(As long as this unit is **distant**, its attacks get +2 [POWER].)*\n\n[Class Bonus] **Floating Memory** *(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "yrd9a9c26b",
+    "editions": [
+      {
+        "id": "yrd9a9c26b",
+        "slug": "airship-cruiser-alc",
+        "collectorNumber": "121",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/yrd9a9c26b.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt 白霜茶",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T16:38:31.285Z"
+  },
+  {
+    "id": "66pv4n1n3g",
+    "slug": "airship-engineer",
+    "name": "Airship Engineer",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] Ranged 2 (As long as this unit is distant, its attacks get +2 POWER. Apply this effect only if your champion's class matches this card's class.)\n\nOn Enter: If you control a distant unit, draw a card into your memory.",
+    "effectMarkup": "[Class Bonus] **Ranged 2** *(As long as this unit is **distant**, its attacks get +2 [POWER]. Apply this effect only if your champion's class matches this card's class.)*\n\n**On Enter:** If you control a **distant** unit, draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "mhus8n4yw4",
+    "editions": [
+      {
+        "id": "mhus8n4yw4",
+        "slug": "airship-engineer-alc",
+        "collectorNumber": "094",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/mhus8n4yw4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "砂木烟",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T13:36:17.652Z"
+  },
+  {
+    "id": "7i24g0nbxz",
+    "slug": "alacritous-huntress",
+    "name": "Alacritous Huntress",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 2 (As long as this unit is distant, its attacks get +2POWER.) \n\nOn Enter: Reveal up to one Aethercharge card from your hand. You may discard it or load it into an Aetherwing weapon you control. If you do, draw a card.\n",
+    "effectMarkup": "**Ranged 2** *(As long as this unit is **distant**, its attacks get +2[POWER].)* \n\n**On Enter**: Reveal up to one Aethercharge card from your hand. You may discard it or load it into an Aetherwing weapon you control. If you do, draw a card.\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ctfj2vm0c0",
+    "editions": [
+      {
+        "id": "ctfj2vm0c0",
+        "slug": "alacritous-huntress-dtr",
+        "collectorNumber": "045",
+        "rarity": 3,
+        "set": {
+          "id": "f539744941",
+          "name": "Distorted Reflections",
+          "prefix": "DTR",
+          "language": "EN",
+          "releaseDate": "2025-07-25T00:00:00"
+        },
+        "imagePath": "/cards/images/ctfj2vm0c0.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-24T16:15:11.473Z"
+  },
+  {
+    "id": "h9v2214upu",
+    "slug": "alchemical-scripture",
+    "name": "Alchemical Scripture",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "BOOK"],
+    "classes": ["CLERIC"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "At the beginning of your end phase, if you control four or more tokens, draw a card into your memory.",
+    "effectMarkup": "At the beginning of your end phase, if you control four or more tokens, draw a card into your memory.",
+    "flavor": "“The theoretics of consumptive alchemy suggest that the energy density of soul matter can be condensed into a hypothetical jewel of limitless potential.”",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "b4qwwvzojo",
+    "editions": [
+      {
+        "id": "b4qwwvzojo",
+        "slug": "alchemical-scripture-mrc",
+        "collectorNumber": "031",
+        "rarity": 3,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/b4qwwvzojo.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-22T13:03:38.330Z"
+  },
+  {
+    "id": "Bt9xeTum94",
+    "slug": "alchemists-cauldron",
+    "name": "Alchemist's Cauldron",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ARTIFACT"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Arisanna Bonus] (3), Banish Alchemist's Cauldron: Gather twice. For the rest of the game, ignore the elemental requirements of non-advanced element Potion cards you activate.",
+    "effectMarkup": "[Arisanna Bonus] (3)**, Banish CARDNAME: ****Gather** twice. For the rest of the game, ignore the elemental requirements of non-advanced element Potion cards you activate.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "T1EsD1BwYL",
+    "editions": [
+      {
+        "id": "T1EsD1BwYL",
+        "slug": "alchemists-cauldron-rdo",
+        "collectorNumber": "013",
+        "rarity": 4,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/T1EsD1BwYL.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"Double, double toil and trouble.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "ettczb14m4",
+    "slug": "alchemists-kit",
+    "name": "Alchemist's Kit",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ACCESSORY"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Whenever you gather, put a refinement counter on Alchemist's Kit.\n\nBanish Alchemist's Kit: For every four refinement counters that was on Alchemist's Kit, draw a card.",
+    "effectMarkup": "Whenever you **gather**, put a **refinement** counter on CARDNAME.\n\n**Banish CARDNAME:** For every four **refinement** counters that was on CARDNAME, draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "yfjo9iitvx",
+    "editions": [
+      {
+        "id": "yfjo9iitvx",
+        "slug": "alchemists-kit-alc",
+        "collectorNumber": "020",
+        "rarity": 3,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/yfjo9iitvx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:10:47.784Z"
+  },
+  {
+    "id": "inQV2nZfdJ",
+    "slug": "alizarin-longbowman",
+    "name": "Alizarin Longbowman",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["EXALTED", "FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 4,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "(Exalted — This element is enabled for you as long as you have another advanced element enabled.)\n\n[Class Bonus] Ranged 3\n\n[Class Bonus] Whenever Alizarin Longbowman becomes distant, you may have each player draw a card.",
+    "effectMarkup": "*(Exalted — This element is enabled for you as long as you have another advanced element enabled.)*\n\n[Class Bonus] **Ranged 3**\n\n[Class Bonus] Whenever CARDNAME becomes **distant**, you may have each player draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "hSz0jFk2ic",
+    "editions": [
+      {
+        "id": "hSz0jFk2ic",
+        "slug": "alizarin-longbowman-ptm",
+        "collectorNumber": "077",
+        "rarity": 2,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/hSz0jFk2ic.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "2tsn0ye3ae",
+    "slug": "allied-warpriestess",
+    "name": "Allied Warpriestess",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "GUARDIAN", "HUMAN"],
+    "classes": ["CLERIC", "GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] Allied Warpriestess gets +1 POWER.\n\n[Memory 4+] On Attack: Recover 2. (To recover, remove that many damage counters from your champion. Apply this effect only if there are four or more cards in your memory.)",
+    "effectMarkup": "[Class Bonus] CARDNAME gets +1 [POWER].\n\n[Memory 4+] **On Attack: Recover 2**. *(To **recover**, remove that many damage counters from your champion. Apply this effect only if there are four or more cards in your memory.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "us8n4yw4gq",
+    "editions": [
+      {
+        "id": "us8n4yw4gq",
+        "slug": "allied-warpriestess-alc",
+        "collectorNumber": "043",
+        "rarity": 2,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/us8n4yw4gq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "檸檬夾心餅",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:29:11.551Z"
+  },
+  {
+    "id": "ezIeRDL7jm",
+    "slug": "allowance-race",
+    "name": "Allowance Race",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "HORSE", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card.",
+    "effectMarkup": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8nWFPFPhtH",
+    "editions": [
+      {
+        "id": "8nWFPFPhtH",
+        "slug": "allowance-race-rdo",
+        "collectorNumber": "041",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8nWFPFPhtH.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "Eclipse first, the rest nowhere.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "NwK5wge8wy",
+    "slug": "alpha-philterbeast",
+    "name": "Alpha Philterbeast",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "TAMER", "BEAST", "GOLEM"],
+    "classes": ["CLERIC", "TAMER"],
+    "elements": ["EXALTED", "NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Brew — Three Herbs\n\nOn Enter: If Alpha Philterbeast was brewed, put two age counters on it.\n\nWhenever an opponent activates a card with reserve cost 3 or more, put an age counter on Alpha Philterbeast.\n\nAlpha Philterbeast gets +1POWER and +1LIFE for each age counter on it.",
+    "effectMarkup": "**Brew — **Three Herbs\n\n**On Enter:** If CARDNAME was **brewed**, put two **age** counters on it.\n\nWhenever an opponent activates a card with reserve cost 3 or more, put an **age** counter on CARDNAME.\n\nCARDNAME gets +1[POWER] and +1[LIFE] for each **age** counter on it.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "jtQTRvEHBh",
+    "editions": [
+      {
+        "id": "jtQTRvEHBh",
+        "slug": "alpha-philterbeast-rdo",
+        "collectorNumber": "042",
+        "rarity": 4,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/jtQTRvEHBh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "b3sm5e7pan",
+    "slug": "ameliorating-mantra",
+    "name": "Ameliorating Mantra",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "REACTION"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Remove two wither counters from each of up to two target objects.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)",
+    "effectMarkup": "Remove two **wither** counters from each of up to two target objects.\n\n**Floating Memory** *(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "pz7v2esopg",
+    "editions": [
+      {
+        "id": "pz7v2esopg",
+        "slug": "ameliorating-mantra-hvn",
+        "collectorNumber": "030",
+        "rarity": 1,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/pz7v2esopg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "5kt3q2svd5",
+    "slug": "amorphous-strike",
+    "name": "Amorphous Strike",
+    "types": ["ATTACK"],
+    "subtypes": ["GUARDIAN", "SWORD"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 4,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Attack: You may banish an attack card from your graveyard. If you do, Amorphous Strike gets +X POWER where X is the banished card's power.",
+    "effectMarkup": "[Class Bonus] **On Attack:** You may banish an attack card from your graveyard. If you do, CARDNAME gets **+X** [POWER] where **X** is the banished card's power.",
+    "flavor": "Renewed power from past experience.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "aqv0lut579",
+    "editions": [
+      {
+        "id": "aqv0lut579",
+        "slug": "amorphous-strike-alc",
+        "collectorNumber": "189",
+        "rarity": 3,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/aqv0lut579.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T10:19:25.687Z"
+  },
+  {
+    "id": "ii17fzcyfr",
+    "slug": "anathemas-end",
+    "name": "Anathema's End",
+    "types": ["ITEM"],
+    "subtypes": ["RANGER", "BULLET"],
+    "classes": ["RANGER"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST: Load Anathema's End into target unloaded Gun weapon you control.\n\n[Class Bonus] On Champion Hit: Banish all Curse cards in the hit champion's lineage. For each card banished this way, deal 2 unpreventable damage to that champion.",
+    "effectMarkup": "[REST]**:** Load CARDNAME into target unloaded Gun weapon you control.\n\n[Class Bonus] **On Champion Hit:** Banish all Curse cards in the hit champion's lineage. For each card banished this way, deal 2 unpreventable damage to that champion.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8dyh7ikmhy",
+    "editions": [
+      {
+        "id": "8dyh7ikmhy",
+        "slug": "anathemas-end-alc",
+        "collectorNumber": "202",
+        "rarity": 4,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/8dyh7ikmhy.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:12:48.652Z"
+  },
+  {
+    "id": "vw2ifz1nr5",
+    "slug": "andronika-eternal-herald",
+    "name": "Andronika, Eternal Herald",
+    "types": ["UNIQUE", "ALLY"],
+    "subtypes": ["WARRIOR", "AUTOMATON"],
+    "classes": ["WARRIOR"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Imbue 3\n\nAs long as Andronika is imbued, Andronika gets +1 POWER and +1 LIFE, and has vigor.\n\n[Class Bonus] On Enter: Put a buff counter on up to two Automaton allies you control.",
+    "effectMarkup": "**Imbue 3**\n\nAs long as CARDNAME is **imbued**, CARDNAME gets +1 [POWER] and +1 [LIFE], and has **vigor**.\n\n[Class Bonus] **On Enter:** Put a **buff** counter on up to two Automaton allies you control.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "91nmnxS9wZ",
+    "editions": [
+      {
+        "id": "91nmnxS9wZ",
+        "slug": "andronika-eternal-herald-mrc",
+        "collectorNumber": "134",
+        "rarity": 4,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/91nmnxS9wZ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt 倉倉",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T18:56:43.215Z"
+  },
+  {
+    "id": "92mnQJPfR8",
+    "slug": "angel-attendant",
+    "name": "Angel Attendant",
+    "types": ["ALLY"],
+    "subtypes": ["MAGE", "ANGEL"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 0,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Advanced Imbue 1 (You may reserve all cards revealed as you activate this card. If at least one of them is advanced element, this card becomes imbued.)\n\nAs long as Angel Attendant is imbued, it has intercept.\n\nOn Death: Draw a card.\n\n",
+    "effectMarkup": "**Advanced Imbue 1** *(You may reserve all cards revealed as you activate this card. If at least one of them is advanced element, this card becomes **imbued**.)*\n\nAs long as CARDNAME is **imbued**, it has **intercept**.\n\n**On Death:** Draw a card.\n\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nvmsFLlKVH",
+    "editions": [
+      {
+        "id": "nvmsFLlKVH",
+        "slug": "angel-attendant-rdo",
+        "collectorNumber": "043",
+        "rarity": 1,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/nvmsFLlKVH.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "o3M5ZWSL6E",
+    "slug": "angelic-channeling",
+    "name": "Angelic Channeling",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "ANGEL", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Banish up to three advanced element cards from your hand and/or memory. Draw a card into your memory for each card banished this way. When your champion levels up into a champion card with base level 3 the next time this game, put the banished cards on the top and/or bottom of your deck in any order.\n\nFloating Memory",
+    "effectMarkup": "Banish up to three advanced element cards from your hand and/or memory. Draw a card into your memory for each card banished this way. When your champion levels up into a champion card with base level 3 the next time this game, put the banished cards on the top and/or bottom of your deck in any order.\n\n**Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "Ck7J0e9itU",
+    "editions": [
+      {
+        "id": "Ck7J0e9itU",
+        "slug": "angelic-channeling-rdo1eb",
+        "collectorNumber": "044B",
+        "rarity": 5,
+        "set": {
+          "id": "8a9222bbc1",
+          "name": "Radiant Origins First Edition",
+          "prefix": "RDO 1st",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/Ck7J0e9itU.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "代々",
+        "effectText": "Banish up to three advanced element cards from your hand and/or memory. Draw a card into your memory for each card banished this way.  When your champion levels up into a champion card with base level 3 the next time this game, put the banished cards on the top and/or bottom of your deck in any order.\n\nFloating Memory",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "aKjX6INGkV",
+    "slug": "angelic-vanguard",
+    "name": "Angelic Vanguard",
+    "types": ["ALLY"],
+    "subtypes": ["WARRIOR", "ANGEL"],
+    "classes": ["WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Advanced Imbue 2 (You may reserve all cards revealed as you activate this card. If at least two of them are advanced element, this card becomes imbued.)\n\nAs long as Angelic Vanguard is imbued, it has intercept and retort 2.",
+    "effectMarkup": "**Advanced Imbue 2** *(You may reserve all cards revealed as you activate this card. If at least two of them are advanced element, this card becomes **imbued**.)*\n\nAs long as CARDNAME is **imbued**, it has **intercept** and **retort 2**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4bgEPQhrVp",
+    "editions": [
+      {
+        "id": "4bgEPQhrVp",
+        "slug": "angelic-vanguard-rdo",
+        "collectorNumber": "045",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/4bgEPQhrVp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "wOKw0q4SZR",
+    "slug": "anger-the-skies",
+    "name": "Anger the Skies",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Deal 3 damage to all allies. Class Bonus: Deal 4 damage to those allies instead.",
+    "effectMarkup": "Deal 3 damage to all allies. **Class Bonus:** Deal 4 damage to those allies instead.",
+    "flavor": "Those beneath darkened clouds can do little once the raucous thundering begins.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "460hsmbz1f",
+    "editions": [
+      {
+        "id": "460hsmbz1f",
+        "slug": "anger-the-skies-doa-alter",
+        "collectorNumber": "238",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/460hsmbz1f.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:13:05.014Z"
+  },
+  {
+    "id": "fjne9ri261",
+    "slug": "art-of-war",
+    "name": "Art of War",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "SCRIPTURE"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Divine Relic\n\nPlayers can't declare attacks with allies that entered the field this turn.\n\nWhile paying for a memory cost, you may banish Art of War to pay for 1 of that cost.",
+    "effectMarkup": "**Divine Relic**\n\nPlayers can't declare attacks with allies that entered the field this turn.\n\nWhile paying for a memory cost, you may banish CARDNAME to pay for 1 of that cost.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "xlo9ys4sh6",
+    "editions": [
+      {
+        "id": "xlo9ys4sh6",
+        "slug": "art-of-war-hvn1e",
+        "collectorNumber": "011",
+        "rarity": 5,
+        "set": {
+          "id": "28fb5edf8a",
+          "name": "Abyssal Heaven First Edition",
+          "prefix": "HVN 1st",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/xlo9ys4sh6.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "80yu75k0hl",
+    "slug": "atmos-shield",
+    "name": "Atmos Shield",
+    "types": ["TOKEN", "ALLY"],
+    "subtypes": ["GUARDIAN", "AUTOMATON"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NEOS"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 0,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST: The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "effectMarkup": "[REST]**:** The next time target neos element unit would take non-combat damage this turn, prevent 2 of that damage.\n\nWhenever another neos element unit you control is targeted for an attack, you may change the target of that attack to this ally.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "571itod02g",
+    "editions": [
+      {
+        "id": "571itod02g",
+        "slug": "atmos-shield-mrc",
+        "collectorNumber": "171",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/571itod02g.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt Tris",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:24:37.748Z"
+  },
+  {
+    "id": "0hsncz1fz2",
+    "slug": "baby-gray-slime",
+    "name": "Baby Gray Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept\n\nOn Enter: You may reveal two Slime cards from your hand and/or memory. If you do, draw a card.",
+    "effectMarkup": "**Intercept**\n\n**On Enter:** You may reveal two Slime cards from your hand and/or memory. If you do, draw a card.",
+    "flavor": "A common species of slime. Though they exhibit no biologically remarkable traits, other slimes seem to naturally be drawn to them.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "gwsde1eioh",
+    "editions": [
+      {
+        "id": "gwsde1eioh",
+        "slug": "baby-gray-slime-rec-slm",
+        "collectorNumber": "013",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/gwsde1eioh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-20T21:26:39.817Z"
+  },
+  {
+    "id": "r7oifozaog",
+    "slug": "baby-red-slime",
+    "name": "Baby Red Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Attack: You may discard a card. If you do, draw a card into your memory. If the discarded card was a fire element card, Baby Red Slime gets +1 POWER until end of turn. (Apply this effect only if your champion’s class matches this card’s class.)",
+    "effectMarkup": "[Class Bonus] **On Attack:** You may discard a card. If you do, draw a card into your memory. If the discarded card was a fire element card, CARDNAME gets +1 [POWER] until end of turn. *(Apply this effect only if your champion’s class matches this card’s class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4ejkr74opc",
+    "editions": [
+      {
+        "id": "4ejkr74opc",
+        "slug": "baby-red-slime-rec-slm",
+        "collectorNumber": "019",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/4ejkr74opc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T10:00:53.892Z"
+  },
+  {
+    "id": "62lVDTOToR",
+    "slug": "baby-silver-slime",
+    "name": "Baby Silver Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "As long as you control another Slime ally, Baby Silver Slime has taunt.\n\nOn Death: You may reveal a Slime card from your hand or memory. If you do, draw a card.",
+    "effectMarkup": "As long as you control another Slime ally, Baby Silver Slime has **taunt**.\n\n**On Death:** You may reveal a Slime card from your hand or memory. If you do, draw a card.",
+    "flavor": "An invasive species, often mistaken for its gray cousin.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "mcP32REygX",
+    "editions": [
+      {
+        "id": "mcP32REygX",
+        "slug": "baby-silver-slime-rec-slm",
+        "collectorNumber": "034",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/mcP32REygX.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-04T21:47:07.570Z"
+  },
+  {
+    "id": "xjuCkODVRx",
+    "slug": "beastbond-boots",
+    "name": "Beastbond Boots",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "ACCESSORY"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Beastbond Boots: Your champion gains spellshroud until end of turn. Activate this ability only if you control an Animal or Beast ally. (Units with spellshroud can't be targeted by Spells.)",
+    "effectMarkup": "**Banish CARDNAME:** Your champion gains **spellshroud** until end of turn. Activate this ability only if you control an Animal or Beast ally. *(Units with **spellshroud** can't be targeted by Spells.)*",
+    "flavor": "A tamer's bond with their beast goes beyond simple empathy.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "wb4y7e22tk",
+    "editions": [
+      {
+        "id": "wb4y7e22tk",
+        "slug": "beastbond-boots-doa-alter",
+        "collectorNumber": "023",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/wb4y7e22tk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T10:28:21.072Z"
+  },
+  {
+    "id": "YOjdZJpOO1",
+    "slug": "blissful-calling",
+    "name": "Blissful Calling",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SKILL", "MELODY"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Look at the top five cards of your deck. You may reveal an Animal or Beast card from among them and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    "effectMarkup": "Look at the top five cards of your deck. You may reveal an Animal or Beast card from among them and put it into your hand. Put the rest on the bottom of your deck in any order.",
+    "flavor": "Sincere tunes can draw in even the wariest of beasts.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nacqadnk8i",
+    "editions": [
+      {
+        "id": "nacqadnk8i",
+        "slug": "blissful-calling-doa-alter",
+        "collectorNumber": "073",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/nacqadnk8i.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-18T17:40:17.152Z"
+  },
+  {
+    "id": "BqDw4Mei4C",
+    "slug": "creative-shock",
+    "name": "Creative Shock",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Draw two cards, then discard a card.\nClass Bonus: If a fire element card was discarded, you may choose a unit and deal 2 damage to it. (Apply the additional effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "Draw two cards, then discard a card.\n**Class Bonus:** If a fire element card was discarded, you may choose a unit and deal 2 damage to it. *(Apply the additional effect only if your champion's class matches this card's class.)*",
+    "flavor": "Varuck holds many fiery insights.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4e5veutczb",
+    "editions": [
+      {
+        "id": "4e5veutczb",
+        "slug": "creative-shock-doa-alter",
+        "collectorNumber": "125",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/4e5veutczb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:46:42.568Z"
+  },
+  {
+    "id": "KCXN59ldAi",
+    "slug": "creative-tinder",
+    "name": "Creative Tinder",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "MAGE", "SPELL"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Draw two cards, then discard a card.",
+    "effectMarkup": "Draw two cards, then discard a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "Llu4x8ySBz",
+    "editions": [
+      {
+        "id": "Llu4x8ySBz",
+        "slug": "creative-tinder-prd",
+        "collectorNumber": "111",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/Llu4x8ySBz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"When will you reach your melting point, I wonder?\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "Pr48kXnasw",
+    "slug": "cremation-ritual",
+    "name": "Cremation Ritual",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "effectMarkup": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "flavor": "Embellished by flames, the former warrior's mighty countenance bred conviction in their compatriots.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "25m5c8ljze",
+    "editions": [
+      {
+        "id": "25m5c8ljze",
+        "slug": "cremation-ritual-doa-alter",
+        "collectorNumber": "126",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/25m5c8ljze.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:15:59.224Z"
+  },
+  {
+    "id": "ts9VdtFtk1",
+    "slug": "divine-comedy",
+    "name": "Divine Comedy",
+    "types": ["MASTERY"],
+    "subtypes": ["MAGE", "ULTIMATE", "BOOK"],
+    "classes": ["MAGE"],
+    "elements": [],
+    "cost": null,
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Dante Bonus] (4): Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be negated. Cascade— (Each page represents one effect of the cascade ability.)\n• 1— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, recover 4.\n• 3— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. (Zero is considered even.)\n• 4— Remove all damage counters from your champion, then deal 20+X unpreventable damage to each champion your opponents control, where X is ten times the amount of damage counters removed this way.",
+    "effectMarkup": "[Dante Bonus] **(4):** Activate this ability only once per turn, and only at slow speed. This ability costs (4) less to activate the first time you activate it. This ability's activation can't be **negated**. **Cascade—** *(Each page represents one effect of the **cascade** ability.)*\n• 1— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. *(Zero is considered even.)*\n• 2— As a Spell, destroy target non-champion object. When that object is destroyed this way, **recover 4**.\n• 3— Until the beginning of your next turn, your opponents can't activate cards with an even reserve cost. *(Zero is considered even.)*\n• 4— Remove all damage counters from your champion, then deal 20+**X** unpreventable damage to each champion your opponents control, where **X** is ten times the amount of damage counters removed this way.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "zHu0at9CDs",
+    "editions": [
+      {
+        "id": "zHu0at9CDs",
+        "slug": "divine-comedy-prd",
+        "collectorNumber": "051",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/zHu0at9CDs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Yui",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "em6eEh9q8y",
+    "slug": "dungeon-guide",
+    "name": "Dungeon Guide",
+    "types": ["ALLY"],
+    "subtypes": ["MAGE", "HUMAN"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: You may banish two cards at random from your memory. If you do, level up your champion. (Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)",
+    "effectMarkup": "**On Enter:** You may banish two cards at random from your memory. If you do, level up your champion. *(Your champion levels up into a compatible champion card from your material deck, ignoring materialization costs.)*",
+    "flavor": "\"Shortcuts are not without risks.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "0hsmbz1fz2",
+    "editions": [
+      {
+        "id": "0hsmbz1fz2",
+        "slug": "dungeon-guide-doa-alter",
+        "collectorNumber": "081",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/0hsmbz1fz2.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:46:12.618Z"
+  },
+  {
+    "id": "q2svd53zc9",
+    "slug": "escape-the-wreckage",
+    "name": "Escape the Wreckage",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SKILL"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+    "effectMarkup": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+    "flavor": "A sudden and dangerous rescue in enemy lands.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tbvgf2u82v",
+    "editions": [
+      {
+        "id": "tbvgf2u82v",
+        "slug": "escape-the-wreckage-alc",
+        "collectorNumber": "053",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/tbvgf2u82v.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Rachel Liu",
+        "effectText": "Return target ally you control to its owner's memory. If you do, draw a card into your memory.",
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:52:29.174Z"
+  },
+  {
+    "id": "n06zlhihka",
+    "slug": "ethereal-slime",
+    "name": "Ethereal Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["CRUX"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 3, Stealth, True Sight\n\n[Class Bonus] On Enter: You may banish a Tamer card from your material deck. If you do, draw a card and put a buff counter on Ethereal Slime.\n\n[Level 5+] Prevent all non-combat damage that would be dealt to Ethereal Slime.",
+    "effectMarkup": "**Pride 3**, **Stealth**, **True Sight**\n\n[Class Bonus] **On Enter:** You may banish a Tamer card from your material deck. If you do, draw a card and put a **buff** counter on CARDNAME.\n\n[Level 5+] Prevent all non-combat damage that would be dealt to CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8ohovrLf9B",
+    "editions": [
+      {
+        "id": "8ohovrLf9B",
+        "slug": "ethereal-slime-rec-slm",
+        "collectorNumber": "030",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8ohovrLf9B.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:27:02.861Z"
+  },
+  {
+    "id": "cXEI5vo6iG",
+    "slug": "flawless-spirit-of-mordred",
+    "name": "Flawless Spirit of Mordred",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "Divine Relic (You can only have one card with this keyword in your material deck.)\n\nFlawless Spirit of Mordred can only level up into a \"Mordred\" champion.\n\nOn Enter: Draw seven cards, then glimpse 4.\n",
+    "effectMarkup": "**Divine Relic** *(You can only have one card with this keyword in your material deck.)*\n\nCARDNAME can only level up into a \"Mordred\" champion.\n\n**On Enter:** Draw seven cards, then **glimpse 4**.\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oPWDsoSuNg",
+    "editions": [
+      {
+        "id": "oPWDsoSuNg",
+        "slug": "flawless-spirit-of-mordred-rec-aur",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "a8912ffe6b",
+          "name": "Re:Collection Aurelian Regent",
+          "prefix": "ReC-AUR",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/oPWDsoSuNg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kaze",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "ymhDYTPfi1",
+    "slug": "gaias-blessing",
+    "name": "Gaia's Blessing",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "BAUBLE"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Element Bonus] You may banish four Animal and/or Beast ally cards from your graveyard to activate this card from your material deck without paying its costs. \n\nPlay with the top card of your deck revealed.\n\nYou may activate Animal and Beast ally cards from the top of your deck.",
+    "effectMarkup": "[Element Bonus] You may banish four Animal and/or Beast ally cards from your graveyard to activate this card from your material deck without paying its costs. \n\nPlay with the top card of your deck revealed.\n\nYou may activate Animal and Beast ally cards from the top of your deck.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "3ynacqadnk",
+    "editions": [
+      {
+        "id": "3ynacqadnk",
+        "slug": "gaias-blessing-doa-alter",
+        "collectorNumber": "067",
+        "rarity": 5,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/3ynacqadnk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T14:35:10.969Z"
+  },
+  {
+    "id": "sHzSmygjWY",
+    "slug": "gaias-songbird",
+    "name": "Gaia's Songbird",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "BIRD"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 1,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Reveal cards from the top of your deck until you reveal a Beast ally card. Put that card into your hand and the rest on the bottom of your deck in a random order. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] **On Enter:** Reveal cards from the top of your deck until you reveal a Beast ally card. Put that card into your hand and the rest on the bottom of your deck in a random order. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "2lkvoqk2m7",
+    "editions": [
+      {
+        "id": "2lkvoqk2m7",
+        "slug": "gaias-songbird-doa-alter",
+        "collectorNumber": "270",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/2lkvoqk2m7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T16:28:46.056Z"
+  },
+  {
+    "id": "XFWU8KTVW9",
+    "slug": "ghastly-slime",
+    "name": "Ghastly Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "SPECTER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "As long as Ghastly Slime is ephemeral, it gets +2 POWER. \n\n[Class Bonus] Ephemerate — (2) (You may activate this card from your graveyard by paying this cost. Ally cards played this way become ephemeral as they enter the field.)",
+    "effectMarkup": "As long as CARDNAME is **ephemeral**, it gets +2 [POWER]. \n\n[Class Bonus] **Ephemerate —** (2) *(You may activate this card from your graveyard by paying this cost. Ally cards played this way become **ephemeral** as they enter the field.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "lCPHta6UUx",
+    "editions": [
+      {
+        "id": "lCPHta6UUx",
+        "slug": "ghastly-slime-ptm",
+        "collectorNumber": "183",
+        "rarity": 3,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/lCPHta6UUx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "B9RzxSut57",
+    "slug": "greater-boon-of-astraeus",
+    "name": "Greater Boon of Astraeus",
+    "types": ["GREATER BOON"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 6
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "This boon costs X+Y less to bestow, where X is the amount of wind element boons in your pantheon, and Y is the amount of wind element cards in your champion’s lineage.\n\nAs you gain this boon, draw a card for each of up to two times you've suppressed an object this turn.",
+    "effectMarkup": "This boon costs **X**+**Y** less to bestow, where **X** is the amount of wind element boons in your pantheon, and **Y** is the amount of wind element cards in your champion’s lineage.\n\nAs you gain this boon, draw a card for each of up to two times you've **suppressed** an object this turn.",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "xm66pkWE8x",
+    "editions": [
+      {
+        "id": "xm66pkWE8x",
+        "slug": "greater-boon-of-astraeus-rdop",
+        "collectorNumber": "006",
+        "rarity": 4,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/xm66pkWE8x.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "WKA37tNxtw",
+    "slug": "greater-boon-of-proxia",
+    "name": "Greater Boon of Proxia",
+    "types": ["GREATER BOON"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "A deck with this card in it can have up to three more cards in its material deck.\n\nFirst Boon (Bestow this boon at the beginning of the game, before Spirits enter.)\n\n(10): Draw a card. This ability costs (1) less to activate for each regalia you control. Activate this ability only once.\n",
+    "effectMarkup": "A deck with this card in it can have up to three more cards in its material deck.\n\n**First Boon** *(Bestow this boon at the beginning of the game, before Spirits enter.)*\n\n(10): Draw a card. This ability costs (1) less to activate for each regalia you control. Activate this ability only once.\n",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "lOFYaJ0QBt",
+    "editions": [
+      {
+        "id": "lOFYaJ0QBt",
+        "slug": "greater-boon-of-proxia-prdp",
+        "collectorNumber": "003",
+        "rarity": 5,
+        "set": {
+          "id": "318cd9c637",
+          "name": ".asphodel/paradise: Pantheon",
+          "prefix": "PRDP",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/lOFYaJ0QBt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-16T13:12:09.290Z"
+  },
+  {
+    "id": "MRiM1fnOWC",
+    "slug": "heirloom-of-libra",
+    "name": "Heirloom of Libra",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ARTIFACT"],
+    "classes": ["CLERIC"],
+    "elements": ["EXALTED", "NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Heirloom of Libra: Choose one— \n• Each champion you don’t control gets -5 level until end of turn.\n• Until end of turn, your opponents can’t glimpse.\n\n(3), Banish Heirloom of Libra: Draw a card into your memory.",
+    "effectMarkup": "**Banish CARDNAME:** Choose one— \n• Each champion you don’t control gets -5 level until end of turn.\n• Until end of turn, your opponents can’t **glimpse**.\n\n(3), **Banish CARDNAME: **Draw a card into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8girItkcVL",
+    "editions": [
+      {
+        "id": "8girItkcVL",
+        "slug": "heirloom-of-libra-rdo",
+        "collectorNumber": "019",
+        "rarity": 3,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8girItkcVL.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "6e7lRnczfL",
+    "slug": "horn-of-beastcalling",
+    "name": "Horn of Beastcalling",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "INSTRUMENT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Horn of Beastcalling: The next Beast ally card you activate this turn costs 3 less to activate. Class Bonus: Draw a card. (Apply the additional effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "**Banish CARDNAME:** The next Beast ally card you activate this turn costs 3 less to activate. **Class Bonus:** Draw a card. *(Apply the additional effect only if your champion's class matches this card's class.)*",
+    "flavor": "Few beasts can resist Gaia's call.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "9pcx7uycha",
+    "editions": [
+      {
+        "id": "9pcx7uycha",
+        "slug": "horn-of-beastcalling-doa-alter",
+        "collectorNumber": "068",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/9pcx7uycha.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-18T20:47:58.804Z"
+  },
+  {
+    "id": "by8145w2u2",
+    "slug": "imperial-seal",
+    "name": "Imperial Seal",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "ARTIFACT"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Divine Relic (You can only have one card with this keyword in your material deck.)\n\nBanish Imperial Seal: All basic elements are enabled for you until end of turn. (Fire, water, and wind are basic elements.)",
+    "effectMarkup": "**Divine Relic** *(You can only have one card with this keyword in your material deck.)*\n\n**Banish CARDNAME:** All basic elements are enabled for you until end of turn. *(Fire, water, and wind are basic elements.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "6pmkq9x9x9",
+    "editions": [
+      {
+        "id": "6pmkq9x9x9",
+        "slug": "imperial-seal-amb",
+        "collectorNumber": "015",
+        "rarity": 5,
+        "set": {
+          "id": "hkwbw1cw1y",
+          "name": "Mortal Ambition First Edition",
+          "prefix": "AMB 1st",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/6pmkq9x9x9.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T17:02:51.810Z"
+  },
+  {
+    "id": "2vQVsdHJqI",
+    "slug": "inferno-slime",
+    "name": "Inferno Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 3,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 2 (This ally won’t obey you unless your champion is level 2 or higher. You can’t attack with, intercept with, or activate abilities of allies that don’t obey you.)\n\n[Class Bonus] On Death: You may banish two fire element cards from your graveyard. If you do, deal 4 damage to each champion.",
+    "effectMarkup": "**Pride 2** *(This ally won’t obey you unless your champion is level 2 or higher. You can’t attack with, intercept with, or activate abilities of allies that don’t obey you.)*\n\n[Class Bonus] **On Death:** You may banish two fire element cards from your graveyard. If you do, deal 4 damage to each champion.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "hoiTaBh4rP",
+    "editions": [
+      {
+        "id": "hoiTaBh4rP",
+        "slug": "inferno-slime-rdo",
+        "collectorNumber": "192",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/hoiTaBh4rP.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "nbKHFHcvzd",
+    "slug": "lesser-boon-of-agni",
+    "name": "Lesser Boon of Agni",
+    "types": ["LESSER BOON"],
+    "subtypes": ["SPIRIT", "SPELL"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Fire element is enabled for you.",
+    "effectMarkup": "Fire element is enabled for you.",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "iiYDQVR98s",
+    "editions": [
+      {
+        "id": "iiYDQVR98s",
+        "slug": "lesser-boon-of-agni-rdop",
+        "collectorNumber": "015",
+        "rarity": 3,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/iiYDQVR98s.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "All are made equal in Agni’s flames. Should they ever turn toward you, know that fire never gives without taking.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "9hA48XL1xV",
+    "slug": "lesser-boon-of-apollo",
+    "name": "Lesser Boon of Apollo",
+    "types": ["LESSER BOON"],
+    "subtypes": ["RANGER", "SPELL"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Level Locked 1 (Play this card only if your champion’s base level is 1 or higher.)\n\nYour champion is a Ranger class in addition to their other types.\n",
+    "effectMarkup": "**Level Locked 1** *(Play this card only if your champion’s base level is 1 or higher.)*\n\nYour champion is a Ranger class in addition to their other types.\n",
+    "flavor": null,
+    "legality": {
+      "DRAFT": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "aRVaQZXLwz",
+    "editions": [
+      {
+        "id": "aRVaQZXLwz",
+        "slug": "lesser-boon-of-apollo-rdop",
+        "collectorNumber": "017",
+        "rarity": 2,
+        "set": {
+          "id": "1ca21783cd",
+          "name": "Radiant Origins: Pantheon",
+          "prefix": "RDOP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/aRVaQZXLwz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "No harm reaches Artemis with Apollo’s bow drawn.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "s4vxfy51ec",
+    "slug": "limitless-slime",
+    "name": "Limitless Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] [Level 1+] Floating Memory\n\n[Class Bonus] [Level 2+] Limitless Slime gets +1 POWER and +2 LIFE.\n\n[Class Bonus] [Level 3+] On Attack: Put a buff counter on Limitless Slime.",
+    "effectMarkup": "[Class Bonus] [Level 1+] **Floating Memory**\n\n[Class Bonus] [Level 2+] CARDNAME gets +1 [POWER] and +2 [LIFE].\n\n[Class Bonus] [Level 3+] **On Attack:** Put a **buff** counter on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "5j36ge2btt",
+    "editions": [
+      {
+        "id": "5j36ge2btt",
+        "slug": "limitless-slime-rec-slm",
+        "collectorNumber": "016",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/5j36ge2btt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:48:00.467Z"
+  },
+  {
+    "id": "egbscxwjbq",
+    "slug": "lost-in-thought",
+    "name": "Lost in Thought",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SKILL"],
+    "classes": ["MAGE"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": "X"
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish up to X cards with floating memory from your graveyard. Draw a card for each card banished this way.\n\nFloating Memory (While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.) ",
+    "effectMarkup": "You may banish up to **X** cards with **floating memory** from your graveyard. Draw a card for each card banished this way.\n\n**Floating Memory** *(While paying for a memory cost, you may banish this card from your graveyard to pay for 1 of that cost.)* ",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "v0lut4793k",
+    "editions": [
+      {
+        "id": "v0lut4793k",
+        "slug": "lost-in-thought-mrc",
+        "collectorNumber": "122",
+        "rarity": 3,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/v0lut4793k.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Rachel Liu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-07-25T07:38:24.159Z"
+  },
+  {
+    "id": "ejvddohjdu",
+    "slug": "lustrous-slime",
+    "name": "Lustrous Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["LUXEM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 5,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 5, Taunt\n\nOn Enter: Reveal any amount of Slime cards from your memory. For each card revealed this way, put a buff counter on Lustrous Slime.\n\nOn Death: Recover X, where X is the amount of buff counters that were on Lustrous Slime.",
+    "effectMarkup": "**Pride 5**, **Taunt**\n\n**On Enter:** Reveal any amount of Slime cards from your memory. For each card revealed this way, put a **buff** counter on CARDNAME.\n\n**On Death:** **Recover X**, where **X** is the amount of **buff** counters that were on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "23c8lTGAdN",
+    "editions": [
+      {
+        "id": "23c8lTGAdN",
+        "slug": "lustrous-slime-rec-slm",
+        "collectorNumber": "031",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/23c8lTGAdN.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:28:11.424Z"
+  },
+  {
+    "id": "urKxcUjz9a",
+    "slug": "nullifying-lantern",
+    "name": "Nullifying Lantern",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ACCESSORY"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Cards in graveyards are norm element. (They are not any other element.)",
+    "effectMarkup": "Cards in graveyards are norm element. *(They are not any other element.)*",
+    "flavor": "Cleansing impurities of the soul, these lanterns are indispensable for those seeking enlightenment.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "t6kxtm8eed",
+    "editions": [
+      {
+        "id": "t6kxtm8eed",
+        "slug": "nullifying-lantern-doa-alter",
+        "collectorNumber": "279",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/t6kxtm8eed.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T14:24:59.746Z"
+  },
+  {
+    "id": "sbalegbscx",
+    "slug": "reduce-to-ash",
+    "name": "Reduce to Ash",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Destroy target item or weapon with memory cost 0 or reserve cost 4 or less.",
+    "effectMarkup": "Destroy target item or weapon with memory cost 0 or reserve cost 4 or less.",
+    "flavor": "Ashes to ashes. Dust to dust. ",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "87aqv0lut4",
+    "editions": [
+      {
+        "id": "87aqv0lut4",
+        "slug": "reduce-to-ash-mrc",
+        "collectorNumber": "096",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/87aqv0lut4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-22T13:04:10.588Z"
+  },
+  {
+    "id": "mdwbkuhtjm",
+    "slug": "silvie-slime-sovereign",
+    "name": "Silvie, Slime Sovereign",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 3
+    },
+    "level": 3,
+    "power": null,
+    "life": 25,
+    "durability": null,
+    "speed": null,
+    "effectText": "Silvie Lineage\n\nOn Enter: The next Slime ally card you activate this turn costs 2 less to activate and enters the field with two additional buff counters on it.\n\nIgnore the elemental requirements of advanced element Slime cards you activate.",
+    "effectMarkup": "**Silvie Lineage**\n\n**On Enter:** The next Slime ally card you activate this turn costs 2 less to activate and enters the field with two additional **buff** counters on it.\n\nIgnore the elemental requirements of advanced element Slime cards you activate.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "f6p4dnamcf",
+    "editions": [
+      {
+        "id": "f6p4dnamcf",
+        "slug": "silvie-slime-sovereign-rec-slm",
+        "collectorNumber": "004",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/f6p4dnamcf.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:12:57.981Z"
+  },
+  {
+    "id": "RfPP8h16Wv",
+    "slug": "silvie-wilds-whisperer",
+    "name": "Silvie, Wilds Whisperer",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 19,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: The next Animal or Beast ally card you activate this turn enters the field with an additional buff counter on it. (Allies get +1 power and +1 life for each buff counter on them.)",
+    "effectMarkup": "**On Enter:** The next Animal or Beast ally card you activate this turn enters the field with an additional **buff** counter on it. *(Allies get +1 power and +1 life for each **buff** counter on them.)*",
+    "flavor": "\"Hey, look! Aren't my new friends cute?\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "yeavwjn06z",
+    "editions": [
+      {
+        "id": "yeavwjn06z",
+        "slug": "silvie-wilds-whisperer-doa-alter",
+        "collectorNumber": "010",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/yeavwjn06z.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T15:11:55.749Z"
+  },
+  {
+    "id": "nllCALIXDT",
+    "slug": "silvie-with-the-pack",
+    "name": "Silvie, With the Pack",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": 2,
+    "power": null,
+    "life": 22,
+    "durability": null,
+    "speed": null,
+    "effectText": "Silvie Lineage (Silvie, With the Pack must be leveled from a previous level \"Silvie\" champion.)\n\nOn Enter: If you control an Animal ally, draw a card. If you control a Beast ally, draw a card.",
+    "effectMarkup": "**Silvie Lineage** *(Silvie, With the Pack must be leveled from a previous level \"Silvie\" champion.)*\n\n**On Enter:** If you control an Animal ally, draw a card. If you control a Beast ally, draw a card.",
+    "flavor": "\"Let's see if we can find your family!\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "q8id2pr5ps",
+    "editions": [
+      {
+        "id": "q8id2pr5ps",
+        "slug": "silvie-with-the-pack-doa-alter",
+        "collectorNumber": "011",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/q8id2pr5ps.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kumai",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T15:11:29.429Z"
+  },
+  {
+    "id": "m3zkl7lpvn",
+    "slug": "slime-eruption",
+    "name": "Slime Eruption",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SLIME", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8do76hac6o",
+    "editions": [
+      {
+        "id": "8do76hac6o",
+        "slug": "slime-eruption-rec-slm",
+        "collectorNumber": "021",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8do76hac6o.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T19:49:32.940Z"
+  },
+  {
+    "id": "f0ymeslfpw",
+    "slug": "slime-king",
+    "name": "Slime King",
+    "types": ["UNIQUE", "ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 4,
+    "life": 5,
+    "durability": null,
+    "speed": null,
+    "effectText": "As an additional cost to activate this card, banish three Slime ally cards each with different elements from your graveyard.\n\nPride 4, Taunt\n\n[Element Bonus] On Leave: You may put any number of the Slime ally cards banished by Slime King onto the field under your control.",
+    "effectMarkup": "As an additional cost to activate this card, banish three Slime ally cards each with different elements from your graveyard.\n\n**Pride 4**, **Taunt**\n\n[Element Bonus] **On Leave:** You may put any number of the Slime ally cards banished by CARDNAME onto the field under your control.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nymuibGANq",
+    "editions": [
+      {
+        "id": "nymuibGANq",
+        "slug": "slime-king-rec-slm",
+        "collectorNumber": "032",
+        "rarity": 5,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/nymuibGANq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:29:32.748Z"
+  },
+  {
+    "id": "LMyKyVC2O9",
+    "slug": "spirit-of-fire",
+    "name": "Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Smoldering flames burn bright from within the soul, sparking a hunger for insight and destruction. \n",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "eslfpwkkbb",
+    "editions": [
+      {
+        "id": "eslfpwkkbb",
+        "slug": "spirit-of-fire-doa-alter",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/eslfpwkkbb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:30:22.466Z"
+  },
+  {
+    "id": "tafqldAGRF",
+    "slug": "spirit-of-water",
+    "name": "Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Convalescing waves cascade through the soul, revitalizing the body and mind from the depths. ",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tmw3rrii17",
+    "editions": [
+      {
+        "id": "tmw3rrii17",
+        "slug": "spirit-of-water-doa-alter",
+        "collectorNumber": "002",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/tmw3rrii17.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:43:47.469Z"
+  },
+  {
+    "id": "sphwpjsznn",
+    "slug": "stonescale-band",
+    "name": "Stonescale Band",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "ARTIFACT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n(2), REST: The next ally card you activate this turn can be activated as though it had fast activation.",
+    "effectMarkup": "[Class Bonus] **On Enter:** Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n**(2), [REST]:** The next ally card you activate this turn can be activated as though it had **fast activation**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "womivs8n48",
+    "editions": [
+      {
+        "id": "womivs8n48",
+        "slug": "stonescale-band-prxy",
+        "collectorNumber": "002B",
+        "rarity": 6,
+        "set": {
+          "id": "jg8mf9jqee",
+          "name": "Proxia's Vault",
+          "prefix": "PRXY",
+          "language": "EN",
+          "releaseDate": "2023-04-15T00:00:00"
+        },
+        "imagePath": "/cards/images/womivs8n48.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-04-20T08:55:48.924Z"
+  },
+  {
+    "id": "blqryebvwj",
+    "slug": "storm-slime",
+    "name": "Storm Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 3,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 3\n\nOn Enter: As a Spell, deal damage to target unit equal to the number of Slime cards in your banishment.\n\n[Class Bonus] On Death: You may banish two cards at random from your memory. If you do, draw two cards.",
+    "effectMarkup": "**Pride 3**\n\n**On Enter:** As a Spell, deal damage to target unit equal to the number of Slime cards in your banishment.\n\n[Class Bonus] **On Death:** You may banish two cards at random from your memory. If you do, draw two cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vvY316lUg0",
+    "editions": [
+      {
+        "id": "vvY316lUg0",
+        "slug": "storm-slime-rec-slm",
+        "collectorNumber": "029",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/vvY316lUg0.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:26:33.604Z"
+  },
+  {
+    "id": "xnrw8qq1uw",
+    "slug": "tariff-ring",
+    "name": "Tariff Ring",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["GUARDIAN", "ACCESSORY"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Tariff Ring: Until end of turn, players can't declare attacks unless they pay (2) for each attack declaration. Activate this ability only during an opponent's recollection phase.",
+    "effectMarkup": "**Banish CARDNAME:** Until end of turn, players can't declare attacks unless they pay (2) for each attack declaration. Activate this ability only during an opponent's recollection phase.",
+    "flavor": "If profits are to be made, bring enough to share.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ip4d4vdtsc",
+    "editions": [
+      {
+        "id": "ip4d4vdtsc",
+        "slug": "tariff-ring-ftc",
+        "collectorNumber": "008",
+        "rarity": 1,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/ip4d4vdtsc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T20:13:31.280Z"
+  },
+  {
+    "id": "2Ojrn7buPe",
+    "slug": "tera-sight",
+    "name": "Tera Sight",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Preserve (Put this card into its owner's material deck preserved as it resolves. As you materialize, you may instead return a preserved card to your hand.)\n\nDraw a card.",
+    "effectMarkup": "**Preserve** *(Put this card into its owner's material deck **preserved** as it resolves. As you materialize, you may instead return a **preserved** card to your hand.)*\n\nDraw a card.",
+    "flavor": "See the heartbeat of life.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "9kmoi0a5ui",
+    "editions": [
+      {
+        "id": "9kmoi0a5ui",
+        "slug": "tera-sight-doa-alter",
+        "collectorNumber": "274",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/9kmoi0a5ui.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": "Preserve (Put this card into its owner's material deck preserved as it resolves. As you materialize, you may instead return a preserved card to your hand.)\n\nDraw a card.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T16:52:25.456Z"
+  },
+  {
+    "id": "7wsxirq146",
+    "slug": "verdant-scepter",
+    "name": "Verdant Scepter",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "MAGE", "SCEPTER"],
+    "classes": ["TAMER", "MAGE"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: You may banish a Slime ally you control. If you do, put an amount of refinement counters on Verdant Scepter equal to the banished ally's power plus 1.\n\nREST, Remove a refinement counter from Verdant Scepter: Put a buff counter on each of up to two Slime allies you control then draw a card.",
+    "effectMarkup": "[Class Bonus] **On Enter:** You may banish a Slime ally you control. If you do, put an amount of refinement counters on CARDNAME equal to the banished ally's power plus 1.\n\n[REST]**, Remove a refinement counter from CARDNAME:** Put a **buff** counter on each of up to two Slime allies you control then draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "l0hb9hs3i9",
+    "editions": [
+      {
+        "id": "l0hb9hs3i9",
+        "slug": "verdant-scepter-rec-slm",
+        "collectorNumber": "012",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/l0hb9hs3i9.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:29:50.353Z"
+  },
+  {
+    "id": "kkbbu08s5r",
+    "slug": "verdant-slime",
+    "name": "Verdant Slime",
+    "types": ["ALLY"],
+    "subtypes": ["TAMER", "BEAST", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Pride 5\n\n[Class Bonus] Taunt\n\nOn Enter: Destroy up to one target regalia with memory cost 0. If you don't, put two buff counters on Verdant Slime.",
+    "effectMarkup": "**Pride 5**\n\n[Class Bonus] **Taunt**\n\n**On Enter:** Destroy up to one target regalia with memory cost 0. If you don't, put two **buff** counters on CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1dmec8kiyn",
+    "editions": [
+      {
+        "id": "1dmec8kiyn",
+        "slug": "verdant-slime-rec-slm",
+        "collectorNumber": "033",
+        "rarity": 3,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/1dmec8kiyn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:30:12.360Z"
+  },
+  {
+    "id": "s3572j3oda",
+    "slug": "viridian-protective-trinket",
+    "name": "Viridian Protective Trinket",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["CLERIC", "ACCESSORY"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "During your turn, water element cards your opponents activate cost 2 more to activate.",
+    "effectMarkup": "During your turn, water element cards your opponents activate cost 2 more to activate.",
+    "flavor": "A charmed ring that funnels and tapers torrential downpours into a revitalizing mist.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ydupmu6gvm",
+    "editions": [
+      {
+        "id": "ydupmu6gvm",
+        "slug": "viridian-protective-trinket-ftc",
+        "collectorNumber": "010",
+        "rarity": 2,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/ydupmu6gvm.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": " During your turn, water element cards your opponents activate cost 2 more to activate.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-18T17:40:17.152Z"
+  },
+  {
+    "id": "bHGUNMFLg9",
+    "slug": "wind-resonance-bauble",
+    "name": "Wind Resonance Bauble",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "BAUBLE"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Wind Resonance Bauble: Draw a card. Activate this ability only if an opponent controls a wind element champion.",
+    "effectMarkup": "**Banish CARDNAME:** Draw a card. Activate this ability only if an opponent controls a wind element champion.",
+    "flavor": "“It’s no use going back to yesterday, because I was a different person then.”",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "jm4wuq20gv",
+    "editions": [
+      {
+        "id": "jm4wuq20gv",
+        "slug": "wind-resonance-bauble-doa-alter",
+        "collectorNumber": "060",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/jm4wuq20gv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-02-20T08:06:33.789Z"
+  }
+]

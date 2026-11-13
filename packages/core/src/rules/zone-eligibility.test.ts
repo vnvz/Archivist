@@ -4,7 +4,7 @@ import cardsFixture from '../../test/fixtures/catalog-cards.json';
 import zoneCardsFixture from '../../test/fixtures/zone-cards.json';
 import type { DeckRuleset } from '../catalog/types';
 import type { CatalogCard } from '../domain/card';
-import { autoZoneForCard, cardZoneEligibility } from './zone-eligibility';
+import { autoZoneForCard, cardZoneEligibility, sideboardHomeZone } from './zone-eligibility';
 
 const rulesets = rulesetsFixture as unknown as Record<string, DeckRuleset>;
 const STANDARD = rulesets['STANDARD'] as DeckRuleset;
@@ -51,11 +51,25 @@ describe('cardZoneEligibility (ruleset oficial)', () => {
     expect(cardZoneEligibility(card('Spirit of Fire'), 'tokens', STANDARD)).toBe('not-allowed');
   });
 
-  it('Sideboard sem restrições e Maybeboard aceitam qualquer carta', () => {
-    for (const c of cards) {
-      expect(cardZoneEligibility(c, 'sideboard', STANDARD)).toBe('allowed');
-      expect(cardZoneEligibility(c, 'maybeboard', STANDARD)).toBe('allowed');
+  it('Maybeboard aceita qualquer carta', () => {
+    for (const c of cards) expect(cardZoneEligibility(c, 'maybeboard', STANDARD)).toBe('allowed');
+  });
+
+  it('Sideboard aceita só cartas de Main ou Material (como o validador oficial)', () => {
+    for (const name of ['Slime Eruption', 'Spirit of Fire', 'Fabled Azurite Fatestone']) {
+      expect(cardZoneEligibility(card(name), 'sideboard', STANDARD)).toBe('allowed');
+      expect(cardZoneEligibility(card(name), 'sideboard', DRAFT)).toBe('allowed');
     }
+    for (const name of ['Atmos Shield', 'Divine Comedy']) {
+      expect(cardZoneEligibility(card(name), 'sideboard', STANDARD)).toBe('not-allowed');
+    }
+    expect(sideboardHomeZone(card('Slime Eruption'), STANDARD)).toBe('main');
+    expect(sideboardHomeZone(card('Spirit of Fire'), STANDARD)).toBe('material');
+    expect(sideboardHomeZone(card('Atmos Shield'), STANDARD)).toBe('none');
+  });
+
+  it('Pantheon não tem sideboard', () => {
+    expect(cardZoneEligibility(card('Slime Eruption'), 'sideboard', PANTHEON)).toBe('not-allowed');
   });
 
   it('zona inexistente no ruleset não é permitida', () => {
