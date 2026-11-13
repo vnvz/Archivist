@@ -1,0 +1,5 @@
+# Força LF no checkout (Prettier e .editorconfig usam LF), mesmo com core.autocrlf=true.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.zip binary
