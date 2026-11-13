@@ -23,8 +23,10 @@ export const TOKEN_ZONE_TYPES: readonly string[] = ['TOKEN', 'MASTERY', 'STATUS'
  *   tratadas pela validação (Fase 4), não pela elegibilidade.
  * - Qualquer outra chave desconhecida ⇒ `unknown` (nunca adivinhar).
  *
- * Sideboard sem restrições no ruleset aceita qualquer carta. Maybeboard é
- * pessoal e aceita qualquer carta. Tokens (zona do app, fora do ruleset) aceita
+ * Sideboard: aceita só cartas que poderiam estar numa zona com
+ * `sideboardPoints` (Main ou Material), como no validador oficial: tokens e
+ * Masteries no sideboard dão `INCORRECT_DECK` (verificado em 2026-11-13,
+ * fixture `validation-oracle.json`). Maybeboard é pessoal e aceita qualquer carta. Tokens (zona do app, fora do ruleset) aceita
  * apenas `TOKEN_ZONE_TYPES`. Outras zonas ausentes do ruleset ⇒ não permitidas.
  */
 export type ZoneEligibility = 'allowed' | 'not-allowed' | 'unknown';
@@ -33,7 +35,11 @@ type Rule = Readonly<Record<string, unknown>>;
 
 const KNOWN_RULE_KEYS = new Set(['types', 'costType', 'count']);
 
-function ruleMatches(card: CatalogCard, rule: Rule): boolean | null {
+/**
+ * A carta satisfaz uma regra de `whitelist`/`blacklist`? `null` se a regra tem
+ * chave desconhecida (o chamador decide como tratar o "indeterminado").
+ */
+export function ruleMatches(card: CatalogCard, rule: Rule): boolean | null {
   if (Object.keys(rule).some((key) => !KNOWN_RULE_KEYS.has(key))) return null;
   const types = rule['types'];
   const costType = rule['costType'];
@@ -72,12 +78,44 @@ export function cardZoneEligibility(
   const black = evaluate(card, deck['blacklist']);
   if (!white || !black) return 'unknown';
 
-  if (black.includes(true)) return 'not-allowed';
-  if (deck['whitelist'] !== undefined) {
-    if (white.includes(true)) return black.includes(null) ? 'unknown' : 'allowed';
-    return white.includes(null) ? 'unknown' : 'not-allowed';
+  let own: ZoneEligibility;
+  if (black.includes(true)) own = 'not-allowed';
+  else if (deck['whitelist'] !== undefined) {
+    if (white.includes(true)) own = black.includes(null) ? 'unknown' : 'allowed';
+    else own = white.includes(null) ? 'unknown' : 'not-allowed';
+  } else own = black.includes(null) ? 'unknown' : 'allowed';
+
+  if (zone !== 'sideboard' || own !== 'allowed') return own;
+  if (sideboardSourceZones(ruleset).length === 0) return own;
+  const home = sideboardHomeZone(card, ruleset);
+  return home === 'unknown' ? 'unknown' : home === 'none' ? 'not-allowed' : 'allowed';
+}
+
+/** Zonas do ruleset cujas cartas podem ir para o sideboard (têm `sideboardPoints`). */
+export function sideboardSourceZones(ruleset: DeckRuleset): readonly ZoneId[] {
+  return SIDEBOARD_SOURCE_ORDER.filter(
+    (zone) => typeof ruleset.decks[zone]?.['sideboardPoints'] === 'number',
+  );
+}
+
+const SIDEBOARD_SOURCE_ORDER: readonly ZoneId[] = ['material', 'main', 'pantheon'];
+
+/**
+ * Zona de origem de uma carta do sideboard: a zona (com `sideboardPoints`) que
+ * a aceitaria. Define quantos pontos a carta vale e com quais cópias ela soma
+ * no limite de cópias. `none` = nenhuma zona a aceita.
+ */
+export function sideboardHomeZone(
+  card: CatalogCard,
+  ruleset: DeckRuleset,
+): ZoneId | 'none' | 'unknown' {
+  let unknown = false;
+  for (const zone of sideboardSourceZones(ruleset)) {
+    const result = cardZoneEligibility(card, zone, ruleset);
+    if (result === 'allowed') return zone;
+    if (result === 'unknown') unknown = true;
   }
-  return black.includes(null) ? 'unknown' : 'allowed';
+  return unknown ? 'unknown' : 'none';
 }
 
 /**

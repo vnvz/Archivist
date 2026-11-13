@@ -1,0 +1,411 @@
+{
+  "source": "POST https://api.gatcg.com/omnidex/decklist-validator",
+  "capturedAt": "2026-11-13",
+  "catalogVersion": "2e57d5cd254b5273",
+  "cases": [
+    {
+      "id": "standard-valido",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n2 Creative Tinder\n3 Inferno Slime\n1 Viridian Protective Trinket\n2 Reduce to Ash\n1 Tariff Ring\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "standard-main-59",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "main",
+            "line": 15,
+            "message": "59/60"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-material-13",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n1 Art of War\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "material",
+            "line": 1,
+            "message": "13/12"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-sem-spirit-nivel-0",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "EXPECT_MISSING",
+            "deck": "material",
+            "expect": 1,
+            "line": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-2-divine-relic",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Art of War\n1 Imperial Seal\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "EXPECT_MISSING",
+            "deck": "material",
+            "expect": 0,
+            "line": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-mordred-e-divine-relic",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Flawless Spirit of Mordred\n1 Art of War\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "EXPECT_MISSING",
+            "deck": "material",
+            "expect": 0,
+            "line": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-divine-relic-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Art of War\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n1 Imperial Seal\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "standard-2-copias-material",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n2 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "material",
+            "card": "Verdant Scepter",
+            "line": 12,
+            "message": "2/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-5-copias-main-e-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n1 Slime Eruption\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Slime Eruption",
+            "line": 37,
+            "message": "5/4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-sideboard-copias-e-pontos",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n5 Inferno Slime\n4 Spirit of Water\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Inferno Slime",
+            "line": 37,
+            "message": "5/4"
+          },
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Spirit of Water",
+            "line": 38,
+            "message": "4/1"
+          },
+          {
+            "code": "POINTS_LIMIT",
+            "deck": "sideboard",
+            "line": 36,
+            "message": "17/15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-sideboard-16-pontos",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n4 Creative Tinder\n4 Inferno Slime\n4 Tariff Ring\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Tariff Ring",
+            "line": 39,
+            "message": "4/1"
+          },
+          {
+            "code": "POINTS_LIMIT",
+            "deck": "sideboard",
+            "line": 36,
+            "message": "20/15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-banida-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n1 Lost in Thought\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "LEGALITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Lost in Thought",
+            "line": 37,
+            "message": "1/0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-token-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n1 Atmos Shield\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "sideboard",
+            "card": "Atmos Shield",
+            "line": 37
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-mastery-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n1 Divine Comedy\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "sideboard",
+            "card": "Divine Comedy",
+            "line": 37
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-champion-no-main",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n1 Spirit of Water\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "main",
+            "card": "Spirit of Water",
+            "line": 34
+          }
+        ]
+      }
+    },
+    {
+      "id": "standard-secoes-tokens-e-maybeboard-ignoradas",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Tokens\n1 Atmos Shield\n\n# Maybeboard\n2 Lost in Thought\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "draft-sem-limite-de-copias",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n\n# Main Deck\n30 Slime Eruption\n\n# Sideboard\n1 Slime Eruption\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "draft-material-11",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n\n# Main Deck\n30 Slime Eruption\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "material",
+            "line": 1,
+            "message": "11/10"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-main-29",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n\n# Main Deck\n29 Slime Eruption\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "main",
+            "line": 13,
+            "message": "29/30"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pantheon-valido",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Astraeus\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "pantheon-copias-no-main",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Astraeus\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n2 Slime Eruption\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "main",
+            "card": "Slime Eruption",
+            "line": 78,
+            "message": "2/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pantheon-material-13",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n1 Aegis of Dawn\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Astraeus\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "material",
+            "line": 1,
+            "message": "13/12"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pantheon-proxia-material-15",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n1 Aegis of Dawn\n1 Alchemical Scripture\n1 Alchemist's Cauldron\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Proxia\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "pantheon-proxia-material-16",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n1 Aegis of Dawn\n1 Alchemical Scripture\n1 Alchemist's Cauldron\n1 Alchemist's Kit\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Proxia\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "material",
+            "line": 1,
+            "message": "16/15"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pantheon-dois-lesser-boons",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Lesser Boon of Apollo\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "pantheon",
+            "line": 15,
+            "message": "2/1"
+          },
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "pantheon",
+            "line": 15,
+            "message": "0/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "pantheon-com-sideboard",
+      "format": "PANTHEON",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Pantheon\n1 Lesser Boon of Agni\n1 Greater Boon of Astraeus\n\n# Main Deck\n1 Abiding Figures\n1 Abnegation\n1 Absolving Flames\n1 Academy Attendant\n1 Academy Guide\n1 Accelerate\n1 Accepted Contract\n1 Accompanying Guard\n1 Accursed Strength\n1 Acheron Express Officer\n1 Acolyte of Cultivation\n1 Acquiescing Rejection\n1 Adept Swordmaster\n1 Adorned Stag\n1 Advantageous Perch\n1 Advent of the Shenju\n1 Advent of the Stormcaller\n1 Aella, Zephyr's Hand\n1 Aenean Cryosalvo\n1 Aenean Crystallization\n1 Aenean Cyclic Winds\n1 Aenean Cyclone\n1 Aenean Flurry of Fire\n1 Aenean Flux Generator\n1 Aenean Frostlance\n1 Aenean Frozen Shunt\n1 Aenean Guttering Flames\n1 Aenean Pointed Flare\n1 Aenean Reclaim\n1 Aenean Repudiation\n1 Aenean Scorching Comet\n1 Aenean Spark Alight\n1 Aenean Swelling Gusts\n1 Aenean Swelling Tides\n1 Aenean Tailwind Boost\n1 Aenean Ward\n1 Aesan Protector\n1 Aether's Embrace\n1 Aethercloak Sentinel\n1 Aetherial Projection\n1 Aetheric Calibration\n1 Aetheric Reforging\n1 Aetherwing's Ward\n1 Airship Cannoneer\n1 Airship Captain\n1 Airship Cruiser\n1 Airship Engineer\n1 Alacritous Huntress\n1 Alizarin Longbowman\n1 Allied Warpriestess\n1 Allowance Race\n1 Alpha Philterbeast\n1 Ameliorating Mantra\n1 Amorphous Strike\n1 Anathema's End\n1 Andronika, Eternal Herald\n1 Angel Attendant\n1 Angelic Channeling\n1 Angelic Vanguard\n1 Anger the Skies\n\n# Sideboard\n1 Slime Eruption\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "UNEXPECTED_DECK",
+            "deck": "sideboard",
+            "line": 81
+          }
+        ]
+      }
+    }
+  ]
+}
