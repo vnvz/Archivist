@@ -1,0 +1,74 @@
+// Utilitários compartilhados pelos testes ponta a ponta (navegador headless).
+import { existsSync, mkdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+export const BASE = process.env.E2E_BASE_URL ?? 'http://localhost:5173/';
+export const SHOTS = fileURLToPath(new URL('./screenshots/', import.meta.url));
+
+/** Navegadores Chromium comuns; sobrescreva com E2E_BROWSER_PATH. */
+const CANDIDATES = [
+  process.env.E2E_BROWSER_PATH,
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/usr/bin/google-chrome',
+  '/usr/bin/chromium',
+  '/usr/bin/chromium-browser',
+  '/usr/bin/microsoft-edge',
+].filter(Boolean);
+
+export async function launchBrowser() {
+  const executablePath = CANDIDATES.find((path) => existsSync(path));
+  if (!executablePath) {
+    throw new Error('Nenhum Chrome/Edge encontrado. Defina E2E_BROWSER_PATH.');
+  }
+  mkdirSync(SHOTS, { recursive: true });
+  return chromium.launch({ executablePath, headless: process.env.E2E_HEADED !== '1' });
+}
+
+/** Registro de verificações com saída legível e código de saída. */
+export function createReport() {
+  const results = [];
+  return {
+    ok(name, pass, info = '') {
+      results.push({ name, pass });
+      console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${info ? ` — ${info}` : ''}`);
+    },
+    finish() {
+      const failed = results.filter((r) => !r.pass).length;
+      console.log(`\n${results.length - failed}/${results.length} verificações ok`);
+      return failed === 0 ? 0 : 1;
+    },
+  };
+}
+
+/** Coleta erros de console, exceções e falhas de rede de uma página. */
+export function collectErrors(page, label) {
+  const errors = [];
+  page.on('console', (m) => m.type() === 'error' && errors.push(`[${label}] ${m.text()}`));
+  page.on('pageerror', (e) => errors.push(`[${label}] pageerror: ${e.message}`));
+  page.on('requestfailed', (r) =>
+    errors.push(`[${label}] requestfailed: ${r.url()} ${r.failure()?.errorText}`),
+  );
+  return errors;
+}
+
+/** Largura do documento e elementos que ultrapassam a viewport. */
+export function horizontalOverflow(page) {
+  return page.evaluate(() => {
+    const width = document.documentElement.clientWidth;
+    const offenders = [...document.querySelectorAll('body *')]
+      .filter(
+        (e) =>
+          e.getBoundingClientRect().right > width + 1 &&
+          getComputedStyle(e).position !== 'fixed' &&
+          !e.closest('dialog:not([open])'),
+      )
+      .slice(0, 5)
+      .map((e) => `${e.tagName.toLowerCase()}.${[...e.classList].join('.')}`);
+    return { scrollWidth: document.documentElement.scrollWidth, width, offenders };
+  });
+}

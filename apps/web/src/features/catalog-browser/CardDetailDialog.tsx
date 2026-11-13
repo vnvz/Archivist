@@ -8,6 +8,7 @@ import {
 } from '@ga-deckbuilder/core';
 import type { CatalogData } from '../../catalog/CatalogContext';
 import { CardImage } from '../../ui/CardImage';
+import type { DeckAddOptions } from './CatalogBrowser';
 import {
   editionImageUrl,
   formatCost,
@@ -22,10 +23,11 @@ interface CardDetailDialogProps {
   readonly card: CatalogCard | null;
   readonly data: CatalogData;
   readonly onClose: () => void;
+  readonly deck?: DeckAddOptions | undefined;
 }
 
 /** Diálogo modal nativo (`<dialog>`): foco preso, Esc fecha, clique fora fecha. */
-export function CardDetailDialog({ card, data, onClose }: CardDetailDialogProps) {
+export function CardDetailDialog({ card, data, onClose, deck }: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -46,12 +48,20 @@ export function CardDetailDialog({ card, data, onClose }: CardDetailDialogProps)
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
-      {card && <CardDetail key={card.id} card={card} data={data} />}
+      {card && <CardDetail key={card.id} card={card} data={data} deck={deck} />}
     </dialog>
   );
 }
 
-function CardDetail({ card, data }: { readonly card: CatalogCard; readonly data: CatalogData }) {
+function CardDetail({
+  card,
+  data,
+  deck,
+}: {
+  readonly card: CatalogCard;
+  readonly data: CatalogData;
+  readonly deck: DeckAddOptions | undefined;
+}) {
   const [edition, setEdition] = useState<CardEdition | null>(() => getDefaultEdition(card));
   const [showBack, setShowBack] = useState(false);
   const { facets } = data;
@@ -103,6 +113,17 @@ function CardDetail({ card, data }: { readonly card: CatalogCard; readonly data:
             </button>
           </form>
         </header>
+
+        {deck && (
+          <div className="card-detail__add">
+            <button type="button" className="button" onClick={() => deck.onAdd(card)}>
+              Adicionar ao {deck.targetLabel}
+            </button>
+            <span className="muted small" aria-live="polite">
+              {deck.countInTarget(card.id)} no {deck.targetLabel}
+            </span>
+          </div>
+        )}
 
         <p className="card-detail__types">
           {formatList(card.types, facets.types)}

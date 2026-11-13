@@ -1,0 +1,63 @@
+import {
+  DECK_NAME_MAX_LENGTH,
+  DeckRepositoryError,
+  createDeck,
+  duplicateDeck,
+  normalizeDeckName,
+  renameDeck,
+  touchDeck,
+  type Deck,
+  type DeckId,
+  type FormatId,
+} from '@ga-deckbuilder/core';
+import { publishDeckEvent } from '../../persistence/deck-events';
+import { deckRepository, newDeckId, nowIso } from '../../services';
+
+/**
+ * Ações de gerenciamento de decks usadas pela lista. Cada ação grava no
+ * repositório e avisa as outras abas. Erros são propagados para a UI.
+ */
+
+async function save(deck: Deck, expectedRevision: number | null): Promise<Deck> {
+  const saved = await deckRepository.save(deck, expectedRevision);
+  publishDeckEvent({ type: 'saved', id: saved.id, revision: saved.revision });
+  return saved;
+}
+
+export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
+  const deck = createDeck({
+    id: newDeckId(),
+    name: normalizeDeckName(name),
+    format,
+    now: nowIso(),
+  });
+  return save(deck, null);
+}
+
+export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
+  const renamed = renameDeck(deck, name);
+  if (renamed === deck) return Promise.resolve(deck);
+  return save(touchDeck(renamed, nowIso()), deck.revision);
+}
+
+/** Nome sugerido para uma cópia, respeitando o limite de tamanho. */
+export function copyName(name: string): string {
+  const suffix = ' (cópia)';
+  return name.slice(0, DECK_NAME_MAX_LENGTH - suffix.length) + suffix;
+}
+
+export function duplicateExistingDeck(deck: Deck): Promise<Deck> {
+  const copy = duplicateDeck(deck, { id: newDeckId(), name: copyName(deck.name), now: nowIso() });
+  return save(copy, null);
+}
+
+export async function deleteDeck(id: DeckId): Promise<void> {
+  await deckRepository.delete(id);
+  publishDeckEvent({ type: 'deleted', id });
+}
+
+/** Mensagem legível para erros de ações de deck. */
+export function describeDeckError(error: unknown): string {
+  if (error instanceof DeckRepositoryError || error instanceof Error) return error.message;
+  return 'Erro inesperado.';
+}
