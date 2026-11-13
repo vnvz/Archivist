@@ -87,6 +87,10 @@ async function paste(page, text) {
       (await zoneCount(page, 'sideboard')) === 9 &&
       (await page.getByLabel('Nome do deck').inputValue()) === 'Silvie importado',
   );
+  ok(
+    'decklist real é válida pelo ruleset oficial',
+    (await page.locator('.validation__status').textContent()) === '✓Deck válido para Standard',
+  );
   await page.locator('.deck-tiles img').first().waitFor();
   const alts = await page
     .locator('#zone-sideboard ~ .deck-tiles img')
@@ -95,6 +99,16 @@ async function paste(page, text) {
   await page.reload();
   await page.locator('.deck-editor').waitFor();
   ok('deck importado persiste após recarregar', (await zoneCount(page, 'main')) === 60);
+  await page.goto(`${BASE}#/decks`);
+  const listed = page.locator('.deck-card', { hasText: 'Silvie importado' });
+  await listed
+    .locator('.deck-status', { hasText: /^válido$/ })
+    .waitFor({ timeout: 30000 })
+    .catch(() => {});
+  ok(
+    'lista de decks mostra o resultado da validação',
+    (await listed.locator('.deck-status').textContent()) === 'válido',
+  );
 
   // ---------- 2. Linhas inválidas, seção desconhecida, nome ambíguo ----------
   await openImport(page);

@@ -227,18 +227,28 @@ Archive.
 -   [x] Exibir contagem individual por categoria. *(Editor e lista.)*
 -   [x] Permitir movimentação de cartas entre todas as categorias.
     *(Inclui Pantheon em decks Pantheon.)*
--   [ ] Garantir que Maybeboard não seja incluído na legalidade do deck.
+-   [x] Garantir que Maybeboard não seja incluído na legalidade do deck.
+    *(Nem Tokens; testado, inclusive com carta banida no Maybeboard.)*
 
 ### Validação
 
--   [ ] Identificar as regras oficiais vigentes e suas fontes.
--   [ ] Identificar formatos de jogo que serão suportados inicialmente.
--   [ ] Implementar validação isolada da interface.
--   [ ] Implementar limites e requisitos confirmados para cada formato.
--   [ ] Implementar avisos e erros com explicações claras.
--   [ ] Diferenciar deck válido, inválido e validação incompleta.
--   [ ] Criar testes para casos válidos e inválidos.
--   [ ] Documentar as regras implementadas em `docs/GAME-RULES.md` e
+-   [x] Identificar as regras oficiais vigentes e suas fontes.
+    *(Ruleset do validador oficial do Omnidex + legalidade da API.)*
+-   [x] Identificar formatos de jogo que serão suportados inicialmente.
+    *(Standard, Draft e Pantheon.)*
+-   [x] Implementar validação isolada da interface.
+    *(`core/rules/validate-deck.ts`, interpreta o ruleset em JSON.)*
+-   [x] Implementar limites e requisitos confirmados para cada formato.
+    *(Total por zona, cópias por nome somando o sideboard, pontos do
+    sideboard, Champion Spirit nível 0, Divine Relic, Boons do
+    Pantheon e bônus da Proxia, banidas, zonas permitidas.)*
+-   [x] Implementar avisos e erros com explicações claras.
+    *(Painel no editor citando regra e cartas; selos "banida" e
+    "cópias acima do limite"; status na lista de decks.)*
+-   [x] Diferenciar deck válido, inválido e validação incompleta.
+-   [x] Criar testes para casos válidos e inválidos. *(26 decklists
+    conferidas no validador oficial como oráculo + casos de lacuna.)*
+-   [x] Documentar as regras implementadas em `docs/GAME-RULES.md` e
     `docs/DECK-VALIDATION.md`.
 
 **Critério de conclusão:** o deckbuilder valida corretamente as regras
@@ -475,6 +485,12 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     STATUS)           automático;       implementado
                                       esquema v3
 
+  2026-11-13        Sideboard aceita  Tokens/Masteries  Verificado no
+                    só cartas de      não vão mais ao   validador
+                    Main/Material     Sideboard         oficial
+                                      (INCORRECT_DECK   (INCORRECT_DECK);
+                                      no oficial)       implementado
+
   2026-11-13        Testes e2e no     playwright-core   Decidido;
                     repositório       (devDependency)   implementado
                     (`e2e/`)          com Edge/Chrome
@@ -504,5 +520,9 @@ Atualize esta seção conforme o desenvolvimento avançar.
     em IndexedDB com salvamento automático, migração de esquema e
     tratamento de conflitos entre abas. Verificada por testes
     unitários e ponta a ponta.
--   **Próxima entrega sugerida:** Fase 4 --- validação por formato a
-    partir do ruleset oficial.
+-   **Fase 4 concluída** (2026-11-13): validação pelo ruleset
+    oficial, conferida contra o validador oficial do Omnidex com 26
+    decklists reais (mesmo resultado em todas); painel no editor e
+    status na lista de decks.
+-   **Próxima entrega sugerida:** Fase 5 --- exportação (Omnidex,
+    texto, JSON de backup e imagem).

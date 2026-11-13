@@ -1,7 +1,7 @@
 # Regras de construção de decks — fontes e achados
 
-> Estado: **pesquisa** (nenhuma regra implementada ainda; implementação na Fase 4).
-> Não implemente nada que não esteja confirmado aqui com fonte.
+> Estado: **implementado** (Fase 4, 2026-11-13): o motor interpreta o ruleset oficial — ver
+> `DECK-VALIDATION.md`. Não implemente nada que não esteja confirmado aqui com fonte.
 
 ## 1. Fontes oficiais
 
@@ -52,6 +52,17 @@ explicam a intenção e servem para mensagens ao usuário.
 | 4 Champions no sideboard + 4 cartas de main | `POINTS_LIMIT 16/15` |
 | Carta com `limit: 0` | `LEGALITY_LIMIT 1/0` |
 | Material só com "Nameless Champion" (nível 1, não Spirit) | `EXPECT_MISSING` |
+| 2 cartas com "Divine Relic" no Material (inclui Flawless Spirit of Mordred, Champion) | `EXPECT_MISSING`; 1 no Material + 1 no Sideboard é válido |
+| Token ou Mastery no Sideboard | `INCORRECT_DECK` |
+| 5 cópias só no Sideboard / 4 Champions no Sideboard | `QUANTITY_LIMIT 5/4` e `4/1` (limite da zona de origem) |
+| Draft com 30 cópias da mesma carta | válido (Draft não tem `quantity`) |
+| Pantheon com Greater Boon of Proxia: Material 15 / 16 | válido / `DECK_LIMIT 16/15` |
+| Pantheon com 2 Lesser Boons | `QUANTITY_LIMIT 2/1` e `0/1` na zona Pantheon |
+| Pantheon com Sideboard | `UNEXPECTED_DECK` |
+| Seções `# Tokens` e `# Maybeboard` (mesmo com carta banida) | ignoradas: válido |
+
+Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
+`packages/core/test/fixtures/validation-oracle.json` e são reproduzidos pelos testes.
 
 ## 4. Dúvidas e lacunas registradas
 
@@ -61,8 +72,9 @@ explicam a intenção e servem para mensagens ao usuário.
 2. **Restrição elemental** (cartas do main exigirem elementos do Champion): **não encontrada**
    como regra de construção. As regras falam em habilitar elementos durante o jogo.
    *Não validar* até haver fonte.
-3. **`expect: effectIncludes "Divine Relic" count <= 1`:** no máximo 1 carta com "Divine Relic"
-   no material. Semântica exata a confirmar na Fase 4.
+3. ~~`expect: effectIncludes "Divine Relic"`~~ — **resolvido (2026-11-13, validador oficial):**
+   no máximo 1 carta do Material com o texto literal "Divine Relic" no efeito (Flawless Spirit of
+   Mordred conta); cartas no sideboard não contam.
 4. ~~**`whitelist.costType`**~~ — **adotado (2026-11-13):** uma regra de `whitelist`/`blacklist`
    combina `types` (a carta tem todos os tipos) e `costType` (tipo de custo da carta). Logo, o Main
    aceita cartas de custo de **reserva** exceto CHAMPION/MASTERY/REGALIA/TOKEN/UNLOCKABLE, e o

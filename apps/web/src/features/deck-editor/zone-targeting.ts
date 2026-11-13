@@ -64,7 +64,18 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
   return useMemo(() => {
     const zones = displayZones(format);
     const resolve = (card: CatalogCard, target: AddTarget): Resolution => {
-      if (target !== 'deck') return { zone: target, label: ZONES[target].label };
+      if (target !== 'deck') {
+        // Sideboard segue o ruleset (só cartas de Main/Material; Pantheon não tem).
+        if (ruleset && cardZoneEligibility(card, target, ruleset) === 'not-allowed') {
+          return {
+            zone: null,
+            reason: !ruleset.decks[target]
+              ? `Este formato não tem ${ZONES[target].label}.`
+              : `Pelas regras oficiais, só cartas de Main Deck ou Material Deck podem ir para o ${ZONES[target].label}. Use Maybeboard para guardá-la.`,
+          };
+        }
+        return { zone: target, label: ZONES[target].label };
+      }
       if (!ruleset) {
         return { zone: null, reason: 'Regras do formato indisponíveis (catálogo não carregado).' };
       }
@@ -74,8 +85,7 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
         : {
             zone: null,
             reason:
-              'Esta carta não entra em nenhuma zona do deck. ' +
-              'Use Sideboard ou Maybeboard para guardá-la.',
+              'Esta carta não entra em nenhuma zona do deck. ' + 'Use Maybeboard para guardá-la.',
           };
     };
 

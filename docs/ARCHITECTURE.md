@@ -127,7 +127,8 @@ web: loadCatalog ◄────────────────────
 | `web/catalog` | Cliente REST, cache IndexedDB, `useCatalog` (com novas tentativas), contexto, status | 1–2 |
 | `web/features/catalog-browser` | Tela de catálogo: busca, filtros, grade, diálogo de detalhes | 2 |
 | `web/ui` | Componentes genéricos reutilizáveis | 2 |
-| `core/validation` | Motor que interpreta o ruleset oficial | 4 |
+| `core/rules/validate-deck.ts` | Validação do deck pelo ruleset oficial (status válido/inválido/incompleto, erros por regra e carta) | 4 |
+| `web/features/deck-editor/validation.tsx` | Painel de validação, selos por carta e status na lista de decks | 4 |
 | `core/interchange/omnidex-text.ts`, `card-lookup.ts` | Importação do texto do Omnidex (prévia, ambiguidades, sugestões, criação do deck) | 5 |
 | `core/interchange/*` (demais) | Exportadores: Omnidex, texto, JSON, imagem | 5 |
 | `web/features/import` | Tela de importação com prévia | 5 |
@@ -202,6 +203,8 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
 ### 5.4 Validação (Fase 4)
 Baseada no **ruleset oficial em JSON** (`GET /omnidex/decklist-validator?format=`), já incluído no
 snapshot do catálogo. Chaves desconhecidas ⇒ "validação incompleta", nunca "deck legal".
+Implementada e conferida contra o validador oficial com 26 decklists reais
+(`DECK-VALIDATION.md`). Roda no navegador, a cada alteração, sem chamadas de rede.
 
 ### 5.5 Exportação de imagem (Fase 5)
 Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin = 'anonymous'`).
