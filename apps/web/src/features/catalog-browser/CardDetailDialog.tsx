@@ -5,6 +5,7 @@ import {
   resolveImageUrl,
   type CardEdition,
   type CatalogCard,
+  type EditionId,
 } from '@ga-deckbuilder/core';
 import type { CatalogData } from '../../catalog/CatalogContext';
 import { CardImage } from '../../ui/CardImage';
@@ -24,10 +25,21 @@ interface CardDetailDialogProps {
   readonly data: CatalogData;
   readonly onClose: () => void;
   readonly deck?: DeckAddOptions | undefined;
+  /** Presente quando o diálogo foi aberto a partir de uma entrada do deck. */
+  readonly entry?: DeckEntryEdition | undefined;
+}
+
+/** Edição (versão/arte) usada por uma entrada do deck e como trocá-la. */
+export interface DeckEntryEdition {
+  readonly zoneLabel: string;
+  /** `null` = edição padrão do catálogo. */
+  readonly editionId: EditionId | null;
+  readonly readOnly: boolean;
+  readonly onChoose: (editionId: EditionId) => void;
 }
 
 /** Diálogo modal nativo (`<dialog>`): foco preso, Esc fecha, clique fora fecha. */
-export function CardDetailDialog({ card, data, onClose, deck }: CardDetailDialogProps) {
+export function CardDetailDialog({ card, data, onClose, deck, entry }: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -48,7 +60,15 @@ export function CardDetailDialog({ card, data, onClose, deck }: CardDetailDialog
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}
     >
-      {card && <CardDetail key={card.id} card={card} data={data} deck={deck} />}
+      {card && (
+        <CardDetail
+          key={`${card.id}:${entry?.zoneLabel ?? ''}`}
+          card={card}
+          data={data}
+          deck={deck}
+          entry={entry}
+        />
+      )}
     </dialog>
   );
 }
@@ -57,14 +77,23 @@ function CardDetail({
   card,
   data,
   deck,
+  entry,
 }: {
   readonly card: CatalogCard;
   readonly data: CatalogData;
   readonly deck: DeckAddOptions | undefined;
+  readonly entry: DeckEntryEdition | undefined;
 }) {
-  const [edition, setEdition] = useState<CardEdition | null>(() => getDefaultEdition(card));
+  // Aberto pelo deck: começa na edição usada pela entrada (se ainda existir no catálogo).
+  const entryEdition = entry
+    ? (card.editions.find((e) => e.id === entry.editionId) ?? getDefaultEdition(card))
+    : null;
+  const [edition, setEdition] = useState<CardEdition | null>(
+    () => entryEdition ?? getDefaultEdition(card),
+  );
   const [showBack, setShowBack] = useState(false);
   const { facets } = data;
+  const canSwitch = entry !== undefined && card.editions.length > 1;
 
   const backFace = edition?.otherFaces[0] ?? null;
   const imageUrl =
@@ -74,6 +103,54 @@ function CardDetail({
   const speed = formatSpeed(card.speed);
   const printedText =
     edition?.effectText && edition.effectText !== card.effectText ? edition.effectText : null;
+
+  // No deck, a lista de edições sobe para perto do topo (é onde se escolhe a versão).
+  const editionsSection = (
+    <section aria-labelledby="editions-title">
+      <h3 id="editions-title">Edições ({card.editions.length})</h3>
+      {canSwitch && entry && (
+        <p className="muted small">
+          Selecione uma edição para ver a arte e troque a versão usada em {entry.zoneLabel}.
+        </p>
+      )}
+      <ul className="edition-list">
+        {card.editions.map((e) => (
+          <li key={e.id} className="edition-item">
+            <button
+              type="button"
+              className="edition"
+              aria-pressed={e.id === edition?.id}
+              onClick={() => {
+                setEdition(e);
+                setShowBack(false);
+              }}
+            >
+              <span>
+                {e.set.name} <span className="muted">({e.set.prefix})</span>
+                {entry && e.id === entryEdition?.id && <span className="badge">no deck</span>}
+              </span>
+              <span className="muted small">
+                #{e.collectorNumber} · {rarityLabel(facets, e.rarity)}
+                {e.illustrator ? ` · ${e.illustrator}` : ''}
+                {formatDate(e.set.releaseDate) ? ` · ${formatDate(e.set.releaseDate)}` : ''}
+              </span>
+            </button>
+            {/* Junto da edição selecionada, para ficar ao alcance também no celular. */}
+            {canSwitch && entry && e.id === edition?.id && e.id !== entryEdition?.id && (
+              <button
+                type="button"
+                className="button edition-item__use"
+                disabled={entry.readOnly}
+                onClick={() => entry.onChoose(e.id)}
+              >
+                Usar esta edição em {entry.zoneLabel}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   const stats: [string, string | number | null][] = [
     ['Custo', formatCost(card.cost)],
@@ -115,6 +192,8 @@ function CardDetail({
         </header>
 
         {deck && <AddToDeck card={card} deck={deck} />}
+
+        {canSwitch && editionsSection}
 
         <p className="card-detail__types">
           {formatList(card.types, facets.types)}
@@ -188,33 +267,7 @@ function CardDetail({
           </section>
         )}
 
-        <section aria-labelledby="editions-title">
-          <h3 id="editions-title">Edições ({card.editions.length})</h3>
-          <ul className="edition-list">
-            {card.editions.map((e) => (
-              <li key={e.id}>
-                <button
-                  type="button"
-                  className="edition"
-                  aria-pressed={e.id === edition?.id}
-                  onClick={() => {
-                    setEdition(e);
-                    setShowBack(false);
-                  }}
-                >
-                  <span>
-                    {e.set.name} <span className="muted">({e.set.prefix})</span>
-                  </span>
-                  <span className="muted small">
-                    #{e.collectorNumber} · {rarityLabel(facets, e.rarity)}
-                    {e.illustrator ? ` · ${e.illustrator}` : ''}
-                    {formatDate(e.set.releaseDate) ? ` · ${formatDate(e.set.releaseDate)}` : ''}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        {!canSwitch && editionsSection}
       </div>
     </div>
   );

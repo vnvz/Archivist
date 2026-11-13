@@ -1517,3 +1517,15 @@ a.button {
     animation: none !important;
   }
 }
+
+/* ---------- Troca de edição no deck ---------- */
+
+.edition-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.edition-item__use {
+  align-self: flex-start;
+}

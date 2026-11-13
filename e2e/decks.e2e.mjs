@@ -156,6 +156,49 @@ const addButton = (page, card, zoneLabel) =>
       spiritMoves.some((o) => o.includes('Sideboard')),
     spiritMoves.join(' | '),
   );
+
+  // Trocar a edição (versão alternativa) da carta no deck
+  const spiritTile = page.locator('#zone-material ~ .deck-tiles img[alt="Spirit of Fire"]');
+  await spiritTile.waitFor();
+  const srcBefore = await spiritTile.getAttribute('src');
+  await page.getByRole('button', { name: 'Ver detalhes de Spirit of Fire' }).click();
+  const detail = page.locator('dialog.card-dialog[open]');
+  await detail.waitFor();
+  const editionButtons = detail.locator('.edition');
+  ok(
+    'detalhe pelo deck: edição atual marcada "no deck"',
+    (await editionButtons.count()) > 1 &&
+      (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck' &&
+      (await detail.locator('.edition-item__use').count()) === 0,
+  );
+  await detail.locator('.edition[aria-pressed="false"]').first().click();
+  await detail.getByRole('button', { name: 'Usar esta edição em Material Deck' }).click();
+  stored = await waitStored(page, id, (d) => d.zones.material[0]?.editionId != null);
+  const chosenEdition = stored?.zones.material[0]?.editionId;
+  ok('edição escolhida é gravada no deck', typeof chosenEdition === 'string', chosenEdition);
+  ok(
+    'diálogo confirma a edição em uso',
+    (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck' &&
+      (await detail.locator('.edition-item__use').count()) === 0,
+  );
+  await page.keyboard.press('Escape');
+  const srcAfter = await spiritTile.getAttribute('src');
+  ok('imagem da carta no deck muda para a edição escolhida', srcAfter !== srcBefore, srcAfter);
+  await page.reload();
+  await page.locator('.deck-editor').waitFor();
+  await spiritTile.waitFor();
+  ok(
+    'edição escolhida persiste após recarregar',
+    (await spiritTile.getAttribute('src')) === srcAfter,
+  );
+  await page.getByRole('button', { name: 'Ver detalhes de Spirit of Fire' }).click();
+  await detail.waitFor();
+  ok(
+    'ao reabrir, o detalhe começa na edição do deck',
+    (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck',
+  );
+  await page.keyboard.press('Escape');
+
   await searchInEditor(page, 'Fabled Azurite Fatestone');
   await addButton(page, 'Fabled Azurite Fatestone', 'Material Deck').click();
   ok('Regalia vai sozinha para o Material Deck', (await zoneCount(page, 'material')) === 2);
