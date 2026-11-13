@@ -135,9 +135,10 @@ dados reais da API, tratando falhas sem quebrar a experiência.
     grupos — mesma lógica padrão da API.)*
 -   [x] Implementar ordenação. *(Nome, custo, nível, poder, vida,
     raridade, coleção; crescente/decrescente; valores ausentes no fim.)*
--   [ ] Exibir imagens oficiais e informações relevantes.
-    *(Implementado; verificado no sandbox com imagens substitutas.
-    Falta confirmar as imagens reais na máquina do usuário.)*
+-   [x] Exibir imagens oficiais e informações relevantes.
+    *(2026-11-13, verificado na máquina do usuário com navegador
+    headless (Edge): imagens reais 500×700 de `api.gatcg.com` na grade
+    e no detalhe, sem substitutos nem erros de rede.)*
 -   [x] Implementar visualização ampliada/detalhada da carta.
     *(Diálogo com imagem, tipos, stats, texto, texto impresso quando
     difere, flavor, limitações por formato, rulings, edições e verso
@@ -149,9 +150,16 @@ dados reais da API, tratando falhas sem quebrar a experiência.
     com `useDeferredValue`; grade incremental de 60 em 60 com rolagem
     infinita e botão; imagens `loading="lazy"` com proporção
     reservada.)*
--   [ ] Verificar usabilidade com coleções extensas. *(Pendente:
-    teste com o catálogo completo — 2.535 cartas — na máquina do
-    usuário.)*
+-   [x] Verificar usabilidade com coleções extensas. *(2026-11-13,
+    catálogo completo (2.535 cartas): grade em ~0,3 s sem cache e
+    ~0,16 s com cache; nenhuma tarefa longa (>200 ms) ao digitar;
+    rolagem incremental alcança todas as 2.535 cartas (~10 mil nós
+    DOM, sem travamentos). Filtros combinados, ordenação, diálogo (Esc,
+    clique fora, botão Fechar, teclado, verso de dupla-face), layout
+    sem rolagem horizontal em 360, 390 e 768 px, estados de
+    carregamento, vazio, erro, modo offline e nova tentativa
+    automática (503 simulado) verificados — 44 verificações
+    automatizadas, todas aprovadas.)*
 
 **Critério de conclusão:** o usuário consegue localizar uma carta e
 consultar suas informações sem atrasos ou navegação desnecessária.
@@ -413,11 +421,14 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fases 0 e 1 concluídas** (2026-11-13): `bun run check` passou
     na máquina do usuário e o app abriu com o catálogo servido pelo
     servidor Elysia.
--   **Fase 2 implementada** (2026-11-13): busca, filtros, ordenação,
-    grade de imagens e detalhe da carta. Para concluir falta, na
-    máquina do usuário: `bun run check` e conferir imagens reais e
-    desempenho com o catálogo completo.
+-   **Fase 2 concluída** (2026-11-13): busca, filtros, ordenação,
+    grade de imagens e detalhe da carta. `bun run check` passa na
+    máquina do usuário (após formatar 4 arquivos com Prettier) e o
+    comportamento foi verificado em navegador headless com o catálogo
+    completo e as imagens reais. Limitação conhecida: ao ver o verso
+    de uma carta dupla-face, só a imagem muda; o texto exibido é o da
+    frente (o snapshot guarda apenas nome e imagem do verso).
 -   **Última atualização:** 2026-11-13.
--   **Próxima entrega sugerida:** Fase 3 --- criação, edição e
-    persistência de decks (IndexedDB), com adição de cartas a partir
-    do catálogo.
+-   **Próxima entrega:** Fase 3 --- criação, edição e persistência
+    de decks (IndexedDB), com adição de cartas a partir do catálogo.
+    Plano apresentado, aguardando aprovação.

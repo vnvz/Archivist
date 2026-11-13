@@ -1,6 +1,6 @@
 # Arquitetura
 
-> Estado: **Fase 2 — pesquisa e visualização de cartas**. Este documento descreve a estrutura atual e as decisões que
+> Estado: **Fase 2 concluída — pesquisa e visualização de cartas**. Este documento descreve a estrutura atual e as decisões que
 > orientam as próximas fases. Atualize-o sempre que uma decisão mudar.
 
 ## 1. Stack
