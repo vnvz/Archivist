@@ -1,0 +1,8 @@
+**/dist
+**/coverage
+**/node_modules
+bun.lock
+packages/gatcg-api/test/fixtures/*.json
+# Markdown é revisado manualmente (tabelas alinhadas pelo Prettier geram diffs grandes).
+**/*.md
+apps/server/data

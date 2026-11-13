@@ -1,0 +1,38 @@
+{
+  "name": "grand-archive-deckbuilder",
+  "private": true,
+  "description": "Deckbuilder web para Grand Archive TCG.",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "bun": ">=1.2.0"
+  },
+  "scripts": {
+    "dev": "bun run --filter './apps/*' dev",
+    "dev:web": "bun run --filter @ga-deckbuilder/web dev",
+    "dev:server": "bun run --filter @ga-deckbuilder/server dev",
+    "start:server": "bun run --filter @ga-deckbuilder/server start",
+    "build": "bun run --filter @ga-deckbuilder/web build",
+    "preview": "bun run --filter @ga-deckbuilder/web preview",
+    "test": "bun test",
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "@types/bun": "^1.2.17",
+    "eslint": "^9.29.0",
+    "eslint-config-prettier": "^10.1.5",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.2.0",
+    "prettier": "^3.5.3",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.34.0"
+  }
+}

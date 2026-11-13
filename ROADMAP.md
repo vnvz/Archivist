@@ -1,0 +1,423 @@
+# Roadmap --- Grand Archive TCG Deckbuilder
+
+Este roadmap organiza o desenvolvimento em etapas incrementais. A ordem
+sugerida prioriza primeiro uma base funcional e confiável, depois os
+recursos avançados.
+
+## Como atualizar este roadmap
+
+-   Marque uma tarefa como concluída somente após implementação e
+    verificação.
+-   Registre decisões e bloqueios relevantes.
+-   Não avance uma etapa deixando defeitos críticos conhecidos nas
+    funcionalidades fundamentais.
+-   Ajuste prioridades conforme o aprendizado obtido durante o
+    desenvolvimento.
+-   Mantenha este arquivo sincronizado com o estado real do repositório.
+
+## Visão geral das fases
+
+  -----------------------------------------------------------------------
+  Fase                    Objetivo                Prioridade
+  ----------------------- ----------------------- -----------------------
+  0                       Inspeção, planejamento  Essencial
+                          e fundação técnica      
+
+  1                       Integração com a API e  Essencial
+                          catálogo de cartas      
+
+  2                       Pesquisa e visualização Essencial
+                          de cartas               
+
+  3                       Criação, edição e       Essencial
+                          persistência de decks   
+
+  4                       Categorias e validação  Essencial
+                          de decks                
+
+  5                       Importação e exportação Alta
+
+  6                       Estatísticas e análise  Alta
+
+  7                       Experiência avançada e  Média
+                          compartilhamento        
+
+  8                       Qualidade, otimização e Essencial antes do
+                          publicação              lançamento
+  -----------------------------------------------------------------------
+
+------------------------------------------------------------------------
+
+## Fase 0 --- Inspeção e fundação técnica
+
+**Objetivo:** entender o estado atual do repositório e estabelecer uma
+base de desenvolvimento sustentável.
+
+-   [x] Inspecionar a estrutura, tecnologias e dependências existentes.
+    *(2026-11-13: repositório continha apenas `CLAUDE.md` e
+    `ROADMAP.md`; sem código, stack ou git.)*
+-   [x] Identificar comandos de instalação, desenvolvimento, testes,
+    lint, type-check e build. *(Definidos: ver `README.md`.)*
+-   [x] Registrar a arquitetura atual e os principais pontos de entrada.
+    *(`docs/ARCHITECTURE.md`.)*
+-   [x] Definir ou documentar a arquitetura de módulos. *(Bun workspaces:
+    `apps/web`, `packages/core`, `packages/gatcg-api`.)*
+-   [x] Definir convenções de código, tipagem e nomenclatura.
+    *(`docs/ARCHITECTURE.md` §6.)*
+-   [x] Configurar verificações automatizadas disponíveis na stack.
+    *(Configuradas: `bun test`, `tsc`, ESLint, Prettier, `vite build`,
+    agregadas em `bun run check`. Executados até agora: `bun test`
+    (39 testes ok), type-check de `core` e `gatcg-api`, bundle e
+    renderização do app em navegador headless. 2026-11-13: primeira
+    execução de `bun run check` pelo usuário falhou no type-check
+    (`typeof fetch` do Bun exige `fetch.preconnect`); corrigido com um
+    tipo `FetchFn` próprio. 2026-11-13: `bun run check` completo
+    passou na máquina do usuário (type-check, lint, formatação, testes
+    e build) e o app abriu com `bun run dev`.)*
+-   [x] Criar ou revisar o README com instruções para executar o
+    projeto.
+-   [x] Criar a estrutura de documentação em `docs/`.
+-   [x] Definir os critérios mínimos de qualidade para cada entrega.
+    *(`docs/ARCHITECTURE.md` §7.)*
+
+**Critério de conclusão:** qualquer pessoa com o ambiente necessário
+consegue instalar, executar e verificar o projeto seguindo a
+documentação.
+
+## Fase 1 --- Integração com a API oficial
+
+**Objetivo:** obter os dados oficiais das cartas de forma confiável.
+
+Referência: https://api-docs.gatcg.com/
+
+-   [x] Estudar a documentação e identificar os endpoints necessários.
+-   [x] Confirmar os modelos de resposta e os identificadores oficiais.
+    *(Com respostas reais; divergências das docs registradas.)*
+-   [x] Implementar uma camada de serviço para comunicação com a API.
+    *(`packages/gatcg-api`.)*
+-   [x] Implementar tipagem dos dados recebidos. *(DTOs + validação em
+    tempo de execução + mapeamento para o domínio.)*
+-   [x] Implementar tratamento de timeout, erros HTTP e respostas
+    inválidas.
+-   [x] Implementar cache e estratégia de atualização. *(Servidor
+    Elysia sincroniza e guarda o snapshot; navegador guarda em
+    IndexedDB e só baixa quando a versão muda. Ver
+    `docs/API-INTEGRATION.md` §5.)*
+-   [x] Criar o servidor Elysia (`apps/server`) com `/api/health`,
+    `/api/catalog/meta` e `/api/catalog` (ETag, gzip, 503 enquanto
+    sincroniza).
+-   [x] Exibir no app o estado do catálogo (carregando, atualizado,
+    modo offline, erro com nova tentativa).
+-   [x] Avaliar paginação, limites e volume de dados. *(2.535 cartas,
+    51 páginas, ~47 s para carga completa.)*
+-   [x] Identificar como obter e armazenar as imagens oficiais.
+    *(`/cards/images/{edition}.jpg`, CORS `*`; URL montada a partir de
+    `snapshot.source.baseUrl`; cache HTTP do navegador (4 h) e
+    carregamento sob demanda. Service Worker avaliado na Fase 8.)*
+-   [x] Criar testes para transformação e tratamento dos dados.
+-   [x] Documentar endpoints e decisões em `docs/API-INTEGRATION.md`.
+
+**Critério de conclusão:** a aplicação consegue consultar e apresentar
+dados reais da API, tratando falhas sem quebrar a experiência.
+
+## Fase 2 --- Catálogo, pesquisa e visualização de cartas
+
+**Objetivo:** permitir localizar e consultar cartas com rapidez.
+
+-   [x] Criar a tela ou área de catálogo.
+-   [x] Implementar pesquisa por nome. *(Ignora maiúsculas, acentos e
+    apóstrofos tipográficos; opção de buscar também no texto da carta.)*
+-   [x] Implementar filtros com base nos campos realmente disponíveis na
+    API. *(Tipo, elemento, classe, tipo e valor de custo, raridade e
+    coleção de qualquer edição, ocultar banidas por formato. Opções e
+    rótulos vindos de `/option/search`.)*
+-   [x] Permitir combinar filtros. *(OU dentro do grupo, E entre
+    grupos — mesma lógica padrão da API.)*
+-   [x] Implementar ordenação. *(Nome, custo, nível, poder, vida,
+    raridade, coleção; crescente/decrescente; valores ausentes no fim.)*
+-   [ ] Exibir imagens oficiais e informações relevantes.
+    *(Implementado; verificado no sandbox com imagens substitutas.
+    Falta confirmar as imagens reais na máquina do usuário.)*
+-   [x] Implementar visualização ampliada/detalhada da carta.
+    *(Diálogo com imagem, tipos, stats, texto, texto impresso quando
+    difere, flavor, limitações por formato, rulings, edições e verso
+    de cartas dupla-face.)*
+-   [x] Implementar estados de carregamento, erro e resultado vazio.
+    *(Inclui novas tentativas automáticas enquanto o servidor faz a
+    primeira sincronização: a cada 5 s, até 24 vezes.)*
+-   [x] Otimizar carregamento de imagens e listas. *(Busca em memória
+    com `useDeferredValue`; grade incremental de 60 em 60 com rolagem
+    infinita e botão; imagens `loading="lazy"` com proporção
+    reservada.)*
+-   [ ] Verificar usabilidade com coleções extensas. *(Pendente:
+    teste com o catálogo completo — 2.535 cartas — na máquina do
+    usuário.)*
+
+**Critério de conclusão:** o usuário consegue localizar uma carta e
+consultar suas informações sem atrasos ou navegação desnecessária.
+
+## Fase 3 --- Gerenciamento básico de decks
+
+**Objetivo:** entregar o fluxo principal de criação e edição.
+
+-   [ ] Criar a estrutura de dados do deck.
+-   [ ] Criar a tela de listagem de decks.
+-   [ ] Criar, renomear, duplicar e excluir decks.
+-   [ ] Criar a interface de edição.
+-   [ ] Adicionar cartas ao deck a partir da pesquisa.
+-   [ ] Remover cartas e alterar quantidades.
+-   [ ] Implementar movimentação de cartas entre categorias.
+-   [ ] Implementar persistência local ou a solução definida para o
+    projeto.
+-   [ ] Garantir recuperação dos decks ao reabrir a aplicação.
+-   [ ] Tratar falhas de salvamento e alterações pendentes.
+
+**Critério de conclusão:** o usuário consegue criar, editar, salvar,
+fechar e reabrir um deck sem perder sua composição.
+
+## Fase 4 --- Categorias e validação de regras
+
+**Objetivo:** representar corretamente a estrutura de decks de Grand
+Archive.
+
+### Categorias
+
+-   [ ] Implementar Main Deck.
+-   [ ] Implementar Material Deck.
+-   [ ] Implementar Sideboard.
+-   [ ] Implementar Maybeboard.
+-   [ ] Exibir contagem individual por categoria.
+-   [ ] Permitir movimentação de cartas entre todas as categorias.
+-   [ ] Garantir que Maybeboard não seja incluído na legalidade do deck.
+
+### Validação
+
+-   [ ] Identificar as regras oficiais vigentes e suas fontes.
+-   [ ] Identificar formatos de jogo que serão suportados inicialmente.
+-   [ ] Implementar validação isolada da interface.
+-   [ ] Implementar limites e requisitos confirmados para cada formato.
+-   [ ] Implementar avisos e erros com explicações claras.
+-   [ ] Diferenciar deck válido, inválido e validação incompleta.
+-   [ ] Criar testes para casos válidos e inválidos.
+-   [ ] Documentar as regras implementadas em `docs/GAME-RULES.md` e
+    `docs/DECK-VALIDATION.md`.
+
+**Critério de conclusão:** o deckbuilder valida corretamente as regras
+documentadas para os formatos suportados e não apresenta como legal um
+deck cuja validação esteja incompleta.
+
+## Fase 5 --- Importação e exportação de decklists
+
+**Objetivo:** permitir intercâmbio de listas entre o deckbuilder e
+outras ferramentas, além de facilitar o compartilhamento.
+
+### Arquitetura
+
+-   [ ] Criar uma camada independente para importadores e exportadores.
+-   [ ] Separar o modelo interno do deck dos formatos externos.
+-   [ ] Definir como cada formato representa categorias, quantidades e
+    identificadores.
+-   [ ] Criar testes com exemplos reais de entrada e saída.
+
+### Exportação Omnidex
+
+-   [x] Pesquisar e confirmar a especificação oficial e vigente de
+    decklists do Omnidex. *(Confirmada contra o validador oficial
+    `POST /omnidex/decklist-validator`; ver `docs/IMPORT-EXPORT.md`.)*
+-   [x] Obter exemplos válidos de decklists aceitas pelo Omnidex.
+    *(2026-11-13: o usuário confirmou que a decklist de exemplo, no
+    formato de texto com seções `#`, é aceita pela importação do
+    Omnidex. Fixture: `packages/core/test/fixtures/omnidex/`.)*
+-   [x] Confirmar se o formato utiliza nomes, IDs, códigos de cartas ou
+    outra estrutura. *(Nomes.)*
+-   [x] Confirmar como são representados Main Deck, Material Deck e
+    Sideboard. *(`# Material Deck`, `# Main Deck`, `# Sideboard`.)*
+-   [x] Identificar limitações para Maybeboard. *(Não suportado; seção
+    ignorada em silêncio pelo validador.)*
+-   [ ] Implementar exportação compatível com a especificação
+    confirmada.
+-   [ ] Testar a saída por importação no Omnidex, se o fluxo permitir.
+-   [ ] Documentar compatibilidade, limitações e exemplos em
+    `docs/IMPORT-EXPORT.md`.
+
+**Importante:** não implementar um formato presumido. A compatibilidade
+só deve ser considerada concluída após validação prática ou por testes
+contra exemplos oficiais confiáveis.
+
+### Outros formatos
+
+-   [ ] Implementar exportação em texto simples.
+-   [ ] Implementar exportação em formato estruturado para
+    backup/intercâmbio, como JSON.
+-   [ ] Definir opções para incluir ou excluir categorias.
+-   [ ] Garantir que Maybeboard seja excluído por padrão em exportações
+    competitivas.
+-   [ ] Informar quando o formato escolhido não suportar alguma
+    categoria.
+
+### Exportação para imagem
+
+-   [ ] Definir layouts de imagem para compartilhamento.
+-   [ ] Incluir nome do deck e categorias selecionadas.
+-   [ ] Exibir nome e quantidade de cada carta.
+-   [ ] Utilizar imagens oficiais quando disponíveis e apropriadas.
+-   [ ] Permitir selecionar quais categorias serão exibidas.
+-   [ ] Definir dimensões e proporções adequadas para compartilhamento
+    digital.
+-   [ ] Garantir legibilidade em telas menores.
+-   [ ] Evitar cortes, distorções e conteúdo omitido silenciosamente.
+-   [ ] Implementar geração e download de um arquivo de imagem.
+-   [ ] Testar a exportação nos navegadores suportados.
+
+### Importação
+
+-   [ ] Identificar formatos de entrada prioritários.
+-   [ ] Implementar leitura e validação do arquivo ou texto.
+-   [ ] Resolver cartas por identificadores oficiais sempre que
+    possível.
+-   [ ] Apresentar prévia antes de salvar.
+-   [ ] Tratar nomes ambíguos e cartas não reconhecidas.
+-   [ ] Preservar categorias quando suportadas pelo formato.
+-   [ ] Testar listas incompletas, inválidas e com dados duplicados.
+
+**Critério de conclusão:** o usuário consegue exportar decks em texto,
+formato Omnidex validado, formato estruturado e imagem; consegue
+importar os formatos definidos pelo escopo sem perda silenciosa de
+informações.
+
+## Fase 6 --- Estatísticas e análise
+
+**Objetivo:** oferecer ferramentas para compreender a composição do
+deck.
+
+-   [ ] Exibir quantidade de cartas por categoria.
+-   [ ] Exibir curva/distribuição de custos.
+-   [ ] Exibir distribuição por elemento.
+-   [ ] Exibir distribuição por tipo.
+-   [ ] Exibir distribuição por raridade.
+-   [ ] Exibir quantidade de cópias por carta.
+-   [ ] Atualizar estatísticas automaticamente após alterações.
+-   [ ] Permitir identificar quais categorias são consideradas em cada
+    métrica.
+-   [ ] Verificar a consistência dos cálculos com decks de teste.
+
+**Critério de conclusão:** as estatísticas refletem a composição atual e
+não misturam categorias indevidamente.
+
+## Fase 7 --- Organização e compartilhamento avançados
+
+**Objetivo:** melhorar o gerenciamento de decks e a colaboração.
+
+-   [ ] Implementar favoritos.
+-   [ ] Avaliar organização por pastas, tags ou categorias
+    personalizadas.
+-   [ ] Implementar histórico ou versões de decks.
+-   [ ] Permitir comparar duas versões de uma lista.
+-   [ ] Implementar compartilhamento por URL, se houver infraestrutura
+    adequada.
+-   [ ] Avaliar coleção pessoal de cartas.
+-   [ ] Avaliar indicação de cartas faltantes para completar um deck.
+-   [ ] Avaliar integração com outras ferramentas, respeitando formatos
+    e APIs documentados.
+
+**Critério de conclusão:** recursos avançados não comprometem o fluxo
+básico nem a performance do deckbuilder.
+
+## Fase 8 --- Qualidade, otimização e publicação
+
+**Objetivo:** preparar uma versão estável para uso.
+
+-   [ ] Revisar acessibilidade e navegação por teclado.
+-   [ ] Revisar responsividade em desktop, tablet e dispositivos móveis.
+-   [ ] Medir e otimizar carregamento inicial.
+-   [ ] Revisar consumo de memória e renderizações.
+-   [ ] Revisar cache e comportamento offline/degradação em falhas da
+    API.
+-   [ ] Executar testes de regressão.
+-   [ ] Verificar erros de console e falhas de rede.
+-   [ ] Revisar segurança e exposição de dados.
+-   [ ] Revisar documentação de instalação e uso.
+-   [ ] Definir estratégia de build e publicação.
+-   [ ] Validar o fluxo completo com decks reais de teste.
+
+**Critério de conclusão:** a aplicação está documentada, testada e
+estável nos navegadores definidos como suportados.
+
+------------------------------------------------------------------------
+
+## Backlog futuro --- ideias sem compromisso de implementação
+
+Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
+priorizadas após a conclusão das funcionalidades fundamentais.
+
+-   Coleção pessoal com controle de quantidades.
+-   Identificação automática de cartas que faltam para montar um deck.
+-   Comparação de decks.
+-   Histórico de alterações.
+-   Pastas, tags e favoritos.
+-   Compartilhamento público de decklists.
+-   Estatísticas adicionais.
+-   Suporte a novos formatos de torneio.
+-   Sincronização entre dispositivos.
+-   Integrações externas adicionais.
+
+## Registro de decisões e bloqueios
+
+Use esta seção para registrar decisões que afetem o roadmap.
+
+  -----------------------------------------------------------------------
+  Data              Decisão ou        Impacto           Status
+                    bloqueio                            
+  ----------------- ----------------- ----------------- -----------------
+  2026-11-13        Formato Omnidex   Exportação pode   Formato
+                    confirmado no     ser implementada  confirmado na
+                    validador oficial                   importação do
+                    e na importação                     Omnidex pelo
+                    do Omnidex                          usuário; a saída
+                    (nomes + seções                     do exportador
+                    `#`)                                ainda será
+                                                        testada (Fase 5)
+
+  2026-11-13        Formatos          Escopo inicial da Decidido (fonte:
+                    suportados:       validação         ruleset oficial)
+                    STANDARD, DRAFT,                    
+                    PANTHEON, via                       
+                    ruleset oficial                     
+
+  2026-11-13        Stack: Bun +      Base de toda a    Decidido
+                    React + Vite +    implementação     
+                    Bun Test;                           
+                    monorepo com                        
+                    workspaces                          
+
+  2026-11-13        Persistência      Fase 3            Decidido
+                    dos decks local                     
+                    em IndexedDB;                       
+                    sem banco remoto                    
+
+  2026-11-13        Servidor Elysia   Primeira carga do Decidido pelo
+                    mantém e serve o  catálogo cai de   usuário;
+                    snapshot do       ~48 s para um     implementado
+                    catálogo          download de       
+                                      ~640 KB           
+
+  2026-11-13        Material Deck     Validação do      Resolvido:
+                    exige Champion    material deck     confirmado pelo
+                    Spirit de nível 0                   usuário
+  -----------------------------------------------------------------------
+
+## Status atual
+
+Atualize esta seção conforme o desenvolvimento avançar.
+
+-   **Fases 0 e 1 concluídas** (2026-11-13): `bun run check` passou
+    na máquina do usuário e o app abriu com o catálogo servido pelo
+    servidor Elysia.
+-   **Fase 2 implementada** (2026-11-13): busca, filtros, ordenação,
+    grade de imagens e detalhe da carta. Para concluir falta, na
+    máquina do usuário: `bun run check` e conferir imagens reais e
+    desempenho com o catálogo completo.
+-   **Última atualização:** 2026-11-13.
+-   **Próxima entrega sugerida:** Fase 3 --- criação, edição e
+    persistência de decks (IndexedDB), com adição de cartas a partir
+    do catálogo.

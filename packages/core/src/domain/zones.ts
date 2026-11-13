@@ -1,0 +1,34 @@
+/**
+ * Zonas (categorias) de um deck.
+ *
+ * - `main`, `material` e `sideboard` correspondem às zonas oficiais usadas pelo
+ *   validador oficial (`GET /omnidex/decklist-validator`).
+ * - `pantheon` é a zona oficial de Boons do formato Pantheon (mesma fonte).
+ * - `maybeboard` é uma categoria pessoal, NÃO oficial: nunca participa da
+ *   validação de legalidade e é excluída por padrão das exportações competitivas.
+ */
+export const ZONE_IDS = ['main', 'material', 'sideboard', 'pantheon', 'maybeboard'] as const;
+
+export type ZoneId = (typeof ZONE_IDS)[number];
+
+export interface ZoneDefinition {
+  readonly id: ZoneId;
+  readonly label: string;
+  /** Zona oficial do jogo (participa da validação de legalidade). */
+  readonly official: boolean;
+}
+
+export const ZONES: Readonly<Record<ZoneId, ZoneDefinition>> = {
+  main: { id: 'main', label: 'Main Deck', official: true },
+  material: { id: 'material', label: 'Material Deck', official: true },
+  sideboard: { id: 'sideboard', label: 'Sideboard', official: true },
+  pantheon: { id: 'pantheon', label: 'Pantheon', official: true },
+  maybeboard: { id: 'maybeboard', label: 'Maybeboard', official: false },
+};
+
+export function isZoneId(value: unknown): value is ZoneId {
+  return typeof value === 'string' && (ZONE_IDS as readonly string[]).includes(value);
+}
+
+/** Zonas que participam da validação de legalidade. */
+export const LEGALITY_ZONES: readonly ZoneId[] = ZONE_IDS.filter((id) => ZONES[id].official);

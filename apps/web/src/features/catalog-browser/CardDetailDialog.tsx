@@ -1,0 +1,209 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  getDefaultEdition,
+  getFormatLimit,
+  resolveImageUrl,
+  type CardEdition,
+  type CatalogCard,
+} from '@ga-deckbuilder/core';
+import type { CatalogData } from '../../catalog/CatalogContext';
+import { CardImage } from '../../ui/CardImage';
+import {
+  editionImageUrl,
+  formatCost,
+  formatDate,
+  formatList,
+  formatSpeed,
+  formatSubtype,
+  rarityLabel,
+} from './format';
+
+interface CardDetailDialogProps {
+  readonly card: CatalogCard | null;
+  readonly data: CatalogData;
+  readonly onClose: () => void;
+}
+
+/** Diálogo modal nativo (`<dialog>`): foco preso, Esc fecha, clique fora fecha. */
+export function CardDetailDialog({ card, data, onClose }: CardDetailDialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    if (card && !element.open) element.showModal();
+    if (!card && element.open) element.close();
+  }, [card]);
+
+  return (
+    <dialog
+      ref={dialog}
+      className="card-dialog"
+      aria-labelledby="card-detail-title"
+      onClose={onClose}
+      onClick={(event) => {
+        // Clique no fundo (fora do conteúdo) fecha o diálogo.
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}
+    >
+      {card && <CardDetail key={card.id} card={card} data={data} />}
+    </dialog>
+  );
+}
+
+function CardDetail({ card, data }: { readonly card: CatalogCard; readonly data: CatalogData }) {
+  const [edition, setEdition] = useState<CardEdition | null>(() => getDefaultEdition(card));
+  const [showBack, setShowBack] = useState(false);
+  const { facets } = data;
+
+  const backFace = edition?.otherFaces[0] ?? null;
+  const imageUrl =
+    showBack && backFace?.imagePath
+      ? resolveImageUrl(data.imageBaseUrl, backFace.imagePath)
+      : editionImageUrl(data.imageBaseUrl, edition);
+  const speed = formatSpeed(card.speed);
+  const printedText =
+    edition?.effectText && edition.effectText !== card.effectText ? edition.effectText : null;
+
+  const stats: [string, string | number | null][] = [
+    ['Custo', formatCost(card.cost)],
+    ['Nível', card.level],
+    ['Poder', card.power],
+    ['Vida', card.life],
+    ['Durabilidade', card.durability],
+    ['Velocidade', speed],
+  ];
+
+  return (
+    <div className="card-detail">
+      <div className="card-detail__media">
+        <CardImage
+          src={imageUrl}
+          alt={showBack && backFace ? backFace.name : card.name}
+          loading="eager"
+        />
+        {backFace?.imagePath && (
+          <button
+            type="button"
+            className="button button--secondary"
+            aria-pressed={showBack}
+            onClick={() => setShowBack((v) => !v)}
+          >
+            {showBack ? 'Ver frente' : `Ver verso (${backFace.name})`}
+          </button>
+        )}
+      </div>
+
+      <div className="card-detail__info">
+        <header className="card-detail__header">
+          <h2 id="card-detail-title">{card.name}</h2>
+          <form method="dialog">
+            <button type="submit" className="icon-button" aria-label="Fechar">
+              ×
+            </button>
+          </form>
+        </header>
+
+        <p className="card-detail__types">
+          {formatList(card.types, facets.types)}
+          {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
+        </p>
+        <p className="muted small">
+          {card.elements.length > 0 && `Elemento: ${formatList(card.elements, facets.elements)}`}
+          {card.classes.length > 0 && ` · Classe: ${formatList(card.classes, facets.classes)}`}
+        </p>
+
+        <dl className="stat-list">
+          {stats
+            .filter(([, value]) => value !== null)
+            .map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+        </dl>
+
+        {card.effectText && <p className="card-text">{card.effectText}</p>}
+        {printedText && (
+          <details className="small">
+            <summary>Texto impresso nesta edição (difere do atual)</summary>
+            <p className="card-text">{printedText}</p>
+          </details>
+        )}
+        {(edition?.flavor ?? card.flavor) && (
+          <p className="card-flavor">{edition?.flavor ?? card.flavor}</p>
+        )}
+
+        <section aria-labelledby="legality-title">
+          <h3 id="legality-title">Limitações por formato</h3>
+          <ul className="legality-list">
+            {facets.formats.map((format) => {
+              const limit = getFormatLimit(card, format.value);
+              const text =
+                limit === null
+                  ? 'sem limitação registrada'
+                  : limit === 0
+                    ? 'banida'
+                    : `limitada a ${limit} cópia(s)`;
+              return (
+                <li key={format.value} data-banned={limit === 0}>
+                  <strong>{format.label}:</strong> {text}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="muted small">
+            Fonte: legalidade informada pela API oficial. Validação completa do deck: Fase 4.
+          </p>
+        </section>
+
+        {card.rulings.length > 0 && (
+          <section aria-labelledby="rulings-title">
+            <h3 id="rulings-title">Rulings</h3>
+            <ul className="ruling-list">
+              {card.rulings.map((ruling, i) => (
+                <li key={i}>
+                  {(ruling.title || ruling.dateAdded) && (
+                    <p className="muted small">
+                      {[ruling.title, formatDate(ruling.dateAdded)].filter(Boolean).join(' · ')}
+                    </p>
+                  )}
+                  <p>{ruling.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section aria-labelledby="editions-title">
+          <h3 id="editions-title">Edições ({card.editions.length})</h3>
+          <ul className="edition-list">
+            {card.editions.map((e) => (
+              <li key={e.id}>
+                <button
+                  type="button"
+                  className="edition"
+                  aria-pressed={e.id === edition?.id}
+                  onClick={() => {
+                    setEdition(e);
+                    setShowBack(false);
+                  }}
+                >
+                  <span>
+                    {e.set.name} <span className="muted">({e.set.prefix})</span>
+                  </span>
+                  <span className="muted small">
+                    #{e.collectorNumber} · {rarityLabel(facets, e.rarity)}
+                    {e.illustrator ? ` · ${e.illustrator}` : ''}
+                    {formatDate(e.set.releaseDate) ? ` · ${formatDate(e.set.releaseDate)}` : ''}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </div>
+  );
+}
