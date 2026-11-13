@@ -113,7 +113,7 @@ const addButton = (page, card, zoneLabel) =>
     .evaluateAll((els) => els.map((e) => e.firstChild.textContent));
   ok(
     'Standard sem zona Pantheon',
-    zoneTitles.join() === 'Main Deck,Material Deck,Sideboard,Maybeboard',
+    zoneTitles.join() === 'Material Deck,Main Deck,Sideboard,Maybeboard',
     zoneTitles.join(),
   );
   const formatSelect = await page.locator('.editor-header select option').allTextContents();
@@ -134,17 +134,76 @@ const addButton = (page, card, zoneLabel) =>
     .textContent();
   ok('grade mostra cópias no deck', badge === '4', badge);
 
-  // Material Deck
-  await page.getByRole('radio', { name: 'Material Deck' }).click();
+  // Destino "Deck": a zona vem do ruleset oficial (Champion -> Material)
+  ok(
+    'destino padrão é "Deck" (automático)',
+    (await page.getByRole('radio', { name: 'Deck', exact: true }).getAttribute('aria-checked')) ===
+      'true',
+  );
   await searchInEditor(page, 'Spirit of Fire');
   await addButton(page, 'Spirit of Fire', 'Material Deck').click();
   ok(
-    'zona de destino escolhida pelo usuário',
+    'Champion vai sozinho para o Material Deck',
     (await zoneCount(page, 'material')) === 1 && (await zoneCount(page, 'main')) === 4,
+  );
+  const spiritMoves = await page
+    .getByRole('combobox', { name: 'Mover Spirit of Fire do Material Deck' })
+    .locator('option')
+    .allTextContents();
+  ok(
+    'Champion não pode ser movido para o Main Deck',
+    !spiritMoves.some((o) => o.includes('Main Deck')) &&
+      spiritMoves.some((o) => o.includes('Sideboard')),
+    spiritMoves.join(' | '),
+  );
+  await searchInEditor(page, 'Fabled Azurite Fatestone');
+  await addButton(page, 'Fabled Azurite Fatestone', 'Material Deck').click();
+  ok('Regalia vai sozinha para o Material Deck', (await zoneCount(page, 'material')) === 2);
+  await page
+    .locator('section[aria-labelledby="zone-material"]')
+    .getByRole('button', { name: 'Remover uma cópia de Fabled Azurite Fatestone do Material Deck' })
+    .click();
+
+  // Token: não entra em Main/Material; pode ir ao Sideboard por escolha explícita
+  await searchInEditor(page, 'Atmos Shield');
+  const blocked = page.getByRole('img', { name: /^Atmos Shield: Pelas regras oficiais/ }).first();
+  ok('token não pode ser adicionado ao deck', await blocked.isVisible());
+  await page.getByRole('radio', { name: 'Sideboard' }).click();
+  await addButton(page, 'Atmos Shield', 'Sideboard').click();
+  ok(
+    'com destino Sideboard, o token entra no Sideboard',
+    (await zoneCount(page, 'sideboard')) === 1,
+  );
+  await page
+    .locator('section[aria-labelledby="zone-sideboard"]')
+    .getByRole('button', { name: 'Remover uma cópia de Atmos Shield do Sideboard' })
+    .click();
+  await page.getByRole('radio', { name: 'Deck', exact: true }).click();
+
+  // Deck em imagens oficiais, com quantidade
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll('.deck-tiles img.card-image')].every(
+      (i) => i.complete && i.naturalWidth > 0,
+    ),
+  );
+  const tiles = await page.$$eval('.deck-tiles .deck-tile', (els) =>
+    els.map((el) => ({
+      alt: el.querySelector('img')?.alt,
+      host: new URL(el.querySelector('img')?.currentSrc ?? 'http://x').host,
+      w: el.querySelector('img')?.naturalWidth,
+      qty: el.querySelector('.deck-tile__qty')?.textContent,
+      copies: el.getAttribute('data-copies'),
+    })),
+  );
+  ok(
+    'deck exibido com imagens oficiais e quantidades',
+    tiles.length === 2 &&
+      tiles.every((t) => t.host === 'api.gatcg.com' && t.w === 500) &&
+      tiles.some((t) => t.alt === 'Slime Eruption' && t.qty === '4' && t.copies === '4'),
+    JSON.stringify(tiles),
   );
 
   // Adicionar pelo diálogo de detalhe
-  await page.getByRole('radio', { name: 'Main Deck' }).click();
   await searchInEditor(page, 'Lost in Thought');
   await page
     .locator('.card-tile', { hasText: /^Lost in Thought$/ })
@@ -190,9 +249,12 @@ const addButton = (page, card, zoneLabel) =>
     (await zoneCount(page, 'main')) === 3 && (await zoneCount(page, 'sideboard')) === 0,
   );
 
-  // Remover
+  // Visualização em lista e remover
+  await page.getByRole('radio', { name: 'Lista' }).click();
+  ok('alternar para lista', (await page.locator('.deck-entries .deck-entry').count()) === 3);
   await page.getByRole('button', { name: 'Remover Lost in Thought do Maybeboard' }).click();
   ok('remover carta', (await zoneCount(page, 'maybeboard')) === 0);
+  await page.getByRole('radio', { name: 'Imagens' }).click();
 
   // Renomear no cabeçalho e trocar formato
   const nameInput = page.getByLabel('Nome do deck');
@@ -230,10 +292,12 @@ const addButton = (page, card, zoneLabel) =>
       (await zoneCount(page, 'material')) === 1 &&
       (await page.getByLabel('Nome do deck').inputValue()) === 'Silvie Slime v2',
   );
-  const entryNames = await page.locator('#zone-main ~ ul .deck-entry__name').allTextContents();
+  const entryNames = await page
+    .locator('.deck-tiles img')
+    .evaluateAll((els) => els.map((e) => e.alt));
   ok(
-    'nomes exibidos',
-    entryNames.some((n) => n.includes('Slime Eruption')),
+    'imagens do deck após recarregar',
+    entryNames.includes('Slime Eruption') && entryNames.includes('Spirit of Fire'),
     entryNames.join(' | '),
   );
 
@@ -286,10 +350,9 @@ const addButton = (page, card, zoneLabel) =>
     'formato Pantheon não pode ser trocado',
     await page.locator('.editor-header select').isDisabled(),
   );
-  await page.getByRole('radio', { name: 'Pantheon' }).click();
-  await searchInEditor(page, 'Spirit of Fire');
-  await addButton(page, 'Spirit of Fire', 'Pantheon').click();
-  ok('adicionar à zona Pantheon', (await zoneCount(page, 'pantheon')) === 1);
+  await searchInEditor(page, 'Lesser Boon of Agni');
+  await addButton(page, 'Lesser Boon of Agni', 'Pantheon').click();
+  ok('Boon vai sozinho para a zona Pantheon', (await zoneCount(page, 'pantheon')) === 1);
   await waitStored(page, pid, (d) => count(d, 'pantheon') === 1);
 
   // Sem catálogo: decks continuam utilizáveis com nameSnapshot
@@ -305,12 +368,10 @@ const addButton = (page, card, zoneLabel) =>
   await page.reload();
   await page.locator('.deck-editor').waitFor();
   await page.getByText('Catálogo indisponível').first().waitFor({ timeout: 15000 });
-  const offlineNames = await page.locator('.deck-entry__name').allTextContents();
+  const offlineText = await page.locator('.deck-view').textContent();
   ok(
     'sem catálogo: nomes pelo nameSnapshot',
-    offlineNames.some((n) => n.includes('Slime Eruption')) &&
-      offlineNames.some((n) => n.includes('Spirit of Fire')),
-    offlineNames.join(' | '),
+    offlineText.includes('Slime Eruption') && offlineText.includes('Spirit of Fire'),
   );
   ok(
     'sem catálogo: aviso de adição indisponível',
@@ -328,6 +389,49 @@ const addButton = (page, card, zoneLabel) =>
   await page.unroute('**/api/**');
   await page.reload();
   await page.locator('.card-grid').waitFor({ timeout: 30000 });
+
+  // Deck antigo com Champion no Main (salvo antes da regra): marcado e corrigível
+  await page.evaluate(
+    (deckId) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('ga-deckbuilder-user');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('decks', 'readwrite');
+          const store = tx.objectStore('decks');
+          const get = store.get(deckId);
+          get.onsuccess = () => {
+            const deck = get.result;
+            deck.zones.main.push({
+              cardId: 'LMyKyVC2O9',
+              quantity: 1,
+              nameSnapshot: 'Spirit of Fire',
+              editionId: null,
+            });
+            store.put(deck);
+          };
+          tx.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+    id,
+  );
+  await page.reload();
+  await page.locator('.deck-tiles').first().waitFor();
+  const misplaced = page
+    .locator('section[aria-labelledby="zone-main"] .deck-tile', { hasText: 'zona incorreta' })
+    .first();
+  await misplaced.waitFor({ timeout: 15000 }).catch(() => {});
+  ok('carta em zona proibida é marcada', await misplaced.isVisible());
+  await page.screenshot({ path: `${SHOTS}deck-misplaced.png` });
+  await page
+    .locator('section[aria-labelledby="zone-main"]')
+    .getByRole('button', { name: 'Remover uma cópia de Spirit of Fire do Main Deck' })
+    .click();
+  stored = await waitStored(page, id, (d) => d.zones.main.length === 1);
+  ok('e pode ser corrigida', stored.zones.main.length === 1 && count(stored, 'main') === 4);
 
   // Falha de gravação: alterações mantidas, nova tentativa, aviso ao fechar
   await page.evaluate(() => {
@@ -489,6 +593,18 @@ for (const vp of [
     `${vp.name}: aba Deck mostra a lista`,
     (await page.locator('#zone-main .deck-zone__count').isVisible()) &&
       (await zoneCount(page, 'main')) === 1,
+  );
+  const controls = await page
+    .locator('.deck-tile .deck-tile__controls')
+    .first()
+    .evaluate((el) => ({
+      opacity: getComputedStyle(el).opacity,
+      position: getComputedStyle(el).position,
+    }));
+  ok(
+    `${vp.name}: controles da carta visíveis sem passar o cursor`,
+    vp.width >= 700 ? true : controls.opacity === '1' && controls.position === 'static',
+    JSON.stringify(controls),
   );
   o = await horizontalOverflow(page);
   ok(

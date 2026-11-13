@@ -123,6 +123,7 @@ web: loadCatalog ◄────────────────────
 | `server/catalog` | Sincronização completa, serviço com refresh periódico, snapshot em disco | 1 |
 | `server/app.ts` | Rotas REST (`/api/health`, `/api/catalog/meta`, `/api/catalog`) | 1 |
 | `core/catalog/search.ts`, `facets.ts` | Índice, busca, filtros, ordenação e facetas | 2 |
+| `core/rules/zone-eligibility.ts` | Zonas que aceitam cada carta, segundo `whitelist`/`blacklist` do ruleset oficial | 3 |
 | `web/catalog` | Cliente REST, cache IndexedDB, `useCatalog` (com novas tentativas), contexto, status | 1–2 |
 | `web/features/catalog-browser` | Tela de catálogo: busca, filtros, grade, diálogo de detalhes | 2 |
 | `web/ui` | Componentes genéricos reutilizáveis | 2 |
@@ -151,8 +152,15 @@ web: loadCatalog ◄────────────────────
   criados no formato PANTHEON** (decisão do usuário, 2026-11-13): o formato Pantheon é escolhido
   na criação e não pode ser trocado depois, nem para outro formato nem a partir de outro, para que
   cartas da zona Pantheon nunca fiquem escondidas. Trocas entre STANDARD e DRAFT são livres.
-- A zona de destino ao adicionar cartas é sempre a escolhida pelo usuário (sem sugestão
-  automática por tipo de carta nesta fase).
+- **Destino ao adicionar** (revisado pelo usuário em 2026-11-13): o padrão "Deck" coloca cada
+  carta na zona que o **ruleset oficial** do formato aceita (Pantheon → Material → Main, nessa
+  ordem; ver `GAME-RULES.md` §4.4). Cartas que não entram em nenhuma (tokens, Masteries) não podem
+  ser adicionadas ao deck, só ao Sideboard ou Maybeboard, escolhidos explicitamente. "Mover"
+  oferece apenas zonas que o ruleset aceita; decks antigos com carta em zona proibida mostram
+  "zona incorreta". Sem catálogo (sem ruleset), nada é restringido.
+- **Editor:** catálogo à esquerda e deck à direita (mais largo), separado por zona (Material,
+  Main, Pantheon, Sideboard, Maybeboard), com imagens oficiais, cópias empilhadas e quantidade;
+  alternativa em lista compacta (preferência guardada no navegador).
 - Sem catálogo, o deck é exibido e editado pelo `nameSnapshot`; com catálogo, nomes alterados
   (errata) são atualizados automaticamente e cartas ausentes são marcadas "fora do catálogo".
 

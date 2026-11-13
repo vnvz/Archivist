@@ -1070,8 +1070,9 @@ button:disabled {
     display: none;
   }
 
+  /* Catálogo (busca) à esquerda, deck com imagens à direita (mais largo). */
   .editor-layout {
-    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
     align-items: start;
   }
 
@@ -1083,10 +1084,15 @@ button:disabled {
   }
 }
 
-.deck-panel {
+/* O editor usa toda a largura da tela. */
+.app-main:has(.deck-editor) {
+  max-width: none;
+}
+
+.editor-deck {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1094,26 +1100,185 @@ button:disabled {
   min-width: 0;
 }
 
-.target-zone {
-  border: none;
+.deck-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.deck-toolbar__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.deck-toolbar .segmented {
   margin: 0;
-  padding: 0;
+}
+
+.deck-toolbar__hint {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.deck-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
 }
 
-.target-zone legend {
+/* Deck em imagens: cópias empilhadas e quantidade no canto. */
+.deck-tiles {
+  list-style: none;
+  margin: 0;
   padding: 0;
-  margin-bottom: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: var(--space-3) var(--space-4);
 }
 
-.segmented--wrap {
+@media (max-width: 480px) {
+  .deck-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-3);
+  }
+}
+
+.deck-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.deck-tile__media {
+  position: relative;
+  /* Espaço para as cópias empilhadas desenhadas à direita/abaixo. */
+  padding: 0 8px 8px 0;
+}
+
+.deck-tile__image {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: var(--radius-card);
+}
+
+div.deck-tile__image {
+  cursor: default;
+}
+
+.deck-tile[data-copies='2'] .card-image {
+  box-shadow:
+    4px 4px 0 -1px var(--surface-2),
+    4px 4px 0 0 var(--border);
+}
+
+.deck-tile[data-copies='3'] .card-image {
+  box-shadow:
+    4px 4px 0 -1px var(--surface-2),
+    4px 4px 0 0 var(--border),
+    8px 8px 0 -1px var(--surface-2),
+    8px 8px 0 0 var(--border);
+}
+
+.deck-tile[data-copies='4'] .card-image {
+  box-shadow:
+    3px 3px 0 -1px var(--surface-2),
+    3px 3px 0 0 var(--border),
+    6px 6px 0 -1px var(--surface-2),
+    6px 6px 0 0 var(--border),
+    9px 9px 0 -1px var(--surface-2),
+    9px 9px 0 0 var(--border);
+}
+
+.deck-tile__qty {
+  position: absolute;
+  top: 4px;
+  right: 12px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.deck-tile .badge {
+  margin: 0;
+  align-self: flex-start;
+}
+
+.deck-tile__controls {
   display: flex;
   flex-wrap: wrap;
-  margin: 0;
+  align-items: center;
+  gap: 2px var(--space-1);
+  margin-top: var(--space-1);
 }
 
-.segmented--wrap .segmented__item {
-  flex: 1 1 auto;
+/* Mouse: controles sobrepostos à parte de baixo da carta, visíveis ao passar o cursor/focar. */
+@media (hover: hover) and (pointer: fine) {
+  .deck-tile__controls {
+    position: absolute;
+    left: 0;
+    right: 8px;
+    bottom: 8px;
+    margin: 0;
+    padding: var(--space-1);
+    justify-content: center;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 6px 6px;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+
+  .deck-tile:hover .deck-tile__controls,
+  .deck-tile:focus-within .deck-tile__controls {
+    opacity: 1;
+  }
+}
+
+/* No editor a área de busca é mais estreita: campo de busca em linha própria. */
+.catalog-browser--compact .catalog-toolbar .field--grow {
+  flex-basis: 100%;
+}
+
+.deck-tile__controls .qty-button {
+  width: 28px;
+  height: 28px;
+}
+
+.deck-tile__controls .deck-entry__move {
+  flex: 1 1 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+}
+
+.card-tile__add--blocked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
+  cursor: help;
+  font-size: 1.25rem;
 }
 
 .deck-zone__title {

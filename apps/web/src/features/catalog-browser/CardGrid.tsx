@@ -46,29 +46,41 @@ export function CardGrid({
     <>
       <ul className="card-grid">
         {cards.slice(0, limit).map((card) => {
-          const inDeck = deck?.countInTarget(card.id) ?? 0;
+          const inDeck = deck?.countFor(card) ?? 0;
+          const destination = deck?.destination(card);
           return (
             <li key={card.id} className="card-grid__item">
               <button type="button" className="card-tile" onClick={() => onSelect(card)}>
                 <CardImage src={defaultImageUrl(imageBaseUrl, card)} alt={card.name} />
                 <span className="card-tile__name">{card.name}</span>
               </button>
-              {deck && (
+              {deck && destination && (
                 <>
-                  {inDeck > 0 && (
-                    <span className="card-tile__count" title={`${inDeck} no ${deck.targetLabel}`}>
+                  {inDeck > 0 && destination.label !== null && (
+                    <span className="card-tile__count" title={`${inDeck} no ${destination.label}`}>
                       {inDeck}
                     </span>
                   )}
-                  <button
-                    type="button"
-                    className="card-tile__add"
-                    aria-label={`Adicionar ${card.name} ao ${deck.targetLabel}`}
-                    title={`Adicionar ao ${deck.targetLabel}`}
-                    onClick={() => deck.onAdd(card)}
-                  >
-                    +
-                  </button>
+                  {destination.label !== null ? (
+                    <button
+                      type="button"
+                      className="card-tile__add"
+                      aria-label={`Adicionar ${card.name} ao ${destination.label}`}
+                      title={`Adicionar ao ${destination.label}`}
+                      onClick={() => deck.onAdd(card)}
+                    >
+                      +
+                    </button>
+                  ) : (
+                    <span
+                      className="card-tile__add card-tile__add--blocked"
+                      role="img"
+                      aria-label={`${card.name}: ${destination.reason}`}
+                      title={destination.reason}
+                    >
+                      ⊘
+                    </span>
+                  )}
                 </>
               )}
             </li>

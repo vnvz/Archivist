@@ -178,7 +178,11 @@ consultar suas informações sem atrasos ou navegação desnecessária.
 -   [x] Criar a interface de edição. *(Catálogo embutido ao lado do
     deck; abas Buscar/Deck no celular.)*
 -   [x] Adicionar cartas ao deck a partir da pesquisa. *(Botão + na
-    grade e "Adicionar" no detalhe, na zona escolhida pelo usuário.)*
+    grade e "Adicionar" no detalhe. Destino "Deck" usa o ruleset
+    oficial: Champions/Regalias no Material, Boons na zona Pantheon,
+    demais no Main; Sideboard/Maybeboard por escolha explícita.)*
+-   [x] Exibir o deck com as imagens das cartas, separado por zona.
+    *(Cópias empilhadas com quantidade; lista compacta opcional.)*
 -   [x] Remover cartas e alterar quantidades.
 -   [x] Implementar movimentação de cartas entre categorias. *(1 cópia
     ou todas; soma no destino.)*
@@ -190,11 +194,12 @@ consultar suas informações sem atrasos ou navegação desnecessária.
     *(Salvamento automático com indicador, novas tentativas, aviso ao
     fechar, conflito entre abas com escolha do usuário.)*
 
-*Verificação (2026-11-13): 140 testes no `bun run check` (operações,
-esquema/migração, repositório IndexedDB real via `fake-indexeddb`,
-salvamento automático) e 55 verificações ponta a ponta em navegador
-headless (`bun run e2e:decks`), incluindo recarregar a página, uso sem
-catálogo, falha de gravação simulada, duas abas e celular.*
+*Verificação (2026-11-13): 151 testes no `bun run check` (operações,
+esquema/migração, elegibilidade de zona pelo ruleset, repositório
+IndexedDB real via `fake-indexeddb`, salvamento automático) e 66
+verificações ponta a ponta em navegador headless (`bun run e2e:decks`),
+incluindo destino automático, deck em imagens, recarregar a página, uso
+sem catálogo, falha de gravação simulada, duas abas e celular.*
 
 **Critério de conclusão:** o usuário consegue criar, editar, salvar,
 fechar e reabrir um deck sem perder sua composição.
@@ -436,10 +441,18 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     como Pantheon     demais formatos   implementado
                                       intercambiáveis
 
-  2026-11-13        Zona de destino   Sem sugestão      Decidido pelo
-                    ao adicionar é a  automática por    usuário;
-                    escolhida pelo    tipo de carta     implementado
-                    usuário
+  2026-11-13        Zona de destino   Champions/        Revisado pelo
+                    ao adicionar vem  Regalias vão ao   usuário (antes:
+                    do ruleset        Material, Boons à escolha manual);
+                    oficial; Side/    zona Pantheon;    implementado
+                    Maybeboard por    tokens só em
+                    escolha explícita Side/Maybeboard
+
+  2026-11-13        Editor com deck   Catálogo à        Pedido do
+                    em imagens por    esquerda, deck à  usuário (com
+                    zona              direita; lista    referência
+                                      compacta opcional visual);
+                                                        implementado
 
   2026-11-13        Testes e2e no     playwright-core   Decidido;
                     repositório       (devDependency)   implementado
