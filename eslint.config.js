@@ -48,6 +48,11 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Testes ponta a ponta: rodam no Node/Bun e avaliam código no navegador.
+    files: ['e2e/**/*.mjs'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     // O servidor registra logs operacionais no console.
     files: ['apps/server/**/*.ts'],
     rules: { 'no-console': 'off' },

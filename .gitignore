@@ -13,3 +13,6 @@ apps/server/data/
 .env
 .env.*
 !.env.example
+
+# Capturas geradas pelos testes ponta a ponta
+e2e/screenshots/

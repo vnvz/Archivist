@@ -27,8 +27,24 @@ const SORT_OPTIONS: readonly { value: SortKey; label: string }[] = [
   { value: 'set', label: 'Coleção (lançamento)' },
 ];
 
+/** Integração opcional com um deck em edição. */
+export interface DeckAddOptions {
+  /** Adiciona uma cópia da carta ao deck. */
+  readonly onAdd: (card: CatalogCard) => void;
+  /** Nome da zona de destino, usado nos rótulos ("Adicionar ao Main Deck"). */
+  readonly targetLabel: string;
+  /** Cópias da carta já presentes na zona de destino. */
+  readonly countInTarget: (cardId: string) => number;
+}
+
+interface CatalogBrowserProps {
+  readonly deck?: DeckAddOptions | undefined;
+  /** Layout para espaço reduzido (filtros sempre recolhíveis). */
+  readonly compact?: boolean;
+}
+
 /** Tela de catálogo: aguarda os dados e então exibe busca, filtros e resultados. */
-export function CatalogBrowser() {
+export function CatalogBrowser({ deck, compact = false }: CatalogBrowserProps) {
   const { data, phase, message, reload } = useCatalogContext();
 
   if (!data) {
@@ -44,10 +60,18 @@ export function CatalogBrowser() {
       </section>
     );
   }
-  return <Browser data={data} />;
+  return <Browser data={data} deck={deck} compact={compact} />;
 }
 
-function Browser({ data }: { readonly data: CatalogData }) {
+function Browser({
+  data,
+  deck,
+  compact,
+}: {
+  readonly data: CatalogData;
+  readonly deck: DeckAddOptions | undefined;
+  readonly compact: boolean;
+}) {
   const [query, setQuery] = useState<CardQuery>(EMPTY_QUERY);
   const [sort, setSort] = useState<CardSort>(DEFAULT_SORT);
   const [limit, setLimit] = useState(PAGE_SIZE);
@@ -76,7 +100,7 @@ function Browser({ data }: { readonly data: CatalogData }) {
     setSort((s) => ({ ...s, direction: s.direction === 'asc' ? 'desc' : 'asc' }));
 
   return (
-    <div className="catalog-browser">
+    <div className={`catalog-browser${compact ? ' catalog-browser--compact' : ''}`}>
       <div className="catalog-toolbar" role="search">
         <label className="field field--grow">
           <span className="visually-hidden">Buscar cartas</span>
@@ -166,12 +190,13 @@ function Browser({ data }: { readonly data: CatalogData }) {
               imageBaseUrl={data.imageBaseUrl}
               onShowMore={showMore}
               onSelect={setSelected}
+              deck={deck}
             />
           )}
         </section>
       </div>
 
-      <CardDetailDialog card={selected} data={data} onClose={() => setSelected(null)} />
+      <CardDetailDialog card={selected} data={data} deck={deck} onClose={() => setSelected(null)} />
     </div>
   );
 }
