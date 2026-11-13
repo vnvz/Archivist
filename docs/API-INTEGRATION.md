@@ -126,4 +126,5 @@ Tipos em `packages/core/src/catalog/types.ts`.
 - API oficial fora do ar: o servidor continua servindo o último snapshot.
 - Servidor fora do ar: o navegador usa o snapshot do IndexedDB e avisa "modo offline".
 - Sem nenhum dos dois: o catálogo fica indisponível (mensagem e botão "Tentar novamente");
-  decks continuarão acessíveis via `nameSnapshot` (Fase 3).
+  os decks continuam acessíveis e editáveis pelo `nameSnapshot` (verificado em 2026-11-13; só a
+  adição de cartas fica indisponível).

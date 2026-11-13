@@ -168,17 +168,33 @@ consultar suas informações sem atrasos ou navegação desnecessária.
 
 **Objetivo:** entregar o fluxo principal de criação e edição.
 
--   [ ] Criar a estrutura de dados do deck.
--   [ ] Criar a tela de listagem de decks.
--   [ ] Criar, renomear, duplicar e excluir decks.
--   [ ] Criar a interface de edição.
--   [ ] Adicionar cartas ao deck a partir da pesquisa.
--   [ ] Remover cartas e alterar quantidades.
--   [ ] Implementar movimentação de cartas entre categorias.
--   [ ] Implementar persistência local ou a solução definida para o
-    projeto.
--   [ ] Garantir recuperação dos decks ao reabrir a aplicação.
--   [ ] Tratar falhas de salvamento e alterações pendentes.
+-   [x] Criar a estrutura de dados do deck. *(Esquema v2 com
+    `revision`, migração 1→2, uma entrada por carta em cada zona;
+    operações puras em `core/domain/deck-ops.ts`, com testes.)*
+-   [x] Criar a tela de listagem de decks. *(Contagens por zona,
+    formato, data; decks ilegíveis exibidos, nunca descartados.)*
+-   [x] Criar, renomear, duplicar e excluir decks. *(Exclusão com
+    confirmação; formato escolhido na criação.)*
+-   [x] Criar a interface de edição. *(Catálogo embutido ao lado do
+    deck; abas Buscar/Deck no celular.)*
+-   [x] Adicionar cartas ao deck a partir da pesquisa. *(Botão + na
+    grade e "Adicionar" no detalhe, na zona escolhida pelo usuário.)*
+-   [x] Remover cartas e alterar quantidades.
+-   [x] Implementar movimentação de cartas entre categorias. *(1 cópia
+    ou todas; soma no destino.)*
+-   [x] Implementar persistência local ou a solução definida para o
+    projeto. *(IndexedDB `ga-deckbuilder-user`, separado do cache.)*
+-   [x] Garantir recuperação dos decks ao reabrir a aplicação.
+    *(Também sem catálogo, pelo `nameSnapshot`.)*
+-   [x] Tratar falhas de salvamento e alterações pendentes.
+    *(Salvamento automático com indicador, novas tentativas, aviso ao
+    fechar, conflito entre abas com escolha do usuário.)*
+
+*Verificação (2026-11-13): 140 testes no `bun run check` (operações,
+esquema/migração, repositório IndexedDB real via `fake-indexeddb`,
+salvamento automático) e 55 verificações ponta a ponta em navegador
+headless (`bun run e2e:decks`), incluindo recarregar a página, uso sem
+catálogo, falha de gravação simulada, duas abas e celular.*
 
 **Critério de conclusão:** o usuário consegue criar, editar, salvar,
 fechar e reabrir um deck sem perder sua composição.
@@ -190,12 +206,14 @@ Archive.
 
 ### Categorias
 
--   [ ] Implementar Main Deck.
--   [ ] Implementar Material Deck.
--   [ ] Implementar Sideboard.
--   [ ] Implementar Maybeboard.
--   [ ] Exibir contagem individual por categoria.
--   [ ] Permitir movimentação de cartas entre todas as categorias.
+-   [x] Implementar Main Deck. *(Fase 3)*
+-   [x] Implementar Material Deck. *(Fase 3)*
+-   [x] Implementar Sideboard. *(Fase 3)*
+-   [x] Implementar Maybeboard. *(Fase 3; marcado na interface como
+    lista pessoal fora da legalidade.)*
+-   [x] Exibir contagem individual por categoria. *(Editor e lista.)*
+-   [x] Permitir movimentação de cartas entre todas as categorias.
+    *(Inclui Pantheon em decks Pantheon.)*
 -   [ ] Garantir que Maybeboard não seja incluído na legalidade do deck.
 
 ### Validação
@@ -412,6 +430,24 @@ Use esta seção para registrar decisões que afetem o roadmap.
   2026-11-13        Material Deck     Validação do      Resolvido:
                     exige Champion    material deck     confirmado pelo
                     Spirit de nível 0                   usuário
+
+  2026-11-13        Zona Pantheon só  Formato Pantheon  Decidido pelo
+                    em decks criados  fixo na criação;  usuário;
+                    como Pantheon     demais formatos   implementado
+                                      intercambiáveis
+
+  2026-11-13        Zona de destino   Sem sugestão      Decidido pelo
+                    ao adicionar é a  automática por    usuário;
+                    escolhida pelo    tipo de carta     implementado
+                    usuário
+
+  2026-11-13        Testes e2e no     playwright-core   Decidido;
+                    repositório       (devDependency)   implementado
+                    (`e2e/`)          com Edge/Chrome
+                                      instalado;
+                                      fake-indexeddb
+                                      para testes do
+                                      IndexedDB
   -----------------------------------------------------------------------
 
 ## Status atual
@@ -429,6 +465,10 @@ Atualize esta seção conforme o desenvolvimento avançar.
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
 -   **Última atualização:** 2026-11-13.
--   **Próxima entrega:** Fase 3 --- criação, edição e persistência
-    de decks (IndexedDB), com adição de cartas a partir do catálogo.
-    Plano apresentado, aguardando aprovação.
+-   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
+    excluir e editar decks; adição a partir do catálogo; persistência
+    em IndexedDB com salvamento automático, migração de esquema e
+    tratamento de conflitos entre abas. Verificada por testes
+    unitários e ponta a ponta.
+-   **Próxima entrega sugerida:** Fase 4 --- validação por formato a
+    partir do ruleset oficial.

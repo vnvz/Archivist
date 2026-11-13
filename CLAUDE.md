@@ -41,7 +41,9 @@ de exportação que o inclua.
 -   **Comandos:** `bun install`, `bun run dev`, `bun test`,
     `bun run typecheck`, `bun run lint`, `bun run format:check`,
     `bun run build`. `bun run check` executa todos e deve passar antes
-    de concluir uma tarefa.
+    de concluir uma tarefa. `bun run e2e` executa os testes ponta a
+    ponta em navegador headless (requer `bun run dev` em execução e
+    Edge ou Chrome instalado); rode-o quando mexer na interface.
 -   **Antes de mexer em API, regras ou formatos externos**, leia
     `docs/API-INTEGRATION.md`, `docs/GAME-RULES.md` e
     `docs/IMPORT-EXPORT.md`: contêm o que já foi verificado com
