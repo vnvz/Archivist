@@ -34,6 +34,11 @@ export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
   return save(deck, null);
 }
 
+/** Grava um deck novo já montado (ex.: importado). */
+export function saveNewDeck(deck: Deck): Promise<Deck> {
+  return save(deck, null);
+}
+
 export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
   const renamed = renameDeck(deck, name);
   if (renamed === deck) return Promise.resolve(deck);

@@ -7,9 +7,11 @@ import { useSyncExternalStore } from 'react';
  *   #/decks       lista de decks (padrão)
  *   #/decks/:id   editor de deck
  *   #/catalog     catálogo
+ *   #/import      importar decklist
  */
 export type Route =
   | { readonly name: 'decks' }
+  | { readonly name: 'import' }
   | { readonly name: 'deck'; readonly id: string }
   | { readonly name: 'catalog' };
 
@@ -17,6 +19,7 @@ export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
+  if (first === 'import') return { name: 'import' };
   if (first === 'decks' && second) return { name: 'deck', id: decodeURIComponent(second) };
   return { name: 'decks' };
 }
@@ -25,6 +28,8 @@ export function routeHref(route: Route): string {
   switch (route.name) {
     case 'catalog':
       return '#/catalog';
+    case 'import':
+      return '#/import';
     case 'deck':
       return `#/decks/${encodeURIComponent(route.id)}`;
     default:

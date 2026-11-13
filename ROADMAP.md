@@ -306,14 +306,22 @@ contra exemplos oficiais confiáveis.
 
 ### Importação
 
--   [ ] Identificar formatos de entrada prioritários.
--   [ ] Implementar leitura e validação do arquivo ou texto.
--   [ ] Resolver cartas por identificadores oficiais sempre que
-    possível.
--   [ ] Apresentar prévia antes de salvar.
--   [ ] Tratar nomes ambíguos e cartas não reconhecidas.
--   [ ] Preservar categorias quando suportadas pelo formato.
--   [ ] Testar listas incompletas, inválidas e com dados duplicados.
+-   [x] Identificar formatos de entrada prioritários. *(Texto do
+    Omnidex, pedido do usuário em 2026-11-13; JSON virá com o backup.)*
+-   [x] Implementar leitura e validação do arquivo ou texto. *(Colar
+    texto ou abrir `.txt`; erros por linha.)*
+-   [x] Resolver cartas por identificadores oficiais sempre que
+    possível. *(O formato do Omnidex usa nomes; cada nome é
+    resolvido para o `uuid` oficial no catálogo local.)*
+-   [x] Apresentar prévia antes de salvar.
+-   [x] Tratar nomes ambíguos e cartas não reconhecidas. *(Escolha
+    explícita; sugestões de nomes parecidos; nada é escolhido ou
+    descartado em silêncio.)*
+-   [x] Preservar categorias quando suportadas pelo formato.
+-   [x] Testar listas incompletas, inválidas e com dados duplicados.
+    *(Testes unitários com a decklist real e 19 verificações e2e.)*
+-   [ ] Importar substituindo o conteúdo de um deck existente.
+-   [ ] Importar o formato JSON de backup (junto com o exportador).
 
 **Critério de conclusão:** o usuário consegue exportar decks em texto,
 formato Omnidex validado, formato estruturado e imagem; consegue

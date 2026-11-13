@@ -16,6 +16,8 @@ export interface CardLookup {
   getById(id: string): CatalogCard | undefined;
   /** Todas as cartas com o nome exato (ignorando maiúsculas). Pode haver mais de uma. */
   findByName(name: string): readonly CatalogCard[];
+  /** Cartas com nomes parecidos (sugestões para nomes não reconhecidos). */
+  suggest(name: string, limit?: number): readonly CatalogCard[];
 }
 
 export interface ExportOptions {
@@ -67,6 +69,8 @@ export interface ImportCandidate {
   readonly line: number;
   /** 0 = não reconhecida; 1 = resolvida; >1 = ambígua (o usuário escolhe). */
   readonly matches: readonly CatalogCard[];
+  /** Para nomes não reconhecidos: cartas com nomes parecidos. */
+  readonly suggestions: readonly CatalogCard[];
 }
 
 export interface ImportPreview {
