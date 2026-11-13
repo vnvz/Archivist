@@ -232,10 +232,10 @@ function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: 
   return (
     <div className="card-detail__add">
       <button type="button" className="button" onClick={() => deck.onAdd(card)}>
-        Adicionar ao {destination.label}
+        Adicionar em {destination.label}
       </button>
       <span className="muted small" aria-live="polite">
-        {deck.countFor(card)} no {destination.label}
+        {deck.countFor(card)} em {destination.label}
       </span>
     </div>
   );

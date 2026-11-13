@@ -208,7 +208,13 @@ describe('metadados', () => {
   });
 
   it('zonesForFormat só inclui Pantheon no formato Pantheon', () => {
-    expect(zonesForFormat('STANDARD')).toEqual(['main', 'material', 'sideboard', 'maybeboard']);
+    expect(zonesForFormat('STANDARD')).toEqual([
+      'main',
+      'material',
+      'sideboard',
+      'tokens',
+      'maybeboard',
+    ]);
     expect(zonesForFormat('PANTHEON')).toContain('pantheon');
   });
 

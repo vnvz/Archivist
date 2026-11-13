@@ -4,6 +4,13 @@ import type { ZoneId } from '../domain/zones';
 import type { DeckRuleset } from '../catalog/types';
 
 /**
+ * Tipos de carta da zona Tokens: cartas geradas pelo jogo ou que ficam fora dos
+ * decks. Decisão do usuário (2026-11-13); são exatamente os tipos que o ruleset
+ * oficial exclui de Main e Material e que não são Champion/Regalia.
+ */
+export const TOKEN_ZONE_TYPES: readonly string[] = ['TOKEN', 'MASTERY', 'STATUS'];
+
+/**
  * Em quais zonas uma carta pode entrar, segundo o ruleset oficial do formato
  * (`GET /omnidex/decklist-validator?format=`, chaves `whitelist`/`blacklist`).
  *
@@ -17,7 +24,8 @@ import type { DeckRuleset } from '../catalog/types';
  * - Qualquer outra chave desconhecida ⇒ `unknown` (nunca adivinhar).
  *
  * Sideboard sem restrições no ruleset aceita qualquer carta. Maybeboard é
- * pessoal e aceita qualquer carta. Zona ausente do ruleset ⇒ não permitida.
+ * pessoal e aceita qualquer carta. Tokens (zona do app, fora do ruleset) aceita
+ * apenas `TOKEN_ZONE_TYPES`. Outras zonas ausentes do ruleset ⇒ não permitidas.
  */
 export type ZoneEligibility = 'allowed' | 'not-allowed' | 'unknown';
 
@@ -54,6 +62,9 @@ export function cardZoneEligibility(
   ruleset: DeckRuleset,
 ): ZoneEligibility {
   if (zone === 'maybeboard') return 'allowed';
+  if (zone === 'tokens') {
+    return card.types.some((t) => TOKEN_ZONE_TYPES.includes(t)) ? 'allowed' : 'not-allowed';
+  }
   const deck = ruleset.decks[zone];
   if (!deck) return 'not-allowed';
 
@@ -69,14 +80,16 @@ export function cardZoneEligibility(
   return black.includes(null) ? 'unknown' : 'allowed';
 }
 
-/** Ordem de preferência ao adicionar automaticamente: zonas específicas antes do Main. */
-const AUTO_ZONE_ORDER: readonly ZoneId[] = ['pantheon', 'material', 'main'];
+/**
+ * Ordem de preferência ao adicionar automaticamente: zonas específicas antes do
+ * Main; Tokens por último (só recebe o que nenhuma zona do deck aceita).
+ */
+const AUTO_ZONE_ORDER: readonly ZoneId[] = ['pantheon', 'material', 'main', 'tokens'];
 
 /**
  * Zona onde a carta entra ao ser adicionada "ao deck": a primeira zona do
- * formato que o ruleset aceita para ela (Pantheon, depois Material, depois
- * Main). `null` se nenhuma zona do deck a aceita (ex.: tokens) ou se o ruleset
- * não permite decidir.
+ * formato que a aceita (Pantheon, Material, Main e, por fim, Tokens). `null` se
+ * nenhuma a aceita ou se o ruleset não permite decidir.
  */
 export function autoZoneForCard(
   card: CatalogCard,

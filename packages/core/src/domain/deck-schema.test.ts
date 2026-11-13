@@ -53,6 +53,17 @@ describe('parseStoredDeck', () => {
     expect(result.deck.zones.main).toEqual(v1.zones.main);
   });
 
+  it('migra o esquema 2 para o 3 (zona tokens vazia), preservando revisão e cartas', () => {
+    const v2 = { ...v1, schemaVersion: 2, revision: 7 };
+    const result = parseStoredDeck(v2);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.deck.schemaVersion).toBe(3);
+    expect(result.deck.revision).toBe(7);
+    expect(result.deck.zones.tokens).toEqual([]);
+    expect(result.deck.zones.main).toEqual(v1.zones.main);
+    expect(result.migrated).toBe(true);
+  });
+
   it('completa zonas ausentes com listas vazias', () => {
     const zones = { main: v1.zones.main, material: [], sideboard: [] };
     const result = parseStoredDeck({ ...v1, zones });

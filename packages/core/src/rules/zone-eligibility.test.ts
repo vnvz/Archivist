@@ -44,6 +44,13 @@ describe('cardZoneEligibility (ruleset oficial)', () => {
     }
   });
 
+  it('zona Tokens aceita só TOKEN, MASTERY e STATUS', () => {
+    expect(cardZoneEligibility(card('Atmos Shield'), 'tokens', STANDARD)).toBe('allowed');
+    expect(cardZoneEligibility(card('Divine Comedy'), 'tokens', STANDARD)).toBe('allowed');
+    expect(cardZoneEligibility(card('Slime Eruption'), 'tokens', STANDARD)).toBe('not-allowed');
+    expect(cardZoneEligibility(card('Spirit of Fire'), 'tokens', STANDARD)).toBe('not-allowed');
+  });
+
   it('Sideboard sem restrições e Maybeboard aceitam qualquer carta', () => {
     for (const c of cards) {
       expect(cardZoneEligibility(c, 'sideboard', STANDARD)).toBe('allowed');
@@ -86,8 +93,8 @@ describe('autoZoneForCard', () => {
     expect(autoZoneForCard(card('Lesser Boon of Agni'), 'PANTHEON', PANTHEON)).toBe('pantheon');
   });
 
-  it('cartas que não entram em nenhuma zona do deck ⇒ null', () => {
-    expect(autoZoneForCard(card('Atmos Shield'), 'STANDARD', STANDARD)).toBeNull();
-    expect(autoZoneForCard(card('Divine Comedy'), 'STANDARD', STANDARD)).toBeNull();
+  it('Token e Mastery vão para a zona Tokens', () => {
+    expect(autoZoneForCard(card('Atmos Shield'), 'STANDARD', STANDARD)).toBe('tokens');
+    expect(autoZoneForCard(card('Divine Comedy'), 'PANTHEON', PANTHEON)).toBe('tokens');
   });
 });

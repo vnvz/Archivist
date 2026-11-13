@@ -80,6 +80,11 @@ export function DeckView({ deck, data, mode, targeting, deckAdd, apply, readOnly
             {zone === 'maybeboard' && (
               <p className="muted small">Lista pessoal: não conta para a legalidade do deck.</p>
             )}
+            {zone === 'tokens' && (
+              <p className="muted small">
+                Tokens, Masteries e Status usados pelo deck: não contam para a legalidade.
+              </p>
+            )}
             {entries.length === 0 ? (
               <p className="muted small deck-zone__empty">Vazio</p>
             ) : mode === 'images' ? (
@@ -150,7 +155,7 @@ function MisplacedBadge({ view }: { readonly view: EntryView }) {
   return (
     <span
       className="badge badge--warn"
-      title={`Pelas regras oficiais do formato, esta carta não pode ficar no ${ZONES[view.zone].label}. Mova-a para a zona correta.`}
+      title={`Pelas regras oficiais do formato, esta carta não pode ficar em ${ZONES[view.zone].label}. Mova-a para a zona correta.`}
     >
       zona incorreta
     </span>
@@ -165,7 +170,7 @@ function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>)
       <button
         type="button"
         className="qty-button"
-        aria-label={`Remover uma cópia de ${name} do ${zoneLabel}`}
+        aria-label={`Remover uma cópia de ${name} de ${zoneLabel}`}
         disabled={readOnly}
         onClick={() => apply((d) => changeQuantity(d, zone, entry.cardId, -1))}
       >
@@ -177,7 +182,7 @@ function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>)
       <button
         type="button"
         className="qty-button"
-        aria-label={`Adicionar uma cópia de ${name} ao ${zoneLabel}`}
+        aria-label={`Adicionar uma cópia de ${name} em ${zoneLabel}`}
         disabled={readOnly}
         onClick={() => apply((d) => changeQuantity(d, zone, entry.cardId, 1))}
       >
@@ -194,7 +199,7 @@ function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
   return (
     <select
       className="deck-entry__move"
-      aria-label={`Mover ${name} do ${ZONES[zone].label}`}
+      aria-label={`Mover ${name} de ${ZONES[zone].label}`}
       title="Mover para outra zona"
       value=""
       disabled={readOnly}
@@ -285,7 +290,7 @@ function ListRow({
         <button
           type="button"
           className="icon-button icon-button--small"
-          aria-label={`Remover ${name} do ${ZONES[zone].label}`}
+          aria-label={`Remover ${name} de ${ZONES[zone].label}`}
           title="Remover"
           disabled={readOnly}
           onClick={() => apply((d) => removeCard(d, zone, entry.cardId))}

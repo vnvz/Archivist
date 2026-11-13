@@ -33,7 +33,7 @@ Fixtures completas: `packages/gatcg-api/test/fixtures/decklist-rulesets.json`.
 - Entrada: `Deck`, ruleset do formato, `CardLookup` e data do ruleset.
 - Saída: `ValidationReport { status: 'valid' | 'invalid' | 'incomplete', issues[] }`, onde cada
   issue tem `severity` (`error` | `warning` | `info`), código, zona, cartas envolvidas e mensagem.
-- **Maybeboard nunca é avaliado.** Zonas fora do ruleset do formato (ex.: `pantheon` em
+- **Maybeboard e Tokens nunca são avaliados** (zonas do app, fora do ruleset). Zonas fora do ruleset do formato (ex.: `pantheon` em
   Standard) com cartas ⇒ erro claro.
 - **Chave desconhecida no ruleset** ou carta ausente do catálogo ⇒ `incomplete`, nunca `valid`.
 - Limites de cópias somam main + sideboard e material + sideboard (comportamento verificado).

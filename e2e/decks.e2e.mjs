@@ -72,7 +72,7 @@ async function searchInEditor(page, text) {
 }
 
 const addButton = (page, card, zoneLabel) =>
-  page.getByRole('button', { name: `Adicionar ${card} ao ${zoneLabel}`, exact: true }).first();
+  page.getByRole('button', { name: `Adicionar ${card} em ${zoneLabel}`, exact: true }).first();
 
 // ---------- 1. Fluxo principal (desktop) ----------
 {
@@ -113,7 +113,7 @@ const addButton = (page, card, zoneLabel) =>
     .evaluateAll((els) => els.map((e) => e.firstChild.textContent));
   ok(
     'Standard sem zona Pantheon',
-    zoneTitles.join() === 'Material Deck,Main Deck,Sideboard,Maybeboard',
+    zoneTitles.join() === 'Material Deck,Main Deck,Sideboard,Tokens,Maybeboard',
     zoneTitles.join(),
   );
   const formatSelect = await page.locator('.editor-header select option').allTextContents();
@@ -147,7 +147,7 @@ const addButton = (page, card, zoneLabel) =>
     (await zoneCount(page, 'material')) === 1 && (await zoneCount(page, 'main')) === 4,
   );
   const spiritMoves = await page
-    .getByRole('combobox', { name: 'Mover Spirit of Fire do Material Deck' })
+    .getByRole('combobox', { name: 'Mover Spirit of Fire de Material Deck' })
     .locator('option')
     .allTextContents();
   ok(
@@ -161,13 +161,23 @@ const addButton = (page, card, zoneLabel) =>
   ok('Regalia vai sozinha para o Material Deck', (await zoneCount(page, 'material')) === 2);
   await page
     .locator('section[aria-labelledby="zone-material"]')
-    .getByRole('button', { name: 'Remover uma cópia de Fabled Azurite Fatestone do Material Deck' })
+    .getByRole('button', { name: 'Remover uma cópia de Fabled Azurite Fatestone de Material Deck' })
     .click();
 
-  // Token: não entra em Main/Material; pode ir ao Sideboard por escolha explícita
+  // Token: vai sozinho para a zona Tokens
   await searchInEditor(page, 'Atmos Shield');
-  const blocked = page.getByRole('img', { name: /^Atmos Shield: Pelas regras oficiais/ }).first();
-  ok('token não pode ser adicionado ao deck', await blocked.isVisible());
+  await addButton(page, 'Atmos Shield', 'Tokens').click();
+  ok('token vai sozinho para a zona Tokens', (await zoneCount(page, 'tokens')) === 1);
+  const tokenMoves = await page
+    .getByRole('combobox', { name: 'Mover Atmos Shield de Tokens' })
+    .locator('option')
+    .allTextContents();
+  ok(
+    'token não pode ser movido para Main/Material',
+    !tokenMoves.some((o) => /Main Deck|Material Deck/.test(o)) &&
+      tokenMoves.some((o) => o.includes('Sideboard')),
+    tokenMoves.join(' | '),
+  );
   await page.getByRole('radio', { name: 'Sideboard' }).click();
   await addButton(page, 'Atmos Shield', 'Sideboard').click();
   ok(
@@ -176,7 +186,11 @@ const addButton = (page, card, zoneLabel) =>
   );
   await page
     .locator('section[aria-labelledby="zone-sideboard"]')
-    .getByRole('button', { name: 'Remover uma cópia de Atmos Shield do Sideboard' })
+    .getByRole('button', { name: 'Remover uma cópia de Atmos Shield de Sideboard' })
+    .click();
+  await page
+    .locator('section[aria-labelledby="zone-tokens"]')
+    .getByRole('button', { name: 'Remover uma cópia de Atmos Shield de Tokens' })
     .click();
   await page.getByRole('radio', { name: 'Deck', exact: true }).click();
 
@@ -210,8 +224,8 @@ const addButton = (page, card, zoneLabel) =>
     .first()
     .click();
   const dialog = page.locator('dialog.card-dialog[open]');
-  await dialog.getByRole('button', { name: 'Adicionar ao Main Deck' }).click();
-  await dialog.getByRole('button', { name: 'Adicionar ao Main Deck' }).click();
+  await dialog.getByRole('button', { name: 'Adicionar em Main Deck' }).click();
+  await dialog.getByRole('button', { name: 'Adicionar em Main Deck' }).click();
   const inDialog = await dialog.locator('.card-detail__add .muted').textContent();
   await page.keyboard.press('Escape');
   ok('adicionar pelo diálogo de detalhe', (await zoneCount(page, 'main')) === 6, inDialog);
@@ -219,30 +233,30 @@ const addButton = (page, card, zoneLabel) =>
   // Quantidades
   const main = page.locator('section[aria-labelledby="zone-main"]');
   await main
-    .getByRole('button', { name: 'Adicionar uma cópia de Lost in Thought ao Main Deck' })
+    .getByRole('button', { name: 'Adicionar uma cópia de Lost in Thought em Main Deck' })
     .click();
   await main
-    .getByRole('button', { name: 'Remover uma cópia de Slime Eruption do Main Deck' })
+    .getByRole('button', { name: 'Remover uma cópia de Slime Eruption de Main Deck' })
     .click();
   ok('aumentar e diminuir quantidades', (await zoneCount(page, 'main')) === 6);
 
   // Mover
   await page
-    .getByRole('combobox', { name: 'Mover Slime Eruption do Main Deck' })
+    .getByRole('combobox', { name: 'Mover Slime Eruption de Main Deck' })
     .selectOption('sideboard:1');
   ok(
     'mover 1 cópia para o Sideboard',
     (await zoneCount(page, 'main')) === 5 && (await zoneCount(page, 'sideboard')) === 1,
   );
   await page
-    .getByRole('combobox', { name: 'Mover Lost in Thought do Main Deck' })
+    .getByRole('combobox', { name: 'Mover Lost in Thought de Main Deck' })
     .selectOption('maybeboard:all');
   ok(
     'mover todas para o Maybeboard',
     (await zoneCount(page, 'main')) === 2 && (await zoneCount(page, 'maybeboard')) === 3,
   );
   await page
-    .getByRole('combobox', { name: 'Mover Slime Eruption do Sideboard' })
+    .getByRole('combobox', { name: 'Mover Slime Eruption de Sideboard' })
     .selectOption('main:all');
   ok(
     'mover de volta soma no destino',
@@ -252,7 +266,7 @@ const addButton = (page, card, zoneLabel) =>
   // Visualização em lista e remover
   await page.getByRole('radio', { name: 'Lista' }).click();
   ok('alternar para lista', (await page.locator('.deck-entries .deck-entry').count()) === 3);
-  await page.getByRole('button', { name: 'Remover Lost in Thought do Maybeboard' }).click();
+  await page.getByRole('button', { name: 'Remover Lost in Thought de Maybeboard' }).click();
   ok('remover carta', (await zoneCount(page, 'maybeboard')) === 0);
   await page.getByRole('radio', { name: 'Imagens' }).click();
 
@@ -428,7 +442,7 @@ const addButton = (page, card, zoneLabel) =>
   await page.screenshot({ path: `${SHOTS}deck-misplaced.png` });
   await page
     .locator('section[aria-labelledby="zone-main"]')
-    .getByRole('button', { name: 'Remover uma cópia de Spirit of Fire do Main Deck' })
+    .getByRole('button', { name: 'Remover uma cópia de Spirit of Fire de Main Deck' })
     .click();
   stored = await waitStored(page, id, (d) => d.zones.main.length === 1);
   ok('e pode ser corrigida', stored.zones.main.length === 1 && count(stored, 'main') === 4);

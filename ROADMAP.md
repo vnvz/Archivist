@@ -216,6 +216,10 @@ Archive.
 -   [x] Implementar Sideboard. *(Fase 3)*
 -   [x] Implementar Maybeboard. *(Fase 3; marcado na interface como
     lista pessoal fora da legalidade.)*
+-   [x] Implementar a categoria Tokens. *(2026-11-13, pedido do
+    usuário: TOKEN, MASTERY e STATUS; fora da legalidade e das
+    exportações competitivas por padrão; esquema de deck v3 com
+    migração. Verificado por testes unitários e e2e.)*
 -   [x] Exibir contagem individual por categoria. *(Editor e lista.)*
 -   [x] Permitir movimentação de cartas entre todas as categorias.
     *(Inclui Pantheon em decks Pantheon.)*
@@ -453,6 +457,11 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     zona              direita; lista    referência
                                       compacta opcional visual);
                                                         implementado
+
+  2026-11-13        Categoria Tokens  Zona não oficial; Decidido pelo
+                    (TOKEN, MASTERY,  destino           usuário;
+                    STATUS)           automático;       implementado
+                                      esquema v3
 
   2026-11-13        Testes e2e no     playwright-core   Decidido;
                     repositório       (devDependency)   implementado

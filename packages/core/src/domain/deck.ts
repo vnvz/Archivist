@@ -8,8 +8,9 @@ import { ZONE_IDS, type ZoneId } from './zones';
  * Histórico:
  * - 1: modelo inicial (Fase 0).
  * - 2: `revision` (controle de concorrência entre abas e sincronização futura).
+ * - 3: zona `tokens` (Tokens, Masteries e Status).
  */
-export const DECK_SCHEMA_VERSION = 2;
+export const DECK_SCHEMA_VERSION = 3;
 
 export type DeckId = string;
 

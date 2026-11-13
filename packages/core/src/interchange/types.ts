@@ -19,7 +19,7 @@ export interface CardLookup {
 }
 
 export interface ExportOptions {
-  /** Zonas a incluir. O Maybeboard só entra se for listado explicitamente. */
+  /** Zonas a incluir. Maybeboard e Tokens só entram se forem listados explicitamente. */
   readonly zones: readonly ZoneId[];
 }
 
@@ -40,7 +40,7 @@ export interface DeckExporter<T> {
   readonly label: string;
   /** Zonas que o formato de destino consegue representar. */
   readonly supportedZones: readonly ZoneId[];
-  /** Zonas incluídas por padrão (Maybeboard nunca está aqui). */
+  /** Zonas incluídas por padrão (Maybeboard e Tokens nunca estão aqui). */
   readonly defaultZones: readonly ZoneId[];
   export(
     deck: Deck,
