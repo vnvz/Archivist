@@ -1,0 +1,134 @@
+import { DECK_SCHEMA_VERSION, createEmptyZones, type Deck, type DeckEntry } from './deck';
+import { ZONE_IDS, isZoneId, type ZoneId } from './zones';
+
+/**
+ * Leitura segura de decks persistidos (IndexedDB, backup JSON).
+ *
+ * Valida a estrutura e aplica migrações de `schemaVersion` antigas até a atual.
+ * Nunca descarta cartas em silêncio: dados que não podem ser interpretados sem
+ * perda resultam em erro, para que a camada de persistência preserve o registro
+ * original e o mostre ao usuário como ilegível.
+ */
+
+export type StoredDeckProblem =
+  | 'invalid' // estrutura irreconhecível ou campos inválidos
+  | 'future-version'; // gravado por uma versão mais nova do app
+
+export type ParseStoredDeckResult =
+  | { readonly ok: true; readonly deck: Deck; readonly migrated: boolean }
+  | { readonly ok: false; readonly problem: StoredDeckProblem; readonly message: string };
+
+type Raw = Record<string, unknown>;
+
+const isObject = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+class ParseError extends Error {}
+
+function fail(message: string): never {
+  throw new ParseError(message);
+}
+
+function str(raw: Raw, key: string, path: string): string {
+  const value = raw[key];
+  if (typeof value !== 'string') fail(`${path}.${key}: esperado texto`);
+  return value;
+}
+
+function parseEntry(raw: unknown, path: string): DeckEntry {
+  if (!isObject(raw)) fail(`${path}: esperado objeto`);
+  const cardId = str(raw, 'cardId', path);
+  if (cardId === '') fail(`${path}.cardId: vazio`);
+  const quantity = raw['quantity'];
+  if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) {
+    fail(`${path}.quantity: esperado inteiro ≥ 1`);
+  }
+  const editionId = raw['editionId'] ?? null;
+  if (editionId !== null && typeof editionId !== 'string') {
+    fail(`${path}.editionId: esperado texto ou null`);
+  }
+  return { cardId, quantity, nameSnapshot: str(raw, 'nameSnapshot', path), editionId };
+}
+
+/** Junta entradas repetidas da mesma carta (somando quantidades), sem perder cópias. */
+function mergeDuplicates(entries: readonly DeckEntry[]): readonly DeckEntry[] {
+  const byId = new Map<string, DeckEntry>();
+  for (const entry of entries) {
+    const existing = byId.get(entry.cardId);
+    byId.set(
+      entry.cardId,
+      existing ? { ...existing, quantity: existing.quantity + entry.quantity } : entry,
+    );
+  }
+  return byId.size === entries.length ? entries : [...byId.values()];
+}
+
+function parseZones(raw: unknown): { zones: Deck['zones']; normalized: boolean } {
+  if (!isObject(raw)) fail('deck.zones: esperado objeto');
+  const zones: Record<ZoneId, readonly DeckEntry[]> = { ...createEmptyZones() };
+  let normalized = false;
+  for (const [key, value] of Object.entries(raw)) {
+    if (!isZoneId(key)) fail(`deck.zones.${key}: zona desconhecida`);
+    if (!Array.isArray(value)) fail(`deck.zones.${key}: esperado lista`);
+    const entries = value.map((entry, i) => parseEntry(entry, `deck.zones.${key}[${i}]`));
+    const merged = mergeDuplicates(entries);
+    if (merged !== entries) normalized = true;
+    zones[key] = merged;
+  }
+  if (ZONE_IDS.some((zone) => !(zone in raw))) normalized = true;
+  return { zones, normalized };
+}
+
+/** Migrações: cada função leva um registro da versão N para N + 1. */
+const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
+  // 1 → 2: adiciona `revision`.
+  1: (raw) => ({ ...raw, schemaVersion: 2, revision: 0 }),
+};
+
+export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
+  try {
+    if (!isObject(value)) fail('deck: esperado objeto');
+    const version = value['schemaVersion'];
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+      fail('deck.schemaVersion: ausente ou inválido');
+    }
+    if (version > DECK_SCHEMA_VERSION) {
+      return {
+        ok: false,
+        problem: 'future-version',
+        message:
+          `Deck salvo por uma versão mais nova do app (esquema ${version}; ` +
+          `esta versão entende até ${DECK_SCHEMA_VERSION}).`,
+      };
+    }
+
+    let raw: Raw = value;
+    for (let v = version; v < DECK_SCHEMA_VERSION; v++) {
+      const migrate = MIGRATIONS[v];
+      if (!migrate) fail(`deck.schemaVersion: sem migração a partir de ${v}`);
+      raw = migrate(raw);
+    }
+
+    const revision = raw['revision'];
+    if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
+      fail('deck.revision: esperado inteiro ≥ 0');
+    }
+    const { zones, normalized } = parseZones(raw['zones']);
+    const deck: Deck = {
+      schemaVersion: DECK_SCHEMA_VERSION,
+      id: str(raw, 'id', 'deck'),
+      name: str(raw, 'name', 'deck'),
+      format: str(raw, 'format', 'deck'),
+      zones,
+      notes: typeof raw['notes'] === 'string' ? raw['notes'] : '',
+      createdAt: str(raw, 'createdAt', 'deck'),
+      updatedAt: str(raw, 'updatedAt', 'deck'),
+      revision,
+    };
+    if (deck.id === '') fail('deck.id: vazio');
+    return { ok: true, deck, migrated: version !== DECK_SCHEMA_VERSION || normalized };
+  } catch (error) {
+    if (error instanceof ParseError)
+      return { ok: false, problem: 'invalid', message: error.message };
+    throw error;
+  }
+}
