@@ -1962,3 +1962,131 @@ a.button {
 .deck-filter {
   margin-top: var(--space-3);
 }
+
+/* ---------- Pastas e tags ---------- */
+
+.deck-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-3);
+}
+
+.deck-card__org {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-1) 0 0;
+}
+
+.deck-folder {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.tag {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+/* ---------- Versões do deck ---------- */
+
+.versions-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.versions-list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.version-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.version-item p {
+  margin: 0;
+}
+
+.version-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.version-confirm {
+  margin-top: var(--space-3);
+}
+
+.version-compare {
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-3);
+}
+
+.version-compare h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.version-compare__pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.version-compare__pick select {
+  max-width: 100%;
+}
+
+.version-diff h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: 0.9rem;
+}
+
+.version-diff ul {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+
+.version-diff__delta {
+  display: inline-block;
+  min-width: 2.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.version-diff__delta[data-sign='up'] {
+  color: var(--ok);
+}
+
+.version-diff__delta[data-sign='down'] {
+  color: var(--error);
+}

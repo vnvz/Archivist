@@ -138,7 +138,8 @@ web: loadCatalog ◄────────────────────
 | `web/features/deck-editor/stats.tsx` | Painel "Estatísticas" do editor (uma zona por vez, escolhida pelo usuário) | 6 |
 | `web/features/stats/element-colors.ts` | Cores por elemento (só visual), usadas no painel e na imagem | 5/6 |
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
-| `web/features/decks`, `deck-editor` | Lista de decks e editor | 3 |
+| `web/features/decks`, `deck-editor` | Lista de decks (favoritos, pastas, tags, filtros) e editor (diálogo de versões) | 3/7 |
+| `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
 
 ## 5. Decisões principais
 
@@ -152,8 +153,14 @@ web: loadCatalog ◄────────────────────
   detalhe da carta aberto a partir do deck ("Usar esta edição em {zona}"), por entrada (zona).
   Se a edição sumir do catálogo, a exibição volta à padrão sem alterar o deck. Nomes e regras não
   dependem da edição.
-- `schemaVersion` permite migrações seguras na persistência (atual: **4**; a versão 1 não tinha
-  `revision`, a 2 não tinha a zona `tokens` e a 3 não tinha `favorite`, que entra desmarcado). Migrações em `core/domain/deck-schema.ts`, testadas.
+- `schemaVersion` permite migrações seguras na persistência (atual: **5**; a versão 1 não tinha
+  `revision`, a 2 não tinha a zona `tokens`, a 3 não tinha `favorite` e a 4 não tinha `folder`,
+  `tags` e `versions`; os valores novos entram vazios/desmarcados).
+- Organização pessoal (`core/domain/deck-organize.ts`): uma pasta por deck (`folder`), várias
+  `tags`, e `versions` — cópias do formato e das zonas salvas manualmente ("Salvar versão"), até
+  50 por deck, guardadas no próprio registro. Pastas não existem à parte: a lista de pastas é a
+  dos decks. Favorito, pasta e tags não alteram `updatedAt`; uma cópia do deck mantém pasta e
+  tags, mas não o favorito nem as versões. Migrações em `core/domain/deck-schema.ts`, testadas.
 - `revision`: número de gravações; o repositório só grava se a revisão armazenada for a esperada
   (detecta edição em outra aba e prepara sincronização futura).
 - **Uma entrada por carta em cada zona**; quantidades inteiras ≥ 1. A mesma carta pode estar em

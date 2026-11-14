@@ -382,16 +382,26 @@ não misturam categorias indevidamente.
 -   [x] Implementar favoritos. *(Esquema v4 com `favorite`; estrela
     na lista, favoritos no topo e filtro "Favoritos"; não muda a data
     de alteração; cópias não herdam.)*
--   [ ] Avaliar organização por pastas, tags ou categorias
-    personalizadas.
--   [ ] Implementar histórico ou versões de decks.
--   [ ] Permitir comparar duas versões de uma lista.
+-   [x] Avaliar organização por pastas, tags ou categorias
+    personalizadas. *(Pastas e tags, decisão do usuário: uma pasta por
+    deck, várias tags; filtros combináveis na lista; diálogo
+    "Organizar".)*
+-   [x] Implementar histórico ou versões de decks. *(Versões manuais,
+    decisão do usuário: "Salvar versão" no editor; restaurar com
+    confirmação; até 50 por deck.)*
+-   [x] Permitir comparar duas versões de uma lista. *(Versão × deck
+    atual ou versão × versão, por zona e carta.)*
 -   [ ] Implementar compartilhamento por URL, se houver infraestrutura
-    adequada.
--   [ ] Avaliar coleção pessoal de cartas.
--   [ ] Avaliar indicação de cartas faltantes para completar um deck.
--   [ ] Avaliar integração com outras ferramentas, respeitando formatos
-    e APIs documentados.
+    adequada. *(Adiado pelo usuário: depois que o site estiver
+    publicado em URL própria. Até lá, o código do deck.)*
+-   [x] ~~Avaliar coleção pessoal de cartas.~~ *(Descartado pelo
+    usuário em 2026-11-14: o produto é só um deckbuilder.)*
+-   [x] ~~Avaliar indicação de cartas faltantes para completar um
+    deck.~~ *(Depende da coleção pessoal; descartado junto.)*
+-   [x] Avaliar integração com outras ferramentas, respeitando formatos
+    e APIs documentados. *(Omnidex: importação/exportação de texto
+    conferida no validador oficial. Nenhuma outra ferramenta com
+    formato documentado identificada.)*
 
 **Critério de conclusão:** recursos avançados não comprometem o fluxo
 básico nem a performance do deckbuilder.
@@ -512,6 +522,12 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     texto simples e   não serão         implementado
                     JSON              implementados     (GADB1)
 
+  2026-11-14        Organização       Pastas e tags;    Decidido pelo
+                    e versões         versões manuais;  usuário;
+                                      sem coleção       implementado
+                                      pessoal; link     (esquema v5)
+                                      após publicar
+
   2026-11-13        Testes e2e no     playwright-core   Decidido;
                     repositório       (devDependency)   implementado
                     (`e2e/`)          com Edge/Chrome
@@ -552,6 +568,8 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
     editor (curva, elementos, tipos, raridade, cópias por carta,
     Floating Memory), por zona, atualizado a cada alteração.
--   **Fase 7 em andamento** (2026-11-13): favoritos concluídos.
-    Demais itens dependem de decisões de produto (tags × pastas,
-    histórico de versões, coleção pessoal).
+-   **Fase 7 concluída** (2026-11-14), exceto o compartilhamento por
+    URL (aguarda a publicação do site): favoritos, pastas e tags,
+    versões manuais com comparação e restauração.
+-   **Próxima entrega sugerida:** Fase 8 (qualidade, otimização e
+    publicação).

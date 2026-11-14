@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { DeckOperationError, touchDeck, type Deck, type DeckId } from '@ga-deckbuilder/core';
+import {
+  DeckOperationError,
+  DeckOrganizeError,
+  touchDeck,
+  type Deck,
+  type DeckId,
+} from '@ga-deckbuilder/core';
 import { publishDeckEvent, subscribeDeckEvents } from '../../persistence/deck-events';
 import { DeckSaver, type SaveStatus } from '../../persistence/deck-saver';
 import { deckRepository, nowIso } from '../../services';
@@ -124,7 +130,7 @@ export function useDeckEditor(id: DeckId): DeckEditor {
       try {
         next = operation(deck);
       } catch (error) {
-        if (error instanceof DeckOperationError) {
+        if (error instanceof DeckOperationError || error instanceof DeckOrganizeError) {
           setOperationError(error.message);
           return;
         }
