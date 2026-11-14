@@ -125,9 +125,11 @@ function Importer({
   const [saving, setSaving] = useState(false);
 
   const deferredText = useDeferredValue(text);
+  // Mesmo limite dos arquivos: um texto colado enorme travaria a aba.
+  const tooLong = text.length > MAX_FILE_BYTES;
   const preview = useMemo(
     () =>
-      !deferredText.trim()
+      !deferredText.trim() || deferredText.length > MAX_FILE_BYTES
         ? null
         : isDeckCode(deferredText)
           ? parseDeckCode(deferredText, lookup)
@@ -229,6 +231,11 @@ function Importer({
         {fileError && (
           <p className="alert alert--error" role="alert">
             {fileError}
+          </p>
+        )}
+        {tooLong && (
+          <p className="alert alert--error" role="alert">
+            Texto grande demais para uma decklist (máximo de 200 KB).
           </p>
         )}
         <details className="small">
