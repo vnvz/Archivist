@@ -195,6 +195,28 @@ async function paste(page, text) {
   await ctx.close();
 }
 
+// ---------- Texto colado grande demais ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  await openImport(page);
+  // `fill` do Playwright é lento com textos enormes (o app não); simula o colar direto.
+  await page.locator('.import-textarea').evaluate(
+    (textarea, text) => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+      setter.call(textarea, text);
+      textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    },
+    '# Main Deck\n' + '4 Slime Eruption\n'.repeat(13000),
+  );
+  await page.getByText('Texto grande demais para uma decklist').waitFor();
+  ok(
+    'texto colado acima de 200 KB: aviso e sem prévia',
+    (await page.locator('.import-summary').count()) === 0,
+  );
+  await ctx.close();
+}
+
 // ---------- 6. Substituir o conteúdo de um deck existente ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
