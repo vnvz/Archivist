@@ -8,7 +8,7 @@
 | Comando | O que cobre | Resultado (2026-11-14) |
 | --- | --- | --- |
 | `bun run check` | Type-check, lint, formatação, testes unitários (`bun test`) e build | 254 testes passando |
-| `bun run e2e` | Catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade | 44 + 79 + 31 + 17 + 13 + 21 + 23 verificações, todas passando |
+| `bun run e2e` | Catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade | 44 + 79 + 31 + 17 + 13 + 21 + 28 verificações, todas passando (tema "Arquivo noturno", 2026-11-14) |
 | `bun run e2e:responsive` | Sem rolagem horizontal em 360, 768, 1024 e 1366 px | 30/30 |
 | `bun run perf` | Carregamento (ver §2) | — |
 
@@ -31,6 +31,8 @@ bloqueado pela CSP.
   com um `IntersectionObserver` compartilhado (margem de 400 px) a primeira visita caiu de 8,7 para
   6,6 MB no desktop e de 4,0 para 2,1 MB no celular.
 - Heap JS após carregar o catálogo: ~22 MB.
+- Fonte dos títulos (Cinzel, tema de 2026-11-14): +26 KB (woff2, só o subconjunto latino),
+  com cache de 1 ano como os demais arquivos com hash.
 - Falhas da API/servidor: com o catálogo em cache o app segue em "modo offline"; sem cache,
   mostra erro com "Tentar novamente" (`e2e:catalog`). Não há service worker: abrir o site sem
   rede depende do cache HTTP do navegador para `index.html` — um possível passo após a publicação.
@@ -42,7 +44,8 @@ bloqueado pela CSP.
 - **axe-core** (devDependency; motor de regras WCAG usado também pelo Lighthouse; não entra no
   app publicado) com as regras WCAG 2.1 A e AA em: importação com prévia, editor (imagens, lista,
   estatísticas), diálogos de versões, Exportar (imagem e Omnidex), detalhes da carta e Organizar,
-  lista de decks com filtros e catálogo com filtros — nos temas **claro e escuro**. Zero violações.
+  lista de decks com filtros e catálogo com filtros — nos temas **claro e escuro** — e na lista
+  de decks com o tema trocado pelo botão do cabeçalho. Zero violações.
 - Corrigido na revisão: contraste do tema claro (`--accent`, `--ok`, `--warn` agora ≥ 4,5:1 em
   todas as superfícies) e o link "Pular para o conteúdo", que trocava a rota (rotas por hash).
 - Teclado: o primeiro Tab mostra "Pular para o conteúdo"; foco visível (`outline` 2 px);

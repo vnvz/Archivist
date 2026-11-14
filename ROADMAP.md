@@ -442,6 +442,24 @@ básico nem a performance do deckbuilder.
 **Critério de conclusão:** a aplicação está documentada, testada e
 estável nos navegadores definidos como suportados.
 
+## Fase 9 --- Identidade visual
+
+**Objetivo:** um tema mais agradável, sem perder leveza nem
+acessibilidade.
+
+-   [x] Tema "Arquivo noturno": novos tokens de cor, sombras e raios
+    (escuro padrão; claro revisado). *(Escolhido pelo usuário em
+    2026-11-14.)*
+-   [x] Botão claro/escuro no cabeçalho, lembrado no navegador; sem
+    escolha, segue o sistema.
+-   [x] Lista de decks com a arte do Champion, formato e validade em
+    selos, e ações em botões.
+-   [x] Polimento geral: cabeçalho com emblema, botões, campos, chips,
+    seletores, diálogos e estados de foco/hover.
+-   [x] Fonte própria nos títulos (Cinzel, ~26 KB, servida pelo site).
+-   [x] Verificado: `bun run check`, todos os e2e (também contra o
+    build de produção com CSP), axe nos dois temas.
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação
@@ -449,11 +467,14 @@ estável nos navegadores definidos como suportados.
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
 priorizadas após a conclusão das funcionalidades fundamentais.
 
--   Coleção pessoal com controle de quantidades.
--   Identificação automática de cartas que faltam para montar um deck.
--   Comparação de decks.
--   Histórico de alterações.
--   Pastas, tags e favoritos.
+-   ~~Coleção pessoal com controle de quantidades.~~ *(Descartada pelo
+    usuário em 2026-11-14.)*
+-   ~~Identificação automática de cartas que faltam para montar um
+    deck.~~ *(Depende da coleção pessoal.)*
+-   Comparação entre decks diferentes. *(Entre versões do mesmo deck:
+    feito na Fase 7.)*
+-   ~~Histórico de alterações.~~ *(Feito na Fase 7: versões manuais.)*
+-   ~~Pastas, tags e favoritos.~~ *(Feito na Fase 7.)*
 -   Compartilhamento público de decklists.
 -   Estatísticas adicionais.
 -   Suporte a novos formatos de torneio.
@@ -591,3 +612,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     responsividade, carregamento, segurança e estratégia de
     publicação. Pendentes: Firefox/Safari e a publicação em si (aguarda
     a escolha da hospedagem); depois, o compartilhamento por link.
+-   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
+    claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos
+    títulos e polimento geral da interface.

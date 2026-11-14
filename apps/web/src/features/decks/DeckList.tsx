@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
@@ -12,7 +12,10 @@ import {
   type DeckId,
   type FormatId,
 } from '@ga-deckbuilder/core';
+import { useCatalogContext } from '../../catalog/CatalogContext';
 import { navigate, routeHref } from '../../routing';
+import { BrandMark } from '../../ui/BrandMark';
+import { deckChampion } from './deck-champion';
 import { useDeckValidation } from '../deck-editor/validation';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { Modal } from '../../ui/Modal';
@@ -196,93 +199,33 @@ export function DeckList() {
       <ul className="deck-cards">
         {visible.map((record) =>
           record.kind === 'deck' ? (
-            <li key={record.deck.id} className="deck-card">
-              <div className="deck-card__head">
-                <a
-                  className="deck-card__name"
-                  href={routeHref({ name: 'deck', id: record.deck.id })}
-                >
-                  {record.deck.name}
-                </a>
-                <button
-                  type="button"
-                  className="favorite-toggle"
-                  aria-pressed={record.deck.favorite}
-                  aria-label={`Favorito: ${record.deck.name}`}
-                  title={record.deck.favorite ? 'Remover dos favoritos' : 'Marcar como favorito'}
-                  onClick={() => run(() => toggleFavorite(record.deck))}
-                >
-                  <span aria-hidden="true">{record.deck.favorite ? '★' : '☆'}</span>
-                </button>
-              </div>
-              <p className="muted small">
-                {labelOf(record.deck.format)} · alterado em{' '}
-                {dateFormat.format(new Date(record.deck.updatedAt))}
-              </p>
-              {(record.deck.folder || record.deck.tags.length > 0) && (
-                <p className="deck-card__org small">
-                  {record.deck.folder && (
-                    <span className="deck-folder" title="Pasta">
-                      <span aria-hidden="true">▣ </span>
-                      <span className="visually-hidden">Pasta: </span>
-                      {record.deck.folder}
-                    </span>
-                  )}
-                  {record.deck.tags.map((tag) => (
-                    <span key={tag} className="tag">
-                      {tag}
-                    </span>
-                  ))}
-                </p>
-              )}
-              <ZoneCounts deck={record.deck} />
-              <DeckStatus deck={record.deck} />
-              <div className="deck-card__actions">
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => setDialog({ kind: 'rename', deck: record.deck })}
-                >
-                  Renomear
-                </button>
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => setDialog({ kind: 'organize', deck: record.deck })}
-                >
-                  Organizar
-                </button>
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => run(() => duplicateExistingDeck(record.deck))}
-                >
-                  Duplicar
-                </button>
-                <button
-                  type="button"
-                  className="link-button link-button--danger"
-                  onClick={() =>
-                    setDialog({ kind: 'delete', id: record.deck.id, name: record.deck.name })
-                  }
-                >
-                  Excluir
-                </button>
-              </div>
-            </li>
+            <DeckCard
+              key={record.deck.id}
+              deck={record.deck}
+              formatLabel={labelOf(record.deck.format)}
+              onFavorite={() => run(() => toggleFavorite(record.deck))}
+              onRename={() => setDialog({ kind: 'rename', deck: record.deck })}
+              onOrganize={() => setDialog({ kind: 'organize', deck: record.deck })}
+              onDuplicate={() => run(() => duplicateExistingDeck(record.deck))}
+              onDelete={() =>
+                setDialog({ kind: 'delete', id: record.deck.id, name: record.deck.name })
+              }
+            />
           ) : (
             <li key={record.id} className="deck-card deck-card--unreadable">
-              <p className="deck-card__name">Deck ilegível</p>
-              <p className="small">
-                {record.problem === 'future-version'
-                  ? 'Salvo por uma versão mais nova do app. Atualize a página ou o app para abri-lo.'
-                  : 'Os dados salvos estão corrompidos ou em formato desconhecido.'}
-              </p>
-              <p className="muted small">{record.message}</p>
+              <div className="deck-card__body">
+                <p className="deck-card__name">Deck ilegível</p>
+                <p className="small">
+                  {record.problem === 'future-version'
+                    ? 'Salvo por uma versão mais nova do app. Atualize a página ou o app para abri-lo.'
+                    : 'Os dados salvos estão corrompidos ou em formato desconhecido.'}
+                </p>
+                <p className="muted small">{record.message}</p>
+              </div>
               <div className="deck-card__actions">
                 <button
                   type="button"
-                  className="link-button link-button--danger"
+                  className="button button--ghost button--danger-text"
                   onClick={() =>
                     setDialog({ kind: 'delete', id: record.id, name: 'Deck ilegível' })
                   }
@@ -359,6 +302,103 @@ export function DeckList() {
         )}
       </Modal>
     </section>
+  );
+}
+
+/** Cartão de um deck na lista: arte do Champion, dados principais e ações. */
+function DeckCard(props: {
+  readonly deck: Deck;
+  readonly formatLabel: string;
+  readonly onFavorite: () => void;
+  readonly onRename: () => void;
+  readonly onOrganize: () => void;
+  readonly onDuplicate: () => void;
+  readonly onDelete: () => void;
+}) {
+  const { deck } = props;
+  const { data } = useCatalogContext();
+  const champion = useMemo(() => deckChampion(deck, data), [deck, data]);
+  return (
+    <li className="deck-card">
+      <div className="deck-card__banner">
+        {champion?.imageUrl ? (
+          // Decorativa: o nome do Champion aparece em texto logo abaixo.
+          <img
+            className="deck-card__art"
+            src={champion.imageUrl}
+            alt=""
+            width={500}
+            height={700}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <BrandMark className="deck-card__placeholder" />
+        )}
+        <span className="deck-card__format">{props.formatLabel}</span>
+        <button
+          type="button"
+          className="favorite-toggle"
+          aria-pressed={deck.favorite}
+          aria-label={`Favorito: ${deck.name}`}
+          title={deck.favorite ? 'Remover dos favoritos' : 'Marcar como favorito'}
+          onClick={props.onFavorite}
+        >
+          <span aria-hidden="true">{deck.favorite ? '★' : '☆'}</span>
+        </button>
+      </div>
+      <div className="deck-card__body">
+        <a className="deck-card__name" href={routeHref({ name: 'deck', id: deck.id })}>
+          {deck.name}
+        </a>
+        <p className="deck-card__champion small">
+          {champion
+            ? [champion.name, champion.classes].filter(Boolean).join(' · ')
+            : 'Sem Champion no Material Deck'}
+        </p>
+        {(deck.folder || deck.tags.length > 0) && (
+          <p className="deck-card__org small">
+            {deck.folder && (
+              <span className="deck-folder" title="Pasta">
+                <span aria-hidden="true">▣ </span>
+                <span className="visually-hidden">Pasta: </span>
+                {deck.folder}
+              </span>
+            )}
+            {deck.tags.map((tag) => (
+              <span key={tag} className="tag">
+                {tag}
+              </span>
+            ))}
+          </p>
+        )}
+        <ZoneCounts deck={deck} />
+        <div className="deck-card__meta">
+          <DeckStatus deck={deck} />
+          <span className="muted small">
+            alterado em {dateFormat.format(new Date(deck.updatedAt))}
+          </span>
+        </div>
+      </div>
+      <div className="deck-card__actions">
+        <button type="button" className="button button--ghost" onClick={props.onRename}>
+          Renomear
+        </button>
+        <button type="button" className="button button--ghost" onClick={props.onOrganize}>
+          Organizar
+        </button>
+        <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
+          Duplicar
+        </button>
+        <button
+          type="button"
+          className="button button--ghost button--danger-text"
+          onClick={props.onDelete}
+        >
+          Excluir
+        </button>
+      </div>
+    </li>
   );
 }
 

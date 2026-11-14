@@ -164,5 +164,44 @@ for (const scheme of ['dark', 'light']) {
   await ctx.close();
 }
 
+// ---------- Botão de tema (claro/escuro) ----------
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 900 },
+    colorScheme: 'dark',
+  });
+  const page = await ctx.newPage();
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-list').waitFor({ timeout: 30000 });
+  const darkBg = await background();
+  ok(
+    'tema: sem escolha salva segue o sistema (escuro)',
+    (await page.evaluate(() => document.documentElement.dataset.theme)) === undefined,
+  );
+  await page.getByRole('button', { name: 'Usar tema claro' }).click();
+  // Espera as transições de cor (0,15 s) terminarem antes de medir contraste.
+  await page.waitForTimeout(400);
+  const lightBg = await background();
+  ok(
+    'tema: botão troca para o claro',
+    (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light' &&
+      lightBg !== darkBg,
+    `${darkBg} → ${lightBg}`,
+  );
+  check('[claro pelo botão, sistema escuro] lista de decks', await audit(page));
+  await page.reload();
+  await page.locator('.deck-list').waitFor({ timeout: 30000 });
+  ok(
+    'tema: escolha mantida ao recarregar (aplicada antes do app)',
+    (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light' &&
+      (await background()) === lightBg &&
+      (await page.getByRole('button', { name: 'Usar tema escuro' }).count()) === 1,
+  );
+  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
+  ok('tema: volta para o escuro', (await background()) === darkBg);
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(report.finish());

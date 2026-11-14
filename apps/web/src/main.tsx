@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+// Fonte dos títulos (Cinzel, OFL-1.1), servida pelo próprio site: ~26 KB, só quando usada.
+import '@fontsource-variable/cinzel';
 import './theme.css';
 
 const root = document.getElementById('app');

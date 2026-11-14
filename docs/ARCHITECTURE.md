@@ -18,7 +18,8 @@ Segue a stack preferencial definida nas instruções do projeto:
 | Type-check | `tsc --noEmit` (TypeScript 5.8, modo estrito) | Em uso |
 
 Princípio: **nenhuma dependência sem justificativa**. Dependências de runtime: `react` e
-`react-dom` (web) e `elysia` (servidor). Validação de JSON externo, cliente HTTP, cache
+`react-dom` (web), `@fontsource-variable/cinzel` (web: fonte dos títulos, ver §5.6) e `elysia`
+(servidor). Validação de JSON externo, cliente HTTP, cache
 (IndexedDB), roteamento (hash), comunicação entre abas (`BroadcastChannel`) e compressão usam
 APIs nativas do navegador/Bun.
 
@@ -27,6 +28,7 @@ Dependências só de desenvolvimento com justificativa específica:
   decks real no `bun test` (o Bun não tem IndexedDB).
 - `playwright-core` (raiz): driver do protocolo do Chromium para os testes ponta a ponta em
   `e2e/`; usa o Edge/Chrome já instalado (não baixa navegadores).
+- `axe-core` (raiz): motor de regras WCAG para a auditoria de acessibilidade em `e2e:a11y`.
 
 ## 2. Organização (monorepo com Bun workspaces)
 
@@ -220,6 +222,23 @@ Implementada e conferida contra o validador oficial com 26 decklists reais
 
 ### 5.5 Exportação de imagem (Fase 5)
 Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin = 'anonymous'`).
+
+### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
+- Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Escuro
+  por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
+  (`src/ui/ThemeToggle.tsx`), que grava `ga-theme` no `localStorage` e define
+  `<html data-theme="light|dark">`. Sem escolha salva, o app segue o sistema.
+- `public/theme-init.js` aplica a escolha antes da primeira pintura (sem "piscar"). É um arquivo
+  externo, não inline, porque a CSP só permite scripts da própria origem.
+- Fonte dos títulos: **Cinzel** (OFL-1.1) via `@fontsource-variable/cinzel`, empacotada pelo
+  Vite e servida pelo próprio site (sem Google Fonts: nada de requisição a terceiros nem
+  mudança na CSP). Só o subconjunto latino é baixado (~26 KB, `font-display: swap`); o texto
+  corrido continua na fonte do sistema.
+- Lista de decks: a faixa de cada cartão mostra a arte do Champion de maior nível do Material
+  Deck (`features/decks/deck-champion.ts`, mesmo critério da exportação em imagem), usando a
+  edição escolhida no deck.
+- Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos dois temas, inclusive com o tema
+  trocado pelo botão.
 
 ## 6. Execução e implantação
 
