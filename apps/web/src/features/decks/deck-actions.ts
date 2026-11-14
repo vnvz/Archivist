@@ -6,6 +6,7 @@ import {
   normalizeDeckName,
   renameDeck,
   replaceDeckContents,
+  setFavorite,
   touchDeck,
   type Deck,
   type DeckId,
@@ -48,6 +49,11 @@ export function saveNewDeck(deck: Deck): Promise<Deck> {
 export function replaceDeckWithImport(target: Deck, imported: Deck, name: string): Promise<Deck> {
   const replaced = renameDeck(replaceDeckContents(target, imported), name);
   return save(touchDeck(replaced, nowIso()), target.revision);
+}
+
+/** Marca/desmarca favorito. Não altera a data de alteração (não é mudança de conteúdo). */
+export function toggleFavorite(deck: Deck): Promise<Deck> {
+  return save(setFavorite(deck, !deck.favorite), deck.revision);
 }
 
 export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
