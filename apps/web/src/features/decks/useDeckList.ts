@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { StoredDeckRecord } from '@ga-deckbuilder/core';
 import { subscribeDeckEvents } from '../../persistence/deck-events';
+import { messages } from '../../i18n/store';
 import { deckRepository } from '../../services';
 
 export interface DeckListState {
@@ -44,7 +45,7 @@ export function useDeckList(): DeckListState & { refresh: () => void } {
         setState((prev) => ({
           ...prev,
           phase: 'error',
-          message: error instanceof Error ? error.message : 'Erro ao ler os decks.',
+          message: error instanceof Error ? error.message : messages().deckList.loadError,
         }));
       });
     return () => {

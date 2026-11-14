@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '../i18n/store';
 
 interface CardImageProps {
   readonly src: string | null;
@@ -51,6 +52,7 @@ export function CardImage({ src, alt, loading = 'lazy', className = '' }: CardIm
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [near, setNear] = useState(loading === 'eager');
   const placeholder = useRef<HTMLDivElement>(null);
+  const { m } = useI18n();
 
   useEffect(() => {
     const element = placeholder.current;
@@ -64,7 +66,7 @@ export function CardImage({ src, alt, loading = 'lazy', className = '' }: CardIm
     return (
       <div className={`card-image card-image--missing ${className}`} role="img" aria-label={alt}>
         <span>{alt}</span>
-        <small>Imagem indisponível</small>
+        <small>{m.catalog.imageUnavailable}</small>
       </div>
     );
   }

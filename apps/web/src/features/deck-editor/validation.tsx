@@ -8,28 +8,32 @@ import {
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 
 /** Validação do deck pelo ruleset oficial do snapshot do catálogo (recalculada a cada mudança). */
 export function useDeckValidation(deck: Deck): ValidationReport {
   const { snapshot, data } = useCatalogContext();
+  const { locale } = useI18n();
   const ruleset = snapshot?.rulesets[deck.format] ?? null;
   return useMemo(
-    () => validateDeck(deck, { ruleset, getCard: (id) => data?.byId.get(id) }),
-    [deck, ruleset, data],
+    () => validateDeck(deck, { ruleset, getCard: (id) => data?.byId.get(id), locale }),
+    [deck, ruleset, data, locale],
   );
 }
 
-/** Rótulos curtos exibidos junto da carta no deck. */
-const CARD_BADGES: Partial<Record<ValidationIssue['code'], string>> = {
-  LEGALITY_LIMIT: 'banida',
-  QUANTITY_LIMIT: 'cópias acima do limite',
-};
-
 /** Selos de problema por carta e zona (a "zona incorreta" já vem da elegibilidade). */
-export function cardIssueBadges(report: ValidationReport) {
+export function cardIssueBadges(
+  report: ValidationReport,
+  labels: { readonly banned: string; readonly overLimit: string },
+) {
+  // Rótulos curtos exibidos junto da carta no deck.
+  const cardBadges: Partial<Record<ValidationIssue['code'], string>> = {
+    LEGALITY_LIMIT: labels.banned,
+    QUANTITY_LIMIT: labels.overLimit,
+  };
   const badges = new Map<string, Set<string>>();
   for (const issue of report.issues) {
-    const badge = CARD_BADGES[issue.code];
+    const badge = cardBadges[issue.code];
     if (!badge || issue.severity !== 'error') continue;
     for (const card of issue.cards) {
       const key = card.cardId;
@@ -40,18 +44,6 @@ export function cardIssueBadges(report: ValidationReport) {
     zone === 'maybeboard' || zone === 'tokens' ? [] : [...(badges.get(cardId) ?? [])];
 }
 
-const STATUS_TEXT: Record<ValidationReport['status'], string> = {
-  valid: 'Deck válido',
-  invalid: 'Deck inválido',
-  incomplete: 'Validação incompleta',
-};
-
-const SEVERITY_LABEL: Record<ValidationIssue['severity'], string> = {
-  error: 'Erro',
-  warning: 'Aviso',
-  info: 'Informação',
-};
-
 export function ValidationPanel({
   report,
   formatLabel,
@@ -60,17 +52,19 @@ export function ValidationPanel({
   readonly formatLabel: string;
 }) {
   const { snapshot } = useCatalogContext();
+  const { m, date } = useI18n();
+  const t = m.validation;
   const errors = report.issues.filter((i) => i.severity === 'error').length;
   const warnings = report.issues.filter((i) => i.severity === 'warning').length;
   const counts = [
-    errors > 0 ? `${errors} ${errors === 1 ? 'erro' : 'erros'}` : null,
-    warnings > 0 ? `${warnings} ${warnings === 1 ? 'aviso' : 'avisos'}` : null,
+    errors > 0 ? t.errors(errors) : null,
+    warnings > 0 ? t.warnings(warnings) : null,
   ].filter(Boolean);
   const order: ValidationIssue['severity'][] = ['error', 'warning', 'info'];
   const issues = [...report.issues].sort(
     (a, b) => order.indexOf(a.severity) - order.indexOf(b.severity),
   );
-  const capturedAt = snapshot ? new Date(snapshot.generatedAt).toLocaleDateString('pt-BR') : null;
+  const capturedAt = snapshot ? date(snapshot.generatedAt) : null;
 
   return (
     <details className="validation" data-status={report.status} open={report.status !== 'valid'}>
@@ -79,7 +73,7 @@ export function ValidationPanel({
           <span className="validation__icon" aria-hidden="true">
             {report.status === 'valid' ? '✓' : report.status === 'invalid' ? '✕' : '!'}
           </span>
-          {STATUS_TEXT[report.status]} para {formatLabel}
+          {t.status[report.status](formatLabel)}
         </span>
         {counts.length > 0 && <span className="muted small">{counts.join(' · ')}</span>}
       </summary>
@@ -87,18 +81,15 @@ export function ValidationPanel({
         <ul className="validation__issues">
           {issues.map((issue, index) => (
             <li key={index} data-severity={issue.severity}>
-              <span className="visually-hidden">{SEVERITY_LABEL[issue.severity]}: </span>
+              <span className="visually-hidden">{t.severity[issue.severity]}: </span>
               {issue.message}
             </li>
           ))}
         </ul>
       )}
       <p className="muted small validation__source">
-        {report.status === 'valid' &&
-          'Todas as regras do ruleset oficial foram verificadas. Tokens e Maybeboard não contam. '}
-        Regras: validador oficial do Omnidex
-        {capturedAt ? ` (sincronizado em ${capturedAt})` : ''} e legalidade de cada carta na API
-        oficial.
+        {report.status === 'valid' && t.allChecked}
+        {t.source(capturedAt)}
       </p>
     </details>
   );

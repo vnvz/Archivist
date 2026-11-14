@@ -14,6 +14,7 @@ import {
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import type { CatalogData } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
 import type { DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
@@ -60,6 +61,7 @@ export function DeckView({
   readOnly,
 }: DeckViewProps) {
   const [selected, setSelected] = useState<{ card: CatalogCard; zone: ZoneId } | null>(null);
+  const t = useI18n().m.deckView;
   // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
   const selectedEntry = selected
     ? deck.zones[selected.zone].find((e) => e.cardId === selected.card.id)
@@ -95,16 +97,10 @@ export function DeckView({
               {ZONES[zone].label}
               <span className="deck-zone__count">{countZone(deck, zone)}</span>
             </h3>
-            {zone === 'maybeboard' && (
-              <p className="muted small">Lista pessoal: não conta para a legalidade do deck.</p>
-            )}
-            {zone === 'tokens' && (
-              <p className="muted small">
-                Tokens, Masteries e Status usados pelo deck: não contam para a legalidade.
-              </p>
-            )}
+            {zone === 'maybeboard' && <p className="muted small">{t.maybeNote}</p>}
+            {zone === 'tokens' && <p className="muted small">{t.tokensNote}</p>}
             {entries.length === 0 ? (
-              <p className="muted small deck-zone__empty">Vazio</p>
+              <p className="muted small deck-zone__empty">{t.empty}</p>
             ) : mode === 'images' ? (
               <ul className="deck-tiles">
                 {entries.map((e) => (
@@ -136,7 +132,7 @@ export function DeckView({
       })}
 
       <label className="field deck-notes">
-        <span className="field__label">Notas</span>
+        <span className="field__label">{t.notes}</span>
         <textarea
           key={`${deck.id}:${deck.notes}`}
           defaultValue={deck.notes}
@@ -193,12 +189,10 @@ function EntryBadges({ view }: { readonly view: EntryView }) {
 }
 
 function ZoneBadge({ view }: { readonly view: EntryView }) {
+  const t = useI18n().m.deckView;
   return (
-    <span
-      className="badge badge--warn"
-      title={`Pelas regras oficiais do formato, esta carta não pode ficar em ${ZONES[view.zone].label}. Mova-a para a zona correta.`}
-    >
-      zona incorreta
+    <span className="badge badge--warn" title={t.misplacedTitle(ZONES[view.zone].label)}>
+      {t.misplaced}
     </span>
   );
 }
@@ -206,24 +200,25 @@ function ZoneBadge({ view }: { readonly view: EntryView }) {
 function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
   const { zone, name, entry } = view;
   const zoneLabel = ZONES[zone].label;
+  const t = useI18n().m.deckView;
   return (
     <>
       <button
         type="button"
         className="qty-button"
-        aria-label={`Remover uma cópia de ${name} de ${zoneLabel}`}
+        aria-label={t.removeOne(name, zoneLabel)}
         disabled={readOnly}
         onClick={() => apply((d) => changeQuantity(d, zone, entry.cardId, -1))}
       >
         −
       </button>
-      <span className="deck-entry__qty" aria-label={`${entry.quantity} cópias`}>
+      <span className="deck-entry__qty" aria-label={t.copies(entry.quantity)}>
         {entry.quantity}
       </span>
       <button
         type="button"
         className="qty-button"
-        aria-label={`Adicionar uma cópia de ${name} em ${zoneLabel}`}
+        aria-label={t.addOne(name, zoneLabel)}
         disabled={readOnly}
         onClick={() => apply((d) => changeQuantity(d, zone, entry.cardId, 1))}
       >
@@ -236,12 +231,13 @@ function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>)
 /** Mover para outra zona: só zonas que o ruleset aceita para a carta. */
 function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
   const { zone, name, entry, moveTargets } = view;
+  const t = useI18n().m.deckView;
   if (moveTargets.length === 0) return null;
   return (
     <select
       className="deck-entry__move"
-      aria-label={`Mover ${name} de ${ZONES[zone].label}`}
-      title="Mover para outra zona"
+      aria-label={t.move(name, ZONES[zone].label)}
+      title={t.moveTitle}
       value=""
       disabled={readOnly}
       onChange={(e) => {
@@ -249,14 +245,12 @@ function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
         apply((d) => moveCard(d, zone, to, entry.cardId, amount === 'all' ? undefined : 1));
       }}
     >
-      <option value="">Mover…</option>
+      <option value="">{t.movePlaceholder}</option>
       {moveTargets.map((to) =>
         entry.quantity > 1 ? (
           <optgroup key={to} label={ZONES[to].label}>
-            <option value={`${to}:1`}>1 cópia → {ZONES[to].label}</option>
-            <option value={`${to}:all`}>
-              Todas ({entry.quantity}) → {ZONES[to].label}
-            </option>
+            <option value={`${to}:1`}>{t.moveOne(ZONES[to].label)}</option>
+            <option value={`${to}:all`}>{t.moveAll(entry.quantity, ZONES[to].label)}</option>
           </optgroup>
         ) : (
           <option key={to} value={`${to}:all`}>
@@ -271,6 +265,7 @@ function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
 function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
   const { card, name, imageUrl, entry } = view;
   const image = <CardImage src={imageUrl} alt={name} />;
+  const t = useI18n().m.deckView;
   return (
     <li className="deck-tile" data-copies={Math.min(entry.quantity, 4)}>
       <div className="deck-tile__media">
@@ -278,7 +273,7 @@ function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
           <button
             type="button"
             className="deck-tile__image"
-            aria-label={`Ver detalhes de ${name}`}
+            aria-label={t.details(name)}
             onClick={() => onOpen(card)}
           >
             {image}
@@ -308,6 +303,7 @@ function ListRow({
   onOpen,
 }: EntryProps & { readonly catalogLoaded: boolean }) {
   const { card, name, zone, entry } = view;
+  const t = useI18n().m.deckView;
   return (
     <li className="deck-entry">
       <span className="deck-entry__name">
@@ -319,8 +315,8 @@ function ListRow({
           name
         )}
         {catalogLoaded && !card && (
-          <span className="badge badge--warn" title="A carta não existe no catálogo atual">
-            fora do catálogo
+          <span className="badge badge--warn" title={t.notInCatalogTitle}>
+            {t.notInCatalog}
           </span>
         )}
         <EntryBadges view={view} />
@@ -331,8 +327,8 @@ function ListRow({
         <button
           type="button"
           className="icon-button icon-button--small"
-          aria-label={`Remover ${name} de ${ZONES[zone].label}`}
-          title="Remover"
+          aria-label={t.remove(name, ZONES[zone].label)}
+          title={t.removeTitle}
           disabled={readOnly}
           onClick={() => apply((d) => removeCard(d, zone, entry.cardId))}
         >

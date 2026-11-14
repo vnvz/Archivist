@@ -13,13 +13,14 @@ import { elementColor } from '../stats/element-colors';
 
 export type ImagePreset = 'stories' | 'feed' | 'square' | 'wide';
 
+/** Dimensões de cada formato; os nomes ficam nas mensagens (`exporter.presets`). */
 export const IMAGE_PRESETS: Readonly<
-  Record<ImagePreset, { label: string; ratio: string; width: number; height: number }>
+  Record<ImagePreset, { ratio: string; width: number; height: number }>
 > = {
-  stories: { label: 'Stories e Reels', ratio: '9:16', width: 1080, height: 1920 },
-  feed: { label: 'Post do Instagram', ratio: '4:5', width: 1080, height: 1350 },
-  square: { label: 'Quadrado', ratio: '1:1', width: 1080, height: 1080 },
-  wide: { label: 'X e Facebook', ratio: '16:9', width: 1600, height: 900 },
+  stories: { ratio: '9:16', width: 1080, height: 1920 },
+  feed: { ratio: '4:5', width: 1080, height: 1350 },
+  square: { ratio: '1:1', width: 1080, height: 1080 },
+  wide: { ratio: '16:9', width: 1600, height: 900 },
 };
 
 export const PRESET_ORDER: readonly ImagePreset[] = ['stories', 'feed', 'square', 'wide'];
@@ -60,7 +61,16 @@ export interface ImageElement {
  * secundária (linha compacta no título).
  */
 export interface ImageStats {
-  readonly scope: string;
+  /** Título do painel já no idioma (ex.: "MAIN DECK · 60 CARDS"). */
+  readonly title: string;
+  /** Título da legenda de elementos ("Elements"). */
+  readonly elementsTitle: string;
+  /** "Average cost 2.1" (ou só "Cost" sem média), no idioma. */
+  readonly averageLabel: string;
+  readonly typesHidden: (n: number) => string;
+  readonly others: (n: number) => string;
+  /** Percentual no formato do idioma, com o sinal (ex.: "37%", "7.5%"). */
+  readonly percent: (value: number) => string;
   readonly total: number;
   readonly unknown: number;
   readonly counts: readonly ImageCount[];
@@ -81,6 +91,9 @@ export interface DeckImageInput {
   readonly hero: ImageTile | null;
   readonly sections: readonly ImageSection[];
   readonly stats: ImageStats | null;
+  /** Rodapé (créditos) no idioma. */
+  readonly footer: string;
+  readonly canvasUnavailable: string;
 }
 
 export interface DeckImageResult {
@@ -213,7 +226,7 @@ export async function renderDeckImage(
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('Canvas indisponível neste navegador.');
+  if (!ctx) throw new Error(input.canvasUnavailable);
 
   // Carrega todas as imagens antes de desenhar (falhas viram placeholders).
   const urls = new Set<string>();
@@ -353,7 +366,7 @@ export async function renderDeckImage(
   ctx.font = `400 ${18 * u}px ${family}`;
   ctx.fillStyle = COLORS.muted;
   ctx.fillText(
-    'Cartas e imagens: api.gatcg.com · projeto de fã',
+    input.footer,
     wide ? pad : footerRight,
     wide ? footerY + footerH : footerY + footerH / 2,
   );
@@ -461,7 +474,7 @@ function drawStats(
   ctx.textBaseline = 'middle';
   ctx.font = `700 ${18 * u}px ${family}`;
   ctx.fillStyle = COLORS.accent;
-  const scope = `${stats.scope.toUpperCase()} · ${stats.total} CARTAS`;
+  const scope = stats.title;
   ctx.fillText(scope, left, top + 12 * u);
   const scopeW = ctx.measureText(scope).width;
   const curveInTitle = drawMiniCurve(
@@ -530,7 +543,7 @@ function drawStats(
     placed = layoutTiles([
       ...stats.counts.slice(0, keep),
       {
-        label: rest === 1 ? 'tipo não mostrado' : 'tipos não mostrados',
+        label: stats.typesHidden(rest),
         count: rest,
         note: null,
         highlight: false,
@@ -574,7 +587,7 @@ function drawStats(
   ctx.textBaseline = 'top';
   ctx.font = `600 ${16 * u}px ${family}`;
   ctx.fillStyle = COLORS.text;
-  ctx.fillText('Elementos', ex, ey);
+  ctx.fillText(stats.elementsTitle, ex, ey);
   const barY = ey + 26 * u;
   const barH = 12 * u;
   const totalElements = stats.elements.reduce((s, e) => s + e.count, 0);
@@ -611,7 +624,7 @@ function drawStats(
     ctx.beginPath();
     ctx.arc(lx + 6 * u, ly + 9 * u, 6 * u, 0, Math.PI * 2);
     ctx.fill();
-    const pct = `${element.percent.toFixed(element.percent < 10 ? 1 : 0).replace('.', ',')}%`;
+    const pct = stats.percent(element.percent);
     const numbers = `${element.count} · ${pct}`;
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
@@ -632,7 +645,7 @@ function drawStats(
     ctx.textAlign = 'left';
     ctx.font = `500 ${15 * u}px ${family}`;
     ctx.fillStyle = COLORS.muted;
-    ctx.fillText(`+${stats.elements.length - legend.length} outros`, lx + 18 * u, ly);
+    ctx.fillText(stats.others(stats.elements.length - legend.length), lx + 18 * u, ly);
   }
 }
 
@@ -648,8 +661,7 @@ function drawMiniCurve(
   family: string,
 ): boolean {
   ctx.font = `500 ${15 * u}px ${family}`;
-  const avg =
-    stats.average === null ? 'Custo' : `Custo médio ${stats.average.toFixed(1).replace('.', ',')}`;
+  const avg = stats.averageLabel;
   const avgW = ctx.measureText(avg).width;
   const slot = 22 * u;
   const startX = right - stats.curve.length * slot;

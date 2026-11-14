@@ -46,11 +46,17 @@ export function defaultImageUrl(baseUrl: string, card: CatalogCard): string | nu
   return editionImageUrl(baseUrl, getDefaultEdition(card));
 }
 
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeZone: 'UTC' });
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
-/** Datas da API sem fuso (ex.: `2024-05-17` ou `2024-05-17T00:00:00`), exibidas como dd/mm/aaaa. */
-export function formatDate(value: string | null): string | null {
+/** Datas da API sem fuso (ex.: `2024-05-17` ou `2024-05-17T00:00:00`), no formato do idioma. */
+export function formatDate(value: string | null, locale: string): string | null {
   if (!value) return null;
   const date = new Date(value.length === 10 ? `${value}T00:00:00Z` : `${value.slice(0, 19)}Z`);
-  return Number.isNaN(date.getTime()) ? null : dateFormat.format(date);
+  if (Number.isNaN(date.getTime())) return null;
+  let format = dateFormats.get(locale);
+  if (!format) {
+    format = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeZone: 'UTC' });
+    dateFormats.set(locale, format);
+  }
+  return format.format(date);
 }

@@ -13,6 +13,7 @@ import {
   type FormatId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { deckChampion } from './deck-champion';
@@ -31,8 +32,6 @@ import {
 import { useFormatOptions } from './formats';
 import { useDeckList } from './useDeckList';
 
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-
 type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
@@ -50,6 +49,8 @@ export function DeckList() {
   /** `undefined` = todas as pastas; `null` = sem pasta. */
   const [folderFilter, setFolderFilter] = useState<string | null | undefined>(undefined);
   const [tagFilter, setTagFilter] = useState<readonly string[]>([]);
+  const { m } = useI18n();
+  const t = m.deckList;
   const close = () => setDialog({ kind: 'none' });
   const decks = records.flatMap((r) => (r.kind === 'deck' ? [r.deck] : []));
   const organization = collectOrganization(decks);
@@ -82,19 +83,17 @@ export function DeckList() {
   return (
     <section className="deck-list" aria-labelledby="deck-list-title">
       <div className="page-header">
-        <h2 id="deck-list-title">Meus decks</h2>
+        <h2 id="deck-list-title">{t.title}</h2>
         <div className="page-header__actions">
           <a className="button button--secondary" href={routeHref({ name: 'import' })}>
-            Importar decklist
+            {t.importButton}
           </a>
           <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
-            Novo deck
+            {t.newDeck}
           </button>
         </div>
       </div>
-      <p className="muted small">
-        Os decks ficam salvos neste navegador e as alterações são gravadas automaticamente.
-      </p>
+      <p className="muted small">{t.intro}</p>
 
       {actionError && (
         <p className="alert alert--error" role="alert">
@@ -102,21 +101,19 @@ export function DeckList() {
         </p>
       )}
 
-      {phase === 'loading' && <p className="muted">Carregando decks…</p>}
+      {phase === 'loading' && <p className="muted">{t.loading}</p>}
       {phase === 'error' && (
         <div className="alert alert--error" role="alert">
           <p>{message}</p>
           <button type="button" className="button button--secondary" onClick={refresh}>
-            Tentar novamente
+            {m.common.retry}
           </button>
         </div>
       )}
-      {phase === 'ready' && records.length === 0 && (
-        <p className="empty-state">Nenhum deck ainda. Crie o primeiro com “Novo deck”.</p>
-      )}
+      {phase === 'ready' && records.length === 0 && <p className="empty-state">{t.empty}</p>}
 
       {favorites > 0 && (
-        <div className="segmented deck-filter" role="radiogroup" aria-label="Mostrar">
+        <div className="segmented deck-filter" role="radiogroup" aria-label={t.show}>
           <button
             type="button"
             role="radio"
@@ -124,7 +121,7 @@ export function DeckList() {
             className="segmented__item"
             onClick={() => setOnlyFavorites(false)}
           >
-            Todos ({records.length})
+            {t.all(records.length)}
           </button>
           <button
             type="button"
@@ -133,7 +130,7 @@ export function DeckList() {
             className="segmented__item"
             onClick={() => setOnlyFavorites(true)}
           >
-            ★ Favoritos ({favorites})
+            {t.favorites(favorites)}
           </button>
         </div>
       )}
@@ -142,7 +139,7 @@ export function DeckList() {
         <div className="deck-filters">
           {organization.folders.length > 0 && (
             <label className="field">
-              <span className="field__label">Pasta</span>
+              <span className="field__label">{t.folder}</span>
               <select
                 value={folder === undefined ? '' : folder === null ? '\u0000' : folder}
                 onChange={(e) =>
@@ -155,19 +152,19 @@ export function DeckList() {
                   )
                 }
               >
-                <option value="">Todas as pastas</option>
+                <option value="">{t.allFolders}</option>
                 {organization.folders.map((f) => (
                   <option key={f.name} value={f.name}>
                     {f.name} ({f.count})
                   </option>
                 ))}
-                <option value={'\u0000'}>Sem pasta</option>
+                <option value={'\u0000'}>{t.noFolder}</option>
               </select>
             </label>
           )}
           {organization.tags.length > 0 && (
             <ChipGroup
-              legend="Tags"
+              legend={t.tags}
               options={organization.tags.map((t) => ({
                 value: t.name,
                 label: `${t.name} (${t.count})`,
@@ -180,7 +177,7 @@ export function DeckList() {
       )}
       {filtering && (
         <p className="muted small" role="status">
-          Mostrando {visible.length} de {records.length} decks.{' '}
+          {t.showing(visible.length, records.length)}{' '}
           <button
             type="button"
             className="link-button"
@@ -190,9 +187,9 @@ export function DeckList() {
               setTagFilter([]);
             }}
           >
-            Limpar filtros
+            {t.clearFilters}
           </button>
-          {hiddenCount === records.length && ' Nenhum deck combina com os filtros.'}
+          {hiddenCount === records.length && t.noMatch}
         </p>
       )}
 
@@ -214,11 +211,9 @@ export function DeckList() {
           ) : (
             <li key={record.id} className="deck-card deck-card--unreadable">
               <div className="deck-card__body">
-                <p className="deck-card__name">Deck ilegível</p>
+                <p className="deck-card__name">{t.unreadable}</p>
                 <p className="small">
-                  {record.problem === 'future-version'
-                    ? 'Salvo por uma versão mais nova do app. Atualize a página ou o app para abri-lo.'
-                    : 'Os dados salvos estão corrompidos ou em formato desconhecido.'}
+                  {record.problem === 'future-version' ? t.futureVersion : t.corrupted}
                 </p>
                 <p className="muted small">{record.message}</p>
               </div>
@@ -226,11 +221,9 @@ export function DeckList() {
                 <button
                   type="button"
                   className="button button--ghost button--danger-text"
-                  onClick={() =>
-                    setDialog({ kind: 'delete', id: record.id, name: 'Deck ilegível' })
-                  }
+                  onClick={() => setDialog({ kind: 'delete', id: record.id, name: t.unreadable })}
                 >
-                  Excluir
+                  {t.delete}
                 </button>
               </div>
             </li>
@@ -238,7 +231,7 @@ export function DeckList() {
         )}
       </ul>
 
-      <Modal open={dialog.kind === 'create'} title="Novo deck" onClose={close}>
+      <Modal open={dialog.kind === 'create'} title={t.newDeck} onClose={close}>
         <CreateDeckForm
           onCancel={close}
           onSubmit={async (name, format) => {
@@ -249,11 +242,11 @@ export function DeckList() {
         />
       </Modal>
 
-      <Modal open={dialog.kind === 'rename'} title="Renomear deck" onClose={close}>
+      <Modal open={dialog.kind === 'rename'} title={t.renameTitle} onClose={close}>
         {dialog.kind === 'rename' && (
           <NameForm
             initial={dialog.deck.name}
-            submitLabel="Salvar"
+            submitLabel={m.common.save}
             onCancel={close}
             onSubmit={async (name) => {
               await renameExistingDeck(dialog.deck, name);
@@ -263,7 +256,7 @@ export function DeckList() {
         )}
       </Modal>
 
-      <Modal open={dialog.kind === 'organize'} title="Organizar deck" onClose={close}>
+      <Modal open={dialog.kind === 'organize'} title={t.organizeTitle} onClose={close}>
         {dialog.kind === 'organize' && (
           <OrganizeForm
             deck={dialog.deck}
@@ -278,13 +271,13 @@ export function DeckList() {
         )}
       </Modal>
 
-      <Modal open={dialog.kind === 'delete'} title="Excluir deck?" onClose={close}>
+      <Modal open={dialog.kind === 'delete'} title={t.deleteTitle} onClose={close}>
         {dialog.kind === 'delete' && (
           <>
-            <p>“{dialog.name}” será excluído deste navegador. Essa ação não pode ser desfeita.</p>
+            <p>{t.deleteConfirm(dialog.name)}</p>
             <div className="form-actions">
               <button type="button" className="button button--secondary" onClick={close}>
-                Cancelar
+                {m.common.cancel}
               </button>
               <button
                 type="button"
@@ -295,7 +288,7 @@ export function DeckList() {
                   void run(() => deleteDeck(id));
                 }}
               >
-                Excluir
+                {t.delete}
               </button>
             </div>
           </>
@@ -317,6 +310,8 @@ function DeckCard(props: {
 }) {
   const { deck } = props;
   const { data } = useCatalogContext();
+  const { m, dateTime } = useI18n();
+  const t = m.deckList;
   const champion = useMemo(() => deckChampion(deck, data), [deck, data]);
   return (
     <li className="deck-card">
@@ -340,8 +335,8 @@ function DeckCard(props: {
           type="button"
           className="favorite-toggle"
           aria-pressed={deck.favorite}
-          aria-label={`Favorito: ${deck.name}`}
-          title={deck.favorite ? 'Remover dos favoritos' : 'Marcar como favorito'}
+          aria-label={t.favoriteLabel(deck.name)}
+          title={deck.favorite ? t.favoriteRemove : t.favoriteAdd}
           onClick={props.onFavorite}
         >
           <span aria-hidden="true">{deck.favorite ? '★' : '☆'}</span>
@@ -352,16 +347,14 @@ function DeckCard(props: {
           {deck.name}
         </a>
         <p className="deck-card__champion small">
-          {champion
-            ? [champion.name, champion.classes].filter(Boolean).join(' · ')
-            : 'Sem Champion no Material Deck'}
+          {champion ? [champion.name, champion.classes].filter(Boolean).join(' · ') : t.noChampion}
         </p>
         {(deck.folder || deck.tags.length > 0) && (
           <p className="deck-card__org small">
             {deck.folder && (
-              <span className="deck-folder" title="Pasta">
+              <span className="deck-folder" title={t.folderTitle}>
                 <span aria-hidden="true">▣ </span>
-                <span className="visually-hidden">Pasta: </span>
+                <span className="visually-hidden">{t.folderLabel}</span>
                 {deck.folder}
               </span>
             )}
@@ -375,27 +368,25 @@ function DeckCard(props: {
         <ZoneCounts deck={deck} />
         <div className="deck-card__meta">
           <DeckStatus deck={deck} />
-          <span className="muted small">
-            alterado em {dateFormat.format(new Date(deck.updatedAt))}
-          </span>
+          <span className="muted small">{t.changed(dateTime(deck.updatedAt))}</span>
         </div>
       </div>
       <div className="deck-card__actions">
         <button type="button" className="button button--ghost" onClick={props.onRename}>
-          Renomear
+          {t.rename}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onOrganize}>
-          Organizar
+          {t.organize}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
-          Duplicar
+          {t.duplicate}
         </button>
         <button
           type="button"
           className="button button--ghost button--danger-text"
           onClick={props.onDelete}
         >
-          Excluir
+          {t.delete}
         </button>
       </div>
     </li>
@@ -416,6 +407,8 @@ function OrganizeForm(props: {
   const [tagText, setTagText] = useState(props.deck.tags.join(', '));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { m } = useI18n();
+  const t = m.organize;
   const current = splitTags(tagText).map((t) => t.trim().toLowerCase());
   const suggestions = props.tags.filter((t) => !current.includes(t.toLowerCase()));
 
@@ -434,13 +427,13 @@ function OrganizeForm(props: {
   return (
     <form className="form" onSubmit={(e) => void submit(e)}>
       <label className="field">
-        <span className="field__label">Pasta</span>
+        <span className="field__label">{t.folder}</span>
         <input
           type="text"
           list="deck-folders"
           value={folder}
           maxLength={FOLDER_MAX_LENGTH}
-          placeholder="Sem pasta"
+          placeholder={t.folderPlaceholder}
           onChange={(e) => setFolder(e.target.value)}
         />
         <datalist id="deck-folders">
@@ -448,24 +441,21 @@ function OrganizeForm(props: {
             <option key={f} value={f} />
           ))}
         </datalist>
-        <span className="muted small">
-          Escolha uma pasta existente ou digite um nome novo para criá-la. Deixe vazio para tirar o
-          deck da pasta.
-        </span>
+        <span className="muted small">{t.folderHelp}</span>
       </label>
       <label className="field">
-        <span className="field__label">Tags</span>
+        <span className="field__label">{t.tags}</span>
         <input
           type="text"
           value={tagText}
-          placeholder="ex.: Slime, Torneio, Testando"
+          placeholder={t.tagsPlaceholder}
           onChange={(e) => setTagText(e.target.value)}
         />
-        <span className="muted small">Separe as tags por vírgula.</span>
+        <span className="muted small">{t.tagsHelp}</span>
       </label>
       {suggestions.length > 0 && (
         <div className="tag-suggestions small">
-          <span className="muted">Tags usadas: </span>
+          <span className="muted">{t.usedTags}</span>
           {suggestions.map((tag) => (
             <button
               key={tag}
@@ -487,10 +477,10 @@ function OrganizeForm(props: {
       )}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={props.onCancel}>
-          Cancelar
+          {m.common.cancel}
         </button>
         <button type="submit" className="button" disabled={busy}>
-          Salvar
+          {m.common.save}
         </button>
       </div>
     </form>
@@ -529,9 +519,10 @@ function useSubmit<T extends unknown[]>(handler: (...args: T) => Promise<void>) 
 }
 
 function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { m } = useI18n();
   return (
     <label className="field">
-      <span className="field__label">Nome</span>
+      <span className="field__label">{m.deckList.nameLabel}</span>
       <input
         type="text"
         value={value}
@@ -552,6 +543,7 @@ function NameForm(props: {
 }) {
   const [name, setName] = useState(props.initial);
   const { error, busy, submit } = useSubmit(props.onSubmit);
+  const { m } = useI18n();
   return (
     <form
       className="form"
@@ -568,7 +560,7 @@ function NameForm(props: {
       )}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={props.onCancel}>
-          Cancelar
+          {m.common.cancel}
         </button>
         <button type="submit" className="button" disabled={busy}>
           {props.submitLabel}
@@ -586,6 +578,8 @@ function CreateDeckForm(props: {
   const [name, setName] = useState('');
   const [format, setFormat] = useState<FormatId>(options[0]?.value ?? 'STANDARD');
   const { error, busy, submit } = useSubmit(props.onSubmit);
+  const { m } = useI18n();
+  const t = m.deckList;
   return (
     <form
       className="form"
@@ -596,7 +590,7 @@ function CreateDeckForm(props: {
     >
       <NameField value={name} onChange={setName} />
       <fieldset className="radio-group">
-        <legend className="field__label">Formato</legend>
+        <legend className="field__label">{t.formatLabel}</legend>
         {options.map((option) => (
           <label key={option.value} className="checkbox">
             <input
@@ -610,11 +604,7 @@ function CreateDeckForm(props: {
           </label>
         ))}
       </fieldset>
-      <p className="muted small">
-        {format === PANTHEON_FORMAT
-          ? 'Decks Pantheon têm a zona Pantheon (Boons). Esse formato não pode ser trocado depois.'
-          : 'Você pode trocar entre os formatos depois, exceto para Pantheon, que é definido na criação.'}
-      </p>
+      <p className="muted small">{format === PANTHEON_FORMAT ? t.pantheonNote : t.formatNote}</p>
       {error && (
         <p className="alert alert--error" role="alert">
           {error}
@@ -622,31 +612,31 @@ function CreateDeckForm(props: {
       )}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={props.onCancel}>
-          Cancelar
+          {m.common.cancel}
         </button>
         <button type="submit" className="button" disabled={busy}>
-          Criar deck
+          {t.createDeck}
         </button>
       </div>
     </form>
   );
 }
 
-const DECK_STATUS = {
-  valid: ['válido', 'deck-status--valid'],
-  invalid: ['inválido', 'deck-status--invalid'],
-  incomplete: ['validação incompleta', 'deck-status--incomplete'],
+const DECK_STATUS_CLASS = {
+  valid: 'deck-status--valid',
+  invalid: 'deck-status--invalid',
+  incomplete: 'deck-status--incomplete',
 } as const;
 
 /** Resultado da validação oficial (sem catálogo carregado: "validação incompleta"). */
 function DeckStatus({ deck }: { readonly deck: Deck }) {
   const { status, issues } = useDeckValidation(deck);
-  const [text, className] = DECK_STATUS[status];
+  const t = useI18n().m.deckList;
   const errors = issues.filter((i) => i.severity === 'error').length;
   return (
-    <p className={`deck-status small ${className}`}>
-      {text}
-      {errors > 0 && ` (${errors} ${errors === 1 ? 'erro' : 'erros'})`}
+    <p className={`deck-status small ${DECK_STATUS_CLASS[status]}`}>
+      {t.status[status]}
+      {errors > 0 && t.errorCount(errors)}
     </p>
   );
 }

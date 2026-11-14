@@ -8,6 +8,8 @@ import {
 } from '@ga-deckbuilder/core';
 import { publishDeckEvent, subscribeDeckEvents } from '../../persistence/deck-events';
 import { DeckSaver, type SaveStatus } from '../../persistence/deck-saver';
+import { describeDeckError } from '../../i18n/deck-errors';
+import { messages } from '../../i18n/store';
 import { deckRepository, nowIso } from '../../services';
 
 export type EditorState =
@@ -59,7 +61,13 @@ export function useDeckEditor(id: DeckId): DeckEditor {
         if (!active) return;
         if (!record) return setState({ phase: 'not-found' });
         if (record.kind === 'unreadable') {
-          return setState({ phase: 'unreadable', message: record.message });
+          return setState({
+            phase: 'unreadable',
+            message:
+              record.problem === 'future-version'
+                ? messages().deckList.futureVersion
+                : messages().deckList.corrupted,
+          });
         }
         current = new DeckSaver(deckRepository, record.deck.revision, {
           onSaved: (saved) =>
@@ -71,7 +79,8 @@ export function useDeckEditor(id: DeckId): DeckEditor {
       })
       .catch((error: unknown) => {
         if (!active) return;
-        const message = error instanceof Error ? error.message : 'Erro ao abrir o deck.';
+        const message =
+          error instanceof Error ? describeDeckError(error) : messages().editor.openErrorDetail;
         setState({ phase: 'error', message });
       });
 
@@ -131,7 +140,7 @@ export function useDeckEditor(id: DeckId): DeckEditor {
         next = operation(deck);
       } catch (error) {
         if (error instanceof DeckOperationError || error instanceof DeckOrganizeError) {
-          setOperationError(error.message);
+          setOperationError(describeDeckError(error));
           return;
         }
         throw error;

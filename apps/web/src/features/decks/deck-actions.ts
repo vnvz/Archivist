@@ -1,6 +1,5 @@
 import {
   DECK_NAME_MAX_LENGTH,
-  DeckRepositoryError,
   createDeck,
   duplicateDeck,
   normalizeDeckName,
@@ -14,6 +13,7 @@ import {
   type DeckId,
   type FormatId,
 } from '@ga-deckbuilder/core';
+import { messages } from '../../i18n/store';
 import { publishDeckEvent } from '../../persistence/deck-events';
 import { deckRepository, newDeckId, nowIso } from '../../services';
 
@@ -77,7 +77,7 @@ export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
 
 /** Nome sugerido para uma cópia, respeitando o limite de tamanho. */
 export function copyName(name: string): string {
-  const suffix = ' (cópia)';
+  const suffix = messages().deckList.copySuffix;
   return name.slice(0, DECK_NAME_MAX_LENGTH - suffix.length) + suffix;
 }
 
@@ -91,8 +91,5 @@ export async function deleteDeck(id: DeckId): Promise<void> {
   publishDeckEvent({ type: 'deleted', id });
 }
 
-/** Mensagem legível para erros de ações de deck. */
-export function describeDeckError(error: unknown): string {
-  if (error instanceof DeckRepositoryError || error instanceof Error) return error.message;
-  return 'Erro inesperado.';
-}
+/** Mensagem legível (no idioma atual) para erros de ações de deck. */
+export { describeDeckError } from '../../i18n/deck-errors';

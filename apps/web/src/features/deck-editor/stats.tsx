@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ZONES, countZone, zoneStats, type Deck, type ZoneId } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { formatList } from '../catalog-browser/format';
 import { elementColor } from '../stats/element-colors';
 import { displayZones } from './zone-targeting';
@@ -13,8 +14,6 @@ import { displayZones } from './zone-targeting';
 
 const percent = (part: number, whole: number) =>
   whole > 0 ? `${((part / whole) * 100).toFixed(0)}%` : '—';
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const decimal = (n: number) => n.toFixed(1).replace('.', ',');
 
 interface BarRow {
   readonly key: string;
@@ -36,11 +35,12 @@ function BarList({
   readonly note?: string;
 }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
+  const { m } = useI18n();
   return (
     <section className="stats-block">
       <h4 className="stats-block__title">{title}</h4>
       {rows.length === 0 ? (
-        <p className="muted small">Nenhuma carta.</p>
+        <p className="muted small">{m.stats.noCards}</p>
       ) : (
         <table className="stats-bars">
           <tbody>
@@ -87,6 +87,8 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
     [entries, data],
   );
   const zoneLabel = ZONES[zone].label;
+  const { m, decimal } = useI18n();
+  const t = m.stats;
   const mainStats = useMemo(
     () => (data ? zoneStats(deck.zones.main, (id) => data.byId.get(id)) : null),
     [deck.zones.main, data],
@@ -95,8 +97,8 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
   const summary =
     mainStats && mainStats.total > 0
       ? [
-          `Main Deck: ${plural(mainStats.total, 'carta', 'cartas')}`,
-          mainStats.averageCost !== null ? `custo médio ${decimal(mainStats.averageCost)}` : null,
+          t.summaryMain(mainStats.total),
+          mainStats.averageCost !== null ? t.summaryAverage(decimal(mainStats.averageCost)) : null,
           mainStats.floatingMemory.total > 0
             ? `${mainStats.floatingMemory.total} Floating Memory`
             : null,
@@ -108,11 +110,11 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
   return (
     <details className="deck-stats">
       <summary className="deck-stats__summary">
-        <span className="deck-stats__title">Estatísticas</span>
+        <span className="deck-stats__title">{t.title}</span>
         {summary && <span className="muted small">{summary}</span>}
       </summary>
 
-      <div className="deck-stats__zones small" aria-label="Cartas por zona">
+      <div className="deck-stats__zones small" aria-label={t.zonesLabel}>
         {displayZones(deck.format).map((z) => (
           <span key={z}>
             {ZONES[z].label} <strong>{countZone(deck, z)}</strong>
@@ -121,14 +123,14 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
       </div>
 
       {zones.length === 0 ? (
-        <p className="muted small">O deck está vazio.</p>
+        <p className="muted small">{t.empty}</p>
       ) : !data || !stats ? (
-        <p className="muted small">As estatísticas precisam do catálogo de cartas carregado.</p>
+        <p className="muted small">{t.needsCatalog}</p>
       ) : (
         <>
           <div className="deck-stats__toolbar">
             <span className="field__label" id="stats-zone-label">
-              Zona analisada
+              {t.zoneAnalyzed}
             </span>
             <div className="segmented" role="radiogroup" aria-labelledby="stats-zone-label">
               {zones.map((z) => (
@@ -146,13 +148,11 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
             </div>
           </div>
           <p className="muted small deck-stats__scope">
-            Todos os números abaixo são só do <strong>{zoneLabel}</strong>:{' '}
-            {plural(stats.total, 'cópia', 'cópias')} de{' '}
-            {plural(stats.distinct, 'carta diferente', 'cartas diferentes')}. Uma carta com vários
-            tipos ou elementos conta em cada um.
-            {zone === 'maybeboard' && ' O Maybeboard não conta na validação.'}
-            {stats.unknown > 0 &&
-              ` ${plural(stats.unknown, 'cópia está', 'cópias estão')} fora do catálogo e não ${stats.unknown === 1 ? 'entra' : 'entram'} nas distribuições.`}
+            {t.scopeLead}
+            <strong>{zoneLabel}</strong>
+            {t.scopeTail(stats.total, stats.distinct)}
+            {zone === 'maybeboard' && t.maybeNote}
+            {stats.unknown > 0 && t.unknownNote(stats.unknown)}
           </p>
           <StatsBody stats={stats} />
         </>
@@ -163,33 +163,33 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
 
 function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) {
   const { data } = useCatalogContext();
+  const { m, decimal } = useI18n();
+  const t = m.stats;
   if (!data) return null;
   const known = stats.total - stats.unknown;
   const curveMax = Math.max(1, ...stats.costCurve.map((b) => b.count));
   const costTitle =
     stats.costKind === 'memory'
-      ? 'Curva de custo (memória)'
+      ? t.curveMemory
       : stats.costKind === 'reserve'
-        ? 'Curva de custo (reserva)'
-        : 'Curva de custo';
+        ? t.curveReserve
+        : t.curve;
   const withCost = stats.costCurve.reduce((s, b) => s + b.count, 0);
   const rarityLabel = (value: string) =>
-    data.facets.rarities.find((r) => String(r.value) === value)?.label ?? `Raridade ${value}`;
+    data.facets.rarities.find((r) => String(r.value) === value)?.label ?? t.rarityFallback(value);
 
   return (
     <div className="deck-stats__grid">
       <section className="stats-block">
         <h4 className="stats-block__title">{costTitle}</h4>
         {withCost === 0 ? (
-          <p className="muted small">Nenhuma carta com custo.</p>
+          <p className="muted small">{t.noCost}</p>
         ) : (
           <>
-            <ol className="stats-curve" aria-label="Cópias por custo">
+            <ol className="stats-curve" aria-label={t.curveLabel}>
               {stats.costCurve.map((b) => (
-                <li key={b.label} title={`Custo ${b.label}: ${b.count}`}>
-                  <span className="visually-hidden">
-                    Custo {b.label}: {plural(b.count, 'cópia', 'cópias')}
-                  </span>
+                <li key={b.label} title={t.costBar(b.label, b.count)}>
+                  <span className="visually-hidden">{t.costBarSr(b.label, b.count)}</span>
                   <span className="stats-curve__value" aria-hidden="true">
                     {b.count > 0 ? b.count : ''}
                   </span>
@@ -207,10 +207,9 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
               ))}
             </ol>
             <p className="muted small stats-block__note">
-              {stats.averageCost !== null && `Custo médio ${decimal(stats.averageCost)}. `}
-              {withCost < known &&
-                `${plural(known - withCost, 'cópia sem custo fica', 'cópias sem custo ficam')} fora da curva.`}
-              {stats.costKind === 'mixed' && ' Mistura custos de memória e de reserva.'}
+              {stats.averageCost !== null && t.average(decimal(stats.averageCost))}
+              {withCost < known && t.outOfCurve(known - withCost)}
+              {stats.costKind === 'mixed' && t.mixed}
             </p>
           </>
         )}
@@ -220,17 +219,17 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
         <h4 className="stats-block__title">Floating Memory</h4>
         <p className="stats-hero">
           <strong>{stats.floatingMemory.total}</strong>
-          <span className="muted"> {percent(stats.floatingMemory.total, known)} das cópias</span>
+          <span className="muted">{t.ofCopies(percent(stats.floatingMemory.total, known))}</span>
         </p>
         <p className="muted small stats-block__note">
-          Cartas com a palavra-chave no próprio texto.
+          {t.fmNote}
           {stats.floatingMemory.conditional > 0 &&
-            ` ${stats.floatingMemory.conditional} dependem de condição ([Class Bonus], [Level N+]…), que o app não avalia.`}
+            t.fmConditional(stats.floatingMemory.conditional)}
         </p>
       </section>
 
       <BarList
-        title="Elementos"
+        title={t.elements}
         whole={known}
         rows={stats.elements.map((e) => ({
           key: e.value,
@@ -240,7 +239,7 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
         }))}
       />
       <BarList
-        title="Tipos"
+        title={t.types}
         whole={known}
         rows={stats.types.map((t) => ({
           key: t.value,
@@ -249,9 +248,9 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
         }))}
       />
       <BarList
-        title="Raridade"
+        title={t.rarity}
         whole={known}
-        note="Pela edição escolhida de cada carta (ou a padrão)."
+        note={t.rarityNote}
         rows={stats.rarities.map((r) => ({
           key: r.value,
           label: rarityLabel(r.value),
@@ -259,12 +258,12 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
         }))}
       />
       <BarList
-        title="Cópias por carta"
+        title={t.copiesPerCard}
         whole={stats.distinct}
-        note="Quantas cartas diferentes têm cada número de cópias; % das cartas diferentes."
+        note={t.copiesNote}
         rows={stats.copies.map((c) => ({
           key: String(c.copies),
-          label: plural(c.copies, 'cópia', 'cópias'),
+          label: t.copies(c.copies),
           count: c.cards,
         }))}
       />

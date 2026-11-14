@@ -7,6 +7,7 @@ import {
   type DeckRepository,
   type StoredDeckRecord,
 } from '@ga-deckbuilder/core';
+import { messages } from '../i18n/store';
 import { createDatabaseOpener, promisifyRequest, transactionDone } from '../lib/idb';
 
 /**
@@ -25,7 +26,7 @@ function storageError(message: string, cause: unknown): DeckRepositoryError {
   if (cause instanceof DeckRepositoryError) return cause;
   const detail =
     cause instanceof DOMException && cause.name === 'QuotaExceededError'
-      ? ' Espaço de armazenamento do navegador esgotado.'
+      ? messages().storage.quota
       : '';
   return new DeckRepositoryError('storage', message + detail, { cause });
 }
@@ -55,7 +56,7 @@ export class IndexedDbDeckRepository implements DeckRepository {
       ]);
       return values.map((value: unknown, i) => toStoredDeckRecord(String(keys[i]), value));
     } catch (error) {
-      throw storageError('Não foi possível ler os decks salvos.', error);
+      throw storageError(messages().storage.readAll, error);
     }
   }
 
@@ -67,7 +68,7 @@ export class IndexedDbDeckRepository implements DeckRepository {
       );
       return value === undefined ? null : toStoredDeckRecord(id, value);
     } catch (error) {
-      throw storageError('Não foi possível ler o deck.', error);
+      throw storageError(messages().storage.read, error);
     }
   }
 
@@ -77,7 +78,7 @@ export class IndexedDbDeckRepository implements DeckRepository {
     try {
       db = await this.open();
     } catch (error) {
-      throw storageError('Não foi possível abrir o armazenamento local.', error);
+      throw storageError(messages().storage.open, error);
     }
     return new Promise<Deck>((resolve, reject) => {
       let saved: Deck | null = null;
@@ -96,10 +97,9 @@ export class IndexedDbDeckRepository implements DeckRepository {
       };
       tx.oncomplete = () => {
         if (saved) resolve(saved);
-        else reject(storageError('Gravação não confirmada.', null));
+        else reject(storageError(messages().storage.unconfirmed, null));
       };
-      const fail = () =>
-        reject(storageError('Não foi possível salvar o deck.', failure ?? tx.error));
+      const fail = () => reject(storageError(messages().storage.save, failure ?? tx.error));
       tx.onabort = fail;
     });
   }
@@ -111,7 +111,7 @@ export class IndexedDbDeckRepository implements DeckRepository {
       tx.objectStore(STORE).delete(id);
       await transactionDone(tx);
     } catch (error) {
-      throw storageError('Não foi possível excluir o deck.', error);
+      throw storageError(messages().storage.remove, error);
     }
   }
 }

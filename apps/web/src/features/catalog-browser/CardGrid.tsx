@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { CatalogCard } from '@ga-deckbuilder/core';
+import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { defaultImageUrl } from './format';
@@ -27,6 +28,8 @@ export function CardGrid({
   deck,
 }: CardGridProps) {
   const sentinel = useRef<HTMLDivElement>(null);
+  const { m } = useI18n();
+  const t = m.catalog;
   const remaining = cards.length - limit;
 
   useEffect(() => {
@@ -57,7 +60,7 @@ export function CardGrid({
               {deck && destination && (
                 <>
                   {inDeck > 0 && destination.label !== null && (
-                    <span className="card-tile__count" title={`${inDeck} em ${destination.label}`}>
+                    <span className="card-tile__count" title={t.inZone(inDeck, destination.label)}>
                       {inDeck}
                     </span>
                   )}
@@ -65,8 +68,8 @@ export function CardGrid({
                     <button
                       type="button"
                       className="card-tile__add"
-                      aria-label={`Adicionar ${card.name} em ${destination.label}`}
-                      title={`Adicionar em ${destination.label}`}
+                      aria-label={t.addCardTo(card.name, destination.label)}
+                      title={t.addTo(destination.label)}
                       onClick={() => deck.onAdd(card)}
                     >
                       +
@@ -90,7 +93,7 @@ export function CardGrid({
       {remaining > 0 && (
         <div ref={sentinel} className="card-grid__more">
           <button type="button" className="button button--secondary" onClick={onShowMore}>
-            Mostrar mais ({remaining} restantes)
+            {t.showMore(remaining)}
           </button>
         </div>
       )}

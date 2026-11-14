@@ -11,6 +11,7 @@ import {
   type DeckVersion,
   type DeckZones,
 } from '@ga-deckbuilder/core';
+import { useI18n } from '../../i18n/store';
 import { newDeckId, nowIso } from '../../services';
 import { Modal } from '../../ui/Modal';
 
@@ -20,13 +21,10 @@ import { Modal } from '../../ui/Modal';
  * versões ficam no próprio deck; restaurar troca só formato e zonas.
  */
 
-const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const CURRENT = 'current';
 
 const total = (zones: DeckZones) =>
   Object.values(zones).reduce((s, entries) => s + entries.reduce((n, e) => n + e.quantity, 0), 0);
-
-const versionName = (version: DeckVersion, index: number) => version.label || `Versão ${index + 1}`;
 
 export function VersionsDialog({
   open,
@@ -44,6 +42,10 @@ export function VersionsDialog({
   readonly labelOf: (format: string) => string;
 }) {
   const [label, setLabel] = useState('');
+  const { m, dateTime } = useI18n();
+  const t = m.versions;
+  const versionName = (version: DeckVersion, index: number) =>
+    version.label || t.fallbackName(index + 1);
   const [compare, setCompare] = useState<{ from: string; to: string } | null>(null);
   const [confirm, setConfirm] = useState<{
     kind: 'restore' | 'delete';
@@ -61,45 +63,42 @@ export function VersionsDialog({
   };
 
   const contentOf = (id: string) => {
-    if (id === CURRENT) return { format: deck.format, zones: deck.zones, name: 'Deck atual' };
+    if (id === CURRENT) return { format: deck.format, zones: deck.zones, name: t.currentDeck };
     const index = versions.findIndex((v) => v.id === id);
     const version = versions[index];
     return version ? { ...version, name: versionName(version, index) } : null;
   };
 
   return (
-    <Modal open={open} title="Versões do deck" onClose={onClose} className="modal--wide">
-      <p className="muted small">
-        Uma versão guarda o conteúdo atual (formato e cartas de todas as zonas) para você comparar
-        ou voltar a ele depois. As versões ficam salvas neste deck.
-      </p>
+    <Modal open={open} title={t.title} onClose={onClose} className="modal--wide">
+      <p className="muted small">{t.intro}</p>
 
       {!readOnly && (
         <form className="versions-save" onSubmit={save}>
           <label className="field field--grow">
-            <span className="field__label">Nome da versão (opcional)</span>
+            <span className="field__label">{t.nameLabel}</span>
             <input
               type="text"
               value={label}
               maxLength={VERSION_LABEL_MAX_LENGTH}
-              placeholder="ex.: antes do torneio"
+              placeholder={t.namePlaceholder}
               onChange={(e) => setLabel(e.target.value)}
               disabled={full}
             />
           </label>
           <button type="submit" className="button" disabled={full}>
-            Salvar versão atual
+            {t.saveCurrent}
           </button>
         </form>
       )}
       {full && (
         <p className="alert small" role="status">
-          Limite de {MAX_VERSIONS} versões atingido. Exclua alguma para salvar outra.
+          {t.limit(MAX_VERSIONS)}
         </p>
       )}
 
       {versions.length === 0 ? (
-        <p className="empty-state">Nenhuma versão salva ainda.</p>
+        <p className="empty-state">{t.none}</p>
       ) : (
         <ul className="versions-list">
           {newest.map((version) => {
@@ -110,8 +109,8 @@ export function VersionsDialog({
                 <div>
                   <strong>{name}</strong>
                   <p className="muted small">
-                    {dateFormat.format(new Date(version.createdAt))} · {labelOf(version.format)} ·{' '}
-                    {total(version.zones)} cartas
+                    {dateTime(version.createdAt)} · {labelOf(version.format)} ·{' '}
+                    {t.cards(total(version.zones))}
                   </p>
                 </div>
                 <div className="version-item__actions">
@@ -120,7 +119,7 @@ export function VersionsDialog({
                     className="link-button"
                     onClick={() => setCompare({ from: version.id, to: CURRENT })}
                   >
-                    Comparar
+                    {t.compare}
                   </button>
                   {!readOnly && (
                     <>
@@ -129,14 +128,14 @@ export function VersionsDialog({
                         className="link-button"
                         onClick={() => setConfirm({ kind: 'restore', version, name })}
                       >
-                        Restaurar
+                        {t.restore}
                       </button>
                       <button
                         type="button"
                         className="link-button link-button--danger"
                         onClick={() => setConfirm({ kind: 'delete', version, name })}
                       >
-                        Excluir
+                        {m.common.delete}
                       </button>
                     </>
                   )}
@@ -150,7 +149,7 @@ export function VersionsDialog({
       {compare && (
         <Comparison
           options={[
-            { id: CURRENT, name: 'Deck atual' },
+            { id: CURRENT, name: t.currentDeck },
             ...newest.map((v) => ({ id: v.id, name: versionName(v, versions.indexOf(v)) })),
           ]}
           compare={compare}
@@ -164,12 +163,15 @@ export function VersionsDialog({
         <div className="alert version-confirm" role="alert">
           {confirm.kind === 'restore' ? (
             <p>
-              Restaurar <strong>{confirm.name}</strong>? O formato e as cartas do deck voltam aos
-              dessa versão. Para não perder o conteúdo atual, salve-o como versão antes.
+              {t.restoreLead}
+              <strong>{confirm.name}</strong>
+              {t.restoreTail}
             </p>
           ) : (
             <p>
-              Excluir a versão <strong>{confirm.name}</strong>? Isso não pode ser desfeito.
+              {t.deleteLead}
+              <strong>{confirm.name}</strong>
+              {t.deleteTail}
             </p>
           )}
           <div className="form-actions">
@@ -178,7 +180,7 @@ export function VersionsDialog({
               className="button button--secondary"
               onClick={() => setConfirm(null)}
             >
-              Cancelar
+              {m.common.cancel}
             </button>
             <button
               type="button"
@@ -196,7 +198,7 @@ export function VersionsDialog({
                 setConfirm(null);
               }}
             >
-              {confirm.kind === 'restore' ? 'Restaurar' : 'Excluir'}
+              {confirm.kind === 'restore' ? t.restore : m.common.delete}
             </button>
           </div>
         </div>
@@ -204,7 +206,7 @@ export function VersionsDialog({
 
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={onClose}>
-          Fechar
+          {m.common.close}
         </button>
       </div>
     </Modal>
@@ -226,6 +228,7 @@ function Comparison({
 }) {
   const from = contentOf(compare.from);
   const to = contentOf(compare.to);
+  const t = useI18n().m.versions;
   if (!from || !to) return null;
   const diff = diffDeckContents(from, to);
   const select = (key: 'from' | 'to', label: string) => (
@@ -245,19 +248,17 @@ function Comparison({
   );
 
   return (
-    <section className="version-compare" aria-label="Comparação">
-      <h3>Comparação</h3>
+    <section className="version-compare" aria-label={t.comparison}>
+      <h3>{t.comparison}</h3>
       <div className="version-compare__pick">
-        {select('from', 'De')}
-        {select('to', 'Para')}
+        {select('from', t.from)}
+        {select('to', t.to)}
       </div>
       {diff.formatChanged && (
-        <p className="small">
-          Formato: {labelOf(from.format)} → {labelOf(to.format)}
-        </p>
+        <p className="small">{t.formatChange(labelOf(from.format), labelOf(to.format))}</p>
       )}
       {diff.zones.length === 0 ? (
-        <p className="muted small">Nenhuma diferença nas cartas.</p>
+        <p className="muted small">{t.noDiff}</p>
       ) : (
         diff.zones.map(({ zone, lines }) => (
           <div key={zone} className="version-diff">
@@ -274,7 +275,7 @@ function Comparison({
                     {line.name}{' '}
                     <span className="muted small">
                       ({line.before} → {line.after}
-                      {kind === 'added' ? ', entrou' : kind === 'removed' ? ', saiu' : ''})
+                      {kind === 'added' ? t.added : kind === 'removed' ? t.removed : ''})
                     </span>
                   </li>
                 );
