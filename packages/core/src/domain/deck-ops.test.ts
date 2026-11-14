@@ -12,6 +12,7 @@ import {
   removeCard,
   renameDeck,
   replaceDeckContents,
+  setFavorite,
   setEdition,
   setFormat,
   setNotes,
@@ -292,5 +293,22 @@ describe('replaceDeckContents', () => {
     expect(errorCode(() => replaceDeckContents(pantheon, standard()))).toBe(
       'format-change-not-allowed',
     );
+  });
+});
+
+describe('favoritos', () => {
+  it('marca e desmarca; sem mudança devolve o mesmo objeto', () => {
+    const deck = standard();
+    expect(deck.favorite).toBe(false);
+    const fav = setFavorite(deck, true);
+    expect(fav.favorite).toBe(true);
+    expect(setFavorite(fav, true)).toBe(fav);
+    expect(setFavorite(fav, false).favorite).toBe(false);
+    expect(fav.updatedAt).toBe(deck.updatedAt);
+  });
+
+  it('cópia de um favorito não é favorita', () => {
+    const copy = duplicateDeck(setFavorite(standard(), true), { id: 'd2', name: 'C', now: NOW });
+    expect(copy.favorite).toBe(false);
   });
 });

@@ -88,6 +88,8 @@ const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
     schemaVersion: 3,
     zones: isObject(raw['zones']) ? { ...raw['zones'], tokens: [] } : raw['zones'],
   }),
+  // 3 → 4: adiciona `favorite` (desmarcado).
+  3: (raw) => ({ ...raw, schemaVersion: 4, favorite: false }),
 };
 
 export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
@@ -118,6 +120,8 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
     if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
       fail('deck.revision: esperado inteiro ≥ 0');
     }
+    const favorite = raw['favorite'];
+    if (typeof favorite !== 'boolean') fail('deck.favorite: esperado verdadeiro ou falso');
     const { zones, normalized } = parseZones(raw['zones']);
     const deck: Deck = {
       schemaVersion: DECK_SCHEMA_VERSION,
@@ -126,6 +130,7 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
       format: str(raw, 'format', 'deck'),
       zones,
       notes: typeof raw['notes'] === 'string' ? raw['notes'] : '',
+      favorite,
       createdAt: str(raw, 'createdAt', 'deck'),
       updatedAt: str(raw, 'updatedAt', 'deck'),
       revision,

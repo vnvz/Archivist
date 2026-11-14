@@ -18,6 +18,7 @@ import {
   describeDeckError,
   duplicateExistingDeck,
   renameExistingDeck,
+  toggleFavorite,
 } from './deck-actions';
 import { useFormatOptions } from './formats';
 import { useDeckList } from './useDeckList';
@@ -36,7 +37,13 @@ export function DeckList() {
   const { labelOf } = useFormatOptions();
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const [actionError, setActionError] = useState<string | null>(null);
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
   const close = () => setDialog({ kind: 'none' });
+  const favorites = records.filter((r) => r.kind === 'deck' && r.deck.favorite).length;
+  const showOnlyFavorites = onlyFavorites && favorites > 0;
+  const visible = showOnlyFavorites
+    ? records.filter((r) => r.kind === 'deck' && r.deck.favorite)
+    : records;
 
   const run = async (action: () => Promise<unknown>) => {
     setActionError(null);
@@ -84,13 +91,51 @@ export function DeckList() {
         <p className="empty-state">Nenhum deck ainda. Crie o primeiro com “Novo deck”.</p>
       )}
 
+      {favorites > 0 && (
+        <div className="segmented deck-filter" role="radiogroup" aria-label="Mostrar">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!showOnlyFavorites}
+            className="segmented__item"
+            onClick={() => setOnlyFavorites(false)}
+          >
+            Todos ({records.length})
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={showOnlyFavorites}
+            className="segmented__item"
+            onClick={() => setOnlyFavorites(true)}
+          >
+            ★ Favoritos ({favorites})
+          </button>
+        </div>
+      )}
+
       <ul className="deck-cards">
-        {records.map((record) =>
+        {visible.map((record) =>
           record.kind === 'deck' ? (
             <li key={record.deck.id} className="deck-card">
-              <a className="deck-card__name" href={routeHref({ name: 'deck', id: record.deck.id })}>
-                {record.deck.name}
-              </a>
+              <div className="deck-card__head">
+                <a
+                  className="deck-card__name"
+                  href={routeHref({ name: 'deck', id: record.deck.id })}
+                >
+                  {record.deck.name}
+                </a>
+                <button
+                  type="button"
+                  className="favorite-toggle"
+                  aria-pressed={record.deck.favorite}
+                  aria-label={`Favorito: ${record.deck.name}`}
+                  title={record.deck.favorite ? 'Remover dos favoritos' : 'Marcar como favorito'}
+                  onClick={() => run(() => toggleFavorite(record.deck))}
+                >
+                  <span aria-hidden="true">{record.deck.favorite ? '★' : '☆'}</span>
+                </button>
+              </div>
               <p className="muted small">
                 {labelOf(record.deck.format)} · alterado em{' '}
                 {dateFormat.format(new Date(record.deck.updatedAt))}

@@ -232,6 +232,11 @@ export function replaceDeckContents(deck: Deck, source: Deck): Deck {
   return { ...deck, format: source.format, zones: source.zones };
 }
 
+/** Marca ou desmarca o deck como favorito. */
+export function setFavorite(deck: Deck, favorite: boolean): Deck {
+  return deck.favorite === favorite ? deck : { ...deck, favorite };
+}
+
 /** Marca a data de alteração. */
 export function touchDeck(deck: Deck, now: string): Deck {
   return deck.updatedAt === now ? deck : { ...deck, updatedAt: now };
@@ -243,13 +248,14 @@ export interface DuplicateDeckInput {
   readonly now: string;
 }
 
-/** Cópia independente com novo id, nome e datas; revisão volta a 0. */
+/** Cópia independente com novo id, nome e datas; revisão volta a 0 e não é favorita. */
 export function duplicateDeck(deck: Deck, { id, name, now }: DuplicateDeckInput): Deck {
   return {
     ...deck,
     schemaVersion: DECK_SCHEMA_VERSION,
     id,
     name: normalizeDeckName(name),
+    favorite: false,
     createdAt: now,
     updatedAt: now,
     revision: 0,

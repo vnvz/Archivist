@@ -9,8 +9,9 @@ import { ZONE_IDS, type ZoneId } from './zones';
  * - 1: modelo inicial (Fase 0).
  * - 2: `revision` (controle de concorrência entre abas e sincronização futura).
  * - 3: zona `tokens` (Tokens, Masteries e Status).
+ * - 4: `favorite` (decks favoritos, Fase 7).
  */
-export const DECK_SCHEMA_VERSION = 3;
+export const DECK_SCHEMA_VERSION = 4;
 
 export type DeckId = string;
 
@@ -57,6 +58,8 @@ export interface Deck {
   /** Todas as zonas existem em todo deck (listas vazias quando não usadas). */
   readonly zones: DeckZones;
   readonly notes: string;
+  /** Marcado como favorito na lista de decks (organização pessoal). */
+  readonly favorite: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
   /**
@@ -86,6 +89,7 @@ export function createDeck({ id, name, format, now }: NewDeckInput): Deck {
     format,
     zones: createEmptyZones(),
     notes: '',
+    favorite: false,
     createdAt: now,
     updatedAt: now,
     revision: 0,

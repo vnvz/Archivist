@@ -396,6 +396,31 @@ const addButton = (page, card, zoneLabel) =>
   await page.locator('dialog.modal[open]').getByRole('button', { name: 'Salvar' }).click();
   await page.locator('.deck-card', { hasText: 'Cópia renomeada' }).waitFor();
   ok('renomear pela lista', true);
+
+  // Favoritos: marcar sobe o deck para o topo, filtra e persiste.
+  const original = page.locator('.deck-card', { hasText: 'Silvie Slime v2' });
+  const star = original.getByRole('button', { name: 'Favorito: Silvie Slime v2' });
+  ok('favorito desmarcado por padrão', (await star.getAttribute('aria-pressed')) === 'false');
+  await star.click();
+  await page.waitForFunction(
+    () =>
+      document.querySelector('.deck-card .favorite-toggle')?.getAttribute('aria-pressed') ===
+      'true',
+  );
+  ok(
+    'favorito vai para o topo da lista',
+    (await page.locator('.deck-card__name').first().textContent()) === 'Silvie Slime v2',
+  );
+  await page.getByRole('radio', { name: '★ Favoritos (1)' }).click();
+  ok('filtro só favoritos', (await page.locator('.deck-card').count()) === 1);
+  await page.reload();
+  await page.locator('.deck-card').first().waitFor();
+  ok(
+    'favorito persiste após recarregar',
+    (await page
+      .getByRole('button', { name: 'Favorito: Silvie Slime v2' })
+      .getAttribute('aria-pressed')) === 'true' && (await page.locator('.deck-card').count()) === 2,
+  );
   await page.screenshot({ path: `${SHOTS}deck-list.png` });
   await page
     .locator('.deck-card', { hasText: 'Cópia renomeada' })

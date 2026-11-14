@@ -379,7 +379,9 @@ não misturam categorias indevidamente.
 
 **Objetivo:** melhorar o gerenciamento de decks e a colaboração.
 
--   [ ] Implementar favoritos.
+-   [x] Implementar favoritos. *(Esquema v4 com `favorite`; estrela
+    na lista, favoritos no topo e filtro "Favoritos"; não muda a data
+    de alteração; cópias não herdam.)*
 -   [ ] Avaliar organização por pastas, tags ou categorias
     personalizadas.
 -   [ ] Implementar histórico ou versões de decks.
@@ -550,5 +552,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
     editor (curva, elementos, tipos, raridade, cópias por carta,
     Floating Memory), por zona, atualizado a cada alteração.
--   **Próxima entrega sugerida:** Fase 7 (organização e
-    compartilhamento avançados).
+-   **Fase 7 em andamento** (2026-11-13): favoritos concluídos.
+    Demais itens dependem de decisões de produto (tags × pastas,
+    histórico de versões, coleção pessoal).

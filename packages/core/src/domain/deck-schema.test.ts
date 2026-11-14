@@ -53,15 +53,32 @@ describe('parseStoredDeck', () => {
     expect(result.deck.zones.main).toEqual(v1.zones.main);
   });
 
-  it('migra o esquema 2 para o 3 (zona tokens vazia), preservando revisão e cartas', () => {
+  it('migra o esquema 2 até o atual (zona tokens vazia), preservando revisão e cartas', () => {
     const v2 = { ...v1, schemaVersion: 2, revision: 7 };
     const result = parseStoredDeck(v2);
     if (!result.ok) throw new Error(result.message);
-    expect(result.deck.schemaVersion).toBe(3);
+    expect(result.deck.schemaVersion).toBe(DECK_SCHEMA_VERSION);
     expect(result.deck.revision).toBe(7);
     expect(result.deck.zones.tokens).toEqual([]);
     expect(result.deck.zones.main).toEqual(v1.zones.main);
     expect(result.migrated).toBe(true);
+  });
+
+  it('migra o esquema 3 para o 4: deck não favorito, resto intacto', () => {
+    const v3 = { ...v1, schemaVersion: 3, revision: 2, zones: { ...v1.zones, tokens: [] } };
+    const result = parseStoredDeck(v3);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.deck.schemaVersion).toBe(4);
+    expect(result.deck.favorite).toBe(false);
+    expect(result.deck.revision).toBe(2);
+    expect(result.deck.zones.main).toEqual(v1.zones.main);
+    expect(result.migrated).toBe(true);
+  });
+
+  it('rejeita favorite inválido no esquema atual', () => {
+    const current = { ...v1, schemaVersion: DECK_SCHEMA_VERSION, revision: 0, favorite: 'sim' };
+    const result = parseStoredDeck(current);
+    expect(result.ok).toBe(false);
   });
 
   it('completa zonas ausentes com listas vazias', () => {

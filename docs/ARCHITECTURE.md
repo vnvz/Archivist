@@ -152,8 +152,8 @@ web: loadCatalog ◄────────────────────
   detalhe da carta aberto a partir do deck ("Usar esta edição em {zona}"), por entrada (zona).
   Se a edição sumir do catálogo, a exibição volta à padrão sem alterar o deck. Nomes e regras não
   dependem da edição.
-- `schemaVersion` permite migrações seguras na persistência (atual: **3**; a versão 1 não tinha
-  `revision` e a 2 não tinha a zona `tokens`). Migrações em `core/domain/deck-schema.ts`, testadas.
+- `schemaVersion` permite migrações seguras na persistência (atual: **4**; a versão 1 não tinha
+  `revision`, a 2 não tinha a zona `tokens` e a 3 não tinha `favorite`, que entra desmarcado). Migrações em `core/domain/deck-schema.ts`, testadas.
 - `revision`: número de gravações; o repositório só grava se a revisão armazenada for a esperada
   (detecta edição em outra aba e prepara sincronização futura).
 - **Uma entrada por carta em cada zona**; quantidades inteiras ≥ 1. A mesma carta pode estar em

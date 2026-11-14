@@ -11,8 +11,12 @@ export interface DeckListState {
 
 const updatedAt = (record: StoredDeckRecord) =>
   record.kind === 'deck' ? record.deck.updatedAt : '';
+const isFavorite = (record: StoredDeckRecord) => record.kind === 'deck' && record.deck.favorite;
 
-/** Lista de decks salvos, mais recentes primeiro; atualiza com avisos de outras abas. */
+/**
+ * Lista de decks salvos: favoritos primeiro, depois os mais recentes; atualiza
+ * com avisos de outras abas.
+ */
 export function useDeckList(): DeckListState & { refresh: () => void } {
   const [state, setState] = useState<DeckListState>({
     phase: 'loading',
@@ -28,7 +32,11 @@ export function useDeckList(): DeckListState & { refresh: () => void } {
       .list()
       .then((records) => {
         if (!active) return;
-        const sorted = [...records].sort((a, b) => updatedAt(b).localeCompare(updatedAt(a)));
+        const sorted = [...records].sort(
+          (a, b) =>
+            Number(isFavorite(b)) - Number(isFavorite(a)) ||
+            updatedAt(b).localeCompare(updatedAt(a)),
+        );
         setState({ phase: 'ready', records: sorted, message: null });
       })
       .catch((error: unknown) => {
