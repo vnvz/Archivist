@@ -10,7 +10,9 @@ export function CatalogStatus() {
 
   let dot = 'dot--pending';
   let text = t.loading;
+  let short: string | null = null;
   if (snapshot) {
+    short = t.short(number(snapshot.cards.length)) + (offline ? t.offline : '');
     dot = verified ? 'dot--ok' : 'dot--pending';
     text =
       t.summary(number(snapshot.cards.length), dateTime(snapshot.generatedAt)) +
@@ -25,7 +27,18 @@ export function CatalogStatus() {
   return (
     <div className="catalog-status small" role="status" aria-live="polite">
       <span className={`dot ${dot}`} aria-hidden="true" />
-      <span title={offline && message ? message : undefined}>{text}</span>
+      {/* No celular aparece só o resumo curto; o texto completo segue para o leitor de tela. */}
+      <span
+        className={short ? 'catalog-status__full' : undefined}
+        title={offline && message ? message : undefined}
+      >
+        {text}
+      </span>
+      {short && (
+        <span className="catalog-status__short" aria-hidden="true" title={text}>
+          {short}
+        </span>
+      )}
       {offline && (
         <button type="button" className="link-button" onClick={reload}>
           {m.common.retry}

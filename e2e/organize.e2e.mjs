@@ -6,6 +6,7 @@ import {
   collectErrors,
   createReport,
   horizontalOverflow,
+  editorAction,
   launchBrowser,
   waitFor,
 } from './lib.mjs';
@@ -189,7 +190,7 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   const page = await ctx.newPage();
   const errors = collectErrors(page, 'mobile');
   await importDeck(page, DECK_A, 'Slimes mobile com nome comprido');
-  await page.getByRole('button', { name: 'Versões' }).click();
+  await editorAction(page, 'Versões');
   const versions = page.locator('dialog.modal[open]');
   await versions.getByRole('button', { name: 'Salvar versão atual' }).click();
   await versions.getByRole('button', { name: 'Comparar' }).click();

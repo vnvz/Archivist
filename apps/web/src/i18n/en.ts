@@ -33,6 +33,7 @@ export const en = {
     loading: 'Loading catalog…',
     unavailable: 'Catalog unavailable',
     summary: (cards: string, date: string) => `${cards} cards · updated ${date}`,
+    short: (cards: string) => `${cards} cards`,
     localCache: ' · local cache',
     checking: ' · checking…',
     offline: ' · offline mode',

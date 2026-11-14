@@ -486,6 +486,9 @@ capturas de tela no desktop e no celular.)*
 
 -   [x] Desfazer/refazer no editor (botões e Ctrl+Z / Ctrl+Shift+Z /
     Ctrl+Y), com aviso breve "carta adicionada/removida · Desfazer".
+-   [x] Celular mais enxuto: cabeçalho de ~170 px para ~105 px, barra
+    do editor em duas linhas com menu "Mais" (Importar, Versões,
+    Exportar), ordenação e Filtros na mesma linha.
 
 ------------------------------------------------------------------------
 

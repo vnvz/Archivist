@@ -275,6 +275,12 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   Ctrl+Y (⌘ no Mac) só fora de campos de texto e de diálogos, que têm o próprio desfazer.
 - **Aviso breve** (`EditNoticeToast`) após adicionar pelo catálogo ou remover a última cópia, com
   "Desfazer". Fica 6 s (pausa com o ponteiro ou o foco nele) numa região `role="status"`.
+- **Celular (até 599 px, `PHONE_QUERY` em `ui/useMediaQuery.ts`)**: cabeçalho em duas linhas
+  (marca + tema; navegação + status curto "2.535 cartas" + idioma só com o globo; o texto
+  completo do status segue para o leitor de tela). No editor, Importar/Versões/Exportar ficam no
+  menu "Mais" (`ui/MoreMenu.tsx`, padrão de divulgação: botões comuns, Esc/clique fora fecham) e
+  o formato mostra só o nome. Nos testes, `editorAction()` (`e2e/lib.mjs`) abre o menu quando ele
+  existe.
 
 ## 6. Execução e implantação
 
