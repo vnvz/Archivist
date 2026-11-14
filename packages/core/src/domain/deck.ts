@@ -10,8 +10,9 @@ import { ZONE_IDS, type ZoneId } from './zones';
  * - 2: `revision` (controle de concorrência entre abas e sincronização futura).
  * - 3: zona `tokens` (Tokens, Masteries e Status).
  * - 4: `favorite` (decks favoritos, Fase 7).
+ * - 5: `folder`, `tags` e `versions` (organização e versões salvas, Fase 7).
  */
-export const DECK_SCHEMA_VERSION = 4;
+export const DECK_SCHEMA_VERSION = 5;
 
 export type DeckId = string;
 
@@ -49,6 +50,19 @@ export interface DeckEntry {
 
 export type DeckZones = Readonly<Record<ZoneId, readonly DeckEntry[]>>;
 
+/**
+ * Versão salva manualmente pelo usuário ("Salvar versão"): uma cópia do
+ * conteúdo (formato e zonas) num momento, para restaurar ou comparar.
+ */
+export interface DeckVersion {
+  readonly id: string;
+  /** Nome dado pelo usuário (pode ser vazio). */
+  readonly label: string;
+  readonly createdAt: string;
+  readonly format: FormatId;
+  readonly zones: DeckZones;
+}
+
 export interface Deck {
   readonly schemaVersion: typeof DECK_SCHEMA_VERSION;
   readonly id: DeckId;
@@ -60,6 +74,12 @@ export interface Deck {
   readonly notes: string;
   /** Marcado como favorito na lista de decks (organização pessoal). */
   readonly favorite: boolean;
+  /** Pasta do deck (no máximo uma); `null` = sem pasta. */
+  readonly folder: string | null;
+  /** Tags livres, sem repetição (comparação sem diferenciar maiúsculas). */
+  readonly tags: readonly string[];
+  /** Versões salvas manualmente, da mais antiga para a mais nova. */
+  readonly versions: readonly DeckVersion[];
   readonly createdAt: string;
   readonly updatedAt: string;
   /**
@@ -90,6 +110,9 @@ export function createDeck({ id, name, format, now }: NewDeckInput): Deck {
     zones: createEmptyZones(),
     notes: '',
     favorite: false,
+    folder: null,
+    tags: [],
+    versions: [],
     createdAt: now,
     updatedAt: now,
     revision: 0,
