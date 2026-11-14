@@ -28,6 +28,7 @@
     "e2e:organize": "bun e2e/organize.e2e.mjs",
     "perf": "bun e2e/perf.mjs",
     "e2e:a11y": "bun e2e/a11y.e2e.mjs",
+    "e2e:responsive": "bun e2e/responsive.e2e.mjs",
     "e2e:stats": "bun e2e/stats.e2e.mjs",
     "e2e:export": "bun e2e/export.e2e.mjs",
     "e2e:catalog": "bun e2e/catalog.e2e.mjs",
