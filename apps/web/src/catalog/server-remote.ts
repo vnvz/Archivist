@@ -1,3 +1,4 @@
+import { messages } from '../i18n/store';
 import {
   isCatalogMeta,
   isCatalogSnapshot,
@@ -27,7 +28,7 @@ export class ServerCatalogRemote implements CatalogRemote {
   async getMeta(signal?: AbortSignal): Promise<CatalogMeta> {
     const data = await this.getJson('/api/catalog/meta', signal);
     if (!isCatalogMeta(data)) {
-      throw new CatalogRemoteError('invalid', 'Metadados do catálogo em formato inesperado.');
+      throw new CatalogRemoteError('invalid', messages().catalogErrors.invalidMeta);
     }
     return data;
   }
@@ -35,7 +36,7 @@ export class ServerCatalogRemote implements CatalogRemote {
   async getSnapshot(signal?: AbortSignal): Promise<CatalogSnapshot> {
     const data = await this.getJson('/api/catalog', signal);
     if (!isCatalogSnapshot(data)) {
-      throw new CatalogRemoteError('invalid', 'Catálogo recebido em formato inesperado.');
+      throw new CatalogRemoteError('invalid', messages().catalogErrors.invalidCatalog);
     }
     return data;
   }
@@ -52,24 +53,21 @@ export class ServerCatalogRemote implements CatalogRemote {
     } catch (error) {
       if (signal?.aborted) throw error;
       if (timeout.aborted) {
-        throw new CatalogRemoteError('timeout', 'O servidor demorou demais para responder.');
+        throw new CatalogRemoteError('timeout', messages().catalogErrors.timeout);
       }
-      throw new CatalogRemoteError('network', 'Não foi possível conectar ao servidor.');
+      throw new CatalogRemoteError('network', messages().catalogErrors.network);
     }
     if (response.status === 503) {
-      throw new CatalogRemoteError(
-        'unavailable',
-        'O servidor ainda está sincronizando o catálogo com a API oficial.',
-      );
+      throw new CatalogRemoteError('unavailable', messages().catalogErrors.notReady);
     }
     if (!response.ok) {
       const status = response.status;
-      throw new CatalogRemoteError('http', `O servidor respondeu com erro HTTP ${status}.`);
+      throw new CatalogRemoteError('http', messages().catalogErrors.http(status));
     }
     try {
       return (await response.json()) as unknown;
     } catch {
-      throw new CatalogRemoteError('invalid', 'Resposta do servidor não é JSON válido.');
+      throw new CatalogRemoteError('invalid', messages().catalogErrors.invalidJson);
     }
   }
 }

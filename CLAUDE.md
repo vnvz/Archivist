@@ -50,6 +50,12 @@ de exportação que o inclua.
     respostas reais e as dúvidas em aberto.
 -   Fixtures de teste só podem conter respostas reais da API, com origem
     e data registradas em `packages/gatcg-api/test/fixtures/README.md`.
+-   **Idiomas:** a interface é em inglês por padrão, com português
+    (pt-BR) no seletor do cabeçalho. Todo texto visível (inclusive
+    `aria-label`, `title` e placeholders) vai nos dicionários
+    `apps/web/src/i18n/en.ts` e `pt-BR.ts`, nunca direto no componente;
+    mensagens geradas pelo `core` recebem o `locale`. Detalhes em
+    `docs/ARCHITECTURE.md` §5.7.
 
 ## 2. Princípios de desenvolvimento
 

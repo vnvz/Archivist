@@ -10,22 +10,14 @@ import {
   type SortKey,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { CardDetailDialog } from './CardDetailDialog';
 import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
 
 const PAGE_SIZE = 60;
-const numberFormat = new Intl.NumberFormat('pt-BR');
 
-const SORT_OPTIONS: readonly { value: SortKey; label: string }[] = [
-  { value: 'name', label: 'Nome' },
-  { value: 'cost', label: 'Custo' },
-  { value: 'level', label: 'Nível' },
-  { value: 'power', label: 'Poder' },
-  { value: 'life', label: 'Vida' },
-  { value: 'rarity', label: 'Raridade' },
-  { value: 'set', label: 'Coleção (lançamento)' },
-];
+const SORT_KEYS: readonly SortKey[] = ['name', 'cost', 'level', 'power', 'life', 'rarity', 'set'];
 
 /** Destino de uma carta no deck: nome da zona, ou o motivo de não poder adicioná-la. */
 export type AddDestination =
@@ -49,15 +41,16 @@ interface CatalogBrowserProps {
 /** Tela de catálogo: aguarda os dados e então exibe busca, filtros e resultados. */
 export function CatalogBrowser({ deck, compact = false }: CatalogBrowserProps) {
   const { data, phase, message, reload } = useCatalogContext();
+  const { m } = useI18n();
 
   if (!data) {
     return (
       <section className="panel" aria-busy={phase === 'loading'}>
-        <h2>{phase === 'error' ? 'Catálogo indisponível' : 'Carregando catálogo…'}</h2>
+        <h2>{phase === 'error' ? m.catalog.unavailable : m.catalog.loading}</h2>
         {message && <p className="muted">{message}</p>}
         {phase === 'error' && (
           <button type="button" className="button" onClick={reload}>
-            Tentar novamente
+            {m.common.retry}
           </button>
         )}
       </section>
@@ -80,6 +73,8 @@ function Browser({
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const { m, number } = useI18n();
+  const t = m.catalog;
 
   // Mantém a digitação fluida: a filtragem usa o valor "adiado" da consulta.
   const deferredQuery = useDeferredValue(query);
@@ -106,10 +101,10 @@ function Browser({
     <div className={`catalog-browser${compact ? ' catalog-browser--compact' : ''}`}>
       <div className="catalog-toolbar" role="search">
         <label className="field field--grow">
-          <span className="visually-hidden">Buscar cartas</span>
+          <span className="visually-hidden">{t.searchLabel}</span>
           <input
             type="search"
-            placeholder="Buscar por nome…"
+            placeholder={t.searchPlaceholder}
             value={query.text}
             onChange={(e) => updateQuery({ text: e.target.value })}
             autoComplete="off"
@@ -122,10 +117,10 @@ function Browser({
             checked={query.searchEffect}
             onChange={(e) => updateQuery({ searchEffect: e.target.checked })}
           />
-          Buscar também no texto
+          {t.searchText}
         </label>
         <label className="field">
-          <span className="visually-hidden">Ordenar por</span>
+          <span className="visually-hidden">{t.sortBy}</span>
           <select
             value={sort.key}
             onChange={(e) => {
@@ -133,9 +128,9 @@ function Browser({
               setLimit(PAGE_SIZE);
             }}
           >
-            {SORT_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                Ordenar: {option.label}
+            {SORT_KEYS.map((key) => (
+              <option key={key} value={key}>
+                {t.sortOption(t.sorts[key])}
               </option>
             ))}
           </select>
@@ -143,8 +138,8 @@ function Browser({
         <button
           type="button"
           className="button button--secondary"
-          aria-label={sort.direction === 'asc' ? 'Ordem crescente' : 'Ordem decrescente'}
-          title="Inverter ordem"
+          aria-label={sort.direction === 'asc' ? t.ascending : t.descending}
+          title={t.invertOrder}
           onClick={toggleDirection}
         >
           {sort.direction === 'asc' ? '↑' : '↓'}
@@ -156,12 +151,12 @@ function Browser({
           aria-controls="catalog-filters"
           onClick={() => setFiltersOpen((open) => !open)}
         >
-          Filtros{activeFilters > 0 ? ` (${activeFilters})` : ''}
+          {t.filtersButton(activeFilters)}
         </button>
       </div>
 
       <div className="catalog-layout" data-filters-open={filtersOpen}>
-        <aside className="catalog-filters" aria-label="Filtros">
+        <aside className="catalog-filters" aria-label={t.filters}>
           <FilterPanel
             id="catalog-filters"
             query={query}
@@ -173,19 +168,17 @@ function Browser({
         <section className="catalog-results" aria-labelledby="results-title" aria-busy={isStale}>
           <div className="results-header">
             <h2 id="results-title" aria-live="polite">
-              {numberFormat.format(results.length)} {results.length === 1 ? 'carta' : 'cartas'}
+              {t.results(number(results.length), results.length)}
             </h2>
             {(activeFilters > 0 || query.text !== '') && (
               <button type="button" className="link-button" onClick={clearAll}>
-                Limpar busca e filtros
+                {t.clearAll}
               </button>
             )}
           </div>
 
           {results.length === 0 ? (
-            <p className="empty-state">
-              Nenhuma carta encontrada com esses critérios. Tente remover alguns filtros.
-            </p>
+            <p className="empty-state">{t.empty}</p>
           ) : (
             <CardGrid
               cards={results}

@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n/store';
 import type { SaveStatus } from '../../persistence/deck-saver';
 
 interface SaveIndicatorProps {
@@ -10,42 +11,42 @@ interface SaveIndicatorProps {
 /** Estado do salvamento automático e ações de recuperação. */
 export function SaveIndicator({ status, onRetry, onReload, onOverwrite }: SaveIndicatorProps) {
   const { state, message } = status;
+  const t = useI18n().m.save;
   return (
     <div className="save-indicator small" role="status" aria-live="polite">
       {state === 'saved' && (
         <span>
-          <span className="dot dot--ok" aria-hidden="true" /> Salvo
+          <span className="dot dot--ok" aria-hidden="true" /> {t.saved}
         </span>
       )}
       {(state === 'pending' || state === 'saving') && (
         <span>
-          <span className="dot dot--pending" aria-hidden="true" /> Salvando…
+          <span className="dot dot--pending" aria-hidden="true" /> {t.saving}
         </span>
       )}
       {state === 'error' && (
         <span className="save-indicator__problem">
-          <span className="dot dot--error" aria-hidden="true" /> Não foi possível salvar ({message}
-          ). Nova tentativa automática em instantes; suas alterações estão mantidas nesta aba.{' '}
+          <span className="dot dot--error" aria-hidden="true" /> {t.error(message ?? '')}{' '}
           <button type="button" className="link-button" onClick={onRetry}>
-            Tentar agora
+            {t.retryNow}
           </button>
         </span>
       )}
       {state === 'conflict' && (
         <span className="save-indicator__problem">
-          <span className="dot dot--error" aria-hidden="true" /> {message} O salvamento foi pausado.{' '}
+          <span className="dot dot--error" aria-hidden="true" /> {message} {t.conflictPaused}{' '}
           <button type="button" className="link-button" onClick={onReload}>
-            Carregar a versão salva (descarta as alterações desta aba)
+            {t.loadSaved}
           </button>{' '}
-          ou{' '}
+          {t.or}{' '}
           <button type="button" className="link-button" onClick={onOverwrite}>
-            manter as alterações desta aba
+            {t.keepMine}
           </button>
         </span>
       )}
       {state === 'read-only' && (
         <span className="save-indicator__problem">
-          <span className="dot dot--error" aria-hidden="true" /> Somente leitura: {message}
+          <span className="dot dot--error" aria-hidden="true" /> {t.readOnly(message ?? '')}
         </span>
       )}
     </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadCatalog, type CatalogSnapshot } from '@ga-deckbuilder/core';
 import { catalogCache, catalogRemote } from '../services';
+import { messages } from '../i18n/store';
 import { CatalogRemoteError } from './server-remote';
 
 export interface CatalogState {
@@ -28,7 +29,7 @@ const INITIAL: CatalogState = {
 
 function describe(error: unknown): string {
   if (error instanceof CatalogRemoteError) return error.message;
-  return 'Erro inesperado ao carregar o catálogo.';
+  return messages().catalogErrors.unexpected;
 }
 
 const isServerSyncing = (error: unknown) =>
@@ -79,9 +80,7 @@ export function useCatalog(): CatalogState & { reload: () => void } {
           autoRetries.current += 1;
           setState({
             ...INITIAL,
-            message:
-              'O servidor está baixando o catálogo da API oficial (primeira execução). ' +
-              `Nova tentativa automática em instantes (${autoRetries.current}/${SYNC_MAX_RETRIES}).`,
+            message: messages().catalogErrors.syncing(autoRetries.current, SYNC_MAX_RETRIES),
           });
           retryTimer = setTimeout(() => setAttempt((n) => n + 1), SYNC_RETRY_DELAY_MS);
           return;

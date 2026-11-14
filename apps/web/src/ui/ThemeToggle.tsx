@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import { useI18n } from '../i18n/store';
 
 type Theme = 'light' | 'dark';
 
-/** Mesma chave lida por `public/theme-init.js` antes da primeira pintura. */
+/** Mesma chave lida por `public/prefs-init.js` antes da primeira pintura. */
 const STORAGE_KEY = 'ga-theme';
 const LIGHT_QUERY = '(prefers-color-scheme: light)';
 
@@ -25,6 +26,7 @@ function storedTheme(): Theme | null {
  * (e acompanha mudanças dele); a escolha fica só neste navegador.
  */
 export function ThemeToggle() {
+  const { m } = useI18n();
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
 
   useEffect(() => {
@@ -38,7 +40,7 @@ export function ThemeToggle() {
   }, []);
 
   const next: Theme = theme === 'dark' ? 'light' : 'dark';
-  const label = next === 'light' ? 'Usar tema claro' : 'Usar tema escuro';
+  const label = next === 'light' ? m.app.themeToLight : m.app.themeToDark;
 
   return (
     <button

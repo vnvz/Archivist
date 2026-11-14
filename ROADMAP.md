@@ -460,6 +460,22 @@ acessibilidade.
 -   [x] Verificado: `bun run check`, todos os e2e (também contra o
     build de produção com CSP), axe nos dois temas.
 
+## Fase 10 --- Idiomas
+
+**Objetivo:** interface em inglês por padrão, com português disponível.
+
+-   [x] Inglês como idioma padrão e seletor de idioma no cabeçalho, ao
+    lado do botão de tema; escolha lembrada no navegador. *(Pedido do
+    usuário em 2026-11-14.)*
+-   [x] Dicionários tipados (`apps/web/src/i18n/`), sem dependência
+    nova; datas e números no formato do idioma.
+-   [x] Mensagens do domínio (validação, importação, código do deck,
+    avisos de exportação) nos dois idiomas; erros traduzidos pelo
+    código.
+-   [x] Imagem exportada no idioma da interface.
+-   [x] Verificado: `bun run check`, todos os e2e em português e a nova
+    `e2e:i18n` em inglês (sem português sobrando, axe, troca de idioma).
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação
@@ -615,3 +631,5 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
     claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos
     títulos e polimento geral da interface.
+-   **Fase 10 concluída** (2026-11-14): interface em inglês por padrão,
+    com seletor de idioma (inglês/português) no cabeçalho.

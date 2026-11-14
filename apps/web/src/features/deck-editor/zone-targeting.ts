@@ -11,6 +11,7 @@ import {
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 
 /**
  * Destino das cartas adicionadas pelo catálogo:
@@ -21,11 +22,7 @@ import { useCatalogContext } from '../../catalog/CatalogContext';
  */
 export type AddTarget = 'deck' | 'sideboard' | 'maybeboard';
 
-export const ADD_TARGETS: readonly { value: AddTarget; label: string }[] = [
-  { value: 'deck', label: 'Deck' },
-  { value: 'sideboard', label: 'Sideboard' },
-  { value: 'maybeboard', label: 'Maybeboard' },
-];
+export const ADD_TARGETS: readonly AddTarget[] = ['deck', 'sideboard', 'maybeboard'];
 
 /** Ordem de exibição das zonas (como nas decklists do Omnidex: Material primeiro). */
 const DISPLAY_ORDER: readonly ZoneId[] = [
@@ -60,6 +57,7 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
   const { snapshot } = useCatalogContext();
   const { format } = deck;
   const ruleset = snapshot?.rulesets[format] ?? null;
+  const t = useI18n().m.targeting;
 
   return useMemo(() => {
     const zones = displayZones(format);
@@ -70,23 +68,17 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
           return {
             zone: null,
             reason: !ruleset.decks[target]
-              ? `Este formato não tem ${ZONES[target].label}.`
-              : `Pelas regras oficiais, só cartas de Main Deck ou Material Deck podem ir para o ${ZONES[target].label}. Use Maybeboard para guardá-la.`,
+              ? t.noZone(ZONES[target].label)
+              : t.sideboardOnly(ZONES[target].label),
           };
         }
         return { zone: target, label: ZONES[target].label };
       }
       if (!ruleset) {
-        return { zone: null, reason: 'Regras do formato indisponíveis (catálogo não carregado).' };
+        return { zone: null, reason: t.noRules };
       }
       const zone = autoZoneForCard(card, format, ruleset);
-      return zone
-        ? { zone, label: ZONES[zone].label }
-        : {
-            zone: null,
-            reason:
-              'Esta carta não entra em nenhuma zona do deck. ' + 'Use Maybeboard para guardá-la.',
-          };
+      return zone ? { zone, label: ZONES[zone].label } : { zone: null, reason: t.noZoneForCard };
     };
 
     const allowed = (card: CatalogCard | null, zone: ZoneId) =>
@@ -98,5 +90,5 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
       moveTargets: (card, from) => zones.filter((zone) => zone !== from && allowed(card, zone)),
       isMisplaced: (card, zone) => !allowed(card, zone),
     };
-  }, [ruleset, format]);
+  }, [ruleset, format, t]);
 }

@@ -12,10 +12,13 @@ import {
   type CatalogCard,
   type Deck,
   type DeckRuleset,
+  type Locale,
   type ValidationReport,
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
+import type { Messages } from '../../i18n/en';
+import { formattersFor, useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
 import { editionImageUrl, formatList } from '../catalog-browser/format';
 import { displayZones } from '../deck-editor/zone-targeting';
@@ -30,11 +33,7 @@ import {
 
 type Tab = 'image' | 'omnidex' | 'code';
 
-const TABS: readonly { value: Tab; label: string }[] = [
-  { value: 'image', label: 'Imagem' },
-  { value: 'omnidex', label: 'Omnidex' },
-  { value: 'code', label: 'Código do deck' },
-];
+const TABS: readonly Tab[] = ['image', 'omnidex', 'code'];
 
 /** Zonas pessoais: fora das exportações competitivas por padrão. */
 const PERSONAL_ZONES: readonly ZoneId[] = ['tokens', 'maybeboard'];
@@ -49,19 +48,26 @@ interface ExportDialogProps {
 
 export function ExportDialog({ open, onClose, deck, formatLabel, validation }: ExportDialogProps) {
   const [tab, setTab] = useState<Tab>('image');
+  const { m } = useI18n();
+  const t = m.exporter;
+  const tabLabel: Record<Tab, string> = {
+    image: t.tabImage,
+    omnidex: t.tabOmnidex,
+    code: t.tabCode,
+  };
   return (
-    <Modal open={open} title="Exportar deck" onClose={onClose} className="modal--wide">
-      <div className="segmented export-tabs" role="tablist" aria-label="Formato de exportação">
-        {TABS.map((t) => (
+    <Modal open={open} title={t.title} onClose={onClose} className="modal--wide">
+      <div className="segmented export-tabs" role="tablist" aria-label={t.tabsLabel}>
+        {TABS.map((value) => (
           <button
-            key={t.value}
+            key={value}
             type="button"
             role="tab"
-            aria-selected={tab === t.value}
+            aria-selected={tab === value}
             className="segmented__item"
-            onClick={() => setTab(t.value)}
+            onClick={() => setTab(value)}
           >
-            {t.label}
+            {tabLabel[value]}
           </button>
         ))}
       </div>
@@ -72,7 +78,7 @@ export function ExportDialog({ open, onClose, deck, formatLabel, validation }: E
       {tab === 'code' && <CodeExport deck={deck} />}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={onClose}>
-          Fechar
+          {m.common.close}
         </button>
       </div>
     </Modal>
@@ -82,6 +88,7 @@ export function ExportDialog({ open, onClose, deck, formatLabel, validation }: E
 /** Copia o texto; mostra "Copiado" por alguns segundos. */
 function CopyButton({ text, label }: { readonly text: string; readonly label: string }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
+  const t = useI18n().m.exporter;
   useEffect(() => {
     if (state === 'idle') return;
     const timer = setTimeout(() => setState('idle'), 2500);
@@ -99,7 +106,7 @@ function CopyButton({ text, label }: { readonly text: string; readonly label: st
         );
       }}
     >
-      {state === 'done' ? 'Copiado!' : state === 'failed' ? 'Não foi possível copiar' : label}
+      {state === 'done' ? t.copied : state === 'failed' ? t.copyFailed : label}
     </button>
   );
 }
@@ -130,9 +137,10 @@ function ZoneChecks(props: {
   readonly deck: Deck;
   readonly onChange: (zones: readonly ZoneId[]) => void;
 }) {
+  const t = useI18n().m.exporter;
   return (
     <fieldset className="radio-group export-zones">
-      <legend className="field__label">Zonas</legend>
+      <legend className="field__label">{t.zones}</legend>
       {props.zones.map((zone) => {
         const count = props.deck.zones[zone].reduce((s, e) => s + e.quantity, 0);
         return (
@@ -164,14 +172,16 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
   const lookup = useMemo(() => createCardLookup(data ? [...data.byId.values()] : []), [data]);
   const allZones = omnidexExportZones(deck, ruleset);
   const [zones, setZones] = useState<readonly ZoneId[]>(() => omnidexDefaultZones(deck, ruleset));
-  const { output, warnings } = exportOmnidexText({ deck, lookup, ruleset, zones });
+  const { m, locale } = useI18n();
+  const t = m.exporter;
+  const { output, warnings } = exportOmnidexText({ deck, lookup, ruleset, zones, locale });
 
   return (
     <div className="export-panel">
       <p className="muted small">
-        Texto aceito pela importação do Omnidex: uma seção por zona e uma linha
-        <code> quantidade nome</code> por carta. Tokens e Maybeboard não são do Omnidex e ficam de
-        fora por padrão.
+        {t.omnidexIntro}
+        <code>{t.omnidexLine}</code>
+        {t.omnidexIntroTail}
       </p>
       <ZoneChecks zones={allZones} selected={zones} deck={deck} onChange={setZones} />
       {warnings.length > 0 && (
@@ -182,11 +192,11 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
         </ul>
       )}
       <label className="field">
-        <span className="field__label">Decklist</span>
+        <span className="field__label">{t.decklist}</span>
         <textarea className="export-text" readOnly value={output} rows={12} />
       </label>
       <div className="export-actions">
-        <CopyButton text={output} label="Copiar texto" />
+        <CopyButton text={output} label={t.copyText} />
         <button
           type="button"
           className="button button--secondary"
@@ -198,7 +208,7 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
             )
           }
         >
-          Baixar .txt
+          {t.downloadTxt}
         </button>
       </div>
     </div>
@@ -209,19 +219,20 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
 
 function CodeExport({ deck }: { readonly deck: Deck }) {
   const code = encodeDeckCode(deck);
+  const t = useI18n().m.exporter;
   return (
     <div className="export-panel">
       <p className="muted small">
-        Código com o deck inteiro: todas as zonas (inclusive Tokens e Maybeboard), quantidades,
-        edições escolhidas, nome e formato. Para abrir, cole-o em{' '}
-        <strong>Decks → Importar decklist</strong>. As notas do deck não entram no código.
+        {t.codeIntro}
+        <strong>{t.codeWhere}</strong>
+        {t.codeTail}
       </p>
       <label className="field">
-        <span className="field__label">Código</span>
+        <span className="field__label">{t.code}</span>
         <textarea className="export-text export-code" readOnly value={code} rows={6} />
       </label>
       <div className="export-actions">
-        <CopyButton text={code} label="Copiar código" />
+        <CopyButton text={code} label={t.copyCode} />
       </div>
     </div>
   );
@@ -247,7 +258,11 @@ export function buildImageInput(
   formatLabel: string,
   valid: boolean,
   ruleset: DeckRuleset | null,
+  locale: Locale,
+  m: Messages,
 ): DeckImageInput {
+  const t = m.image;
+  const f = formattersFor(locale);
   const tileOf = (cardId: string, editionId: string | null, quantity: number, name: string) => {
     const card = data?.byId.get(cardId);
     const edition = card
@@ -276,7 +291,7 @@ export function buildImageInput(
       return {
         label: ZONES[zone].label,
         count: deck.zones[zone].reduce((s, e) => s + e.quantity, 0),
-        detail: zone === 'sideboard' ? sideboardPoints(deck, data, ruleset) : null,
+        detail: zone === 'sideboard' ? sideboardPoints(deck, data, ruleset, t) : null,
         tiles: items.map((i) => i.tile),
         items,
       };
@@ -300,7 +315,17 @@ export function buildImageInput(
     const s = zoneStats(deck.zones.main, (id) => data.byId.get(id));
     const known = s.total - s.unknown;
     stats = {
-      scope: ZONES.main.label,
+      title: t.scope(ZONES.main.label, s.total),
+      elementsTitle: t.elements,
+      averageLabel:
+        s.averageCost === null ? t.cost : t.averageCost(f.decimal.format(s.averageCost)),
+      typesHidden: t.typesHidden,
+      others: t.others,
+      percent: (value) =>
+        `${value.toLocaleString(locale, {
+          minimumFractionDigits: value < 10 ? 1 : 0,
+          maximumFractionDigits: value < 10 ? 1 : 0,
+        })}%`,
       total: s.total,
       unknown: s.unknown,
       counts: [
@@ -311,7 +336,7 @@ export function buildImageInput(
                 count: s.floatingMemory.total,
                 note:
                   s.floatingMemory.conditional > 0
-                    ? `${s.floatingMemory.conditional} com condição`
+                    ? t.conditional(s.floatingMemory.conditional)
                     : null,
                 highlight: true,
               },
@@ -340,14 +365,15 @@ export function buildImageInput(
     subtitle,
     // "12 Material · 60 Main · 9 Sideboard": curto o bastante para o 16:9.
     cardCount:
-      sections.map((s) => `${s.count} ${s.label.replace(/ Deck$/, '')}`).join(' · ') ||
-      'Deck vazio',
+      sections.map((s) => `${s.count} ${s.label.replace(/ Deck$/, '')}`).join(' · ') || t.emptyDeck,
     format: formatLabel,
     valid,
-    date: new Date(deck.updatedAt).toLocaleDateString('pt-BR'),
+    date: f.date.format(new Date(deck.updatedAt)),
     hero,
     sections: sections.map(({ label, count, detail, tiles }) => ({ label, count, detail, tiles })),
     stats,
+    footer: t.footer,
+    canvasUnavailable: t.canvasUnavailable,
   };
 }
 
@@ -359,6 +385,7 @@ function sideboardPoints(
   deck: Deck,
   data: CatalogData | null,
   ruleset: DeckRuleset | null,
+  t: Messages['image'],
 ): string | null {
   if (!data || !ruleset) return null;
   let total = 0;
@@ -371,7 +398,7 @@ function sideboardPoints(
     if (typeof points !== 'number') return null;
     total += points * entry.quantity;
   }
-  return `${total} ${total === 1 ? 'ponto' : 'pontos'}`;
+  return t.points(total);
 }
 
 function ImageExport({
@@ -398,6 +425,8 @@ function ImageExport({
     | { phase: 'error'; message: string }
   >({ phase: 'rendering' });
   const [shareError, setShareError] = useState<string | null>(null);
+  const { m, locale } = useI18n();
+  const t = m.exporter;
 
   const input = useMemo(
     () =>
@@ -409,8 +438,10 @@ function ImageExport({
         formatLabel,
         validation.status === 'valid',
         ruleset,
+        locale,
+        m,
       ),
-    [deck, data, zones, withStats, formatLabel, validation.status, ruleset],
+    [deck, data, zones, withStats, formatLabel, validation.status, ruleset, locale, m],
   );
 
   useEffect(() => {
@@ -435,7 +466,7 @@ function ImageExport({
           if (!cancelled) {
             setState({
               phase: 'error',
-              message: error instanceof Error ? error.message : 'Falha ao gerar a imagem.',
+              message: error instanceof Error ? error.message : t.imageError,
             });
           }
         },
@@ -443,14 +474,14 @@ function ImageExport({
     return () => {
       cancelled = true;
     };
-  }, [input, preset]);
+  }, [input, preset, t]);
 
   const toBlob = () =>
     new Promise<Blob>((resolve, reject) => {
       const element = canvas.current;
-      if (!element) return reject(new Error('Imagem indisponível.'));
+      if (!element) return reject(new Error(t.imageUnavailable));
       element.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error('Falha ao gerar o PNG.'))),
+        (blob) => (blob ? resolve(blob) : reject(new Error(t.pngFailed))),
         'image/png',
       );
     });
@@ -470,13 +501,13 @@ function ImageExport({
           className="export-canvas"
           style={{ aspectRatio: `${width} / ${height}` }}
           role="img"
-          aria-label={`Prévia da imagem do deck ${deck.name} (${width}×${height})`}
+          aria-label={t.previewLabel(deck.name, `${width}×${height}`)}
         />
-        {state.phase === 'rendering' && <p className="muted small">Gerando imagem…</p>}
+        {state.phase === 'rendering' && <p className="muted small">{t.rendering}</p>}
       </div>
       <div className="export-image__options">
         <fieldset className="export-presets">
-          <legend className="field__label">Formato da imagem</legend>
+          <legend className="field__label">{t.imageFormat}</legend>
           {PRESET_ORDER.map((p) => (
             <label key={p} className="export-preset">
               <input
@@ -486,7 +517,7 @@ function ImageExport({
                 onChange={() => setPreset(p)}
               />
               <span>
-                {IMAGE_PRESETS[p].label}
+                {t.presets[p]}
                 <span className="muted small"> {IMAGE_PRESETS[p].ratio}</span>
               </span>
             </label>
@@ -499,13 +530,9 @@ function ImageExport({
             checked={withStats}
             onChange={(e) => setWithStats(e.target.checked)}
           />
-          Estatísticas do Main Deck
+          {t.withStats}
         </label>
-        {!data && (
-          <p className="alert small">
-            Sem o catálogo carregado, as imagens das cartas não aparecem.
-          </p>
-        )}
+        {!data && <p className="alert small">{t.noCatalog}</p>}
         {state.phase === 'error' && (
           <p className="alert alert--error" role="alert">
             {state.message}
@@ -513,24 +540,15 @@ function ImageExport({
         )}
         {ready && state.missing.length > 0 && (
           <p className="alert small" role="status">
-            {state.missing.length === 1
-              ? 'Uma imagem não pôde'
-              : `${state.missing.length} imagens não puderam`}{' '}
-            ser carregadas e {state.missing.length === 1 ? 'aparece' : 'aparecem'} só com o nome:{' '}
-            {state.missing.join(', ')}.
+            {t.missingImages(state.missing)}
           </p>
         )}
         {ready && state.tileWidth < 80 && (
           <p className="alert small" role="status">
-            Muitas cartas para este formato: elas ficaram pequenas. Experimente Stories (9:16) ou X
-            e Facebook (16:9), ou desmarque zonas.
+            {t.tooSmall}
           </p>
         )}
-        {validation.status !== 'valid' && (
-          <p className="muted small">
-            O selo ✓ do formato só aparece na imagem quando o deck é válido.
-          </p>
-        )}
+        {validation.status !== 'valid' && <p className="muted small">{t.validOnly}</p>}
         <div className="export-actions">
           <button
             type="button"
@@ -538,7 +556,7 @@ function ImageExport({
             disabled={!ready}
             onClick={() => void toBlob().then((blob) => download(blob, fileName))}
           >
-            Baixar imagem
+            {t.downloadImage}
           </button>
           {canShare && (
             <button
@@ -556,19 +574,17 @@ function ImageExport({
                   )
                   .catch((error: unknown) => {
                     if (!(error instanceof DOMException && error.name === 'AbortError')) {
-                      setShareError('Não foi possível compartilhar. Baixe a imagem.');
+                      setShareError(t.shareFailed);
                     }
                   });
               }}
             >
-              Compartilhar
+              {t.share}
             </button>
           )}
         </div>
         {shareError && <p className="alert small">{shareError}</p>}
-        <p className="muted small">
-          {width}×{height} px, PNG. Imagens das cartas: API oficial de Grand Archive.
-        </p>
+        <p className="muted small">{t.sizeNote(`${width}×${height}`)}</p>
       </div>
     </div>
   );

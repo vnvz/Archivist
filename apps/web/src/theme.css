@@ -307,6 +307,37 @@ code {
   height: 20px;
 }
 
+/* Seletor de idioma: mesmo visual "pílula" do botão de tema, com ícone de globo. */
+.language-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.language-select svg {
+  position: absolute;
+  left: 11px;
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.language-select select {
+  width: auto;
+  min-height: 40px;
+  padding: 0 12px 0 34px;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.language-select:hover {
+  color: var(--accent);
+}
+
 .app-main {
   flex: 1;
   width: 100%;

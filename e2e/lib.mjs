@@ -20,13 +20,39 @@ const CANDIDATES = [
   '/usr/bin/microsoft-edge',
 ].filter(Boolean);
 
-export async function launchBrowser() {
+/**
+ * Abre o navegador. `uiLocale`: idioma da interface gravado em cada contexto
+ * novo antes do app carregar (chave `ga-locale`). As suítes escritas com os
+ * textos em português usam o padrão `pt-BR`; `null` deixa o app no idioma
+ * padrão (inglês), como num primeiro acesso — usado por `e2e/i18n.e2e.mjs`.
+ */
+export async function launchBrowser({ uiLocale = 'pt-BR' } = {}) {
   const executablePath = CANDIDATES.find((path) => existsSync(path));
   if (!executablePath) {
     throw new Error('Nenhum Chrome/Edge encontrado. Defina E2E_BROWSER_PATH.');
   }
   mkdirSync(SHOTS, { recursive: true });
-  return chromium.launch({ executablePath, headless: process.env.E2E_HEADED !== '1' });
+  const browser = await chromium.launch({
+    executablePath,
+    headless: process.env.E2E_HEADED !== '1',
+  });
+  if (uiLocale) {
+    // `browser.newPage()` também passa por `newContext`.
+    const newContext = browser.newContext.bind(browser);
+    browser.newContext = async (options) => {
+      const context = await newContext(options);
+      await context.addInitScript((locale) => {
+        try {
+          // Só se ainda não houver escolha: trocar de idioma num teste continua valendo.
+          if (!localStorage.getItem('ga-locale')) localStorage.setItem('ga-locale', locale);
+        } catch {
+          // about:blank e afins não têm localStorage.
+        }
+      }, uiLocale);
+      return context;
+    };
+  }
+  return browser;
 }
 
 /** Registro de verificações com saída legível e código de saída. */

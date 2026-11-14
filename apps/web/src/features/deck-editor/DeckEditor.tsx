@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
+  ZONES,
   addCard,
   canChangeFormat,
   countZone,
@@ -12,6 +13,7 @@ import {
   type DeckId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { routeHref } from '../../routing';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { useFormatOptions } from '../decks/formats';
@@ -47,20 +49,22 @@ function saveViewMode(mode: DeckViewMode): void {
 export function DeckEditor({ id }: { readonly id: DeckId }) {
   const editor = useDeckEditor(id);
   const { state } = editor;
+  const { m } = useI18n();
+  const t = m.editor;
 
   if (state.phase === 'ready') return <Editor deck={state.deck} editor={editor} />;
 
   const back = (
     <a className="button button--secondary" href={routeHref({ name: 'decks' })}>
-      Voltar para os decks
+      {t.backToDecks}
     </a>
   );
   const messages: Record<Exclude<typeof state.phase, 'ready'>, [string, string | null]> = {
-    loading: ['Abrindo deck…', null],
-    'not-found': ['Deck não encontrado', 'Ele pode ter sido excluído ou o endereço está errado.'],
-    deleted: ['Deck excluído', 'Este deck foi excluído em outra aba ou janela.'],
-    unreadable: ['Deck ilegível', 'message' in state ? state.message : null],
-    error: ['Não foi possível abrir o deck', 'message' in state ? state.message : null],
+    loading: [t.opening, null],
+    'not-found': [t.notFound, t.notFoundDetail],
+    deleted: [t.deleted, t.deletedDetail],
+    unreadable: [t.unreadable, 'message' in state ? state.message : null],
+    error: [t.openError, 'message' in state ? state.message : null],
   };
   const [title, detail] = messages[state.phase];
   return (
@@ -69,7 +73,7 @@ export function DeckEditor({ id }: { readonly id: DeckId }) {
       {detail && <p className="muted">{detail}</p>}
       {state.phase === 'error' && (
         <button type="button" className="button" onClick={editor.reload}>
-          Tentar novamente
+          {m.common.retry}
         </button>
       )}
       {state.phase !== 'loading' && back}
@@ -89,6 +93,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const targeting = useZoneTargeting(deck);
   const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
+  const { m } = useI18n();
+  const t = m.editor;
 
   // Com o catálogo disponível, atualiza nomes salvos de cartas renomeadas.
   useEffect(() => {
@@ -126,7 +132,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
     <div className="deck-editor">
       <div className="editor-header">
         <a className="link-button small" href={routeHref({ name: 'decks' })}>
-          ← Meus decks
+          {t.myDecks}
         </a>
         <DeckNameInput
           key={deck.name}
@@ -135,7 +141,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           onCommit={(name) => apply((d) => renameDeck(d, name))}
         />
         <label className="field">
-          <span className="visually-hidden">Formato</span>
+          <span className="visually-hidden">{t.format}</span>
           <select
             value={deck.format}
             disabled={readOnly || formatOptions.length < 2}
@@ -146,7 +152,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           >
             {formatOptions.map((o) => (
               <option key={o.value} value={o.value}>
-                Formato: {o.label}
+                {t.formatOption(o.label)}
               </option>
             ))}
           </select>
@@ -155,9 +161,9 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           <a
             className="button button--secondary"
             href={routeHref({ name: 'import', into: deck.id })}
-            title="Substituir o conteúdo deste deck por uma decklist ou código"
+            title={t.importTitle}
           >
-            Importar
+            {t.import}
           </a>
         )}
         <button
@@ -165,14 +171,14 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           className="button button--secondary"
           onClick={() => setVersionsOpen(true)}
         >
-          Versões{deck.versions.length > 0 ? ` (${deck.versions.length})` : ''}
+          {t.versions(deck.versions.length)}
         </button>
         <button
           type="button"
           className="button button--secondary"
           onClick={() => setExporting(true)}
         >
-          Exportar
+          {t.export}
         </button>
         <SaveIndicator
           status={saveStatus}
@@ -205,7 +211,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         </p>
       )}
 
-      <div className="editor-tabs" role="tablist" aria-label="Seções do editor">
+      <div className="editor-tabs" role="tablist" aria-label={t.sections}>
         <button
           type="button"
           role="tab"
@@ -213,7 +219,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           className="editor-tab"
           onClick={() => setPane('search')}
         >
-          Buscar cartas
+          {t.searchTab}
         </button>
         <button
           type="button"
@@ -222,53 +228,48 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           className="editor-tab"
           onClick={() => setPane('deck')}
         >
-          Deck ({total})
+          {t.deckTab(total)}
         </button>
       </div>
 
       <div className="editor-layout" data-pane={pane}>
-        <section className="editor-catalog" aria-label="Buscar cartas">
-          {!data && (
-            <p className="muted small">
-              Sem o catálogo não é possível adicionar cartas, mas o deck pode ser editado
-              normalmente.
-            </p>
-          )}
+        <section className="editor-catalog" aria-label={t.searchTab}>
+          {!data && <p className="muted small">{t.noCatalog}</p>}
           <CatalogBrowser deck={deckAdd} compact />
         </section>
-        <section className="editor-deck" aria-label={`Deck: ${deck.name}`}>
+        <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
           <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
           <StatsPanel deck={deck} />
           <div className="deck-toolbar">
             <div className="deck-toolbar__group">
               <span className="field__label" id="add-target-label">
-                Adicionar em
+                {t.addTo}
               </span>
               <div className="segmented" role="radiogroup" aria-labelledby="add-target-label">
                 {ADD_TARGETS.map((option) => (
                   <button
-                    key={option.value}
+                    key={option}
                     type="button"
                     role="radio"
-                    aria-checked={target === option.value}
+                    aria-checked={target === option}
                     className="segmented__item"
                     disabled={readOnly}
-                    onClick={() => setTarget(option.value)}
+                    onClick={() => setTarget(option)}
                   >
-                    {option.label}
+                    {option === 'deck' ? t.targetDeck : ZONES[option].label}
                   </button>
                 ))}
               </div>
             </div>
             <div className="deck-toolbar__group">
               <span className="field__label" id="view-mode-label">
-                Exibir
+                {t.view}
               </span>
               <div className="segmented" role="radiogroup" aria-labelledby="view-mode-label">
                 {(
                   [
-                    ['images', 'Imagens'],
-                    ['list', 'Lista'],
+                    ['images', t.images],
+                    ['list', t.list],
                   ] as const
                 ).map(([value, label]) => (
                   <button
@@ -286,10 +287,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             </div>
             {target === 'deck' && (
               <p className="muted small deck-toolbar__hint">
-                “Deck” coloca cada carta na zona que as regras oficiais do formato aceitam:
-                Champions e Regalias no Material Deck
-                {deck.format === PANTHEON_FORMAT ? ', Boons na zona Pantheon' : ''}, Tokens,
-                Masteries e Status em Tokens e as demais no Main Deck.
+                {t.hint(deck.format === PANTHEON_FORMAT)}
               </p>
             )}
           </div>
@@ -298,7 +296,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             data={data}
             mode={mode}
             targeting={targeting}
-            issueBadges={cardIssueBadges(validation)}
+            issueBadges={cardIssueBadges(validation, {
+              banned: m.deckView.badgeBanned,
+              overLimit: m.deckView.badgeOverLimit,
+            })}
             deckAdd={deckAdd}
             apply={apply}
             readOnly={readOnly}
@@ -315,13 +316,14 @@ function DeckNameInput(props: {
   readonly onCommit: (name: string) => void;
 }) {
   const [value, setValue] = useState(props.name);
+  const { m } = useI18n();
   const commit = () => {
     if (value.trim() === '') setValue(props.name);
     else if (value !== props.name) props.onCommit(value);
   };
   return (
     <label className="field field--grow">
-      <span className="visually-hidden">Nome do deck</span>
+      <span className="visually-hidden">{m.editor.deckName}</span>
       <input
         type="text"
         className="deck-name-input"

@@ -87,7 +87,17 @@ const addButton = (page, card, zoneLabel) =>
     'lista de decks é a tela inicial',
     page.url().endsWith('#/decks') || !new URL(page.url()).hash,
   );
-  ok('estado vazio da lista', await page.getByText('Nenhum deck ainda').isVisible());
+  // O título aparece antes de a lista ser lida do IndexedDB: espera o resultado.
+  ok(
+    'estado vazio da lista',
+    await page
+      .getByText('Nenhum deck ainda')
+      .waitFor({ timeout: 5000 })
+      .then(
+        () => true,
+        () => false,
+      ),
+  );
 
   await page.getByRole('button', { name: 'Novo deck' }).click();
   const formats = await page

@@ -1,4 +1,5 @@
 import { DeckRepositoryError, type Deck, type DeckRepository } from '@ga-deckbuilder/core';
+import { describeDeckError } from '../i18n/deck-errors';
 
 /**
  * Salvamento automático de um deck aberto no editor.
@@ -141,15 +142,14 @@ export class DeckSaver {
       // Mantém as alterações: se nada mais novo chegou, o deck volta a ficar pendente.
       this.pending ??= deck;
       if (error instanceof DeckRepositoryError && error.kind === 'conflict') {
-        this.setStatus({ state: 'conflict', message: error.message });
+        this.setStatus({ state: 'conflict', message: describeDeckError(error) });
         return;
       }
       if (error instanceof DeckRepositoryError && error.kind === 'not-writable') {
-        this.setStatus({ state: 'read-only', message: error.message });
+        this.setStatus({ state: 'read-only', message: describeDeckError(error) });
         return;
       }
-      const message =
-        error instanceof Error ? error.message : 'Falha desconhecida ao salvar o deck.';
+      const message = describeDeckError(error);
       const wait = this.retryDelaysMs[Math.min(this.failures, this.retryDelaysMs.length - 1)];
       this.failures += 1;
       this.setStatus({ state: 'error', message });

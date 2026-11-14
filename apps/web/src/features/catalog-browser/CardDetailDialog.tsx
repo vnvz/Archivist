@@ -8,6 +8,7 @@ import {
   type EditionId,
 } from '@ga-deckbuilder/core';
 import type { CatalogData } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
 import type { DeckAddOptions } from './CatalogBrowser';
 import {
@@ -93,6 +94,9 @@ function CardDetail({
   );
   const [showBack, setShowBack] = useState(false);
   const { facets } = data;
+  const { m, locale } = useI18n();
+  const t = m.card;
+  const date = (value: string | null) => formatDate(value, locale);
   const canSwitch = entry !== undefined && card.editions.length > 1;
 
   const backFace = edition?.otherFaces[0] ?? null;
@@ -107,12 +111,8 @@ function CardDetail({
   // No deck, a lista de edições sobe para perto do topo (é onde se escolhe a versão).
   const editionsSection = (
     <section aria-labelledby="editions-title">
-      <h3 id="editions-title">Edições ({card.editions.length})</h3>
-      {canSwitch && entry && (
-        <p className="muted small">
-          Selecione uma edição para ver a arte e troque a versão usada em {entry.zoneLabel}.
-        </p>
-      )}
+      <h3 id="editions-title">{t.editions(card.editions.length)}</h3>
+      {canSwitch && entry && <p className="muted small">{t.editionHint(entry.zoneLabel)}</p>}
       <ul className="edition-list">
         {card.editions.map((e) => (
           <li key={e.id} className="edition-item">
@@ -127,12 +127,12 @@ function CardDetail({
             >
               <span>
                 {e.set.name} <span className="muted">({e.set.prefix})</span>
-                {entry && e.id === entryEdition?.id && <span className="badge">no deck</span>}
+                {entry && e.id === entryEdition?.id && <span className="badge">{t.inDeck}</span>}
               </span>
               <span className="muted small">
                 #{e.collectorNumber} · {rarityLabel(facets, e.rarity)}
                 {e.illustrator ? ` · ${e.illustrator}` : ''}
-                {formatDate(e.set.releaseDate) ? ` · ${formatDate(e.set.releaseDate)}` : ''}
+                {date(e.set.releaseDate) ? ` · ${date(e.set.releaseDate)}` : ''}
               </span>
             </button>
             {/* Junto da edição selecionada, para ficar ao alcance também no celular. */}
@@ -143,7 +143,7 @@ function CardDetail({
                 disabled={entry.readOnly}
                 onClick={() => entry.onChoose(e.id)}
               >
-                Usar esta edição em {entry.zoneLabel}
+                {t.useEdition(entry.zoneLabel)}
               </button>
             )}
           </li>
@@ -153,12 +153,12 @@ function CardDetail({
   );
 
   const stats: [string, string | number | null][] = [
-    ['Custo', formatCost(card.cost)],
-    ['Nível', card.level],
-    ['Poder', card.power],
-    ['Vida', card.life],
-    ['Durabilidade', card.durability],
-    ['Velocidade', speed],
+    [t.statCost, formatCost(card.cost)],
+    [t.statLevel, card.level],
+    [t.statPower, card.power],
+    [t.statLife, card.life],
+    [t.statDurability, card.durability],
+    [t.statSpeed, speed],
   ];
 
   return (
@@ -176,7 +176,7 @@ function CardDetail({
             aria-pressed={showBack}
             onClick={() => setShowBack((v) => !v)}
           >
-            {showBack ? 'Ver frente' : `Ver verso (${backFace.name})`}
+            {showBack ? t.showFront : t.showBack(backFace.name)}
           </button>
         )}
       </div>
@@ -185,7 +185,7 @@ function CardDetail({
         <header className="card-detail__header">
           <h2 id="card-detail-title">{card.name}</h2>
           <form method="dialog">
-            <button type="submit" className="icon-button" aria-label="Fechar">
+            <button type="submit" className="icon-button" aria-label={m.common.close}>
               ×
             </button>
           </form>
@@ -200,8 +200,8 @@ function CardDetail({
           {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
         </p>
         <p className="muted small">
-          {card.elements.length > 0 && `Elemento: ${formatList(card.elements, facets.elements)}`}
-          {card.classes.length > 0 && ` · Classe: ${formatList(card.classes, facets.classes)}`}
+          {card.elements.length > 0 && t.element(formatList(card.elements, facets.elements))}
+          {card.classes.length > 0 && ` · ${t.class(formatList(card.classes, facets.classes))}`}
         </p>
 
         <dl className="stat-list">
@@ -218,7 +218,7 @@ function CardDetail({
         {card.effectText && <p className="card-text">{card.effectText}</p>}
         {printedText && (
           <details className="small">
-            <summary>Texto impresso nesta edição (difere do atual)</summary>
+            <summary>{t.printedText}</summary>
             <p className="card-text">{printedText}</p>
           </details>
         )}
@@ -227,16 +227,11 @@ function CardDetail({
         )}
 
         <section aria-labelledby="legality-title">
-          <h3 id="legality-title">Limitações por formato</h3>
+          <h3 id="legality-title">{t.legalityTitle}</h3>
           <ul className="legality-list">
             {facets.formats.map((format) => {
               const limit = getFormatLimit(card, format.value);
-              const text =
-                limit === null
-                  ? 'sem limitação registrada'
-                  : limit === 0
-                    ? 'banida'
-                    : `limitada a ${limit} cópia(s)`;
+              const text = limit === null ? t.noLimit : limit === 0 ? t.banned : t.limited(limit);
               return (
                 <li key={format.value} data-banned={limit === 0}>
                   <strong>{format.label}:</strong> {text}
@@ -244,20 +239,18 @@ function CardDetail({
               );
             })}
           </ul>
-          <p className="muted small">
-            Fonte: legalidade informada pela API oficial. Validação completa do deck: Fase 4.
-          </p>
+          <p className="muted small">{t.legalitySource}</p>
         </section>
 
         {card.rulings.length > 0 && (
           <section aria-labelledby="rulings-title">
-            <h3 id="rulings-title">Rulings</h3>
+            <h3 id="rulings-title">{t.rulings}</h3>
             <ul className="ruling-list">
               {card.rulings.map((ruling, i) => (
                 <li key={i}>
                   {(ruling.title || ruling.dateAdded) && (
                     <p className="muted small">
-                      {[ruling.title, formatDate(ruling.dateAdded)].filter(Boolean).join(' · ')}
+                      {[ruling.title, date(ruling.dateAdded)].filter(Boolean).join(' · ')}
                     </p>
                   )}
                   <p>{ruling.description}</p>
@@ -275,6 +268,7 @@ function CardDetail({
 
 function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: DeckAddOptions }) {
   const destination = deck.destination(card);
+  const { m } = useI18n();
   if (destination.label === null) {
     return (
       <p className="alert small card-detail__add" role="note">
@@ -285,10 +279,10 @@ function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: 
   return (
     <div className="card-detail__add">
       <button type="button" className="button" onClick={() => deck.onAdd(card)}>
-        Adicionar em {destination.label}
+        {m.card.addTo(destination.label)}
       </button>
       <span className="muted small" aria-live="polite">
-        {deck.countFor(card)} em {destination.label}
+        {m.card.countIn(deck.countFor(card), destination.label)}
       </span>
     </div>
   );

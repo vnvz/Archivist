@@ -228,7 +228,7 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
   (`src/ui/ThemeToggle.tsx`), que grava `ga-theme` no `localStorage` e define
   `<html data-theme="light|dark">`. Sem escolha salva, o app segue o sistema.
-- `public/theme-init.js` aplica a escolha antes da primeira pintura (sem "piscar"). É um arquivo
+- `public/prefs-init.js` aplica a escolha antes da primeira pintura (sem "piscar"). É um arquivo
   externo, não inline, porque a CSP só permite scripts da própria origem.
 - Fonte dos títulos: **Cinzel** (OFL-1.1) via `@fontsource-variable/cinzel`, empacotada pelo
   Vite e servida pelo próprio site (sem Google Fonts: nada de requisição a terceiros nem
@@ -240,6 +240,32 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos dois temas, inclusive com o tema
   trocado pelo botão.
 
+### 5.7 Idiomas da interface (2026-11-14)
+- **Inglês por padrão** (decisão do usuário), com português (pt-BR) no seletor do cabeçalho, ao
+  lado do botão de tema. A escolha fica no `localStorage` (`ga-locale`); `public/prefs-init.js`
+  aplica o `lang` do `<html>` antes do app carregar. Sem detecção automática do idioma do
+  navegador: quem não escolheu vê inglês.
+- **Sem dependência**: `apps/web/src/i18n/en.ts` é o dicionário de referência (e a fonte do tipo
+  `Messages`); `pt-BR.ts` precisa ter as mesmas chaves, conferidas pelo TypeScript. Textos com
+  número ou nome são funções (`deckList.showing(visible, total)`), o que tipa os parâmetros e
+  resolve plurais. `store.ts` guarda o idioma num estado de módulo com `useSyncExternalStore`:
+  componentes usam `useI18n()` (mensagens, `number`, `decimal`, `date`, `dateTime` via `Intl`);
+  código fora de componentes (persistência, rede) usa `messages()`.
+- **Domínio (`core`)**: as mensagens que ele gera (validação, importação, código do deck, avisos
+  da exportação Omnidex) existem nos dois idiomas, em `rules/validation-messages.ts` e
+  `interchange/messages.ts`; as funções recebem `locale` (padrão `'en'`). Erros lançados
+  (`DeckOperationError`, `DeckOrganizeError`, `DeckRepositoryError`) têm `code`/`kind` e `reason`;
+  a interface escolhe o texto em `i18n/deck-errors.ts` e a `message` do erro é só técnica (inglês).
+- **Termos do jogo** (Main Deck, Champion, Floating Memory, Memory/Reserve, nomes e textos das
+  cartas, rótulos de tipos/elementos/raridades da API) ficam em inglês nos dois idiomas.
+- A imagem exportada sai no idioma da interface. Os formatos de texto (Omnidex, código do deck)
+  não mudam com o idioma.
+- Testes: as suítes ponta a ponta existentes rodam em português (`launchBrowser` grava `pt-BR`) e
+  conferem a tradução completa; `e2e/i18n.e2e.mjs` abre como primeiro acesso (inglês), procura
+  português sobrando no texto, rótulos acessíveis, títulos e placeholders das telas e diálogos
+  principais (com um controle que prova que o detector acha português), roda o axe em inglês e
+  testa a troca de idioma.
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha
@@ -250,8 +276,9 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
 
 ## 7. Convenções
 
-- **Idioma:** código e identificadores em inglês; comentários, documentação e textos de UI em
-  português (pt-BR). Nomes de cartas/termos do jogo permanecem em inglês, como na API.
+- **Idioma:** código e identificadores em inglês; comentários e documentação em português
+  (pt-BR). Textos de UI só nos dicionários de `apps/web/src/i18n/` (inglês e português; ver §5.7),
+  nunca escritos direto nos componentes. Nomes de cartas/termos do jogo permanecem em inglês.
 - **TypeScript estrito** (`strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `verbatimModuleSyntax`). Use `import type` para tipos.
 - **Domínio imutável:** tipos `readonly`; funções retornam novos objetos.

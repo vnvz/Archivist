@@ -8,12 +8,18 @@ import { ImportDeck } from './features/import/ImportDeck';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
+import { useI18n } from './i18n/store';
+import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
 
 export function App() {
   const route = parseRoute(useHash());
+  const { m, locale } = useI18n();
 
   useEffect(requestPersistentStorage, []);
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <CatalogProvider>
@@ -26,7 +32,7 @@ export function App() {
           document.getElementById('main')?.focus();
         }}
       >
-        Pular para o conteúdo
+        {m.app.skipLink}
       </a>
       <header className="app-header">
         <h1 className="brand">
@@ -35,16 +41,17 @@ export function App() {
             Grand Archive <span>Deckbuilder</span>
           </span>
         </h1>
-        <nav className="app-nav" aria-label="Principal">
+        <nav className="app-nav" aria-label={m.app.navLabel}>
           <NavLink to={{ name: 'decks' }} active={route.name !== 'catalog'}>
-            Decks
+            {m.app.navDecks}
           </NavLink>
           <NavLink to={{ name: 'catalog' }} active={route.name === 'catalog'}>
-            Catálogo
+            {m.app.navCatalog}
           </NavLink>
         </nav>
         <div className="app-header__end">
           <CatalogStatus />
+          <LanguageSelect />
           <ThemeToggle />
         </div>
       </header>
@@ -55,8 +62,8 @@ export function App() {
         {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
       </main>
       <footer className="app-footer muted small">
-        <p>Dados de cartas e imagens: API oficial de Grand Archive (api.gatcg.com).</p>
-        <p>Projeto de fã, não oficial.</p>
+        <p>{m.app.footerData}</p>
+        <p>{m.app.footerFan}</p>
       </footer>
     </CatalogProvider>
   );
