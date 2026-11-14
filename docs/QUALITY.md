@@ -1,0 +1,72 @@
+# Qualidade: medições, acessibilidade e navegadores
+
+> Revisão da Fase 8 (2026-11-14). Números medidos com o build de produção servido localmente
+> (`bun run start`), Edge headless. Em rede real os tempos de download serão maiores; os bytes não.
+
+## 1. Testes
+
+| Comando | O que cobre | Resultado (2026-11-14) |
+| --- | --- | --- |
+| `bun run check` | Type-check, lint, formatação, testes unitários (`bun test`) e build | 254 testes passando |
+| `bun run e2e` | Catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade | 44 + 79 + 31 + 17 + 13 + 21 + 23 verificações, todas passando |
+| `bun run e2e:responsive` | Sem rolagem horizontal em 360, 768, 1024 e 1366 px | 30/30 |
+| `bun run perf` | Carregamento (ver §2) | — |
+
+Os testes ponta a ponta rodam contra o servidor de desenvolvimento (padrão) ou contra o build de
+produção (`E2E_BASE_URL=http://localhost:3000/`), que inclui a Content-Security-Policy; ambos
+passam. As esperas usam `waitFor` (`e2e/lib.mjs`) em vez de `page.waitForFunction`, que é
+bloqueado pela CSP.
+
+## 2. Carregamento (`bun run perf`)
+
+| | Primeira visita (sem cache) | Retorno (recarregar) |
+| --- | --- | --- |
+| Desktop 1366×900 | 6,6 MB (imagens 5,9 MB, catálogo 641 KB, JS 110 KB, CSS 6 KB); grade em ~190 ms | ~1 KB; grade em ~65 ms |
+| Celular 360×740 | 2,1 MB (8 imagens para 4 visíveis); grade em ~150 ms | ~1 KB; grade em ~55 ms |
+
+- O catálogo (4,4 MB em JSON) trafega com gzip (641 KB) e fica no IndexedDB; no retorno, o
+  servidor responde 304 pelo `ETag`.
+- As imagens oficiais só existem em 500×700 (~125–190 KB) — não há miniatura na API. O
+  `loading="lazy"` nativo do Chromium antecipava ~1.250 px e baixava ~3× as imagens visíveis;
+  com um `IntersectionObserver` compartilhado (margem de 400 px) a primeira visita caiu de 8,7 para
+  6,6 MB no desktop e de 4,0 para 2,1 MB no celular.
+- Heap JS após carregar o catálogo: ~22 MB.
+- Falhas da API/servidor: com o catálogo em cache o app segue em "modo offline"; sem cache,
+  mostra erro com "Tentar novamente" (`e2e:catalog`). Não há service worker: abrir o site sem
+  rede depende do cache HTTP do navegador para `index.html` — um possível passo após a publicação.
+- Importação: 11.000 linhas coladas são lidas e exibidas na prévia em ~250 ms; acima de 200 KB
+  (arquivo ou texto colado) a importação é recusada com aviso.
+
+## 3. Acessibilidade (`bun run e2e:a11y`)
+
+- **axe-core** (devDependency; motor de regras WCAG usado também pelo Lighthouse; não entra no
+  app publicado) com as regras WCAG 2.1 A e AA em: importação com prévia, editor (imagens, lista,
+  estatísticas), diálogos de versões, Exportar (imagem e Omnidex), detalhes da carta e Organizar,
+  lista de decks com filtros e catálogo com filtros — nos temas **claro e escuro**. Zero violações.
+- Corrigido na revisão: contraste do tema claro (`--accent`, `--ok`, `--warn` agora ≥ 4,5:1 em
+  todas as superfícies) e o link "Pular para o conteúdo", que trocava a rota (rotas por hash).
+- Teclado: o primeiro Tab mostra "Pular para o conteúdo"; foco visível (`outline` 2 px);
+  nos diálogos o foco vai para o diálogo e Esc fecha (testado em `e2e:catalog`).
+- Limites: a auditoria automática não substitui teste com leitor de tela; não houve teste com
+  NVDA/VoiceOver.
+
+## 4. Segurança
+
+- Sem segredos: a API oficial não exige chave; `.env` fora do git.
+- Dados do usuário só no navegador (IndexedDB); o servidor só lê a API oficial e serve o catálogo.
+- Sem `innerHTML`/`dangerouslySetInnerHTML`/`eval`; o React escapa todo texto (nomes e textos de
+  cartas, notas, tags).
+- Cabeçalhos de segurança e CSP no servidor (ver `DEPLOYMENT.md` §4); entrega de arquivos
+  protegida contra caminhos fora do build (testado).
+- Entrada: decks salvos são validados ao ler (`deck-schema.ts`); importação limitada a 200 KB.
+- `bun audit` (2026-11-14): 1 vulnerabilidade moderada no `minimatch`, só na cadeia do ESLint
+  (ferramenta de desenvolvimento, padrões de arquivo nossos). A correção depende de uma nova versão
+  do `typescript-eslint`; risco aceito até lá.
+
+## 5. Navegadores
+
+| Navegador | Situação |
+| --- | --- |
+| Edge (Chromium) — Windows | Todos os testes ponta a ponta |
+| Chrome | Mesmo motor do Edge; não testado à parte |
+| Firefox, Safari | **Não testados** (sem os navegadores no ambiente). Recursos usados existem em ambos: `<dialog>`, IndexedDB, `IntersectionObserver`, canvas `toBlob`, `CanvasRenderingContext2D.roundRect` (Firefox ≥ 112, Safari ≥ 16), Web Share com arquivos (Safari; no Firefox o botão "Compartilhar" não aparece) |
