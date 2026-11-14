@@ -491,6 +491,12 @@ capturas de tela no desktop e no celular.)*
     Exportar), ordenação e Filtros na mesma linha.
 -   [x] Atalhos e título da aba: "/" foca a busca de cartas, Esc limpa;
     a aba do navegador mostra a tela ou o nome do deck.
+-   [x] Primeiros passos: boas-vindas na lista vazia, "Deck sem nome"
+    como nome padrão, orientação no deck vazio e dica das zonas
+    recolhível.
+-   [x] Verificado: `bun run check` (262 testes) e todos os e2e no
+    `bun run dev` e no build de produção com CSP, incluindo a nova
+    `e2e:comfort` (88 verificações) e o axe no celular.
 
 ------------------------------------------------------------------------
 
@@ -649,5 +655,5 @@ Atualize esta seção conforme o desenvolvimento avançar.
     títulos e polimento geral da interface.
 -   **Fase 10 concluída** (2026-11-14): interface em inglês por padrão,
     com seletor de idioma (inglês/português) no cabeçalho.
--   **Fase 11 em andamento** (2026-11-14): conforto de uso antes dos
-    testes com usuários.
+-   **Fase 11 concluída** (2026-11-14): desfazer/refazer, celular mais
+    enxuto, atalhos e título da aba, primeiros passos.

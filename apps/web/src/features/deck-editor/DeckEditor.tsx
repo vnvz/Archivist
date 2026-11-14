@@ -159,6 +159,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   };
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
+  const isEmpty = Object.values(deck.zones).every((entries) => entries.length === 0);
   // No celular, Importar/Versões/Exportar ficam no menu "Mais" para a barra caber numa linha.
   // No celular as opções de formato mostram só o nome (o rótulo "Formato" fica para o leitor de tela).
   const phone = useMediaQuery(PHONE_QUERY);
@@ -314,6 +315,18 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           <CatalogBrowser deck={deckAdd} compact />
         </section>
         <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
+          {/* Deck vazio: o caminho para começar vem antes dos erros (esperados) de validação. */}
+          {isEmpty && !readOnly && (
+            <div className="empty-deck">
+              <p className="empty-deck__title">{t.emptyDeckTitle}</p>
+              <p className="muted small">{t.emptyDeckHint(phone)}</p>
+              {phone && (
+                <button type="button" className="button" onClick={() => setPane('search')}>
+                  {t.searchTab}
+                </button>
+              )}
+            </div>
+          )}
           <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
           <StatsPanel deck={deck} />
           <div className="deck-toolbar">
@@ -362,9 +375,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
               </div>
             </div>
             {target === 'deck' && (
-              <p className="muted small deck-toolbar__hint">
-                {t.hint(deck.format === PANTHEON_FORMAT)}
-              </p>
+              <details className="deck-toolbar__hint small">
+                <summary>{t.hintSummary}</summary>
+                <p className="muted">{t.hint(deck.format === PANTHEON_FORMAT)}</p>
+              </details>
             )}
           </div>
           <DeckView

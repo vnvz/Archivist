@@ -137,7 +137,15 @@ export const en = {
     intro: 'Decks are saved in this browser and changes are saved automatically.',
     loading: 'Loading decks…',
     loadError: 'Error reading the decks.',
-    empty: 'No decks yet. Create the first one with “New deck”.',
+    welcomeTitle: 'No decks yet — let’s build your first one',
+    welcomeText: 'Start from an empty deck or bring a list you already have.',
+    startScratch: 'Start from scratch',
+    startScratchHint: 'Choose a format and add cards from the official catalog.',
+    startImport: 'Import a decklist',
+    startImportHint: 'Paste a list in Omnidex format or a deck code.',
+    browseFirst: 'Just looking?',
+    browseLink: 'Browse the card catalog',
+    untitled: 'Untitled deck',
     show: 'Show',
     all: (n: number) => `All (${n})`,
     favorites: (n: number) => `★ Favorites (${n})`,
@@ -256,6 +264,12 @@ export const en = {
     images: 'Images',
     list: 'List',
     targetDeck: 'Deck',
+    hintSummary: 'Where does each card go?',
+    emptyDeckTitle: 'This deck is empty',
+    emptyDeckHint: (phone: boolean): string =>
+      phone
+        ? 'Open “Search cards”, find a card and tap + to add it. Each card goes to the right zone automatically.'
+        : 'Search for cards on the left and press + to add them. Each card goes to the right zone automatically.',
     hint: (pantheon: boolean) =>
       '“Deck” puts each card in the zone the official format rules accept: Champions and Regalia in the Material Deck' +
       (pantheon ? ', Boons in the Pantheon zone' : '') +

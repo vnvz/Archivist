@@ -285,6 +285,10 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   cartas (catálogo e editor; com dica visível só em telas com mouse) e Esc a limpa; atalhos
   globais ficam desligados em campos de texto e com diálogo aberto. O título da aba mostra a tela
   ("Meus decks · Grand Archive Deckbuilder") ou o nome do deck aberto.
+- **Primeiros passos**: lista vazia mostra boas-vindas com "Começar do zero" e "Importar decklist"
+  (e um link para o catálogo); o novo deck aceita nome vazio e nasce "Deck sem nome"; deck sem
+  cartas mostra, antes da validação, como adicionar cartas (no celular, com botão para a aba de
+  busca); a explicação de para onde "Deck" manda cada carta virou uma dica recolhível.
 
 ## 6. Execução e implantação
 

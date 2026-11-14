@@ -837,6 +837,74 @@ input[type='radio'] {
   opacity: 0.6;
 }
 
+/* ---------- Boas-vindas (lista de decks vazia) ---------- */
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.welcome p {
+  margin: 0;
+}
+
+.welcome__mark {
+  width: 44px;
+  height: 44px;
+  color: var(--accent);
+}
+
+.welcome__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+}
+
+.welcome__options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 560px;
+  margin: var(--space-3) 0;
+}
+
+.welcome__option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-1);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.welcome__option:hover {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+
+.welcome__option-title {
+  font-weight: 600;
+  color: var(--accent);
+}
+
 .empty-state {
   padding: var(--space-6);
   text-align: center;
@@ -1853,6 +1921,40 @@ a.deck-card__name:focus-visible {
 .deck-toolbar__hint {
   flex: 1 1 100%;
   margin: 0;
+}
+
+.deck-toolbar__hint summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  width: fit-content;
+}
+
+.deck-toolbar__hint summary:hover {
+  color: var(--text);
+}
+
+.deck-toolbar__hint p {
+  margin: var(--space-1) 0 0;
+}
+
+/* Deck sem cartas: explica como começar. */
+.empty-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--accent-line);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.empty-deck p {
+  margin: 0;
+}
+
+.empty-deck__title {
+  font-weight: 600;
 }
 
 .deck-view {

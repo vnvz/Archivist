@@ -133,7 +133,15 @@ export const ptBR: Messages = {
     intro: 'Os decks ficam salvos neste navegador e as alterações são gravadas automaticamente.',
     loading: 'Carregando decks…',
     loadError: 'Erro ao ler os decks.',
-    empty: 'Nenhum deck ainda. Crie o primeiro com “Novo deck”.',
+    welcomeTitle: 'Nenhum deck ainda — vamos montar o primeiro',
+    welcomeText: 'Comece de um deck vazio ou traga uma lista que você já tem.',
+    startScratch: 'Começar do zero',
+    startScratchHint: 'Escolha um formato e adicione cartas do catálogo oficial.',
+    startImport: 'Importar decklist',
+    startImportHint: 'Cole uma lista no formato do Omnidex ou um código de deck.',
+    browseFirst: 'Só olhando?',
+    browseLink: 'Ver o catálogo de cartas',
+    untitled: 'Deck sem nome',
     show: 'Mostrar',
     all: (n) => `Todos (${n})`,
     favorites: (n) => `★ Favoritos (${n})`,
@@ -253,6 +261,12 @@ export const ptBR: Messages = {
     images: 'Imagens',
     list: 'Lista',
     targetDeck: 'Deck',
+    hintSummary: 'Para onde vai cada carta?',
+    emptyDeckTitle: 'Este deck está vazio',
+    emptyDeckHint: (phone) =>
+      phone
+        ? 'Abra “Buscar cartas”, encontre uma carta e toque em + para adicioná-la. Cada carta vai para a zona certa automaticamente.'
+        : 'Busque cartas à esquerda e clique em + para adicioná-las. Cada carta vai para a zona certa automaticamente.',
     hint: (pantheon) =>
       '“Deck” coloca cada carta na zona que as regras oficiais do formato aceitam: Champions e Regalias no Material Deck' +
       (pantheon ? ', Boons na zona Pantheon' : '') +
