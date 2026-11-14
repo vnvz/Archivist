@@ -259,6 +259,15 @@ export const en = {
       (pantheon ? ', Boons in the Pantheon zone' : '') +
       ', Tokens, Masteries and Statuses in Tokens, and everything else in the Main Deck.',
     deckName: 'Deck name',
+    undo: 'Undo',
+    redo: 'Redo',
+    undoTitle: (keys: string) => `Undo (${keys})`,
+    redoTitle: (keys: string) => `Redo (${keys})`,
+    more: 'More',
+    moreLabel: 'More deck actions',
+    added: (name: string, zone: string) => `Added ${name} to ${zone}`,
+    removed: (name: string, zone: string) => `Removed ${name} from ${zone}`,
+    dismiss: 'Dismiss',
   },
 
   targeting: {

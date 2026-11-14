@@ -256,6 +256,15 @@ export const ptBR: Messages = {
       (pantheon ? ', Boons na zona Pantheon' : '') +
       ', Tokens, Masteries e Status em Tokens e as demais no Main Deck.',
     deckName: 'Nome do deck',
+    undo: 'Desfazer',
+    redo: 'Refazer',
+    undoTitle: (keys) => `Desfazer (${keys})`,
+    redoTitle: (keys) => `Refazer (${keys})`,
+    more: 'Mais',
+    moreLabel: 'Mais ações do deck',
+    added: (name, zone) => `${name} adicionada em ${zone}`,
+    removed: (name, zone) => `${name} removida de ${zone}`,
+    dismiss: 'Fechar aviso',
   },
 
   targeting: {

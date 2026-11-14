@@ -24,6 +24,8 @@ import { ExportDialog } from '../export/ExportDialog';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
 import { StatsPanel } from './stats';
 import { VersionsDialog } from './VersionsDialog';
+import { EditNoticeToast } from './EditNoticeToast';
+import { UndoIcon, RedoIcon } from '../../ui/icons';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
@@ -43,6 +45,26 @@ function saveViewMode(mode: DeckViewMode): void {
   } catch {
     // Armazenamento indisponível (ex.: navegação privada): só não lembra a escolha.
   }
+}
+
+const IS_APPLE =
+  typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+/** Atalhos de desfazer/refazer como o sistema os escreve. */
+const UNDO_KEYS = IS_APPLE ? '⌘Z' : 'Ctrl+Z';
+const REDO_KEYS = IS_APPLE ? '⇧⌘Z' : 'Ctrl+Shift+Z';
+
+/** Campos de texto têm o próprio desfazer: o atalho do editor não deve interferir. */
+function isTextTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
+  if (target instanceof HTMLSelectElement) return true;
+  return (
+    target instanceof HTMLInputElement &&
+    !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(
+      target.type,
+    )
+  );
 }
 
 /** Tela de edição: catálogo à esquerda, deck (imagens por zona) à direita. */
@@ -84,7 +106,7 @@ export function DeckEditor({ id }: { readonly id: DeckId }) {
 function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor }) {
   const { data } = useCatalogContext();
   const { options, labelOf } = useFormatOptions();
-  const { apply, saveStatus } = editor;
+  const { apply, saveStatus, undo, redo } = editor;
   const [target, setTarget] = useState<AddTarget>('deck');
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
   const [pane, setPane] = useState<'search' | 'deck'>('search');
@@ -98,8 +120,28 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
 
   // Com o catálogo disponível, atualiza nomes salvos de cartas renomeadas.
   useEffect(() => {
-    if (data) apply((d) => refreshNameSnapshots(d, (cardId) => data.byId.get(cardId)?.name));
+    if (data)
+      apply((d) => refreshNameSnapshots(d, (cardId) => data.byId.get(cardId)?.name), {
+        record: false,
+      });
   }, [data, apply]);
+
+  // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (⌘ no Mac), fora de campos de texto e de diálogos.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+      const key = event.key.toLowerCase();
+      const isUndo = key === 'z' && !event.shiftKey;
+      const isRedo = (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
+      if (!isUndo && !isRedo) return;
+      if (isTextTarget(event.target) || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      if (isUndo) undo();
+      else redo();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [undo, redo]);
 
   const deckAdd: DeckAddOptions | undefined = readOnly
     ? undefined
@@ -114,7 +156,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         },
         onAdd: (card) => {
           const { zone } = targeting.resolve(card, target);
-          if (zone) apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }));
+          if (zone)
+            apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }), {
+              notice: t.added(card.name, ZONES[zone].label),
+            });
         },
       };
   const changeMode = (next: DeckViewMode) => {
@@ -157,6 +202,32 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             ))}
           </select>
         </label>
+        {!readOnly && (
+          <div className="history-buttons">
+            <button
+              type="button"
+              className="button button--secondary button--icon"
+              aria-label={t.undo}
+              title={t.undoTitle(UNDO_KEYS)}
+              aria-keyshortcuts={IS_APPLE ? 'Meta+Z' : 'Control+Z'}
+              disabled={!editor.canUndo}
+              onClick={undo}
+            >
+              <UndoIcon />
+            </button>
+            <button
+              type="button"
+              className="button button--secondary button--icon"
+              aria-label={t.redo}
+              title={t.redoTitle(REDO_KEYS)}
+              aria-keyshortcuts={IS_APPLE ? 'Shift+Meta+Z' : 'Control+Shift+Z'}
+              disabled={!editor.canRedo}
+              onClick={redo}
+            >
+              <RedoIcon />
+            </button>
+          </div>
+        )}
         {!readOnly && (
           <a
             className="button button--secondary"
@@ -203,6 +274,13 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         deck={deck}
         formatLabel={labelOf(deck.format)}
         validation={validation}
+      />
+
+      <EditNoticeToast
+        notice={editor.notice}
+        canUndo={editor.canUndo}
+        onUndo={undo}
+        onDismiss={editor.dismissNotice}
       />
 
       {editor.operationError && (

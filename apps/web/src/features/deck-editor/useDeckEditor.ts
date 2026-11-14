@@ -11,6 +11,7 @@ import { DeckSaver, type SaveStatus } from '../../persistence/deck-saver';
 import { describeDeckError } from '../../i18n/deck-errors';
 import { messages } from '../../i18n/store';
 import { deckRepository, nowIso } from '../../services';
+import { EMPTY_HISTORY, recordEdit, redoEdit, undoEdit, type EditHistory } from './edit-history';
 
 export type EditorState =
   | { readonly phase: 'loading' }
@@ -23,13 +24,32 @@ export type EditorState =
 const IDLE: SaveStatus = { state: 'saved', message: null, revision: null };
 const noopSubscribe = () => () => undefined;
 
+export interface ApplyOptions {
+  /** `false` para ajustes automáticos que não devem entrar no desfazer. Padrão: `true`. */
+  readonly record?: boolean;
+  /** Aviso breve mostrado se a operação mudar o deck (ex.: "X adicionada ao Main Deck"). */
+  readonly notice?: string;
+}
+
+/** Aviso breve com a opção de desfazer; `id` muda a cada aviso para reiniciar o tempo. */
+export interface EditNotice {
+  readonly id: number;
+  readonly text: string;
+}
+
 export interface DeckEditor {
   readonly state: EditorState;
   readonly saveStatus: SaveStatus;
   /** Último erro de operação (ex.: nome inválido); some na próxima operação válida. */
   readonly operationError: string | null;
-  /** Aplica uma operação pura ao deck; agenda o salvamento automático. */
-  readonly apply: (operation: (deck: Deck) => Deck) => void;
+  /** Aplica uma operação pura ao deck; agenda o salvamento automático. Devolve se o deck mudou. */
+  readonly apply: (operation: (deck: Deck) => Deck, options?: ApplyOptions) => boolean;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly undo: () => void;
+  readonly redo: () => void;
+  readonly notice: EditNotice | null;
+  readonly dismissNotice: () => void;
   readonly retrySave: () => void;
   /** Descarta as alterações desta aba e recarrega o deck salvo. */
   readonly reload: () => void;
@@ -48,12 +68,24 @@ export function useDeckEditor(id: DeckId): DeckEditor {
   const [operationError, setOperationError] = useState<string | null>(null);
   const [loadCount, setLoadCount] = useState(0);
   const deckRef = useRef<Deck | null>(null);
+  const [history, setHistory] = useState<EditHistory>(EMPTY_HISTORY);
+  const historyRef = useRef<EditHistory>(EMPTY_HISTORY);
+  const [notice, setNotice] = useState<EditNotice | null>(null);
+  const noticeId = useRef(0);
+
+  const updateHistory = useCallback((next: EditHistory) => {
+    historyRef.current = next;
+    setHistory(next);
+  }, []);
 
   useEffect(() => {
     let active = true;
     let current: DeckSaver | null = null;
     setState({ phase: 'loading' });
     deckRef.current = null;
+    // Recarregar (outra aba, conflito) troca o conteúdo: o histórico antigo não vale mais.
+    updateHistory(EMPTY_HISTORY);
+    setNotice(null);
 
     deckRepository
       .get(id)
@@ -103,7 +135,7 @@ export function useDeckEditor(id: DeckId): DeckEditor {
       if (leaving) void leaving.flush().finally(() => leaving.dispose());
       setSaver(null);
     };
-  }, [id, loadCount]);
+  }, [id, loadCount, updateHistory]);
 
   // Salva ao ocultar/fechar a página; avisa se ainda houver algo pendente.
   useEffect(() => {
@@ -131,29 +163,57 @@ export function useDeckEditor(id: DeckId): DeckEditor {
     () => saver?.getStatus() ?? IDLE,
   );
 
+  /** Troca o deck exibido e agenda a gravação. */
+  const commit = useCallback(
+    (next: Deck) => {
+      const saved = touchDeck(next, nowIso());
+      deckRef.current = saved;
+      setState({ phase: 'ready', deck: saved });
+      saver?.update(saved);
+    },
+    [saver],
+  );
+
   const apply = useCallback(
-    (operation: (deck: Deck) => Deck) => {
+    (operation: (deck: Deck) => Deck, options: ApplyOptions = {}): boolean => {
       const deck = deckRef.current;
-      if (!deck || !saver || saver.getStatus().state === 'read-only') return;
+      if (!deck || !saver || saver.getStatus().state === 'read-only') return false;
       let next: Deck;
       try {
         next = operation(deck);
       } catch (error) {
         if (error instanceof DeckOperationError || error instanceof DeckOrganizeError) {
           setOperationError(describeDeckError(error));
-          return;
+          return false;
         }
         throw error;
       }
       setOperationError(null);
-      if (next === deck) return;
-      next = touchDeck(next, nowIso());
-      deckRef.current = next;
-      setState({ phase: 'ready', deck: next });
-      saver.update(next);
+      if (next === deck) return false;
+      if (options.record !== false) updateHistory(recordEdit(historyRef.current, deck, next));
+      if (options.notice) setNotice({ id: ++noticeId.current, text: options.notice });
+      commit(next);
+      return true;
     },
-    [saver],
+    [saver, commit, updateHistory],
   );
+
+  const step = useCallback(
+    (direction: 'undo' | 'redo') => {
+      const deck = deckRef.current;
+      if (!deck || !saver || saver.getStatus().state === 'read-only') return;
+      const result = (direction === 'undo' ? undoEdit : redoEdit)(historyRef.current, deck);
+      if (!result) return;
+      setOperationError(null);
+      setNotice(null);
+      updateHistory(result.history);
+      commit(result.deck);
+    },
+    [saver, commit, updateHistory],
+  );
+  const undo = useCallback(() => step('undo'), [step]);
+  const redo = useCallback(() => step('redo'), [step]);
+  const dismissNotice = useCallback(() => setNotice(null), []);
 
   const retrySave = useCallback(() => void saver?.flush(), [saver]);
   const reload = useCallback(() => setLoadCount((n) => n + 1), []);
@@ -161,5 +221,20 @@ export function useDeckEditor(id: DeckId): DeckEditor {
     if (saver && deckRef.current) void saver.overwrite(deckRef.current);
   }, [saver]);
 
-  return { state, saveStatus, operationError, apply, retrySave, reload, overwrite };
+  const editable = saveStatus.state !== 'read-only';
+  return {
+    state,
+    saveStatus,
+    operationError,
+    apply,
+    canUndo: editable && history.past.length > 0,
+    canRedo: editable && history.future.length > 0,
+    undo,
+    redo,
+    notice,
+    dismissNotice,
+    retrySave,
+    reload,
+    overwrite,
+  };
 }

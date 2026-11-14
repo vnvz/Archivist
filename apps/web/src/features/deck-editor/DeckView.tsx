@@ -19,6 +19,7 @@ import { CardImage } from '../../ui/CardImage';
 import type { DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
 import { editionImageUrl } from '../catalog-browser/format';
+import type { ApplyOptions } from './useDeckEditor';
 import { displayZones, type ZoneTargeting } from './zone-targeting';
 
 export type DeckViewMode = 'images' | 'list';
@@ -31,7 +32,7 @@ interface DeckViewProps {
   /** Problemas de validação por carta e zona (ex.: "banida"). */
   readonly issueBadges: (cardId: string, zone: ZoneId) => readonly string[];
   readonly deckAdd: DeckAddOptions | undefined;
-  readonly apply: (operation: (deck: Deck) => Deck) => void;
+  readonly apply: (operation: (deck: Deck) => Deck, options?: ApplyOptions) => boolean;
   readonly readOnly: boolean;
 }
 
@@ -200,7 +201,8 @@ function ZoneBadge({ view }: { readonly view: EntryView }) {
 function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
   const { zone, name, entry } = view;
   const zoneLabel = ZONES[zone].label;
-  const t = useI18n().m.deckView;
+  const { m } = useI18n();
+  const t = m.deckView;
   return (
     <>
       <button
@@ -208,7 +210,13 @@ function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>)
         className="qty-button"
         aria-label={t.removeOne(name, zoneLabel)}
         disabled={readOnly}
-        onClick={() => apply((d) => changeQuantity(d, zone, entry.cardId, -1))}
+        onClick={() =>
+          apply(
+            (d) => changeQuantity(d, zone, entry.cardId, -1),
+            // A última cópia some da lista: o aviso oferece desfazer.
+            entry.quantity === 1 ? { notice: m.editor.removed(name, zoneLabel) } : {},
+          )
+        }
       >
         −
       </button>
@@ -303,7 +311,8 @@ function ListRow({
   onOpen,
 }: EntryProps & { readonly catalogLoaded: boolean }) {
   const { card, name, zone, entry } = view;
-  const t = useI18n().m.deckView;
+  const { m } = useI18n();
+  const t = m.deckView;
   return (
     <li className="deck-entry">
       <span className="deck-entry__name">
@@ -330,7 +339,11 @@ function ListRow({
           aria-label={t.remove(name, ZONES[zone].label)}
           title={t.removeTitle}
           disabled={readOnly}
-          onClick={() => apply((d) => removeCard(d, zone, entry.cardId))}
+          onClick={() =>
+            apply((d) => removeCard(d, zone, entry.cardId), {
+              notice: m.editor.removed(name, ZONES[zone].label),
+            })
+          }
         >
           ×
         </button>
