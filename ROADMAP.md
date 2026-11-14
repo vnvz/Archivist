@@ -342,7 +342,8 @@ contra exemplos oficiais confiáveis.
 -   [x] Preservar categorias quando suportadas pelo formato.
 -   [x] Testar listas incompletas, inválidas e com dados duplicados.
     *(Testes unitários com a decklist real e 19 verificações e2e.)*
--   [ ] Importar substituindo o conteúdo de um deck existente.
+-   [x] Importar substituindo o conteúdo de um deck existente.
+    *(Destino na importação ou "Importar" no editor; confirmação.)*
 -   [x] Importar o código do deck (substitui o JSON de backup).
 
 **Critério de conclusão:** o usuário consegue exportar decks em texto,
@@ -542,12 +543,12 @@ Atualize esta seção conforme o desenvolvimento avançar.
     oficial, conferida contra o validador oficial do Omnidex com 26
     decklists reais (mesmo resultado em todas); painel no editor e
     status na lista de decks.
--   **Fase 5 quase concluída** (2026-11-13): exportação Omnidex
-    (conferida no validador oficial), código do deck com importação e
-    imagem em 4 formatos. Pendentes: importar substituindo um deck
-    existente e testar a imagem em Firefox/Safari.
+-   **Fase 5 concluída** (2026-11-13): exportação Omnidex
+    (conferida no validador oficial), código do deck com importação,
+    importação substituindo um deck existente e imagem em 4 formatos.
+    Pendente: testar a imagem em Firefox/Safari (só Edge disponível).
 -   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
     editor (curva, elementos, tipos, raridade, cópias por carta,
     Floating Memory), por zona, atualizado a cada alteração.
--   **Próxima entrega sugerida:** pendências da Fase 5 (importar
-    substituindo um deck existente) e, depois, Fase 7.
+-   **Próxima entrega sugerida:** Fase 7 (organização e
+    compartilhamento avançados).

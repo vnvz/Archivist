@@ -149,6 +149,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             ))}
           </select>
         </label>
+        {!readOnly && (
+          <a
+            className="button button--secondary"
+            href={routeHref({ name: 'import', into: deck.id })}
+            title="Substituir o conteúdo deste deck por uma decklist ou código"
+          >
+            Importar
+          </a>
+        )}
         <button
           type="button"
           className="button button--secondary"

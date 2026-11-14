@@ -35,7 +35,7 @@ export function App() {
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'catalog' && <CatalogBrowser />}
         {route.name === 'decks' && <DeckList />}
-        {route.name === 'import' && <ImportDeck />}
+        {route.name === 'import' && <ImportDeck key={route.into ?? ''} into={route.into ?? null} />}
         {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
       </main>
       <footer className="app-footer muted small">

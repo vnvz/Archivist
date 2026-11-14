@@ -107,12 +107,20 @@ Regras (todas com testes em `omnidex-text.test.ts`):
 
 A prévia mostra as cartas por seção, os erros por linha e um resumo com o total que será
 importado e as linhas que ficarão de fora (nunca em silêncio). O deck é criado com o nome e o
-formato escolhidos e abre no editor. Ainda **não** há opção de substituir o conteúdo de um deck
-existente pela importação.
+formato escolhidos e abre no editor.
+
+**Substituir um deck existente** (2026-11-13): em "Destino", escolher "Substituir o conteúdo de um
+deck existente" e o deck; ou, no editor, **Importar** (`#/import/:id`, destino já escolhido). As
+zonas e o formato do deck são trocados pela lista importada (`replaceDeckContents`); id, notas,
+data de criação e — se nenhum outro for digitado — o nome são mantidos. Antes de gravar, uma
+confirmação mostra o conteúdo atual e o novo (não há desfazer; a tela sugere duplicar antes). A
+gravação usa a revisão lida: se o deck mudou em outra aba, falha com conflito em vez de
+sobrescrever. Entrar ou sair do Pantheon é bloqueado, como na troca de formato.
 
 Verificado com a decklist real `silvie-slime.standard.txt`: 79 cartas reconhecidas, "Reduce to
 Ashes" (linha 40) não encontrada com sugestão "Reduce to Ash"; escolhendo a sugestão, o deck é
-criado com Material 12, Main 60 e Sideboard 9 (`bun run e2e:import`, 19 verificações).
+criado com Material 12, Main 60 e Sideboard 9. A substituição também é verificada (mesmo deck,
+nome mantido, novo conteúdo, cancelar não altera, Pantheon bloqueado) em `bun run e2e:import`.
 
 ### 2.6 Exportador implementado (`core/interchange/omnidex-text-export.ts`)
 

@@ -195,5 +195,83 @@ async function paste(page, text) {
   await ctx.close();
 }
 
+// ---------- 6. Substituir o conteúdo de um deck existente ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'replace');
+  await openImport(page);
+  await paste(page, silvie);
+  await page.getByLabel('Nome do deck').fill('Deck a substituir');
+  await createButton(page).click();
+  await page.locator('.deck-editor').waitFor();
+  const deckUrl = page.url();
+  const deckId = decodeURIComponent(deckUrl.split('#/decks/')[1]);
+
+  await page.getByRole('link', { name: 'Importar' }).click();
+  await page.locator('.import-textarea').waitFor({ timeout: 30000 });
+  ok(
+    'editor → Importar abre a importação para este deck',
+    page.url().endsWith(`#/import/${encodeURIComponent(deckId)}`),
+    page.url(),
+  );
+  await paste(page, '# Main Deck\n4 Slime Eruption\n3 Baby Gray Slime\n');
+  ok(
+    'destino "substituir" já escolhido, com o deck selecionado',
+    (await page
+      .getByRole('radio', { name: 'Substituir o conteúdo de um deck existente' })
+      .isChecked()) && (await page.getByLabel('Deck a substituir').inputValue()) === deckId,
+  );
+  ok(
+    'nome sugerido é o do deck substituído',
+    (await page.getByLabel('Nome do deck').getAttribute('placeholder')) === 'Deck a substituir',
+  );
+  await page.getByRole('button', { name: 'Substituir deck…' }).click();
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.getByRole('heading', { name: 'Substituir o conteúdo do deck?' }).waitFor();
+  const message = await dialog.textContent();
+  ok(
+    'confirmação mostra o conteúdo atual e o novo',
+    message.includes('12 Material Deck') &&
+      message.includes('60 Main Deck') &&
+      message.includes('7 cartas importadas'),
+    message.slice(0, 160),
+  );
+  await dialog.getByRole('button', { name: 'Cancelar' }).click();
+  ok('cancelar não altera nada', page.url().includes('#/import/'));
+
+  await page.getByRole('button', { name: 'Substituir deck…' }).click();
+  await dialog.getByRole('button', { name: 'Substituir' }).click();
+  await page.locator('.deck-editor').waitFor();
+  ok(
+    'substituído: mesmo deck, mesmo nome, novo conteúdo',
+    page.url() === deckUrl &&
+      (await page.getByLabel('Nome do deck').inputValue()) === 'Deck a substituir' &&
+      (await zoneCount(page, 'main')) === 7 &&
+      (await zoneCount(page, 'material')) === 0 &&
+      (await zoneCount(page, 'sideboard')) === 0,
+  );
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-card').first().waitFor();
+  ok(
+    'nenhum deck novo foi criado',
+    (await page.locator('.deck-card', { hasText: 'Deck a substituir' }).count()) === 1,
+  );
+
+  // Pantheon não pode substituir um deck Standard.
+  await page.goto(`${BASE}#/import/${encodeURIComponent(deckId)}`);
+  await page.locator('.import-textarea').waitFor({ timeout: 30000 });
+  await paste(page, '# Pantheon\n1 Lesser Boon of Agni\n');
+  await page.getByRole('radio', { name: 'Pantheon' }).check();
+  ok(
+    'Pantheon sobre deck Standard: bloqueado com explicação',
+    (await page.getByRole('button', { name: 'Substituir deck…' }).isDisabled()) &&
+      (await page.getByText(/formato Pantheon é definido na criação do deck/).isVisible()),
+  );
+
+  ok('sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(report.finish());
