@@ -2,8 +2,11 @@ import { useState, type FormEvent } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
+  FOLDER_MAX_LENGTH,
   ZONES,
+  collectOrganization,
   countZone,
+  matchesOrganization,
   zonesForFormat,
   type Deck,
   type DeckId,
@@ -11,12 +14,14 @@ import {
 } from '@ga-deckbuilder/core';
 import { navigate, routeHref } from '../../routing';
 import { useDeckValidation } from '../deck-editor/validation';
+import { ChipGroup } from '../../ui/ChipGroup';
 import { Modal } from '../../ui/Modal';
 import {
   createNewDeck,
   deleteDeck,
   describeDeckError,
   duplicateExistingDeck,
+  organizeDeck,
   renameExistingDeck,
   toggleFavorite,
 } from './deck-actions';
@@ -29,6 +34,7 @@ type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
   | { readonly kind: 'rename'; readonly deck: Deck }
+  | { readonly kind: 'organize'; readonly deck: Deck }
   | { readonly kind: 'delete'; readonly id: DeckId; readonly name: string };
 
 /** Tela inicial: decks salvos neste navegador e ações de gerenciamento. */
@@ -38,12 +44,27 @@ export function DeckList() {
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const [actionError, setActionError] = useState<string | null>(null);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
+  /** `undefined` = todas as pastas; `null` = sem pasta. */
+  const [folderFilter, setFolderFilter] = useState<string | null | undefined>(undefined);
+  const [tagFilter, setTagFilter] = useState<readonly string[]>([]);
   const close = () => setDialog({ kind: 'none' });
-  const favorites = records.filter((r) => r.kind === 'deck' && r.deck.favorite).length;
+  const decks = records.flatMap((r) => (r.kind === 'deck' ? [r.deck] : []));
+  const organization = collectOrganization(decks);
+  const favorites = decks.filter((d) => d.favorite).length;
   const showOnlyFavorites = onlyFavorites && favorites > 0;
-  const visible = showOnlyFavorites
-    ? records.filter((r) => r.kind === 'deck' && r.deck.favorite)
-    : records;
+  // Filtros que apontam para pastas/tags que não existem mais são ignorados.
+  const folder =
+    folderFilter === undefined || folderFilter === null
+      ? folderFilter
+      : organization.folders.find((f) => f.name === folderFilter)?.name;
+  const tags = tagFilter.filter((t) => organization.tags.some((o) => o.name === t));
+  const filtering = showOnlyFavorites || folder !== undefined || tags.length > 0;
+  const visible = records.filter(
+    (r) =>
+      r.kind !== 'deck' ||
+      ((!showOnlyFavorites || r.deck.favorite) && matchesOrganization(r.deck, folder, tags)),
+  );
+  const hiddenCount = records.length - visible.length;
 
   const run = async (action: () => Promise<unknown>) => {
     setActionError(null);
@@ -114,6 +135,64 @@ export function DeckList() {
         </div>
       )}
 
+      {(organization.folders.length > 0 || organization.tags.length > 0) && (
+        <div className="deck-filters">
+          {organization.folders.length > 0 && (
+            <label className="field">
+              <span className="field__label">Pasta</span>
+              <select
+                value={folder === undefined ? '' : folder === null ? '\u0000' : folder}
+                onChange={(e) =>
+                  setFolderFilter(
+                    e.target.value === ''
+                      ? undefined
+                      : e.target.value === '\u0000'
+                        ? null
+                        : e.target.value,
+                  )
+                }
+              >
+                <option value="">Todas as pastas</option>
+                {organization.folders.map((f) => (
+                  <option key={f.name} value={f.name}>
+                    {f.name} ({f.count})
+                  </option>
+                ))}
+                <option value={'\u0000'}>Sem pasta</option>
+              </select>
+            </label>
+          )}
+          {organization.tags.length > 0 && (
+            <ChipGroup
+              legend="Tags"
+              options={organization.tags.map((t) => ({
+                value: t.name,
+                label: `${t.name} (${t.count})`,
+              }))}
+              selected={tags}
+              onChange={setTagFilter}
+            />
+          )}
+        </div>
+      )}
+      {filtering && (
+        <p className="muted small" role="status">
+          Mostrando {visible.length} de {records.length} decks.{' '}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              setOnlyFavorites(false);
+              setFolderFilter(undefined);
+              setTagFilter([]);
+            }}
+          >
+            Limpar filtros
+          </button>
+          {hiddenCount === records.length && ' Nenhum deck combina com os filtros.'}
+        </p>
+      )}
+
       <ul className="deck-cards">
         {visible.map((record) =>
           record.kind === 'deck' ? (
@@ -140,6 +219,22 @@ export function DeckList() {
                 {labelOf(record.deck.format)} · alterado em{' '}
                 {dateFormat.format(new Date(record.deck.updatedAt))}
               </p>
+              {(record.deck.folder || record.deck.tags.length > 0) && (
+                <p className="deck-card__org small">
+                  {record.deck.folder && (
+                    <span className="deck-folder" title="Pasta">
+                      <span aria-hidden="true">▣ </span>
+                      <span className="visually-hidden">Pasta: </span>
+                      {record.deck.folder}
+                    </span>
+                  )}
+                  {record.deck.tags.map((tag) => (
+                    <span key={tag} className="tag">
+                      {tag}
+                    </span>
+                  ))}
+                </p>
+              )}
               <ZoneCounts deck={record.deck} />
               <DeckStatus deck={record.deck} />
               <div className="deck-card__actions">
@@ -149,6 +244,13 @@ export function DeckList() {
                   onClick={() => setDialog({ kind: 'rename', deck: record.deck })}
                 >
                   Renomear
+                </button>
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => setDialog({ kind: 'organize', deck: record.deck })}
+                >
+                  Organizar
                 </button>
                 <button
                   type="button"
@@ -218,6 +320,21 @@ export function DeckList() {
         )}
       </Modal>
 
+      <Modal open={dialog.kind === 'organize'} title="Organizar deck" onClose={close}>
+        {dialog.kind === 'organize' && (
+          <OrganizeForm
+            deck={dialog.deck}
+            folders={organization.folders.map((f) => f.name)}
+            tags={organization.tags.map((t) => t.name)}
+            onCancel={close}
+            onSubmit={async (folderName, tagList) => {
+              await organizeDeck(dialog.deck, folderName, tagList);
+              close();
+            }}
+          />
+        )}
+      </Modal>
+
       <Modal open={dialog.kind === 'delete'} title="Excluir deck?" onClose={close}>
         {dialog.kind === 'delete' && (
           <>
@@ -242,6 +359,101 @@ export function DeckList() {
         )}
       </Modal>
     </section>
+  );
+}
+
+/** Divide o texto de tags por vírgula. */
+const splitTags = (text: string) => text.split(',');
+
+function OrganizeForm(props: {
+  readonly deck: Deck;
+  readonly folders: readonly string[];
+  readonly tags: readonly string[];
+  readonly onCancel: () => void;
+  readonly onSubmit: (folder: string | null, tags: readonly string[]) => Promise<void>;
+}) {
+  const [folder, setFolder] = useState(props.deck.folder ?? '');
+  const [tagText, setTagText] = useState(props.deck.tags.join(', '));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const current = splitTags(tagText).map((t) => t.trim().toLowerCase());
+  const suggestions = props.tags.filter((t) => !current.includes(t.toLowerCase()));
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      await props.onSubmit(folder, splitTags(tagText));
+    } catch (e) {
+      setError(describeDeckError(e));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form className="form" onSubmit={(e) => void submit(e)}>
+      <label className="field">
+        <span className="field__label">Pasta</span>
+        <input
+          type="text"
+          list="deck-folders"
+          value={folder}
+          maxLength={FOLDER_MAX_LENGTH}
+          placeholder="Sem pasta"
+          onChange={(e) => setFolder(e.target.value)}
+        />
+        <datalist id="deck-folders">
+          {props.folders.map((f) => (
+            <option key={f} value={f} />
+          ))}
+        </datalist>
+        <span className="muted small">
+          Escolha uma pasta existente ou digite um nome novo para criá-la. Deixe vazio para tirar o
+          deck da pasta.
+        </span>
+      </label>
+      <label className="field">
+        <span className="field__label">Tags</span>
+        <input
+          type="text"
+          value={tagText}
+          placeholder="ex.: Slime, Torneio, Testando"
+          onChange={(e) => setTagText(e.target.value)}
+        />
+        <span className="muted small">Separe as tags por vírgula.</span>
+      </label>
+      {suggestions.length > 0 && (
+        <div className="tag-suggestions small">
+          <span className="muted">Tags usadas: </span>
+          {suggestions.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className="chip"
+              onClick={() =>
+                setTagText((text) => (text.trim() ? `${text.replace(/,\s*$/, '')}, ${tag}` : tag))
+              }
+            >
+              + {tag}
+            </button>
+          ))}
+        </div>
+      )}
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="form-actions">
+        <button type="button" className="button button--secondary" onClick={props.onCancel}>
+          Cancelar
+        </button>
+        <button type="submit" className="button" disabled={busy}>
+          Salvar
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -21,6 +21,7 @@ import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
 import { ExportDialog } from '../export/ExportDialog';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
 import { StatsPanel } from './stats';
+import { VersionsDialog } from './VersionsDialog';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
@@ -84,6 +85,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
   const [pane, setPane] = useState<'search' | 'deck'>('search');
   const [exporting, setExporting] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
   const targeting = useZoneTargeting(deck);
   const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
@@ -161,6 +163,13 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         <button
           type="button"
           className="button button--secondary"
+          onClick={() => setVersionsOpen(true)}
+        >
+          Versões{deck.versions.length > 0 ? ` (${deck.versions.length})` : ''}
+        </button>
+        <button
+          type="button"
+          className="button button--secondary"
           onClick={() => setExporting(true)}
         >
           Exportar
@@ -174,6 +183,14 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       </div>
 
       {/* Fora das abas: no celular a aba do deck pode estar oculta (display: none). */}
+      <VersionsDialog
+        open={versionsOpen}
+        onClose={() => setVersionsOpen(false)}
+        deck={deck}
+        apply={apply}
+        readOnly={readOnly}
+        labelOf={labelOf}
+      />
       <ExportDialog
         open={exporting}
         onClose={() => setExporting(false)}

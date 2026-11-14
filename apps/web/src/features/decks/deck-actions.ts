@@ -7,6 +7,8 @@ import {
   renameDeck,
   replaceDeckContents,
   setFavorite,
+  setFolder,
+  setTags,
   touchDeck,
   type Deck,
   type DeckId,
@@ -54,6 +56,17 @@ export function replaceDeckWithImport(target: Deck, imported: Deck, name: string
 /** Marca/desmarca favorito. Não altera a data de alteração (não é mudança de conteúdo). */
 export function toggleFavorite(deck: Deck): Promise<Deck> {
   return save(setFavorite(deck, !deck.favorite), deck.revision);
+}
+
+/** Pasta e tags do deck. Organização pessoal: não altera a data de alteração. */
+export function organizeDeck(
+  deck: Deck,
+  folder: string | null,
+  tags: readonly string[],
+): Promise<Deck> {
+  const organized = setTags(setFolder(deck, folder), tags);
+  if (organized === deck) return Promise.resolve(deck);
+  return save(organized, deck.revision);
 }
 
 export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
