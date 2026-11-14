@@ -26,6 +26,7 @@
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run build",
     "e2e": "bun run e2e:catalog && bun run e2e:decks && bun run e2e:import && bun run e2e:export && bun run e2e:stats && bun run e2e:organize",
     "e2e:organize": "bun e2e/organize.e2e.mjs",
+    "perf": "bun e2e/perf.mjs",
     "e2e:stats": "bun e2e/stats.e2e.mjs",
     "e2e:export": "bun e2e/export.e2e.mjs",
     "e2e:catalog": "bun e2e/catalog.e2e.mjs",

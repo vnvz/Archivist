@@ -97,7 +97,7 @@ frontend como um snapshot único. O frontend não chama a API oficial para dados
 | --- | --- | --- |
 | Catálogo (cartas, opções, rulesets) | Servidor: memória + arquivo JSON | Sincronização **completa** na inicialização (se não houver snapshot ou se tiver mais de `CATALOG_REFRESH_HOURS`, padrão 24 h) e periodicamente. Falha ⇒ mantém o snapshot anterior e registra `lastError` |
 | Snapshot no navegador | IndexedDB `ga-deckbuilder-cache` | Mostra o cache na hora; consulta `/api/catalog/meta`; baixa `/api/catalog` só se a versão mudou |
-| Imagens | Cache HTTP do navegador (4 h) | `loading="lazy"`, tamanhos fixos; avaliar Service Worker na Fase 8 |
+| Imagens | Cache HTTP do navegador (4 h) | Carregadas só a 400 px da tela (`IntersectionObserver` compartilhado em `ui/CardImage.tsx`; o lazy nativo antecipava ~3× as visíveis), tamanhos fixos. A API só oferece 500×700 (~125 KB): não há miniatura oficial |
 
 Por que sincronização completa (e não incremental por `last_update`): ~51 requisições por dia
 são uma carga mínima, e a carga completa também detecta cartas removidas, o que o modo

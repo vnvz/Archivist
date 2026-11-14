@@ -93,8 +93,8 @@ async function paste(page, text) {
   );
   await page.locator('.deck-tiles img').first().waitFor();
   const alts = await page
-    .locator('#zone-sideboard ~ .deck-tiles img')
-    .evaluateAll((els) => els.map((e) => e.alt));
+    .locator('#zone-sideboard ~ .deck-tiles .card-image')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? e.getAttribute('aria-label')));
   ok('carta substituída no Sideboard', alts.includes('Reduce to Ash'), alts.join(' | '));
   await page.reload();
   await page.locator('.deck-editor').waitFor();
