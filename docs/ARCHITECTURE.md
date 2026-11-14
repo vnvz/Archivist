@@ -281,6 +281,10 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   menu "Mais" (`ui/MoreMenu.tsx`, padrão de divulgação: botões comuns, Esc/clique fora fecham) e
   o formato mostra só o nome. Nos testes, `editorAction()` (`e2e/lib.mjs`) abre o menu quando ele
   existe.
+- **Atalhos e título da aba** (`ui/keyboard.ts`, `ui/useDocumentTitle.ts`): "/" foca a busca de
+  cartas (catálogo e editor; com dica visível só em telas com mouse) e Esc a limpa; atalhos
+  globais ficam desligados em campos de texto e com diálogo aberto. O título da aba mostra a tela
+  ("Meus decks · Grand Archive Deckbuilder") ou o nome do deck aberto.
 
 ## 6. Execução e implantação
 

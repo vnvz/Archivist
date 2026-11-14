@@ -489,6 +489,8 @@ capturas de tela no desktop e no celular.)*
 -   [x] Celular mais enxuto: cabeçalho de ~170 px para ~105 px, barra
     do editor em duas linhas com menu "Mais" (Importar, Versões,
     Exportar), ordenação e Filtros na mesma linha.
+-   [x] Atalhos e título da aba: "/" foca a busca de cartas, Esc limpa;
+    a aba do navegador mostra a tela ou o nome do deck.
 
 ------------------------------------------------------------------------
 

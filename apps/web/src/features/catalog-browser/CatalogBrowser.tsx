@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   DEFAULT_SORT,
   EMPTY_QUERY,
@@ -14,6 +14,7 @@ import { useI18n } from '../../i18n/store';
 import { CardDetailDialog } from './CardDetailDialog';
 import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
+import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
 
 const PAGE_SIZE = 60;
 
@@ -94,6 +95,23 @@ function Browser({
     setLimit(PAGE_SIZE);
   };
   const showMore = useCallback(() => setLimit((n) => n + PAGE_SIZE), []);
+
+  // "/" leva à busca (como em muitos sites), fora de campos de texto e de diálogos.
+  const searchInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      const input = searchInput.current;
+      // Oculta (ex.: aba do deck no celular): o atalho não faz nada.
+      if (!input || input.offsetParent === null) return;
+      if (isTextTarget(event.target) || isDialogOpen()) return;
+      event.preventDefault();
+      input.focus();
+      input.select();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
   const toggleDirection = () =>
     setSort((s) => ({ ...s, direction: s.direction === 'asc' ? 'desc' : 'asc' }));
 
@@ -103,13 +121,26 @@ function Browser({
         <label className="field field--grow">
           <span className="visually-hidden">{t.searchLabel}</span>
           <input
+            ref={searchInput}
             type="search"
             placeholder={t.searchPlaceholder}
             value={query.text}
             onChange={(e) => updateQuery({ text: e.target.value })}
+            onKeyDown={(e) => {
+              // Esc limpa a busca (nem todo navegador faz isso em type="search").
+              if (e.key === 'Escape' && query.text !== '') {
+                e.preventDefault();
+                updateQuery({ text: '' });
+              }
+            }}
+            aria-keyshortcuts="/"
+            title={t.searchShortcut}
             autoComplete="off"
             spellCheck={false}
           />
+          <kbd className="search-shortcut" aria-hidden="true">
+            /
+          </kbd>
         </label>
         <label className="checkbox">
           <input
