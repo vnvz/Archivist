@@ -369,8 +369,8 @@ const addButton = (page, card, zoneLabel) =>
       (await page.getByLabel('Nome do deck').inputValue()) === 'Silvie Slime v2',
   );
   const entryNames = await page
-    .locator('.deck-tiles img')
-    .evaluateAll((els) => els.map((e) => e.alt));
+    .locator('.deck-tiles .card-image')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('alt') ?? e.getAttribute('aria-label')));
   ok(
     'imagens do deck após recarregar',
     entryNames.includes('Slime Eruption') && entryNames.includes('Spirit of Fire'),
