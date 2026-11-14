@@ -9,7 +9,9 @@ import {
 import { addCard, normalizeDeckName } from '../domain/deck-ops';
 import { ZONES, type ZoneId } from '../domain/zones';
 import type { DeckRuleset } from '../catalog/types';
+import { DEFAULT_LOCALE, type Locale } from '../i18n';
 import { normalizeCardName } from './card-lookup';
+import { INTERCHANGE_MESSAGES } from './messages';
 import type {
   CardLookup,
   DeckImporter,
@@ -61,10 +63,13 @@ export function omnidexSections(
 const HEADER = /^#\s*(.*)$/;
 const CARD_LINE = /^(\d+)\s+(\S.*)$/;
 
-export function createOmnidexTextImporter(sections: ReadonlyMap<string, ZoneId>): DeckImporter {
+export function createOmnidexTextImporter(
+  sections: ReadonlyMap<string, ZoneId>,
+  locale: Locale = DEFAULT_LOCALE,
+): DeckImporter {
   return {
     id: OMNIDEX_TEXT_FORMAT_ID,
-    label: 'Omnidex (texto)',
+    label: INTERCHANGE_MESSAGES[locale].omnidexLabel,
     detect: (input) => {
       const lines = input.split(/\r?\n/).map((l) => l.trim());
       return (
@@ -72,7 +77,7 @@ export function createOmnidexTextImporter(sections: ReadonlyMap<string, ZoneId>)
         lines.some((l) => CARD_LINE.test(l))
       );
     },
-    parse: (input, lookup) => parseOmnidexText(input, lookup, sections),
+    parse: (input, lookup) => parseOmnidexText(input, lookup, sections, locale),
   };
 }
 
@@ -80,7 +85,9 @@ export function parseOmnidexText(
   input: string,
   lookup: CardLookup,
   sections: ReadonlyMap<string, ZoneId>,
+  locale: Locale = DEFAULT_LOCALE,
 ): ImportPreview {
+  const t = INTERCHANGE_MESSAGES[locale];
   const candidates: ImportCandidate[] = [];
   const issues: ImportIssue[] = [];
   // `undefined`: nenhuma seção ainda; `null`: seção desconhecida.
@@ -100,10 +107,7 @@ export function parseOmnidexText(
           severity: 'error',
           code: 'UNKNOWN_SECTION',
           line,
-          message:
-            `Seção desconhecida: "${title.trim()}". Seções aceitas: ` +
-            `Material Deck, Main Deck, Sideboard, Pantheon, Tokens e Maybeboard. ` +
-            'As cartas desta seção não serão importadas.',
+          message: t.unknownSection(title.trim()),
         });
       }
       return;
@@ -115,9 +119,7 @@ export function parseOmnidexText(
         severity: 'error',
         code: 'MALFORMED_LINE',
         line,
-        message: /^\d+x\s/i.test(text)
-          ? `Linha inválida: "${text}". Use "4 Nome", sem o "x" (o Omnidex não aceita "4x").`
-          : `Linha inválida: "${text}". O formato esperado é "quantidade nome" (ex.: "4 Slime Eruption").`,
+        message: /^\d+x\s/i.test(text) ? t.malformedLineX(text) : t.malformedLine(text),
       });
       return;
     }
@@ -127,7 +129,7 @@ export function parseOmnidexText(
         severity: 'error',
         code: 'MISSING_SECTION',
         line,
-        message: `"${text}" aparece antes de qualquer seção (ex.: "# Main Deck") e não será importada.`,
+        message: t.missingSection(text),
       });
       return;
     }
@@ -140,7 +142,7 @@ export function parseOmnidexText(
         severity: 'error',
         code: 'INVALID_QUANTITY',
         line,
-        message: `Quantidade inválida em "${text}" (esperado número inteiro maior que zero).`,
+        message: t.invalidQuantity(text),
       });
       return;
     }
@@ -153,14 +155,14 @@ export function parseOmnidexText(
         severity: 'warning',
         code: 'CARD_NOT_FOUND',
         line,
-        message: `Carta não encontrada no catálogo: "${rawName}".`,
+        message: t.cardNotFound(rawName),
       });
     } else if (matches.length > 1) {
       issues.push({
         severity: 'warning',
         code: 'AMBIGUOUS_NAME',
         line,
-        message: `Existem ${matches.length} cartas chamadas "${matches[0]?.name}"; escolha qual importar.`,
+        message: t.ambiguousName(matches.length, matches[0]?.name ?? rawName),
       });
     }
   });
@@ -169,7 +171,7 @@ export function parseOmnidexText(
     issues.push({
       severity: 'error',
       code: 'EMPTY',
-      message: 'Nenhuma carta encontrada no texto.',
+      message: t.emptyText,
     });
   }
   return { formatId: OMNIDEX_TEXT_FORMAT_ID, candidates, issues };

@@ -20,11 +20,16 @@ export const MAX_VERSIONS = 50;
 export type OrganizeErrorCode =
   'invalid-folder' | 'invalid-tag' | 'too-many' | 'not-found' | 'format-change-not-allowed';
 
+/** Detalhe do erro para a interface escolher a mensagem traduzida. */
+export type OrganizeErrorReason = 'tags' | 'versions';
+
+/** Erro de organização. `message` é técnico (inglês); a interface traduz por `code`/`reason`. */
 export class DeckOrganizeError extends Error {
   override readonly name = 'DeckOrganizeError';
   constructor(
     readonly code: OrganizeErrorCode,
     message: string,
+    readonly reason: OrganizeErrorReason | null = null,
   ) {
     super(message);
   }
@@ -42,7 +47,7 @@ export function normalizeFolder(name: string | null): string | null {
   if (folder.length > FOLDER_MAX_LENGTH) {
     throw new DeckOrganizeError(
       'invalid-folder',
-      `O nome da pasta pode ter no máximo ${FOLDER_MAX_LENGTH} caracteres.`,
+      `The folder name can have at most ${FOLDER_MAX_LENGTH} characters.`,
     );
   }
   return folder;
@@ -65,13 +70,13 @@ export function normalizeTags(tags: readonly string[]): readonly string[] {
     if (tag.length > TAG_MAX_LENGTH) {
       throw new DeckOrganizeError(
         'invalid-tag',
-        `Cada tag pode ter no máximo ${TAG_MAX_LENGTH} caracteres ("${tag.slice(0, 12)}…").`,
+        `Each tag can have at most ${TAG_MAX_LENGTH} characters ("${tag.slice(0, 12)}…").`,
       );
     }
     if (!result.some((t) => sameText(t, tag))) result.push(tag);
   }
   if (result.length > MAX_TAGS) {
-    throw new DeckOrganizeError('too-many', `Um deck pode ter no máximo ${MAX_TAGS} tags.`);
+    throw new DeckOrganizeError('too-many', `A deck can have at most ${MAX_TAGS} tags.`, 'tags');
   }
   return result;
 }
@@ -129,7 +134,8 @@ export function saveVersion(deck: Deck, { id, label, now }: SaveVersionInput): D
   if (deck.versions.length >= MAX_VERSIONS) {
     throw new DeckOrganizeError(
       'too-many',
-      `Este deck já tem ${MAX_VERSIONS} versões salvas. Exclua alguma antes de salvar outra.`,
+      `This deck already has ${MAX_VERSIONS} saved versions. Delete one before saving another.`,
+      'versions',
     );
   }
   const version: DeckVersion = {
@@ -149,7 +155,7 @@ export function deleteVersion(deck: Deck, versionId: string): Deck {
 
 function findVersion(deck: Deck, versionId: string): DeckVersion {
   const version = deck.versions.find((v) => v.id === versionId);
-  if (!version) throw new DeckOrganizeError('not-found', 'Versão não encontrada.');
+  if (!version) throw new DeckOrganizeError('not-found', 'Version not found.');
   return version;
 }
 
@@ -163,7 +169,7 @@ export function restoreVersion(deck: Deck, versionId: string): Deck {
   if (!canChangeFormat(deck.format, version.format)) {
     throw new DeckOrganizeError(
       'format-change-not-allowed',
-      'Esta versão é de outro tipo de formato (Pantheon) e não pode ser restaurada aqui.',
+      'This version is from another kind of format (Pantheon) and cannot be restored here.',
     );
   }
   return { ...deck, format: version.format, zones: version.zones };

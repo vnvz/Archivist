@@ -1,6 +1,8 @@
 import type { DeckRuleset } from '../catalog/types';
 import type { Deck } from '../domain/deck';
 import { ZONES, type ZoneId } from '../domain/zones';
+import { DEFAULT_LOCALE, type Locale } from '../i18n';
+import { INTERCHANGE_MESSAGES } from './messages';
 import type { CardLookup, ExportResult, ExportWarning } from './types';
 
 /**
@@ -41,6 +43,8 @@ export interface OmnidexExportInput {
   readonly ruleset: DeckRuleset | null;
   /** Zonas a incluir, na ordem de `omnidexExportZones`. */
   readonly zones: readonly ZoneId[];
+  /** Idioma dos avisos (padrão: inglês). A saída é sempre a do formato. */
+  readonly locale?: Locale;
 }
 
 export function exportOmnidexText({
@@ -48,7 +52,9 @@ export function exportOmnidexText({
   lookup,
   ruleset,
   zones,
+  locale = DEFAULT_LOCALE,
 }: OmnidexExportInput): ExportResult<string> {
+  const t = INTERCHANGE_MESSAGES[locale];
   const warnings: ExportWarning[] = [];
   const sections: string[] = [];
   const collator = new Intl.Collator('en', { sensitivity: 'base' });
@@ -72,7 +78,7 @@ export function exportOmnidexText({
       warnings.push({
         code: 'zone-not-supported',
         zone,
-        message: `${ZONES[zone].label} é uma zona deste app: o Omnidex ignora essa seção ao importar.`,
+        message: t.appZoneIgnored(ZONES[zone].label),
       });
     }
   }
@@ -80,13 +86,13 @@ export function exportOmnidexText({
   if (missing.size > 0) {
     warnings.push({
       code: 'card-not-in-catalog',
-      message: `Fora do catálogo atual (exportadas pelo nome salvo): ${[...missing].join(', ')}.`,
+      message: t.exportedBySavedName([...missing]),
     });
   }
   if (ambiguous.size > 0) {
     warnings.push({
       code: 'ambiguous-name',
-      message: `O formato identifica cartas pelo nome, e há mais de uma carta chamada ${[...ambiguous].map((n) => `"${n}"`).join(', ')}: ao importar, a carta pode ser outra.`,
+      message: t.ambiguousExport([...ambiguous]),
     });
   }
   return { output: sections.length > 0 ? `${sections.join('\n\n')}\n` : '', warnings };

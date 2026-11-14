@@ -36,21 +36,21 @@ function fail(message: string): never {
 
 function str(raw: Raw, key: string, path: string): string {
   const value = raw[key];
-  if (typeof value !== 'string') fail(`${path}.${key}: esperado texto`);
+  if (typeof value !== 'string') fail(`${path}.${key}: expected text`);
   return value;
 }
 
 function parseEntry(raw: unknown, path: string): DeckEntry {
-  if (!isObject(raw)) fail(`${path}: esperado objeto`);
+  if (!isObject(raw)) fail(`${path}: expected an object`);
   const cardId = str(raw, 'cardId', path);
-  if (cardId === '') fail(`${path}.cardId: vazio`);
+  if (cardId === '') fail(`${path}.cardId: empty`);
   const quantity = raw['quantity'];
   if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) {
-    fail(`${path}.quantity: esperado inteiro ≥ 1`);
+    fail(`${path}.quantity: expected an integer ≥ 1`);
   }
   const editionId = raw['editionId'] ?? null;
   if (editionId !== null && typeof editionId !== 'string') {
-    fail(`${path}.editionId: esperado texto ou null`);
+    fail(`${path}.editionId: expected text or null`);
   }
   return { cardId, quantity, nameSnapshot: str(raw, 'nameSnapshot', path), editionId };
 }
@@ -72,12 +72,12 @@ function parseZones(
   raw: unknown,
   path = 'deck.zones',
 ): { zones: Deck['zones']; normalized: boolean } {
-  if (!isObject(raw)) fail(`${path}: esperado objeto`);
+  if (!isObject(raw)) fail(`${path}: expected an object`);
   const zones: Record<ZoneId, readonly DeckEntry[]> = { ...createEmptyZones() };
   let normalized = false;
   for (const [key, value] of Object.entries(raw)) {
-    if (!isZoneId(key)) fail(`${path}.${key}: zona desconhecida`);
-    if (!Array.isArray(value)) fail(`${path}.${key}: esperado lista`);
+    if (!isZoneId(key)) fail(`${path}.${key}: unknown zone`);
+    if (!Array.isArray(value)) fail(`${path}.${key}: expected a list`);
     const entries = value.map((entry, i) => parseEntry(entry, `${path}.${key}[${i}]`));
     const merged = mergeDuplicates(entries);
     if (merged !== entries) normalized = true;
@@ -89,17 +89,17 @@ function parseZones(
 
 function parseTags(raw: unknown): readonly string[] {
   if (!Array.isArray(raw) || raw.some((t) => typeof t !== 'string')) {
-    fail('deck.tags: esperado lista de textos');
+    fail('deck.tags: expected a list of text');
   }
   return raw as string[];
 }
 
 function parseVersions(raw: unknown): { versions: readonly DeckVersion[]; normalized: boolean } {
-  if (!Array.isArray(raw)) fail('deck.versions: esperado lista');
+  if (!Array.isArray(raw)) fail('deck.versions: expected a list');
   let normalized = false;
   const versions = raw.map((value, i): DeckVersion => {
     const path = `deck.versions[${i}]`;
-    if (!isObject(value)) fail(`${path}: esperado objeto`);
+    if (!isObject(value)) fail(`${path}: expected an object`);
     const parsed = parseZones(value['zones'], `${path}.zones`);
     if (parsed.normalized) normalized = true;
     return {
@@ -131,36 +131,36 @@ const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
 
 export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
   try {
-    if (!isObject(value)) fail('deck: esperado objeto');
+    if (!isObject(value)) fail('deck: expected an object');
     const version = value['schemaVersion'];
     if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
-      fail('deck.schemaVersion: ausente ou inválido');
+      fail('deck.schemaVersion: missing or invalid');
     }
     if (version > DECK_SCHEMA_VERSION) {
       return {
         ok: false,
         problem: 'future-version',
         message:
-          `Deck salvo por uma versão mais nova do app (esquema ${version}; ` +
-          `esta versão entende até ${DECK_SCHEMA_VERSION}).`,
+          `Deck saved by a newer version of the app (schema ${version}; ` +
+          `this version understands up to ${DECK_SCHEMA_VERSION}).`,
       };
     }
 
     let raw: Raw = value;
     for (let v = version; v < DECK_SCHEMA_VERSION; v++) {
       const migrate = MIGRATIONS[v];
-      if (!migrate) fail(`deck.schemaVersion: sem migração a partir de ${v}`);
+      if (!migrate) fail(`deck.schemaVersion: no migration from ${v}`);
       raw = migrate(raw);
     }
 
     const revision = raw['revision'];
     if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
-      fail('deck.revision: esperado inteiro ≥ 0');
+      fail('deck.revision: expected an integer ≥ 0');
     }
     const favorite = raw['favorite'];
-    if (typeof favorite !== 'boolean') fail('deck.favorite: esperado verdadeiro ou falso');
+    if (typeof favorite !== 'boolean') fail('deck.favorite: expected true or false');
     const folder = raw['folder'];
-    if (folder !== null && typeof folder !== 'string') fail('deck.folder: esperado texto ou null');
+    if (folder !== null && typeof folder !== 'string') fail('deck.folder: expected text or null');
     const tags = parseTags(raw['tags']);
     const parsedVersions = parseVersions(raw['versions']);
     const { zones, normalized } = parseZones(raw['zones']);
@@ -179,7 +179,7 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
       updatedAt: str(raw, 'updatedAt', 'deck'),
       revision,
     };
-    if (deck.id === '') fail('deck.id: vazio');
+    if (deck.id === '') fail('deck.id: empty');
     return {
       ok: true,
       deck,

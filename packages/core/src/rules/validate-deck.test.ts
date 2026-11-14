@@ -6,6 +6,7 @@ import type { DeckRuleset } from '../catalog/types';
 import type { CatalogCard } from '../domain/card';
 import { createDeck, type Deck } from '../domain/deck';
 import { addCard } from '../domain/deck-ops';
+import type { Locale } from '../i18n';
 import { createCardLookup } from '../interchange/card-lookup';
 import { buildImportedDeck, omnidexSections, parseOmnidexText } from '../interchange/omnidex-text';
 import { validateDeck, type ValidationIssue, type ValidationReport } from './validate-deck';
@@ -38,8 +39,11 @@ function deckFromText(raw: string, format: string): Deck {
   return deck;
 }
 
-const validate = (deck: Deck, ruleset: DeckRuleset | null = rulesets[deck.format] ?? null) =>
-  validateDeck(deck, { ruleset, getCard: (id) => byId.get(id) });
+const validate = (
+  deck: Deck,
+  ruleset: DeckRuleset | null = rulesets[deck.format] ?? null,
+  locale: Locale = 'en',
+) => validateDeck(deck, { ruleset, getCard: (id) => byId.get(id), locale });
 
 /** Erros comparáveis aos do oficial: código + carta (quando o oficial informa) ou zona. */
 const CARD_CODES = new Set(['QUANTITY_LIMIT', 'LEGALITY_LIMIT', 'INCORRECT_DECK']);
@@ -74,12 +78,41 @@ describe('mensagens e detalhes', () => {
     expect(report.issues).toEqual([]);
   });
 
-  it('mensagens explicam a regra e citam as cartas', () => {
-    const find = (id: string) => {
-      const c = oracle.cases.find((x) => x.id === id);
-      if (!c) throw new Error(id);
-      return validate(deckFromText(c.raw, c.format)).issues.filter((i) => i.severity === 'error');
-    };
+  const findIn = (locale: Locale) => (id: string) => {
+    const c = oracle.cases.find((x) => x.id === id);
+    if (!c) throw new Error(id);
+    return validate(deckFromText(c.raw, c.format), undefined, locale).issues.filter(
+      (i) => i.severity === 'error',
+    );
+  };
+
+  it('mensagens em inglês (padrão) explicam a regra e citam as cartas', () => {
+    const find = findIn('en');
+    expect(find('standard-main-59')[0]?.message).toBe(
+      'Main Deck has 59 cards; it must have at least 60.',
+    );
+    expect(find('standard-2-divine-relic')[0]?.message).toBe(
+      'Material Deck can have at most 1 card with "Divine Relic" in the text (has 2: Art of War, Imperial Seal).',
+    );
+    expect(find('standard-sem-spirit-nivel-0')[0]?.message).toBe(
+      'Material Deck needs at least 1 level 0 Spirit Champion card (has 0).',
+    );
+    expect(find('standard-5-copias-main-e-sideboard')[0]?.message).toBe(
+      'Slime Eruption: 5 copies (Main Deck + Sideboard); in Main Deck, the maximum is 4.',
+    );
+    expect(find('standard-banida-no-sideboard')[0]?.message).toBe(
+      'Lost in Thought is banned in this format.',
+    );
+    expect(find('pantheon-dois-lesser-boons').map((i) => i.message)).toEqual([
+      'Pantheon needs exactly 1 Lesser Boon card (has 2).',
+      'Pantheon needs exactly 1 Greater Boon card (has 0).',
+    ]);
+    const points = find('standard-sideboard-16-pontos').find((i) => i.code === 'POINTS_LIMIT');
+    expect(points?.message).toStartWith('Sideboard adds up to 20 points; the maximum is 15.');
+  });
+
+  it('mensagens em português explicam a regra e citam as cartas', () => {
+    const find = findIn('pt-BR');
     expect(find('standard-main-59')[0]?.message).toBe(
       'Main Deck tem 59 cartas; deve ter ao menos 60.',
     );

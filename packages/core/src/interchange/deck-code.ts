@@ -2,6 +2,8 @@ import type { FormatId } from '../domain/card';
 import type { Deck } from '../domain/deck';
 import { ZONE_IDS, ZONES, type ZoneId } from '../domain/zones';
 import type { CardLookup, ImportCandidate, ImportIssue, ImportPreview } from './types';
+import { DEFAULT_LOCALE, type Locale } from '../i18n';
+import { INTERCHANGE_MESSAGES } from './messages';
 
 /**
  * Código do deck: texto compacto, copiável, com o deck inteiro (todas as
@@ -70,15 +72,16 @@ function invalid(message: string): ImportPreview {
  * catálogo viram linhas não resolvidas (o usuário vê e decide), nunca somem.
  * "Linha" = posição da carta no código (1, 2, 3…).
  */
-export function parseDeckCode(input: string, lookup: CardLookup): ImportPreview {
+export function parseDeckCode(
+  input: string,
+  lookup: CardLookup,
+  locale: Locale = DEFAULT_LOCALE,
+): ImportPreview {
+  const t = INTERCHANGE_MESSAGES[locale];
   const parts = input.trim().replace(/\s+/g, '').split(';');
   const [prefix, rawName, rawFormat, ...zoneParts] = parts;
   if (prefix !== DECK_CODE_PREFIX) {
-    return invalid(
-      prefix?.startsWith('GADB')
-        ? `Código de uma versão que este app não conhece (${prefix}). Atualize o app.`
-        : 'Código de deck inválido.',
-    );
+    return invalid(prefix?.startsWith('GADB') ? t.unknownCodeVersion(prefix) : t.invalidCode);
   }
   let name: string;
   let format: FormatId;
@@ -86,9 +89,9 @@ export function parseDeckCode(input: string, lookup: CardLookup): ImportPreview 
     name = decodeURIComponent(rawName ?? '');
     format = decodeURIComponent(rawFormat ?? '');
   } catch {
-    return invalid('Código de deck inválido: nome ou formato corrompido.');
+    return invalid(t.invalidCodeNameFormat);
   }
-  if (!format) return invalid('Código de deck inválido: formato ausente.');
+  if (!format) return invalid(t.invalidCodeNoFormat);
 
   const candidates: ImportCandidate[] = [];
   const issues: ImportIssue[] = [];
@@ -97,13 +100,12 @@ export function parseDeckCode(input: string, lookup: CardLookup): ImportPreview 
   for (const part of zoneParts) {
     const zone = LETTER_ZONES.get(part.charAt(0));
     if (!zone || seen.has(zone)) {
-      return invalid(`Código de deck inválido: zona "${part.charAt(0)}" desconhecida ou repetida.`);
+      return invalid(t.invalidCodeZone(part.charAt(0)));
     }
     seen.add(zone);
     for (const raw of part.slice(1).split(',')) {
       const match = ENTRY.exec(raw);
-      if (!match)
-        return invalid(`Código de deck inválido: entrada "${raw}" em ${ZONES[zone].label}.`);
+      if (!match) return invalid(t.invalidCodeEntry(raw, ZONES[zone].label));
       const [, cardId = '', quantity = '0', editionId] = match;
       position += 1;
       const card = lookup.getById(cardId);
@@ -112,13 +114,13 @@ export function parseDeckCode(input: string, lookup: CardLookup): ImportPreview 
           severity: 'warning',
           code: 'CARD_NOT_FOUND',
           line: position,
-          message: `Carta ${cardId} (${ZONES[zone].label}) não está no catálogo atual.`,
+          message: t.codeCardNotFound(cardId, ZONES[zone].label),
         });
       }
       candidates.push({
         zone,
         quantity: Number(quantity),
-        rawName: card?.name ?? `Carta desconhecida (${cardId})`,
+        rawName: card?.name ?? t.unknownCard(cardId),
         line: position,
         matches: card ? [card] : [],
         suggestions: [],
@@ -127,7 +129,7 @@ export function parseDeckCode(input: string, lookup: CardLookup): ImportPreview 
     }
   }
   if (candidates.length === 0) {
-    issues.push({ severity: 'error', code: 'EMPTY', message: 'O código não contém cartas.' });
+    issues.push({ severity: 'error', code: 'EMPTY', message: t.emptyCode });
   }
   return { formatId: DECK_CODE_FORMAT_ID, candidates, issues, deckName: name, deckFormat: format };
 }

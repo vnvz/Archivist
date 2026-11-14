@@ -84,7 +84,9 @@ describe('parseOmnidexText — regras do formato', () => {
       '3:MALFORMED_LINE',
     ]);
     const message = parse('# Main Deck\n4x Slime Eruption').issues[0]?.message ?? '';
-    expect(message).toContain('sem o "x"');
+    expect(message).toContain('without the "x"');
+    const pt = parseOmnidexText('# Main Deck\n4x Slime Eruption', lookup, sections, 'pt-BR');
+    expect(pt.issues[0]?.message).toContain('sem o "x"');
   });
 
   it('cartas antes de qualquer seção são recusadas', () => {
