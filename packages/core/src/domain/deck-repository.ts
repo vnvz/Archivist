@@ -23,14 +23,20 @@ export type DeckRepositoryErrorKind =
   | 'not-found'
   | 'storage'; // falha do armazenamento (cota, IndexedDB indisponível…)
 
+/** Detalhe para a interface: conflito por exclusão ou por alteração em outra aba. */
+export type DeckRepositoryErrorReason = 'deleted' | 'changed' | 'quota';
+
+/** Erro de persistência. `message` é técnico (inglês); a interface traduz por `kind`/`reason`. */
 export class DeckRepositoryError extends Error {
   override readonly name = 'DeckRepositoryError';
+  readonly reason: DeckRepositoryErrorReason | null;
   constructor(
     readonly kind: DeckRepositoryErrorKind,
     message: string,
-    options?: { cause?: unknown },
+    options?: { cause?: unknown; reason?: DeckRepositoryErrorReason },
   ) {
     super(message, options);
+    this.reason = options?.reason ?? null;
   }
 }
 
@@ -61,7 +67,9 @@ export function toStoredDeckRecord(id: DeckId, value: unknown): StoredDeckRecord
 export function prepareSave(current: unknown, deck: Deck, expectedRevision: number | null): Deck {
   if (current === undefined) {
     if (expectedRevision !== null) {
-      throw new DeckRepositoryError('conflict', 'O deck foi excluído em outra aba ou janela.');
+      throw new DeckRepositoryError('conflict', 'The deck was deleted in another tab or window.', {
+        reason: 'deleted',
+      });
     }
     return { ...deck, revision: 1 };
   }
@@ -72,7 +80,8 @@ export function prepareSave(current: unknown, deck: Deck, expectedRevision: numb
   if (record.deck.revision !== expectedRevision) {
     throw new DeckRepositoryError(
       'conflict',
-      'O deck foi alterado em outra aba ou janela depois de aberto aqui.',
+      'The deck was changed in another tab or window after it was opened here.',
+      { reason: 'changed' },
     );
   }
   return { ...deck, revision: record.deck.revision + 1 };

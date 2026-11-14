@@ -26,11 +26,19 @@ import type { ZoneId } from './zones';
 export type DeckOperationErrorCode =
   'invalid-quantity' | 'zone-not-in-format' | 'invalid-name' | 'format-change-not-allowed';
 
+/** Detalhe do erro para a interface escolher a mensagem traduzida. */
+export type DeckOperationErrorReason = 'empty' | 'too-long' | 'import';
+
+/**
+ * Erro de operação em deck. `message` é um texto técnico em inglês; a interface
+ * mostra a mensagem do seu idioma a partir de `code` e `reason`.
+ */
 export class DeckOperationError extends Error {
   override readonly name = 'DeckOperationError';
   constructor(
     readonly code: DeckOperationErrorCode,
     message: string,
+    readonly reason: DeckOperationErrorReason | null = null,
   ) {
     super(message);
   }
@@ -51,7 +59,7 @@ function assertQuantity(quantity: number, allowZero: boolean): void {
   if (!Number.isSafeInteger(quantity) || quantity < min) {
     throw new DeckOperationError(
       'invalid-quantity',
-      `Quantidade inválida: ${quantity} (esperado inteiro ≥ ${min}).`,
+      `Invalid quantity: ${quantity} (expected an integer ≥ ${min}).`,
     );
   }
 }
@@ -60,7 +68,7 @@ function assertZone(deck: Deck, zone: ZoneId): void {
   if (!zonesForFormat(deck.format).includes(zone)) {
     throw new DeckOperationError(
       'zone-not-in-format',
-      `A zona "${zone}" não existe no formato ${deck.format}.`,
+      `Zone "${zone}" does not exist in format ${deck.format}.`,
     );
   }
 }
@@ -76,11 +84,14 @@ function findIndex(deck: Deck, zone: ZoneId, cardId: CardId): number {
 /** Normaliza o nome de um deck. Lança `invalid-name` se vazio ou longo demais. */
 export function normalizeDeckName(name: string): string {
   const trimmed = name.trim().replace(/\s+/g, ' ');
-  if (trimmed === '') throw new DeckOperationError('invalid-name', 'O nome do deck é obrigatório.');
+  if (trimmed === '') {
+    throw new DeckOperationError('invalid-name', 'The deck name is required.', 'empty');
+  }
   if (trimmed.length > DECK_NAME_MAX_LENGTH) {
     throw new DeckOperationError(
       'invalid-name',
-      `O nome do deck pode ter no máximo ${DECK_NAME_MAX_LENGTH} caracteres.`,
+      `The deck name can have at most ${DECK_NAME_MAX_LENGTH} characters.`,
+      'too-long',
     );
   }
   return trimmed;
@@ -206,7 +217,7 @@ export function setFormat(deck: Deck, format: FormatId): Deck {
   if (!canChangeFormat(deck.format, format)) {
     throw new DeckOperationError(
       'format-change-not-allowed',
-      'O formato Pantheon é definido na criação do deck e não pode ser trocado.',
+      'The Pantheon format is set when the deck is created and cannot be changed.',
     );
   }
   return { ...deck, format };
@@ -226,7 +237,8 @@ export function replaceDeckContents(deck: Deck, source: Deck): Deck {
   if (!canChangeFormat(deck.format, source.format)) {
     throw new DeckOperationError(
       'format-change-not-allowed',
-      'O formato Pantheon é definido na criação do deck: importe como um deck novo.',
+      'The Pantheon format is set when the deck is created: import as a new deck.',
+      'import',
     );
   }
   return { ...deck, format: source.format, zones: source.zones };

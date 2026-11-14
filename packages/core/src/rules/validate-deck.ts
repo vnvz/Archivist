@@ -2,6 +2,8 @@ import type { DeckRuleset } from '../catalog/types';
 import { getFormatLimit, type CardId, type CatalogCard, type FormatId } from '../domain/card';
 import type { Deck, DeckEntry } from '../domain/deck';
 import { LEGALITY_ZONES, ZONES, isZoneId, type ZoneId } from '../domain/zones';
+import { DEFAULT_LOCALE, type Locale } from '../i18n';
+import { VALIDATION_MESSAGES, type Bound, type Op, type RuleFilter } from './validation-messages';
 import { cardZoneEligibility, ruleMatches, sideboardHomeZone } from './zone-eligibility';
 
 /**
@@ -63,12 +65,8 @@ export interface ValidationContext {
   /** Ruleset oficial do formato do deck; ausente ⇒ validação incompleta. */
   readonly ruleset: DeckRuleset | null | undefined;
   readonly getCard: (cardId: CardId) => CatalogCard | undefined;
-}
-
-type Op = '<=' | '>=' | '=' | '<' | '>';
-interface Bound {
-  readonly op: Op;
-  readonly value: number;
+  /** Idioma das mensagens (padrão: inglês). */
+  readonly locale?: Locale;
 }
 
 const OPS: readonly Op[] = ['<=', '>=', '=', '<', '>'];
@@ -99,43 +97,6 @@ function satisfies(actual: number, { op, value }: Bound): boolean {
   }
 }
 
-/** "ao menos 1", "no máximo 12"… */
-function amount({ op, value }: Bound): string {
-  const text: Record<Op, string> = {
-    '>=': `ao menos ${value}`,
-    '<=': `no máximo ${value}`,
-    '=': `exatamente ${value}`,
-    '<': `menos de ${value}`,
-    '>': `mais de ${value}`,
-  };
-  return text[op];
-}
-
-/** "pode ter no máximo 1" / "precisa de ao menos 1". */
-const need = (bound: Bound) =>
-  `${bound.op === '<=' || bound.op === '<' ? 'pode ter' : 'precisa de'} ${amount(bound)}`;
-
-/** "o máximo é 4", "o mínimo é 60"… */
-function limitText({ op, value }: Bound): string {
-  const text: Record<Op, string> = {
-    '<=': `o máximo é ${value}`,
-    '>=': `o mínimo é ${value}`,
-    '=': `deve ser exatamente ${value}`,
-    '<': `deve ser menos de ${value}`,
-    '>': `deve ser mais de ${value}`,
-  };
-  return text[op];
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-const titleCase = (value: string) =>
-  value
-    .toLowerCase()
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ');
-
 type Rule = Readonly<Record<string, unknown>>;
 
 const EXPECT_KEYS = new Set(['types', 'classes', 'level', 'effectIncludes', 'costType', 'count']);
@@ -165,21 +126,19 @@ function expectMatches(card: CatalogCard, rule: Rule): boolean | null {
   return base;
 }
 
-/** "carta do tipo Champion, da classe Spirit, de nível 0". */
-function describeRule(rule: Rule): string {
-  const parts: string[] = [];
-  const types = rule['types'];
-  const classes = rule['classes'];
-  if (Array.isArray(types)) parts.push(`do tipo ${types.map(String).map(titleCase).join(' ')}`);
-  if (Array.isArray(classes))
-    parts.push(`da classe ${classes.map(String).map(titleCase).join(' ')}`);
-  if (typeof rule['level'] === 'number') parts.push(`de nível ${rule['level']}`);
-  if (rule['costType'] === 'MEMORY') parts.push('de custo de memória');
-  if (rule['costType'] === 'RESERVE') parts.push('de custo de reserva');
-  if (typeof rule['effectIncludes'] === 'string') {
-    parts.push(`com "${rule['effectIncludes']}" no texto`);
-  }
-  return parts.join(', ');
+const strings = (value: unknown): string[] | null =>
+  Array.isArray(value) ? value.map(String) : null;
+
+/** Filtro da regra para descrevê-lo na mensagem ("Champion Spirit de nível 0"). */
+function ruleFilter(rule: Rule): RuleFilter {
+  const costType = rule['costType'];
+  return {
+    types: strings(rule['types']),
+    classes: strings(rule['classes']),
+    level: typeof rule['level'] === 'number' ? rule['level'] : null,
+    costType: costType === 'MEMORY' || costType === 'RESERVE' ? costType : null,
+    effectIncludes: typeof rule['effectIncludes'] === 'string' ? rule['effectIncludes'] : null,
+  };
 }
 
 const KNOWN_ZONE_KEYS = new Set([
@@ -208,6 +167,7 @@ const refs = (items: readonly Resolved[]): ValidationCardRef[] =>
 
 export function validateDeck(deck: Deck, context: ValidationContext): ValidationReport {
   const { ruleset } = context;
+  const t = VALIDATION_MESSAGES[context.locale ?? DEFAULT_LOCALE];
   const issues: ValidationIssue[] = [];
   let incomplete = false;
 
@@ -218,14 +178,14 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     message: string,
     cards: ValidationCardRef[] = [],
   ) => add({ severity: 'error', code, zone, cards, message });
-  const unknownRule = (zone: ZoneId | null, what: string) => {
+  const unknownRule = (zone: ZoneId | null, part: Parameters<typeof t.unknownRule>[0]) => {
     incomplete = true;
     add({
       severity: 'warning',
       code: 'UNKNOWN_RULE',
       zone,
       cards: [],
-      message: `O ruleset oficial tem ${what} que este app ainda não sabe avaliar. A validação está incompleta.`,
+      message: t.unknownRule(part),
     });
   };
 
@@ -238,7 +198,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
         code: 'EXCLUDED_ZONE',
         zone,
         cards: [],
-        message: `${ZONES[zone].label}: ${plural(n, 'carta', 'cartas')} fora da validação (zona do app, não faz parte do deck oficial).`,
+        message: t.excludedZone(ZONES[zone].label, n),
       });
     }
   }
@@ -249,8 +209,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
       code: 'NO_RULESET',
       zone: null,
       cards: [],
-      message:
-        'As regras oficiais do formato não estão disponíveis (catálogo não carregado). O deck não foi validado.',
+      message: t.noRuleset(),
     });
     return { status: 'incomplete', format: deck.format, issues };
   }
@@ -278,7 +237,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
       code: 'CARD_NOT_FOUND',
       zone: null,
       cards: missing,
-      message: `${plural(missing.length, 'carta não está', 'cartas não estão')} no catálogo atual e não ${missing.length === 1 ? 'pôde' : 'puderam'} ser avaliadas: ${missing.map((m) => m.name).join(', ')}.`,
+      message: t.cardsNotFound(missing.map((m) => m.name)),
     });
   }
 
@@ -286,24 +245,21 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
   const rulesetZones: ZoneId[] = [];
   for (const [key, rules] of Object.entries(ruleset.decks)) {
     if (!isZoneId(key) || !LEGALITY_ZONES.includes(key)) {
-      unknownRule(null, `a zona "${key}"`);
+      unknownRule(null, { kind: 'zone', key });
       continue;
     }
     rulesetZones.push(key);
     for (const ruleKey of Object.keys(rules)) {
-      if (!KNOWN_ZONE_KEYS.has(ruleKey)) unknownRule(key, `a regra "${ruleKey}" em ${label(key)}`);
+      if (!KNOWN_ZONE_KEYS.has(ruleKey)) {
+        unknownRule(key, { kind: 'rule', key: ruleKey, zone: label(key) });
+      }
     }
   }
 
   for (const zone of LEGALITY_ZONES) {
     const n = copies(inZone(zone));
     if (n > 0 && !rulesetZones.includes(zone)) {
-      error(
-        'UNEXPECTED_DECK',
-        zone,
-        `${ZONES[zone].label} não existe neste formato: remova ${plural(n, 'carta', 'cartas')} dessa zona.`,
-        refs(inZone(zone)),
-      );
+      error('UNEXPECTED_DECK', zone, t.unexpectedZone(ZONES[zone].label, n), refs(inZone(zone)));
     }
   }
 
@@ -322,8 +278,8 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     if (rules['count'] !== undefined) {
       const bounds = parseBounds(rules['count']);
       const bonus = countBonus(rules['countBonus'], resolved);
-      if (!bounds) unknownRule(zone, `um limite de cartas em ${name}`);
-      else if (bonus === null) unknownRule(zone, `um bônus de limite em ${name}`);
+      if (!bounds) unknownRule(zone, { kind: 'count', zone: name });
+      else if (bonus === null) unknownRule(zone, { kind: 'count-bonus', zone: name });
       else {
         const total = copies(items);
         for (const bound of bounds) {
@@ -332,12 +288,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
               ? bound
               : { ...bound, value: bound.value + bonus };
           if (!satisfies(total, adjusted)) {
-            error(
-              'DECK_LIMIT',
-              zone,
-              `${name} tem ${plural(total, 'carta', 'cartas')}; deve ter ${amount(adjusted)}.` +
-                (bonus > 0 ? ` (limite ampliado em ${bonus} por carta do deck)` : ''),
-            );
+            error('DECK_LIMIT', zone, t.deckLimit(name, total, adjusted, bonus));
           }
         }
       }
@@ -349,15 +300,10 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
       if (!item.card) continue;
       const result = cardZoneEligibility(item.card, zone, ruleset);
       if (result === 'not-allowed') {
-        error(
-          'INCORRECT_DECK',
-          zone,
-          `${item.card.name} não pode ficar em ${name} pelas regras oficiais do formato.`,
-          refs([item]),
-        );
+        error('INCORRECT_DECK', zone, t.notAllowed(item.card.name, name), refs([item]));
       } else if (result === 'unknown') eligibilityUnknown = true;
     }
-    if (eligibilityUnknown) unknownRule(zone, `uma regra de cartas permitidas em ${name}`);
+    if (eligibilityUnknown) unknownRule(zone, { kind: 'eligibility', zone: name });
 
     // Contagem por tipo dentro da whitelist (Pantheon: 1 Lesser Boon e 1 Greater Boon).
     const whitelist = rules['whitelist'];
@@ -366,12 +312,12 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
         if (typeof rule !== 'object' || rule === null || rule['count'] === undefined) continue;
         const bounds = parseBounds(rule['count']);
         if (!bounds) {
-          unknownRule(zone, `uma contagem por tipo em ${name}`);
+          unknownRule(zone, { kind: 'type-count', zone: name });
           continue;
         }
         const matched = items.filter((i) => i.card && ruleMatches(i.card, rule) === true);
         if (items.some((i) => i.card && ruleMatches(i.card, rule) === null)) {
-          unknownRule(zone, `uma contagem por tipo em ${name}`);
+          unknownRule(zone, { kind: 'type-count', zone: name });
           continue;
         }
         const n = copies(matched);
@@ -379,7 +325,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
           error(
             'TYPE_COUNT',
             zone,
-            `${name} ${need(bound)} ${bound.value === 1 ? 'carta' : 'cartas'} ${describeRule(rule)} (há ${n}).`,
+            t.ruleCount(name, bound, ruleFilter(rule), n, []),
             refs(matched),
           );
         }
@@ -389,29 +335,24 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     // Exigências (ex.: ao menos 1 Champion Spirit de nível 0; no máximo 1 Divine Relic).
     const expect = rules['expect'];
     if (expect !== undefined) {
-      if (!Array.isArray(expect)) unknownRule(zone, `uma exigência em ${name}`);
+      if (!Array.isArray(expect)) unknownRule(zone, { kind: 'expect', zone: name });
       else {
         for (const rule of expect as Rule[]) {
           const bounds =
             typeof rule === 'object' && rule !== null ? parseBounds(rule['count']) : null;
           const results = items.map((i) => (i.card ? expectMatches(i.card, rule) : false));
           if (!bounds || results.includes(null)) {
-            unknownRule(zone, `uma exigência em ${name}`);
+            unknownRule(zone, { kind: 'expect', zone: name });
             continue;
           }
           const matched = items.filter((_, index) => results[index] === true);
           const n = copies(matched);
           for (const bound of bounds.filter((b) => !satisfies(n, b))) {
-            const listed =
-              matched.length > 0
-                ? `: ${refs(matched)
-                    .map((r) => r.name)
-                    .join(', ')}`
-                : '';
+            const listed = refs(matched).map((r) => r.name);
             error(
               'EXPECT_MISSING',
               zone,
-              `${name} ${need(bound)} ${bound.value === 1 ? 'carta' : 'cartas'} ${describeRule(rule)} (há ${n}${listed}).`,
+              t.ruleCount(name, bound, ruleFilter(rule), n, listed),
               refs(matched),
             );
           }
@@ -422,7 +363,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     // Cópias por nome: a zona + as cartas dela que estão no sideboard.
     if (rules['quantity'] !== undefined) {
       const bounds = parseBounds(rules['quantity']);
-      if (!bounds) unknownRule(zone, `um limite de cópias em ${name}`);
+      if (!bounds) unknownRule(zone, { kind: 'quantity', zone: name });
       else {
         const pool =
           zone === 'sideboard'
@@ -440,7 +381,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
             error(
               'QUANTITY_LIMIT',
               withSideboard ? 'sideboard' : zone,
-              `${cardName}: ${plural(n, 'cópia', 'cópias')}${withSideboard && zone !== 'sideboard' ? ` (${name} + Sideboard)` : ''}; em ${name}, ${limitText(bound)}.`,
+              t.copies(cardName, n, name, withSideboard && zone !== 'sideboard', bound),
               refs(group),
             );
           }
@@ -460,14 +401,10 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
         if (typeof points !== 'number') unknown = true;
         else total += points * item.entry.quantity;
       }
-      if (unknown || !bounds) unknownRule(zone, `uma regra de pontos em ${name}`);
+      if (unknown || !bounds) unknownRule(zone, { kind: 'points', zone: name });
       else {
         for (const bound of bounds.filter((b) => !satisfies(total, b))) {
-          error(
-            'POINTS_LIMIT',
-            zone,
-            `${name} soma ${plural(total, 'ponto', 'pontos')}; ${limitText(bound)}. ${pointsLegend(ruleset, label)}`,
-          );
+          error('POINTS_LIMIT', zone, t.points(name, total, bound, pointsLegend(ruleset, label)));
         }
       }
     }
@@ -496,9 +433,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     error(
       'LEGALITY_LIMIT',
       zones.length === 1 ? (zones[0] ?? null) : null,
-      limit === 0
-        ? `${card.name} está banida neste formato.`
-        : `${card.name}: ${plural(n, 'cópia', 'cópias')}; a legalidade oficial do formato permite no máximo ${limit}.`,
+      limit === 0 ? t.banned(card.name) : t.legalityLimit(card.name, n, limit),
       refs(group.slice(0, 1)),
     );
   }
@@ -530,13 +465,15 @@ function countBonus(
   return total;
 }
 
-/** "Cartas do Material Deck valem 3 pontos; do Main Deck, 1." */
-function pointsLegend(ruleset: DeckRuleset, label: (zone: ZoneId) => string): string {
-  const parts = Object.entries(ruleset.decks)
+/** Pontos de cada cópia do sideboard por zona de origem (ex.: Material Deck 3, Main Deck 1). */
+function pointsLegend(
+  ruleset: DeckRuleset,
+  label: (zone: ZoneId) => string,
+): { zone: string; points: number }[] {
+  return Object.entries(ruleset.decks)
     .filter(([zone, rules]) => isZoneId(zone) && typeof rules['sideboardPoints'] === 'number')
-    .map(
-      ([zone, rules]) =>
-        `${label(zone as ZoneId)}: ${plural(rules['sideboardPoints'] as number, 'ponto', 'pontos')}`,
-    );
-  return parts.length > 0 ? `Valor de cada cópia por zona de origem — ${parts.join('; ')}.` : '';
+    .map(([zone, rules]) => ({
+      zone: label(zone as ZoneId),
+      points: rules['sideboardPoints'] as number,
+    }));
 }

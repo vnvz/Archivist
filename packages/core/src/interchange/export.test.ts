@@ -147,24 +147,25 @@ describe('código do deck', () => {
     );
     expect(preview.issues.map((i) => `${i.line}:${i.code}`)).toEqual(['1:CARD_NOT_FOUND']);
     const { deck, skipped } = build(preview, 'STANDARD');
-    expect(skipped.map((s) => s.rawName)).toEqual(['Carta desconhecida (naoexiste0)']);
+    expect(skipped.map((s) => s.rawName)).toEqual(['Unknown card (naoexiste0)']);
     expect(deck.zones.main.map((e) => e.cardId)).toEqual([spirit.id]);
   });
 
   it('códigos inválidos dão erro claro, sem cartas', () => {
-    for (const [code, message] of [
-      ['GADB9;x;STANDARD;D', 'versão'],
-      ['nada', 'inválido'],
-      ['GADB1;x;;Dabc', 'formato ausente'],
-      ['GADB1;x;STANDARD;Qabcdefghij1', 'zona'],
-      ['GADB1;x;STANDARD;Dabc1', 'entrada'],
-      ['GADB1;x;STANDARD;Dabcdefghij0', 'entrada'],
-      ['GADB1;%E0%A4%A;STANDARD', 'corrompido'],
+    for (const [code, message, ptMessage] of [
+      ['GADB9;x;STANDARD;D', 'version', 'versão'],
+      ['nada', 'Invalid', 'inválido'],
+      ['GADB1;x;;Dabc', 'missing format', 'formato ausente'],
+      ['GADB1;x;STANDARD;Qabcdefghij1', 'zone', 'zona'],
+      ['GADB1;x;STANDARD;Dabc1', 'entry', 'entrada'],
+      ['GADB1;x;STANDARD;Dabcdefghij0', 'entry', 'entrada'],
+      ['GADB1;%E0%A4%A;STANDARD', 'corrupted', 'corrompido'],
     ] as const) {
       const preview = parseDeckCode(code, lookup);
       expect(preview.candidates).toEqual([]);
       expect(preview.issues[0]?.severity).toBe('error');
       expect(preview.issues[0]?.message).toContain(message);
+      expect(parseDeckCode(code, lookup, 'pt-BR').issues[0]?.message).toContain(ptMessage);
     }
   });
 });
