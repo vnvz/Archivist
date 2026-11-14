@@ -410,18 +410,34 @@ básico nem a performance do deckbuilder.
 
 **Objetivo:** preparar uma versão estável para uso.
 
--   [ ] Revisar acessibilidade e navegação por teclado.
--   [ ] Revisar responsividade em desktop, tablet e dispositivos móveis.
--   [ ] Medir e otimizar carregamento inicial.
--   [ ] Revisar consumo de memória e renderizações.
--   [ ] Revisar cache e comportamento offline/degradação em falhas da
-    API.
--   [ ] Executar testes de regressão.
--   [ ] Verificar erros de console e falhas de rede.
--   [ ] Revisar segurança e exposição de dados.
--   [ ] Revisar documentação de instalação e uso.
--   [ ] Definir estratégia de build e publicação.
--   [ ] Validar o fluxo completo com decks reais de teste.
+-   [x] Revisar acessibilidade e navegação por teclado. *(axe-core
+    WCAG 2.1 A/AA, temas claro e escuro: zero violações após corrigir
+    contraste e o link "Pular para o conteúdo". `docs/QUALITY.md` §3.)*
+-   [x] Revisar responsividade em desktop, tablet e dispositivos móveis.
+    *(`e2e:responsive`: 360, 768, 1024 e 1366 px.)*
+-   [x] Medir e otimizar carregamento inicial. *(`bun run perf`;
+    imagens só perto da tela: celular 4,0 → 2,1 MB.)*
+-   [x] Revisar consumo de memória e renderizações. *(Heap ~22 MB com o
+    catálogo; prévia de 11.000 linhas em ~250 ms.)*
+-   [x] Revisar cache e comportamento offline/degradação em falhas da
+    API. *(Catálogo no IndexedDB + ETag/304; modo offline e erro sem
+    cache cobertos em `e2e:catalog`. App sem service worker: abrir o
+    site sem rede ainda depende do cache HTTP do navegador.)*
+-   [x] Executar testes de regressão. *(Todos os e2e também contra o
+    build de produção com CSP.)*
+-   [x] Verificar erros de console e falhas de rede. *(Os e2e falham com
+    qualquer erro de console ou de rede.)*
+-   [x] Revisar segurança e exposição de dados. *(CSP e cabeçalhos,
+    entrega de arquivos protegida, limite de importação, `bun audit`;
+    `docs/QUALITY.md` §4.)*
+-   [x] Revisar documentação de instalação e uso. *(README.)*
+-   [x] Definir estratégia de build e publicação. *(`docs/DEPLOYMENT.md`:
+    um serviço ou frontend + API; provedor ainda não escolhido.)*
+-   [x] Validar o fluxo completo com decks reais de teste. *(Decklist
+    Silvie em todos os fluxos.)*
+-   [ ] Testar em Firefox e Safari. *(Sem os navegadores no ambiente.)*
+-   [ ] Publicar em uma URL própria. *(Aguarda a escolha da
+    hospedagem.)*
 
 **Critério de conclusão:** a aplicação está documentada, testada e
 estável nos navegadores definidos como suportados.
@@ -571,5 +587,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 7 concluída** (2026-11-14), exceto o compartilhamento por
     URL (aguarda a publicação do site): favoritos, pastas e tags,
     versões manuais com comparação e restauração.
--   **Próxima entrega sugerida:** Fase 8 (qualidade, otimização e
-    publicação).
+-   **Fase 8 quase concluída** (2026-11-14): acessibilidade,
+    responsividade, carregamento, segurança e estratégia de
+    publicação. Pendentes: Firefox/Safari e a publicação em si (aguarda
+    a escolha da hospedagem); depois, o compartilhamento por link.

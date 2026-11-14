@@ -29,7 +29,8 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | --- | --- |
 | `bun run dev` | Inicia servidor e frontend em modo desenvolvimento |
 | `bun run dev:web` / `dev:server` | Inicia só o frontend / só o servidor |
-| `bun run start:server` | Inicia o servidor sem recarga automática |
+| `bun run start` | Build de produção + servidor entregando o site e a API num só serviço (http://localhost:3000) — ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+| `bun run start:server` | Inicia só a API, sem recarga automática |
 | `bun run build` | Type-check + build de produção do frontend (`apps/web/dist`) |
 | `bun run preview` | Serve o build de produção localmente |
 | `bun test` | Executa todos os testes (Bun Test) |
@@ -37,7 +38,9 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks e importação). Requer `bun run dev` em execução e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e:responsive` | Sem rolagem horizontal em celular, tablet e desktop |
+| `bun run perf` | Mede o carregamento (primeira visita e retorno, desktop e celular) |
 
 ## Estrutura
 
@@ -58,6 +61,8 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - [`ROADMAP.md`](ROADMAP.md) — fases e status
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura, decisões e convenções
 - [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md) — API oficial: endpoints, modelos, cache, erros
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — como publicar (um serviço ou frontend + API separados)
+- [`docs/QUALITY.md`](docs/QUALITY.md) — testes, medições de carregamento, acessibilidade, segurança e navegadores
 - [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
 - [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação
 - [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md) — formatos (Omnidex, texto, JSON, imagem)

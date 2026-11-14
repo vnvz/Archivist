@@ -140,6 +140,7 @@ web: loadCatalog ◄────────────────────
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
 | `web/features/decks`, `deck-editor` | Lista de decks (favoritos, pastas, tags, filtros) e editor (diálogo de versões) | 3/7 |
 | `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
+| `server/web.ts` | Entrega opcional do frontend compilado (CSP, cache, gzip) e CORS para frontend em outro domínio | 8 |
 
 ## 5. Decisões principais
 
