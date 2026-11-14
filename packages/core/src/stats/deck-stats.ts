@@ -1,4 +1,4 @@
-import type { CardId, CatalogCard } from '../domain/card';
+import { getDefaultEdition, type CardId, type CatalogCard } from '../domain/card';
 import type { DeckEntry } from '../domain/deck';
 
 /**
@@ -28,6 +28,16 @@ export interface ZoneStats {
   /** Uma carta com vários elementos/tipos conta em cada um. */
   readonly elements: readonly CountItem[];
   readonly types: readonly CountItem[];
+  /**
+   * Raridade da edição escolhida em cada entrada (ou a padrão da carta), como
+   * o número oficial em texto (`"1"` = Common…), em ordem crescente.
+   */
+  readonly rarities: readonly CountItem[];
+  /** Cartas diferentes (entradas) e quantas têm 1, 2, 3… cópias, em ordem decrescente de cópias. */
+  readonly distinct: number;
+  readonly copies: readonly { readonly copies: number; readonly cards: number }[];
+  /** Tipo de custo das cartas com custo: um só, misto ou nenhum. */
+  readonly costKind: 'memory' | 'reserve' | 'mixed' | null;
   readonly floatingMemory: FloatingMemoryCount;
 }
 
@@ -40,6 +50,9 @@ export function zoneStats(
   const curve = new Map<string, number>();
   const elements = new Map<string, number>();
   const types = new Map<string, number>();
+  const rarities = new Map<string, number>();
+  const copies = new Map<number, number>();
+  const costKinds = new Set<'memory' | 'reserve'>();
   let total = 0;
   let unknown = 0;
   let costSum = 0;
@@ -52,12 +65,16 @@ export function zoneStats(
   for (const entry of entries) {
     const n = entry.quantity;
     total += n;
+    copies.set(n, (copies.get(n) ?? 0) + 1);
     const card = getCard(entry.cardId);
     if (!card) {
       unknown += n;
       continue;
     }
+    const edition = card.editions.find((e) => e.id === entry.editionId) ?? getDefaultEdition(card);
+    if (edition) bump(rarities, String(edition.rarity), n);
     if (card.cost) {
+      costKinds.add(card.cost.kind);
       const { value } = card.cost;
       if (value === 'X') bump(curve, 'X', n);
       else {
@@ -93,6 +110,14 @@ export function zoneStats(
     averageCost: costCount > 0 ? costSum / costCount : null,
     elements: sorted(elements),
     types: sorted(types),
+    rarities: [...rarities.entries()]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => Number(a.value) - Number(b.value)),
+    distinct: entries.length,
+    copies: [...copies.entries()]
+      .map(([n, cards]) => ({ copies: n, cards }))
+      .sort((a, b) => b.copies - a.copies),
+    costKind: costKinds.size === 0 ? null : costKinds.size > 1 ? 'mixed' : [...costKinds][0]!,
     floatingMemory,
   };
 }

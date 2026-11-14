@@ -355,16 +355,21 @@ informações.
 **Objetivo:** oferecer ferramentas para compreender a composição do
 deck.
 
--   [ ] Exibir quantidade de cartas por categoria.
--   [ ] Exibir curva/distribuição de custos.
--   [ ] Exibir distribuição por elemento.
--   [ ] Exibir distribuição por tipo.
--   [ ] Exibir distribuição por raridade.
--   [ ] Exibir quantidade de cópias por carta.
--   [ ] Atualizar estatísticas automaticamente após alterações.
--   [ ] Permitir identificar quais categorias são consideradas em cada
-    métrica.
--   [ ] Verificar a consistência dos cálculos com decks de teste.
+-   [x] Exibir quantidade de cartas por categoria.
+-   [x] Exibir curva/distribuição de custos. *(Indica se é custo de
+    memória ou de reserva; custo médio; cartas sem custo informadas.)*
+-   [x] Exibir distribuição por elemento.
+-   [x] Exibir distribuição por tipo.
+-   [x] Exibir distribuição por raridade. *(Pela edição escolhida de
+    cada carta, ou a padrão.)*
+-   [x] Exibir quantidade de cópias por carta.
+-   [x] Atualizar estatísticas automaticamente após alterações.
+-   [x] Permitir identificar quais categorias são consideradas em cada
+    métrica. *(Uma zona por vez, escolhida e nomeada no painel.)*
+-   [x] Verificar a consistência dos cálculos com decks de teste.
+    *(`deck-stats.test.ts` com a decklist real e `bun run e2e:stats`.)*
+-   [x] Extra: contagem de Floating Memory (palavra-chave no texto
+    oficial; condicionais indicadas, não avaliadas).
 
 **Critério de conclusão:** as estatísticas refletem a composição atual e
 não misturam categorias indevidamente.
@@ -541,5 +546,8 @@ Atualize esta seção conforme o desenvolvimento avançar.
     (conferida no validador oficial), código do deck com importação e
     imagem em 4 formatos. Pendentes: importar substituindo um deck
     existente e testar a imagem em Firefox/Safari.
--   **Próxima entrega sugerida:** Fase 6 --- estatísticas no editor
-    (o cálculo já existe em `core/stats`).
+-   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
+    editor (curva, elementos, tipos, raridade, cópias por carta,
+    Floating Memory), por zona, atualizado a cada alteração.
+-   **Próxima entrega sugerida:** pendências da Fase 5 (importar
+    substituindo um deck existente) e, depois, Fase 7.

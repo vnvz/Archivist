@@ -20,6 +20,7 @@ import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
 import { ExportDialog } from '../export/ExportDialog';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
+import { StatsPanel } from './stats';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
@@ -211,6 +212,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         </section>
         <section className="editor-deck" aria-label={`Deck: ${deck.name}`}>
           <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
+          <StatsPanel deck={deck} />
           <div className="deck-toolbar">
             <div className="deck-toolbar__group">
               <span className="field__label" id="add-target-label">
