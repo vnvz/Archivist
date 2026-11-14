@@ -5,6 +5,7 @@ import {
   encodeDeckCode,
   exportOmnidexText,
   getDefaultEdition,
+  sideboardHomeZone,
   omnidexDefaultZones,
   omnidexExportZones,
   zoneStats,
@@ -245,6 +246,7 @@ export function buildImageInput(
   withStats: boolean,
   formatLabel: string,
   valid: boolean,
+  ruleset: DeckRuleset | null,
 ): DeckImageInput {
   const tileOf = (cardId: string, editionId: string | null, quantity: number, name: string) => {
     const card = data?.byId.get(cardId);
@@ -274,6 +276,7 @@ export function buildImageInput(
       return {
         label: ZONES[zone].label,
         count: deck.zones[zone].reduce((s, e) => s + e.quantity, 0),
+        detail: zone === 'sideboard' ? sideboardPoints(deck, data, ruleset) : null,
         tiles: items.map((i) => i.tile),
         items,
       };
@@ -284,35 +287,91 @@ export function buildImageInput(
     .filter((i) => i.card?.types.includes('CHAMPION'))
     .sort((a, b) => (b.card?.level ?? 0) - (a.card?.level ?? 0));
   const hero = champions[0]?.tile ?? sections[0]?.tiles[0] ?? null;
+  const champion = champions[0]?.card;
+  const subtitle =
+    champion && data
+      ? [champion.name, formatList(champion.classes, data.facets.classes)]
+          .filter(Boolean)
+          .join(' · ')
+      : null;
 
   let stats: DeckImageInput['stats'] = null;
   if (withStats && data && zones.includes('main') && deck.zones.main.length > 0) {
     const s = zoneStats(deck.zones.main, (id) => data.byId.get(id));
+    const known = s.total - s.unknown;
     stats = {
       scope: ZONES.main.label,
-      curve: s.costCurve,
-      average: s.averageCost,
+      total: s.total,
+      unknown: s.unknown,
+      counts: [
+        ...(s.floatingMemory.total > 0
+          ? [
+              {
+                label: 'Floating Memory',
+                count: s.floatingMemory.total,
+                note:
+                  s.floatingMemory.conditional > 0
+                    ? `${s.floatingMemory.conditional} com condição`
+                    : null,
+                highlight: true,
+              },
+            ]
+          : []),
+        ...s.types.map((t) => ({
+          label: formatList([t.value], data.facets.types),
+          count: t.count,
+          note: null,
+          highlight: false,
+        })),
+      ],
       elements: s.elements.map((e) => ({
+        id: e.value,
         label: formatList([e.value], data.facets.elements),
         count: e.count,
+        percent: known > 0 ? (e.count / known) * 100 : 0,
       })),
-      types: s.types.map((t) => ({
-        label: formatList([t.value], data.facets.types),
-        count: t.count,
-      })),
+      curve: s.costCurve,
+      average: s.averageCost,
     };
   }
 
   return {
     title: deck.name,
-    cardCount: sections.map((s) => `${s.count} ${s.label}`).join(' · ') || 'Deck vazio',
+    subtitle,
+    // "12 Material · 60 Main · 9 Sideboard": curto o bastante para o 16:9.
+    cardCount:
+      sections.map((s) => `${s.count} ${s.label.replace(/ Deck$/, '')}`).join(' · ') ||
+      'Deck vazio',
     format: formatLabel,
     valid,
     date: new Date(deck.updatedAt).toLocaleDateString('pt-BR'),
     hero,
-    sections: sections.map(({ label, count, tiles }) => ({ label, count, tiles })),
+    sections: sections.map(({ label, count, detail, tiles }) => ({ label, count, detail, tiles })),
     stats,
   };
+}
+
+/**
+ * Pontos do sideboard pelo ruleset do formato (`sideboardPoints` da zona de
+ * origem de cada carta, como no validador). `null` se não der para calcular.
+ */
+function sideboardPoints(
+  deck: Deck,
+  data: CatalogData | null,
+  ruleset: DeckRuleset | null,
+): string | null {
+  if (!data || !ruleset) return null;
+  let total = 0;
+  for (const entry of deck.zones.sideboard) {
+    const card = data.byId.get(entry.cardId);
+    if (!card) return null;
+    const home = sideboardHomeZone(card, ruleset);
+    const points =
+      home === 'none' || home === 'unknown' ? undefined : ruleset.decks[home]?.['sideboardPoints'];
+    if (typeof points !== 'number') return null;
+    total += points * entry.quantity;
+  }
+  return `${total} ${total === 1 ? 'ponto' : 'pontos'}`;
 }
 
 function ImageExport({
@@ -324,7 +383,8 @@ function ImageExport({
   readonly formatLabel: string;
   readonly validation: ValidationReport;
 }) {
-  const { data } = useCatalogContext();
+  const { data, snapshot } = useCatalogContext();
+  const ruleset = snapshot?.rulesets[deck.format] ?? null;
   const canvas = useRef<HTMLCanvasElement>(null);
   const available = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
   const [preset, setPreset] = useState<ImagePreset>('feed');
@@ -340,8 +400,17 @@ function ImageExport({
   const [shareError, setShareError] = useState<string | null>(null);
 
   const input = useMemo(
-    () => buildImageInput(deck, data, zones, withStats, formatLabel, validation.status === 'valid'),
-    [deck, data, zones, withStats, formatLabel, validation.status],
+    () =>
+      buildImageInput(
+        deck,
+        data,
+        zones,
+        withStats,
+        formatLabel,
+        validation.status === 'valid',
+        ruleset,
+      ),
+    [deck, data, zones, withStats, formatLabel, validation.status, ruleset],
   );
 
   useEffect(() => {

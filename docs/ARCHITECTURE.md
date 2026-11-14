@@ -132,7 +132,7 @@ web: loadCatalog ◄────────────────────
 | `core/interchange/omnidex-text.ts`, `card-lookup.ts` | Importação do texto do Omnidex (prévia, ambiguidades, sugestões, criação do deck) | 5 |
 | `core/interchange/omnidex-text-export.ts` | Exportação no texto do Omnidex | 5 |
 | `core/interchange/deck-code.ts` | Código do deck (`GADB1`): exportar e importar o deck inteiro | 5 |
-| `core/stats/deck-stats.ts` | Estatísticas por zona (curva de custo, elementos, tipos) | 5/6 |
+| `core/stats/deck-stats.ts` | Estatísticas por zona (curva de custo, elementos, tipos, Floating Memory) | 5/6 |
 | `web/features/import` | Tela de importação com prévia (texto do Omnidex ou código) | 5 |
 | `web/features/export` | Diálogo Exportar: imagem (canvas), Omnidex e código | 5 |
 | `core/stats` | Estatísticas por zona | 6 |

@@ -168,10 +168,26 @@ Formatos (referências do usuário em `referências/ref_exported_*`):
 | X e Facebook | 16:9 | 1600×900 |
 
 Conteúdo: carta de destaque (Champion de maior nível do Material; senão a primeira carta), nome
-do deck, contagem por zona, formato (com ✓ **só** se a validação completa deu "válido"), data da
-última alteração; grade por zona com a imagem da edição escolhida, ×quantidade e o nome abaixo
-de cada carta; painel opcional de estatísticas do Main Deck (curva de custo, média, elementos e
-tipos — uma carta com dois tipos conta nos dois); rodapé com o crédito da API oficial.
+do deck, Champion de destaque com a(s) classe(s), contagem por zona, formato (com ✓ **só** se a
+validação completa deu "válido"), data da última alteração; grade por zona com a imagem da edição
+escolhida, ×quantidade e o nome abaixo de cada carta; Sideboard com o total de pontos
+(`sideboardPoints` da zona de origem de cada carta, como no validador; omitido se não der para
+calcular); rodapé com o crédito da API oficial.
+
+Painel opcional do Main Deck, inspirado nos dados que sites de resultados competitivos mostram
+por deck (ex.: Fractal of Insight, "Card Counts" e "Elements"):
+
+- **Floating Memory**: cópias cuja carta tem a palavra-chave no próprio texto oficial
+  (`effect_raw`: linha que começa com "Floating Memory", com condições opcionais entre colchetes).
+  As que dependem de condição ("[Class Bonus]", "[Level 2+]", "[Merlin Bonus]"…) são contadas e
+  indicadas como "N com condição"; o app **não** avalia se a condição é cumprida
+  (`GAME-RULES.md` §4). Menções como "a card with floating memory" e efeitos que concedem a
+  palavra-chave a outras cartas (ex.: Mordred) não contam.
+- **Tipos** (Ally, Action, Attack, Phantasia, Item, Unique…): uma carta com dois tipos conta nos
+  dois. O que não couber vira "N tipos não mostrados".
+- **Elementos**: barra proporcional e legenda com cópias e % das cartas do Main (uma carta com dois
+  elementos conta nos dois); o que não couber vira "+N outros".
+- **Curva de custo**: secundária, compacta, com o custo médio (no 16:9, na base do painel).
 
 - Zonas selecionáveis; Tokens e Maybeboard desmarcados por padrão.
 - O tamanho das cartas é o maior que faz todas as zonas caberem; abaixo de 80 px a tela sugere
@@ -180,3 +196,4 @@ tipos — uma carta com dois tipos conta nos dois); rodapé com o crédito da AP
 - Sem QR code (exigiria publicar o app num endereço público).
 - Verificado em `bun run e2e:export`: PNG com as dimensões certas nos 4 formatos, canvas com as
   imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal. Testado no Edge.
+  Layout conferido visualmente nos 4 formatos (deck Silvie da fixture).
