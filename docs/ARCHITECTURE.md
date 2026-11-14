@@ -266,6 +266,16 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   principais (com um controle que prova que o detector acha português), roda o axe em inglês e
   testa a troca de idioma.
 
+### 5.8 Conforto de uso (Fase 11, 2026-11-14)
+- **Desfazer/refazer** (`features/deck-editor/edit-history.ts`, funções puras com testes): cada
+  operação do editor guarda o conteúdo anterior (nome, formato, cartas, notas), até 100 passos.
+  Versões salvas, favorito, pasta e tags ficam fora, para que desfazer uma carta não apague uma
+  versão salva depois. O histórico é da aba e recomeça ao abrir ou recarregar o deck; ajustes
+  automáticos (atualizar nomes de cartas renomeadas) não entram. Atalhos Ctrl+Z, Ctrl+Shift+Z e
+  Ctrl+Y (⌘ no Mac) só fora de campos de texto e de diálogos, que têm o próprio desfazer.
+- **Aviso breve** (`EditNoticeToast`) após adicionar pelo catálogo ou remover a última cópia, com
+  "Desfazer". Fica 6 s (pausa com o ponteiro ou o foco nele) numa região `role="status"`.
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

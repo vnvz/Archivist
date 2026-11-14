@@ -478,6 +478,17 @@ acessibilidade.
 
 ------------------------------------------------------------------------
 
+## Fase 11 --- Conforto de uso
+
+**Objetivo:** polir a experiência antes dos testes com usuários.
+*(Pedido do usuário em 2026-11-14, a partir de uma auditoria com
+capturas de tela no desktop e no celular.)*
+
+-   [x] Desfazer/refazer no editor (botões e Ctrl+Z / Ctrl+Shift+Z /
+    Ctrl+Y), com aviso breve "carta adicionada/removida · Desfazer".
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -633,3 +644,5 @@ Atualize esta seção conforme o desenvolvimento avançar.
     títulos e polimento geral da interface.
 -   **Fase 10 concluída** (2026-11-14): interface em inglês por padrão,
     com seletor de idioma (inglês/português) no cabeçalho.
+-   **Fase 11 em andamento** (2026-11-14): conforto de uso antes dos
+    testes com usuários.
