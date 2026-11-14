@@ -203,5 +203,29 @@ for (const scheme of ['dark', 'light']) {
   await ctx.close();
 }
 
+// ---------- Celular (Fase 11): cabeçalho enxuto, menu "Mais" e aviso de desfazer ----------
+for (const colorScheme of ['light', 'dark']) {
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+    colorScheme,
+  });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}#/import`);
+  await page.locator('.import-textarea').waitFor({ timeout: 30000 });
+  await page.locator('.import-textarea').fill(SILVIE);
+  await page.locator('.import-summary').waitFor();
+  await page.getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+  await page.locator('.card-tile__add').first().waitFor({ timeout: 30000 });
+  await page.locator('button.card-tile__add').first().click();
+  await page.locator('.edit-toast').waitFor();
+  await page.getByRole('button', { name: 'Mais ações do deck' }).click();
+  await page.waitForTimeout(400);
+  check(`[${colorScheme}, 360 px] editor com menu "Mais" e aviso`, await audit(page));
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(report.finish());

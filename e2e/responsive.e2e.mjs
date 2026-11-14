@@ -3,7 +3,14 @@
 // Uso: bun run e2e:responsive
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BASE, SHOTS, createReport, horizontalOverflow, launchBrowser } from './lib.mjs';
+import {
+  BASE,
+  SHOTS,
+  createReport,
+  editorAction,
+  horizontalOverflow,
+  launchBrowser,
+} from './lib.mjs';
 
 const SILVIE = readFileSync(
   fileURLToPath(
@@ -56,7 +63,7 @@ for (const vp of VIEWPORTS) {
   await page.locator('details.deck-stats summary').click();
   await fits('editor (deck e estatísticas)');
   await page.screenshot({ path: `${SHOTS}responsive-${vp.width}-editor.png`, fullPage: true });
-  await page.getByRole('button', { name: 'Versões' }).click();
+  await editorAction(page, 'Versões');
   await page
     .locator('dialog.modal[open]')
     .getByRole('button', { name: 'Salvar versão atual' })
@@ -64,7 +71,7 @@ for (const vp of VIEWPORTS) {
   await page.locator('dialog.modal[open]').getByRole('button', { name: 'Comparar' }).click();
   await fits('diálogo de versões');
   await page.locator('dialog.modal[open]').getByRole('button', { name: 'Fechar' }).click();
-  await page.getByRole('button', { name: 'Exportar' }).click();
+  await editorAction(page, 'Exportar');
   await page.locator('dialog.modal[open] .export-image__options').waitFor();
   await fits('diálogo Exportar');
   await page.locator('dialog.modal[open]').getByRole('button', { name: 'Fechar' }).click();

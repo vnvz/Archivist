@@ -1,7 +1,15 @@
 // Conforto de uso (Fase 11): desfazer/refazer no editor, aviso após adicionar/remover,
 // cabeçalho enxuto no celular, atalhos de teclado, título da aba e primeiros passos.
 // Requer o app em execução. Uso: bun run e2e:comfort
-import { BASE, SHOTS, collectErrors, createReport, launchBrowser } from './lib.mjs';
+import {
+  BASE,
+  SHOTS,
+  collectErrors,
+  createReport,
+  editorAction,
+  horizontalOverflow,
+  launchBrowser,
+} from './lib.mjs';
 
 const report = createReport();
 const { ok } = report;
@@ -129,6 +137,102 @@ async function countBecomes(page, zone, expected) {
   ok('após recarregar, o deck salvo mantém as edições', (await zoneCount(page, 'main')) === before);
   ok('após recarregar, nada a desfazer', await undoButton.isDisabled());
   ok('desktop: sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
+  await ctx.close();
+}
+
+// ---------- Desktop: ações à vista, sem menu "Mais" ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  await importDeck(page, DECK, 'Desktop sem menu');
+  ok('desktop: sem menu "Mais"', (await page.locator('.more-menu').count()) === 0);
+  ok('desktop: Versões à vista', await page.getByRole('button', { name: 'Versões' }).isVisible());
+  ok(
+    'desktop: status do catálogo completo à vista',
+    await page.locator('.catalog-status__full').isVisible(),
+  );
+  await ctx.close();
+}
+
+// ---------- Celular: cabeçalho enxuto e menu "Mais" ----------
+for (const width of [360, 390]) {
+  const ctx = await browser.newContext({
+    viewport: { width, height: 760 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, `celular ${width}`);
+  await page.goto(BASE);
+  await page.locator('.catalog-status__short').waitFor({ timeout: 30000 });
+  const header = await page.locator('.app-header').boundingBox();
+  ok(`${width}: cabeçalho em até 120 px de altura`, header.height <= 120, `${header.height} px`);
+  ok(
+    `${width}: status curto ("cartas") à vista`,
+    /cartas$/.test((await page.locator('.catalog-status__short').textContent()) ?? ''),
+  );
+  ok(
+    `${width}: texto completo do status continua para o leitor de tela`,
+    (await page.locator('.catalog-status__full').textContent())?.includes('atualizado em') ?? false,
+  );
+  const o = await horizontalOverflow(page);
+  ok(`${width}: lista sem rolagem horizontal`, o.scrollWidth <= o.width, o.offenders.join(', '));
+
+  await importDeck(page, DECK, `Celular ${width}`);
+  const toggle = page.getByRole('button', { name: 'Mais ações do deck' });
+  ok(
+    `${width}: Versões fica no menu (não à vista)`,
+    !(await page.getByRole('button', { name: 'Versões' }).isVisible()),
+  );
+  ok(`${width}: menu começa fechado`, (await toggle.getAttribute('aria-expanded')) === 'false');
+  const format = await page
+    .locator('.editor-header select')
+    .evaluate((s) => s.selectedOptions[0].text);
+  ok(`${width}: formato mostra só o nome`, format === 'Standard', format);
+  const bar = await page.locator('.editor-header').boundingBox();
+  ok(`${width}: barra do editor em até 3 linhas (≤ 160 px)`, bar.height <= 160, `${bar.height} px`);
+  const o2 = await horizontalOverflow(page);
+  ok(
+    `${width}: editor sem rolagem horizontal`,
+    o2.scrollWidth <= o2.width,
+    o2.offenders.join(', '),
+  );
+
+  await toggle.click();
+  const panel = page.locator('.more-menu__panel');
+  ok(`${width}: menu abre`, (await toggle.getAttribute('aria-expanded')) === 'true');
+  ok(
+    `${width}: menu tem Importar, Versões e Exportar`,
+    (await panel.getByRole('link', { name: 'Importar' }).isVisible()) &&
+      (await panel.getByRole('button', { name: 'Versões' }).isVisible()) &&
+      (await panel.getByRole('button', { name: 'Exportar' }).isVisible()),
+  );
+  await page.screenshot({ path: `${SHOTS}comfort-${width}-menu.png` });
+  const o3 = await horizontalOverflow(page);
+  ok(
+    `${width}: menu aberto sem rolagem horizontal`,
+    o3.scrollWidth <= o3.width,
+    o3.offenders.join(', '),
+  );
+  await page.keyboard.press('Escape');
+  ok(`${width}: Esc fecha o menu`, await panel.isHidden());
+  ok(
+    `${width}: foco volta para o botão do menu`,
+    await toggle.evaluate((b) => b === document.activeElement),
+  );
+  await toggle.click();
+  await page.locator('.editor-tabs').click({ position: { x: 5, y: 5 } });
+  ok(`${width}: clique fora fecha o menu`, await panel.isHidden());
+  await editorAction(page, 'Versões');
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.waitFor({ timeout: 3000 }).catch(() => {});
+  ok(
+    `${width}: escolher Versões abre o diálogo e fecha o menu`,
+    (await dialog.count()) === 1 && (await panel.isHidden()),
+  );
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  await page.screenshot({ path: `${SHOTS}comfort-${width}-editor.png` });
+  ok(`${width}: sem erros de console`, errors.length === 0, errors.slice(0, 3).join(' || '));
   await ctx.close();
 }
 

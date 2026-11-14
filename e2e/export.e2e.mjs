@@ -8,6 +8,7 @@ import {
   collectErrors,
   createReport,
   horizontalOverflow,
+  editorAction,
   launchBrowser,
   waitFor,
 } from './lib.mjs';
@@ -189,7 +190,7 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
   const page = await ctx.newPage();
   const errors = collectErrors(page, 'mobile');
   await importDeck(page, silvie, 'Silvie mobile');
-  await page.getByRole('button', { name: 'Exportar' }).click();
+  await editorAction(page, 'Exportar');
   const dialog = page.locator('dialog.modal[open]');
   await dialog.getByRole('button', { name: 'Baixar imagem' }).waitFor();
   await waitFor(

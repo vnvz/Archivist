@@ -338,6 +338,86 @@ code {
   color: var(--accent);
 }
 
+.catalog-status__short {
+  display: none;
+}
+
+/*
+ * Celular: cabeçalho em duas linhas (marca + tema; navegação + status + idioma).
+ * `display: contents` deixa os itens do grupo final entrarem direto na grade.
+ */
+@media (max-width: 599px) {
+  .app-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'brand brand theme'
+      'nav status lang';
+    gap: var(--space-2) var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .brand {
+    grid-area: brand;
+    font-size: 1rem;
+  }
+
+  .brand__mark {
+    width: 24px;
+    height: 24px;
+  }
+
+  .app-nav {
+    grid-area: nav;
+    margin-right: 0;
+  }
+
+  .app-header__end {
+    display: contents;
+  }
+
+  .catalog-status {
+    grid-area: status;
+    flex-wrap: nowrap;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .catalog-status__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .catalog-status__short {
+    display: inline;
+  }
+
+  .language-select {
+    grid-area: lang;
+  }
+
+  .theme-toggle {
+    grid-area: theme;
+  }
+
+  /* Só o globo: o nome do idioma aparece ao abrir a lista. */
+  .language-select select {
+    width: 40px;
+    padding: 0;
+    color: transparent;
+  }
+
+  .language-select select option {
+    color: var(--text);
+    background: var(--surface);
+  }
+}
+
 .app-main {
   flex: 1;
   width: 100%;
@@ -1489,6 +1569,88 @@ a.deck-card__name:focus-visible {
   gap: var(--space-1);
 }
 
+/* Menu "Mais" (celular): Importar, Versões, Exportar. */
+.more-menu {
+  position: relative;
+}
+
+.more-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+}
+
+.more-menu__toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.more-menu__toggle[aria-expanded='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.more-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-1));
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  padding: var(--space-1);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-2);
+}
+
+.more-menu__panel[hidden] {
+  display: none;
+}
+
+.more-menu__item {
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.more-menu__item:hover {
+  background: var(--surface-2);
+}
+
+@media (max-width: 599px) {
+  /* Nome do deck ocupa a primeira linha; formato, desfazer/refazer e "Mais" a segunda. */
+  .editor-header {
+    column-gap: var(--space-2);
+  }
+
+  /* As bases forçam a quebra: nome na linha do "← Meus decks", formato na seguinte. */
+  .editor-header .field--grow {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .editor-header .field:not(.field--grow) {
+    flex: 1 1 110px;
+    min-width: 0;
+  }
+
+  .editor-header .field:not(.field--grow) select {
+    width: 100%;
+  }
+}
+
 /* Aviso breve após adicionar/remover carta, com "Desfazer". */
 .edit-toast-region {
   position: fixed;
@@ -1796,6 +1958,27 @@ div.deck-tile__image {
 /* No editor a área de busca é mais estreita: campo de busca em linha própria. */
 .catalog-browser--compact .catalog-toolbar .field--grow {
   flex-basis: 100%;
+}
+
+/* Celular: busca, depois "buscar no texto", depois ordenação + direção + Filtros numa linha só. */
+@media (max-width: 599px) {
+  .catalog-toolbar {
+    column-gap: var(--space-2);
+  }
+
+  .catalog-toolbar .field--grow,
+  .catalog-toolbar .checkbox {
+    flex-basis: 100%;
+  }
+
+  .catalog-toolbar .field:not(.field--grow) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .catalog-toolbar .field:not(.field--grow) select {
+    width: 100%;
+  }
 }
 
 .deck-tile__controls .qty-button {

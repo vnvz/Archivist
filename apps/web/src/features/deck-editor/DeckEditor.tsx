@@ -26,6 +26,8 @@ import { StatsPanel } from './stats';
 import { VersionsDialog } from './VersionsDialog';
 import { EditNoticeToast } from './EditNoticeToast';
 import { UndoIcon, RedoIcon } from '../../ui/icons';
+import { MoreMenu } from '../../ui/MoreMenu';
+import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
@@ -168,6 +170,29 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   };
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
+  // No celular, Importar/Versões/Exportar ficam no menu "Mais" para a barra caber numa linha.
+  // No celular as opções de formato mostram só o nome (o rótulo "Formato" fica para o leitor de tela).
+  const phone = useMediaQuery(PHONE_QUERY);
+  const actionClass = phone ? 'more-menu__item' : 'button button--secondary';
+  const deckActions = (
+    <>
+      {!readOnly && (
+        <a
+          className={actionClass}
+          href={routeHref({ name: 'import', into: deck.id })}
+          title={t.importTitle}
+        >
+          {t.import}
+        </a>
+      )}
+      <button type="button" className={actionClass} onClick={() => setVersionsOpen(true)}>
+        {t.versions(deck.versions.length)}
+      </button>
+      <button type="button" className={actionClass} onClick={() => setExporting(true)}>
+        {t.export}
+      </button>
+    </>
+  );
   const formatOptions = options.filter((o) => canChangeFormat(deck.format, o.value));
   if (!formatOptions.some((o) => o.value === deck.format)) {
     formatOptions.unshift({ value: deck.format, label: labelOf(deck.format) });
@@ -197,7 +222,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           >
             {formatOptions.map((o) => (
               <option key={o.value} value={o.value}>
-                {t.formatOption(o.label)}
+                {phone ? o.label : t.formatOption(o.label)}
               </option>
             ))}
           </select>
@@ -228,29 +253,13 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             </button>
           </div>
         )}
-        {!readOnly && (
-          <a
-            className="button button--secondary"
-            href={routeHref({ name: 'import', into: deck.id })}
-            title={t.importTitle}
-          >
-            {t.import}
-          </a>
+        {phone ? (
+          <MoreMenu label={t.moreLabel} text={t.more}>
+            {deckActions}
+          </MoreMenu>
+        ) : (
+          deckActions
         )}
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => setVersionsOpen(true)}
-        >
-          {t.versions(deck.versions.length)}
-        </button>
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => setExporting(true)}
-        >
-          {t.export}
-        </button>
         <SaveIndicator
           status={saveStatus}
           onRetry={editor.retrySave}

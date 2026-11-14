@@ -29,6 +29,7 @@ export const ptBR: Messages = {
     loading: 'Carregando catálogo…',
     unavailable: 'Catálogo indisponível',
     summary: (cards, date) => `${cards} cartas · atualizado em ${date}`,
+    short: (cards) => `${cards} cartas`,
     localCache: ' · cache local',
     checking: ' · verificando…',
     offline: ' · modo offline',
