@@ -8,6 +8,7 @@ import {
   createReport,
   horizontalOverflow,
   launchBrowser,
+  waitFor,
 } from './lib.mjs';
 
 const BASE = `${ROOT}#/catalog`;
@@ -73,11 +74,9 @@ const resultsCount = async (page) => {
 
   // Rolagem incremental
   await page.mouse.wheel(0, 20000);
-  await page
-    .waitForFunction(() => document.querySelectorAll('.card-grid > li').length >= 120, null, {
-      timeout: 5000,
-    })
-    .catch(() => {});
+  await waitFor(page, () => document.querySelectorAll('.card-grid > li').length >= 120, null, {
+    timeout: 5000,
+  }).catch(() => {});
   const afterScroll = await tiles.count();
   ok('rolagem infinita carrega mais', afterScroll >= 120, `${afterScroll} itens após rolar`);
   // Rolagem até o fim de todo o catálogo
@@ -104,7 +103,7 @@ const resultsCount = async (page) => {
   const typed = 'slime';
   const tType = Date.now();
   await search.pressSequentially(typed, { delay: 50 });
-  await page.waitForFunction(() => !document.querySelector('.catalog-results[aria-busy="true"]'));
+  await waitFor(page, () => !document.querySelector('.catalog-results[aria-busy="true"]'));
   const typeMs = Date.now() - tType;
   const slimeCount = await resultsCount(page);
   const names = await page.$$eval('.card-tile__name', (n) => n.map((x) => x.textContent));
@@ -140,7 +139,7 @@ const resultsCount = async (page) => {
 
   // Busca no texto
   await search.fill('Divine Relic');
-  await page.waitForFunction(() => !document.querySelector('.catalog-results[aria-busy="true"]'));
+  await waitFor(page, () => !document.querySelector('.catalog-results[aria-busy="true"]'));
   const byName = await resultsCount(page).catch(() => 0);
   await page.getByLabel('Buscar também no texto').check();
   await page.waitForTimeout(300);
@@ -312,13 +311,12 @@ const resultsCount = async (page) => {
   await page.route('**/api/**', (r) => r.abort('connectionrefused'));
   await page.reload();
   await page.locator('#results-title').waitFor({ timeout: 15000 });
-  await page
-    .waitForFunction(
-      () => /offline/.test(document.querySelector('.catalog-status')?.textContent ?? ''),
-      null,
-      { timeout: 15000 },
-    )
-    .catch(() => {});
+  await waitFor(
+    page,
+    () => /offline/.test(document.querySelector('.catalog-status')?.textContent ?? ''),
+    null,
+    { timeout: 15000 },
+  ).catch(() => {});
   const offStatus = await page.locator('.catalog-status').textContent();
   ok(
     'modo offline com cache local',
@@ -328,14 +326,12 @@ const resultsCount = async (page) => {
   await page.screenshot({ path: OUT + 'offline.png' });
   await page.unroute('**/api/**');
   await page.locator('.catalog-status').getByRole('button', { name: 'Tentar novamente' }).click();
-  await page
-    .waitForFunction(
-      () =>
-        !/offline|verificando/.test(document.querySelector('.catalog-status')?.textContent ?? ''),
-      null,
-      { timeout: 15000 },
-    )
-    .catch(() => {});
+  await waitFor(
+    page,
+    () => !/offline|verificando/.test(document.querySelector('.catalog-status')?.textContent ?? ''),
+    null,
+    { timeout: 15000 },
+  ).catch(() => {});
   const backOnline = await page.locator('.catalog-status').textContent();
   ok('"Tentar novamente" sai do modo offline', !/offline/.test(backOnline), backOnline.trim());
 

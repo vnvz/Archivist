@@ -7,6 +7,7 @@ import {
   createReport,
   horizontalOverflow,
   launchBrowser,
+  waitFor,
 } from './lib.mjs';
 
 const report = createReport();
@@ -40,7 +41,7 @@ async function organize(page, deckName, folder, tags) {
   await dialog.getByLabel('Tags').fill(tags);
   await dialog.getByRole('button', { name: 'Salvar' }).click();
   await dialog.waitFor({ state: 'detached' }).catch(() => {});
-  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await waitFor(page, () => !document.querySelector('dialog[open]'));
 }
 
 const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents();
@@ -136,7 +137,8 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   await page
     .getByRole('button', { name: 'Remover uma cópia de Slime Eruption de Main Deck' })
     .click();
-  await page.waitForFunction(
+  await waitFor(
+    page,
     () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '6',
   );
   await page.getByRole('button', { name: 'Versões (1)' }).click();
@@ -153,7 +155,8 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
     await versions.getByText(/O formato e as cartas do deck voltam/).isVisible(),
   );
   await versions.locator('.version-confirm').getByRole('button', { name: 'Restaurar' }).click();
-  await page.waitForFunction(
+  await waitFor(
+    page,
     () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '7',
   );
   ok(

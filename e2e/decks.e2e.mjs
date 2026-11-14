@@ -9,6 +9,7 @@ import {
   createReport,
   horizontalOverflow,
   launchBrowser,
+  waitFor,
 } from './lib.mjs';
 
 const report = createReport();
@@ -68,7 +69,7 @@ async function createDeck(page, name, formatLabel) {
 async function searchInEditor(page, text) {
   const search = page.getByRole('searchbox', { name: 'Buscar cartas' });
   await search.fill(text);
-  await page.waitForFunction(() => !document.querySelector('.catalog-results[aria-busy="true"]'));
+  await waitFor(page, () => !document.querySelector('.catalog-results[aria-busy="true"]'));
 }
 
 const addButton = (page, card, zoneLabel) =>
@@ -234,7 +235,7 @@ const addButton = (page, card, zoneLabel) =>
   await page.getByRole('radio', { name: 'Deck', exact: true }).click();
 
   // Deck em imagens oficiais, com quantidade
-  await page.waitForFunction(() =>
+  await waitFor(page, () =>
     [...document.querySelectorAll('.deck-tiles img.card-image')].every(
       (i) => i.complete && i.naturalWidth > 0,
     ),
@@ -402,7 +403,8 @@ const addButton = (page, card, zoneLabel) =>
   const star = original.getByRole('button', { name: 'Favorito: Silvie Slime v2' });
   ok('favorito desmarcado por padrão', (await star.getAttribute('aria-pressed')) === 'false');
   await star.click();
-  await page.waitForFunction(
+  await waitFor(
+    page,
     () =>
       document.querySelector('.deck-card .favorite-toggle')?.getAttribute('aria-pressed') ===
       'true',
@@ -427,7 +429,7 @@ const addButton = (page, card, zoneLabel) =>
     .getByRole('button', { name: 'Excluir' })
     .click();
   await page.locator('dialog.modal[open]').getByRole('button', { name: 'Excluir' }).click();
-  await page.waitForFunction(() => document.querySelectorAll('.deck-card').length === 1);
+  await waitFor(page, () => document.querySelectorAll('.deck-card').length === 1);
   ok('excluir com confirmação', (await page.locator('.deck-card').count()) === 1);
   const renameEmpty = page.locator('.deck-card').first();
   await renameEmpty.getByRole('button', { name: 'Renomear' }).click();
@@ -592,13 +594,12 @@ const addButton = (page, card, zoneLabel) =>
     .getByRole('button', { name: /^Remover uma cópia de Slime Eruption/ })
     .click();
   await waitStored(page2, id, (d) => count(d, 'main') === 4);
-  await tabB
-    .waitForFunction(
-      () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '4',
-      null,
-      { timeout: 5000 },
-    )
-    .catch(() => {});
+  await waitFor(
+    tabB,
+    () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '4',
+    null,
+    { timeout: 5000 },
+  ).catch(() => {});
   ok('outra aba sem alterações atualiza sozinha', (await zoneCount(tabB, 'main')) === 4);
 
   // Conflito: B tem alteração pendente (gravação falhando) enquanto A grava.
@@ -640,13 +641,12 @@ const addButton = (page, card, zoneLabel) =>
     count(stored, 'main') === 5 && count(stored, 'material') === 1,
     `main ${count(stored, 'main')}, material ${count(stored, 'material')}`,
   );
-  await page2
-    .waitForFunction(
-      () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '5',
-      null,
-      { timeout: 5000 },
-    )
-    .catch(() => {});
+  await waitFor(
+    page2,
+    () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '5',
+    null,
+    { timeout: 5000 },
+  ).catch(() => {});
   ok('a outra aba recebe a versão gravada', (await zoneCount(page2, 'main')) === 5);
 
   const relevant = [...errors, ...errors2, ...errorsB].filter(

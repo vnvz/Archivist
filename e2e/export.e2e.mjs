@@ -9,6 +9,7 @@ import {
   createReport,
   horizontalOverflow,
   launchBrowser,
+  waitFor,
 } from './lib.mjs';
 
 const FIXTURE = fileURLToPath(
@@ -63,7 +64,8 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
   for (const [label, [w, h]] of Object.entries(presets)) {
     await dialog.getByRole('radio', { name: new RegExp(`^${label}`) }).check();
     const download = dialog.getByRole('button', { name: 'Baixar imagem' });
-    await page.waitForFunction(
+    await waitFor(
+      page,
       () => !document.querySelector('dialog[open] .export-image__preview p'),
       null,
       { timeout: 30000 },
@@ -190,7 +192,8 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
   await page.getByRole('button', { name: 'Exportar' }).click();
   const dialog = page.locator('dialog.modal[open]');
   await dialog.getByRole('button', { name: 'Baixar imagem' }).waitFor();
-  await page.waitForFunction(
+  await waitFor(
+    page,
     () => !document.querySelector('dialog[open] .export-image__preview p'),
     null,
     {

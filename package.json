@@ -15,6 +15,7 @@
     "dev:web": "bun run --filter @ga-deckbuilder/web dev",
     "dev:server": "bun run --filter @ga-deckbuilder/server dev",
     "start:server": "bun run --filter @ga-deckbuilder/server start",
+    "start": "bun run build && bun run --filter @ga-deckbuilder/server start:prod",
     "build": "bun run --filter @ga-deckbuilder/web build",
     "preview": "bun run --filter @ga-deckbuilder/web preview",
     "test": "bun test",
