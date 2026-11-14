@@ -28,6 +28,7 @@ export interface ZoneStats {
   /** Uma carta com vários elementos/tipos conta em cada um. */
   readonly elements: readonly CountItem[];
   readonly types: readonly CountItem[];
+  readonly floatingMemory: FloatingMemoryCount;
 }
 
 const CURVE_MAX = 7;
@@ -43,6 +44,7 @@ export function zoneStats(
   let unknown = 0;
   let costSum = 0;
   let costCount = 0;
+  let floatingMemory: FloatingMemoryCount = { total: 0, conditional: 0 };
 
   const bump = (map: Map<string, number>, key: string, n: number) =>
     map.set(key, (map.get(key) ?? 0) + n);
@@ -64,6 +66,12 @@ export function zoneStats(
         costCount += n;
       }
     }
+    const fm = floatingMemoryKind(card);
+    if (fm)
+      floatingMemory = {
+        total: floatingMemory.total + n,
+        conditional: floatingMemory.conditional + (fm === 'conditional' ? n : 0),
+      };
     for (const element of card.elements) bump(elements, element, n);
     for (const type of card.types) bump(types, type, n);
   }
@@ -85,5 +93,37 @@ export function zoneStats(
     averageCost: costCount > 0 ? costSum / costCount : null,
     elements: sorted(elements),
     types: sorted(types),
+    floatingMemory,
   };
+}
+
+export interface FloatingMemoryCount {
+  /** Cópias com a palavra-chave Floating Memory no próprio texto. */
+  readonly total: number;
+  /**
+   * Parte de `total` em que a palavra-chave vem depois de uma condição entre
+   * colchetes (ex.: "[Class Bonus]", "[Level 2+]", "[Merlin Bonus]"). Não
+   * avaliamos se a condição é cumprida: a definição oficial dessas condições
+   * ainda não foi confirmada (docs/GAME-RULES.md §4).
+   */
+  readonly conditional: number;
+}
+
+/** Linha que concede Floating Memory à própria carta, com condições opcionais. */
+const FLOATING_MEMORY_LINE = /^\s*((?:\[[^\]]+\]\s*)*)Floating Memory\b/i;
+
+/**
+ * Como a carta tem Floating Memory, lido do texto oficial (`effect_raw`):
+ * `'always'`, `'conditional'` ou `null`. Frases como "a card with floating
+ * memory" ou efeitos que concedem a palavra-chave a outras cartas não contam.
+ */
+export function floatingMemoryKind(card: CatalogCard): 'always' | 'conditional' | null {
+  let kind: 'always' | 'conditional' | null = null;
+  for (const line of (card.effectText ?? '').split('\n')) {
+    const match = FLOATING_MEMORY_LINE.exec(line);
+    if (!match) continue;
+    if (!match[1]) return 'always';
+    kind = 'conditional';
+  }
+  return kind;
 }

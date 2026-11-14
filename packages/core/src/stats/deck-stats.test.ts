@@ -5,7 +5,8 @@ import type { DeckRuleset } from '../catalog/types';
 import type { CatalogCard } from '../domain/card';
 import { createCardLookup } from '../interchange/card-lookup';
 import { buildImportedDeck, omnidexSections, parseOmnidexText } from '../interchange/omnidex-text';
-import { zoneStats } from './deck-stats';
+import validationCards from '../../test/fixtures/validation-cards.json';
+import { floatingMemoryKind, zoneStats } from './deck-stats';
 
 const cards = catalogFixture as unknown as CatalogCard[];
 const byId = new Map(cards.map((c) => [c.id, c]));
@@ -61,5 +62,30 @@ describe('zoneStats (decklist real)', () => {
     expect(stats.total).toBe(63);
     expect(stats.unknown).toBe(3);
     expect(stats.costCurve.reduce((s, b) => s + b.count, 0)).toBe(60);
+  });
+});
+
+describe('Floating Memory (texto oficial das cartas)', () => {
+  const pool = validationCards as unknown as CatalogCard[];
+  const named = (name: string) => {
+    const card = pool.find((c) => c.name === name);
+    if (!card) throw new Error(name);
+    return card;
+  };
+
+  it('distingue palavra-chave incondicional, condicional e menções', () => {
+    expect(floatingMemoryKind(named('Ameliorating Mantra'))).toBe('always');
+    expect(floatingMemoryKind(named('Angelic Channeling'))).toBe('always');
+    expect(floatingMemoryKind(named('Slime Eruption'))).toBe('conditional');
+    expect(floatingMemoryKind(named('Limitless Slime'))).toBe('conditional');
+    // Menciona "cards with floating memory" e também tem a palavra-chave.
+    expect(floatingMemoryKind(named('Lost in Thought'))).toBe('always');
+    expect(floatingMemoryKind(named('Spirit of Water'))).toBeNull();
+  });
+
+  it('conta cópias no Main Deck do deck real', () => {
+    const main = zoneStats(deck.zones.main, (id) => byId.get(id));
+    // 4 Slime Eruption + 4 Limitless Slime, ambas com [Class Bonus].
+    expect(main.floatingMemory).toEqual({ total: 8, conditional: 8 });
   });
 });

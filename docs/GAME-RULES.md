@@ -86,3 +86,8 @@ Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
    movimentações (`core/rules/zone-eligibility.ts`); chaves desconhecidas ⇒ "indeterminado", nunca
    palpite.
 5. Formatos "Team Standard" e "3v3" mencionados no TRG não foram analisados.
+6. **Condições "[Class Bonus]" e "[Nome Bonus]"** (ex.: "[Class Bonus] Floating Memory",
+   "[Merlin Bonus] Floating Memory"): a definição oficial não foi localizada nas fontes acessíveis
+   (2026-11-13). Por isso a contagem de Floating Memory da imagem **não** decide se a condição é
+   cumprida pelo Champion do deck; mostra quantas cópias são condicionais. Pendente: confirmar a
+   regra (ex.: Class Bonus ativo quando o Champion tem uma das classes da carta) antes de usar.
