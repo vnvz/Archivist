@@ -248,7 +248,10 @@ export interface DuplicateDeckInput {
   readonly now: string;
 }
 
-/** Cópia independente com novo id, nome e datas; revisão volta a 0 e não é favorita. */
+/**
+ * Cópia independente com novo id, nome e datas; revisão volta a 0. A cópia
+ * mantém pasta e tags, mas não é favorita nem leva as versões salvas.
+ */
 export function duplicateDeck(deck: Deck, { id, name, now }: DuplicateDeckInput): Deck {
   return {
     ...deck,
@@ -256,6 +259,7 @@ export function duplicateDeck(deck: Deck, { id, name, now }: DuplicateDeckInput)
     id,
     name: normalizeDeckName(name),
     favorite: false,
+    versions: [],
     createdAt: now,
     updatedAt: now,
     revision: 0,

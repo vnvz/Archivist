@@ -1,4 +1,10 @@
-import { DECK_SCHEMA_VERSION, createEmptyZones, type Deck, type DeckEntry } from './deck';
+import {
+  DECK_SCHEMA_VERSION,
+  createEmptyZones,
+  type Deck,
+  type DeckEntry,
+  type DeckVersion,
+} from './deck';
 import { ZONE_IDS, isZoneId, type ZoneId } from './zones';
 
 /**
@@ -62,20 +68,49 @@ function mergeDuplicates(entries: readonly DeckEntry[]): readonly DeckEntry[] {
   return byId.size === entries.length ? entries : [...byId.values()];
 }
 
-function parseZones(raw: unknown): { zones: Deck['zones']; normalized: boolean } {
-  if (!isObject(raw)) fail('deck.zones: esperado objeto');
+function parseZones(
+  raw: unknown,
+  path = 'deck.zones',
+): { zones: Deck['zones']; normalized: boolean } {
+  if (!isObject(raw)) fail(`${path}: esperado objeto`);
   const zones: Record<ZoneId, readonly DeckEntry[]> = { ...createEmptyZones() };
   let normalized = false;
   for (const [key, value] of Object.entries(raw)) {
-    if (!isZoneId(key)) fail(`deck.zones.${key}: zona desconhecida`);
-    if (!Array.isArray(value)) fail(`deck.zones.${key}: esperado lista`);
-    const entries = value.map((entry, i) => parseEntry(entry, `deck.zones.${key}[${i}]`));
+    if (!isZoneId(key)) fail(`${path}.${key}: zona desconhecida`);
+    if (!Array.isArray(value)) fail(`${path}.${key}: esperado lista`);
+    const entries = value.map((entry, i) => parseEntry(entry, `${path}.${key}[${i}]`));
     const merged = mergeDuplicates(entries);
     if (merged !== entries) normalized = true;
     zones[key] = merged;
   }
   if (ZONE_IDS.some((zone) => !(zone in raw))) normalized = true;
   return { zones, normalized };
+}
+
+function parseTags(raw: unknown): readonly string[] {
+  if (!Array.isArray(raw) || raw.some((t) => typeof t !== 'string')) {
+    fail('deck.tags: esperado lista de textos');
+  }
+  return raw as string[];
+}
+
+function parseVersions(raw: unknown): { versions: readonly DeckVersion[]; normalized: boolean } {
+  if (!Array.isArray(raw)) fail('deck.versions: esperado lista');
+  let normalized = false;
+  const versions = raw.map((value, i): DeckVersion => {
+    const path = `deck.versions[${i}]`;
+    if (!isObject(value)) fail(`${path}: esperado objeto`);
+    const parsed = parseZones(value['zones'], `${path}.zones`);
+    if (parsed.normalized) normalized = true;
+    return {
+      id: str(value, 'id', path),
+      label: str(value, 'label', path),
+      createdAt: str(value, 'createdAt', path),
+      format: str(value, 'format', path),
+      zones: parsed.zones,
+    };
+  });
+  return { versions, normalized };
 }
 
 /** Migrações: cada função leva um registro da versão N para N + 1. */
@@ -90,6 +125,8 @@ const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
   }),
   // 3 → 4: adiciona `favorite` (desmarcado).
   3: (raw) => ({ ...raw, schemaVersion: 4, favorite: false }),
+  // 4 → 5: sem pasta, sem tags e sem versões salvas.
+  4: (raw) => ({ ...raw, schemaVersion: 5, folder: null, tags: [], versions: [] }),
 };
 
 export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
@@ -122,6 +159,10 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
     }
     const favorite = raw['favorite'];
     if (typeof favorite !== 'boolean') fail('deck.favorite: esperado verdadeiro ou falso');
+    const folder = raw['folder'];
+    if (folder !== null && typeof folder !== 'string') fail('deck.folder: esperado texto ou null');
+    const tags = parseTags(raw['tags']);
+    const parsedVersions = parseVersions(raw['versions']);
     const { zones, normalized } = parseZones(raw['zones']);
     const deck: Deck = {
       schemaVersion: DECK_SCHEMA_VERSION,
@@ -131,12 +172,19 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
       zones,
       notes: typeof raw['notes'] === 'string' ? raw['notes'] : '',
       favorite,
+      folder,
+      tags,
+      versions: parsedVersions.versions,
       createdAt: str(raw, 'createdAt', 'deck'),
       updatedAt: str(raw, 'updatedAt', 'deck'),
       revision,
     };
     if (deck.id === '') fail('deck.id: vazio');
-    return { ok: true, deck, migrated: version !== DECK_SCHEMA_VERSION || normalized };
+    return {
+      ok: true,
+      deck,
+      migrated: version !== DECK_SCHEMA_VERSION || normalized || parsedVersions.normalized,
+    };
   } catch (error) {
     if (error instanceof ParseError)
       return { ok: false, problem: 'invalid', message: error.message };

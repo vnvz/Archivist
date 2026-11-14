@@ -64,21 +64,76 @@ describe('parseStoredDeck', () => {
     expect(result.migrated).toBe(true);
   });
 
-  it('migra o esquema 3 para o 4: deck não favorito, resto intacto', () => {
+  it('migra o esquema 3 até o atual: não favorito, sem pasta, tags ou versões', () => {
     const v3 = { ...v1, schemaVersion: 3, revision: 2, zones: { ...v1.zones, tokens: [] } };
     const result = parseStoredDeck(v3);
     if (!result.ok) throw new Error(result.message);
-    expect(result.deck.schemaVersion).toBe(4);
+    expect(result.deck.schemaVersion).toBe(DECK_SCHEMA_VERSION);
     expect(result.deck.favorite).toBe(false);
+    expect(result.deck.folder).toBeNull();
+    expect(result.deck.tags).toEqual([]);
+    expect(result.deck.versions).toEqual([]);
     expect(result.deck.revision).toBe(2);
     expect(result.deck.zones.main).toEqual(v1.zones.main);
     expect(result.migrated).toBe(true);
   });
 
+  it('migra o esquema 4 para o 5 mantendo o favorito', () => {
+    const v4 = {
+      ...v1,
+      schemaVersion: 4,
+      revision: 1,
+      favorite: true,
+      zones: { ...v1.zones, tokens: [] },
+    };
+    const result = parseStoredDeck(v4);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.deck.favorite).toBe(true);
+    expect(result.deck.folder).toBeNull();
+    expect(result.migrated).toBe(true);
+  });
+
+  it('lê versões salvas e rejeita versão com zonas inválidas', () => {
+    const base = {
+      ...v1,
+      schemaVersion: DECK_SCHEMA_VERSION,
+      revision: 0,
+      favorite: false,
+      folder: 'Torneios',
+      tags: ['Slime'],
+      zones: { ...v1.zones, tokens: [] },
+    };
+    const version = {
+      id: 'v1',
+      label: 'antes do torneio',
+      createdAt: '2026-11-13T00:00:00.000Z',
+      format: 'STANDARD',
+      zones: base.zones,
+    };
+    const ok = parseStoredDeck({ ...base, versions: [version] });
+    if (!ok.ok) throw new Error(ok.message);
+    expect(ok.deck.versions[0]?.zones.main).toEqual(v1.zones.main);
+    expect(ok.deck.folder).toBe('Torneios');
+    const bad = parseStoredDeck({
+      ...base,
+      versions: [{ ...version, zones: { main: [{ cardId: 'x', quantity: 0 }] } }],
+    });
+    expect(bad.ok).toBe(false);
+  });
+
   it('rejeita favorite inválido no esquema atual', () => {
-    const current = { ...v1, schemaVersion: DECK_SCHEMA_VERSION, revision: 0, favorite: 'sim' };
+    const current = {
+      ...v1,
+      schemaVersion: DECK_SCHEMA_VERSION,
+      revision: 0,
+      folder: null,
+      tags: [],
+      versions: [],
+      favorite: 'sim',
+    };
     const result = parseStoredDeck(current);
     expect(result.ok).toBe(false);
+    expect(result.ok ? '' : result.message).toContain('favorite');
   });
 
   it('completa zonas ausentes com listas vazias', () => {
