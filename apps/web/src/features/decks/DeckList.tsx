@@ -110,7 +110,9 @@ export function DeckList() {
           </button>
         </div>
       )}
-      {phase === 'ready' && records.length === 0 && <p className="empty-state">{t.empty}</p>}
+      {phase === 'ready' && records.length === 0 && (
+        <Welcome onCreate={() => setDialog({ kind: 'create' })} />
+      )}
 
       {favorites > 0 && (
         <div className="segmented deck-filter" role="radiogroup" aria-label={t.show}>
@@ -518,7 +520,16 @@ function useSubmit<T extends unknown[]>(handler: (...args: T) => Promise<void>) 
   return { error, busy, submit };
 }
 
-function NameField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function NameField({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  /** Com placeholder, o campo pode ficar vazio (o placeholder vira o nome). */
+  placeholder?: string;
+}) {
   const { m } = useI18n();
   return (
     <label className="field">
@@ -528,7 +539,8 @@ function NameField({ value, onChange }: { value: string; onChange: (v: string) =
         value={value}
         onChange={(e) => onChange(e.target.value)}
         maxLength={DECK_NAME_MAX_LENGTH}
-        required
+        placeholder={placeholder}
+        required={placeholder === undefined}
         autoFocus
       />
     </label>
@@ -570,6 +582,34 @@ function NameForm(props: {
   );
 }
 
+/** Primeiro acesso (nenhum deck): dois caminhos claros para começar. */
+function Welcome({ onCreate }: { readonly onCreate: () => void }) {
+  const t = useI18n().m.deckList;
+  return (
+    <div className="welcome">
+      <BrandMark className="welcome__mark" />
+      <h3 className="welcome__title">{t.welcomeTitle}</h3>
+      <p className="muted">{t.welcomeText}</p>
+      <div className="welcome__options">
+        <button type="button" className="welcome__option" onClick={onCreate}>
+          <span className="welcome__option-title">{t.startScratch}</span>
+          <span className="muted small">{t.startScratchHint}</span>
+        </button>
+        <a className="welcome__option" href={routeHref({ name: 'import' })}>
+          <span className="welcome__option-title">{t.startImport}</span>
+          <span className="muted small">{t.startImportHint}</span>
+        </a>
+      </div>
+      <p className="muted small">
+        {t.browseFirst}{' '}
+        <a className="link-button" href={routeHref({ name: 'catalog' })}>
+          {t.browseLink}
+        </a>
+      </p>
+    </div>
+  );
+}
+
 function CreateDeckForm(props: {
   readonly onCancel: () => void;
   readonly onSubmit: (name: string, format: FormatId) => Promise<void>;
@@ -585,10 +625,11 @@ function CreateDeckForm(props: {
       className="form"
       onSubmit={(e: FormEvent) => {
         e.preventDefault();
-        void submit(name, format);
+        // Sem nome, o deck nasce "Deck sem nome" (pode ser renomeado no editor).
+        void submit(name.trim() === '' ? t.untitled : name, format);
       }}
     >
-      <NameField value={name} onChange={setName} />
+      <NameField value={name} onChange={setName} placeholder={t.untitled} />
       <fieldset className="radio-group">
         <legend className="field__label">{t.formatLabel}</legend>
         {options.map((option) => (

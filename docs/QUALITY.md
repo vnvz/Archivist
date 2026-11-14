@@ -7,8 +7,8 @@
 
 | Comando | O que cobre | Resultado (2026-11-14) |
 | --- | --- | --- |
-| `bun run check` | Type-check, lint, formatação, testes unitários (`bun test`) e build | 254 testes passando |
-| `bun run e2e` | Catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade (em português) e idiomas (`e2e:i18n`: inglês padrão, sem português sobrando, axe em inglês, troca de idioma) | 44 + 79 + 31 + 17 + 13 + 21 + 28 + 27 verificações, todas passando (2026-11-14, com inglês e português) |
+| `bun run check` | Type-check, lint, formatação, testes unitários (`bun test`) e build | 262 testes passando |
+| `bun run e2e` | Catálogo, decks, importação, exportação, estatísticas, organização e acessibilidade (em português) idiomas (`e2e:i18n`: inglês padrão, sem português sobrando, axe em inglês, troca de idioma) e conforto de uso (`e2e:comfort`: desfazer/refazer, aviso, celular enxuto, atalhos, título da aba, primeiros passos) | 44 + 79 + 31 + 17 + 13 + 21 + 30 + 27 + 88 verificações, todas passando no `bun run dev` e no build de produção com CSP (2026-11-14) |
 | `bun run e2e:responsive` | Sem rolagem horizontal em 360, 768, 1024 e 1366 px | 30/30 |
 | `bun run perf` | Carregamento (ver §2) | — |
 

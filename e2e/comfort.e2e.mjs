@@ -317,5 +317,97 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
+// ---------- Primeiros passos ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'primeiros passos');
+  await page.goto(`${BASE}#/decks`);
+  const welcome = page.locator('.welcome');
+  await welcome.waitFor({ timeout: 30000 });
+  ok(
+    'lista vazia: boas-vindas com título',
+    (await welcome.getByRole('heading').textContent())?.startsWith('Nenhum deck ainda') ?? false,
+  );
+  await welcome.getByRole('link', { name: /Importar decklist/ }).click();
+  ok('boas-vindas: "Importar decklist" abre a importação', page.url().endsWith('#/import'));
+  await page.goBack();
+  await welcome.getByRole('link', { name: 'Ver o catálogo de cartas' }).click();
+  ok('boas-vindas: link leva ao catálogo', page.url().endsWith('#/catalog'));
+  await page.goBack();
+  await welcome.getByRole('button', { name: /Começar do zero/ }).click();
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.waitFor();
+  ok(
+    'novo deck: campo de nome sugere "Deck sem nome"',
+    (await dialog.getByLabel('Nome').getAttribute('placeholder')) === 'Deck sem nome',
+  );
+  await dialog.getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+  ok(
+    'novo deck sem nome é criado como "Deck sem nome"',
+    (await page.getByLabel('Nome do deck').inputValue()) === 'Deck sem nome',
+  );
+
+  // Editor vazio: explica como começar; some com a primeira carta.
+  const empty = page.locator('.empty-deck');
+  ok('deck vazio: explica como adicionar cartas', await empty.isVisible());
+  ok(
+    'deck vazio: aviso vem antes da validação',
+    await page.evaluate(() => {
+      const e = document.querySelector('.empty-deck');
+      const v = document.querySelector('.editor-deck details.validation');
+      return !!e && !!v && !!(e.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING);
+    }),
+  );
+
+  // Dica de "Deck": recolhida por padrão.
+  const hint = page.locator('details.deck-toolbar__hint');
+  ok('dica das zonas começa recolhida', !(await hint.evaluate((d) => d.open)));
+  await hint.locator('summary').click();
+  ok(
+    'dica das zonas abre ao clicar',
+    (await hint.evaluate((d) => d.open)) && (await hint.locator('p').isVisible()),
+  );
+
+  await page.locator('button.card-tile__add').first().click({ timeout: 30000 });
+  await empty.waitFor({ state: 'detached', timeout: 5000 }).catch(() => {});
+  ok('deck vazio: aviso some ao adicionar a primeira carta', (await empty.count()) === 0);
+  await page.locator('a', { hasText: 'Meus decks' }).first().click();
+  await page.locator('.deck-card').first().waitFor();
+  ok('com decks, a lista não mostra as boas-vindas', (await welcome.count()) === 0);
+  ok(
+    'primeiros passos: sem erros de console',
+    errors.length === 0,
+    errors.slice(0, 3).join(' || '),
+  );
+  await ctx.close();
+}
+
+// Celular: no deck vazio, o botão "Buscar cartas" leva à aba de busca.
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 360, height: 740 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.welcome').waitFor({ timeout: 30000 });
+  const o = await horizontalOverflow(page);
+  ok('360: boas-vindas sem rolagem horizontal', o.scrollWidth <= o.width, o.offenders.join(', '));
+  await page.getByRole('button', { name: /Começar do zero/ }).click();
+  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+  await page.getByRole('tab', { name: /^Deck/ }).click();
+  await page.locator('.empty-deck').getByRole('button', { name: 'Buscar cartas' }).click();
+  ok(
+    '360: "Buscar cartas" no deck vazio abre a aba de busca',
+    (await page.getByRole('tab', { name: 'Buscar cartas' }).getAttribute('aria-selected')) ===
+      'true',
+  );
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(report.finish());
