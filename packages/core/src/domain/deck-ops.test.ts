@@ -11,6 +11,7 @@ import {
   refreshNameSnapshots,
   removeCard,
   renameDeck,
+  replaceDeckContents,
   setEdition,
   setFormat,
   setNotes,
@@ -255,5 +256,41 @@ describe('metadados', () => {
       'Carta removida',
     ]);
     expect(refreshNameSnapshots(refreshed, (id) => names.get(id))).toBe(refreshed);
+  });
+});
+
+describe('replaceDeckContents', () => {
+  it('troca zonas e formato e mantém identidade, nome, notas e datas', () => {
+    const target = setNotes(addCard(standard(), 'main', LOST, 2), 'minhas notas');
+    const source = addCard(
+      addCard(
+        createDeck({ id: 'x', name: 'Importado', format: 'DRAFT', now: 'outra' }),
+        'main',
+        SLIME,
+        4,
+      ),
+      'material',
+      SPIRIT,
+    );
+    const replaced = replaceDeckContents({ ...target, revision: 7 }, source);
+    expect(replaced.id).toBe('d1');
+    expect(replaced.name).toBe('Teste');
+    expect(replaced.notes).toBe('minhas notas');
+    expect(replaced.createdAt).toBe(NOW);
+    expect(replaced.revision).toBe(7);
+    expect(replaced.format).toBe('DRAFT');
+    expect(replaced.zones).toBe(source.zones);
+    expect(countZone(replaced, 'main')).toBe(4);
+    expect(replaced.zones.main.some((e) => e.cardId === LOST.cardId)).toBe(false);
+  });
+
+  it('não entra nem sai do Pantheon', () => {
+    const pantheon = createDeck({ id: 'p', name: 'P', format: 'PANTHEON', now: NOW });
+    expect(errorCode(() => replaceDeckContents(standard(), pantheon))).toBe(
+      'format-change-not-allowed',
+    );
+    expect(errorCode(() => replaceDeckContents(pantheon, standard()))).toBe(
+      'format-change-not-allowed',
+    );
   });
 });

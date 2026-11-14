@@ -216,6 +216,22 @@ export function setNotes(deck: Deck, notes: string): Deck {
   return notes === deck.notes ? deck : { ...deck, notes };
 }
 
+/**
+ * Substitui o conteúdo do deck (todas as zonas e o formato) pelo de `source`
+ * — usado ao importar uma decklist para um deck existente. Mantém id, nome,
+ * notas, datas e revisão do deck original. Entrar ou sair do Pantheon não é
+ * permitido, como na troca de formato.
+ */
+export function replaceDeckContents(deck: Deck, source: Deck): Deck {
+  if (!canChangeFormat(deck.format, source.format)) {
+    throw new DeckOperationError(
+      'format-change-not-allowed',
+      'O formato Pantheon é definido na criação do deck: importe como um deck novo.',
+    );
+  }
+  return { ...deck, format: source.format, zones: source.zones };
+}
+
 /** Marca a data de alteração. */
 export function touchDeck(deck: Deck, now: string): Deck {
   return deck.updatedAt === now ? deck : { ...deck, updatedAt: now };

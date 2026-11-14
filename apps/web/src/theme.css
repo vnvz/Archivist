@@ -845,6 +845,12 @@ button:disabled {
   margin-bottom: var(--space-2);
 }
 
+/* Opções com texto longo quebram linha em vez de estourar a largura. */
+.radio-group .checkbox {
+  white-space: normal;
+  min-width: 0;
+}
+
 /* ---------- Lista de decks ---------- */
 
 .deck-cards {

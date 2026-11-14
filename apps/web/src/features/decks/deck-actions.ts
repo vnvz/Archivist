@@ -5,6 +5,7 @@ import {
   duplicateDeck,
   normalizeDeckName,
   renameDeck,
+  replaceDeckContents,
   touchDeck,
   type Deck,
   type DeckId,
@@ -37,6 +38,16 @@ export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
 /** Grava um deck novo já montado (ex.: importado). */
 export function saveNewDeck(deck: Deck): Promise<Deck> {
   return save(deck, null);
+}
+
+/**
+ * Substitui o conteúdo de um deck salvo pelo de um deck importado (mesmo id,
+ * notas e data de criação). Exige a revisão lida: se o deck mudou em outra aba
+ * nesse meio-tempo, a gravação falha com conflito em vez de sobrescrever.
+ */
+export function replaceDeckWithImport(target: Deck, imported: Deck, name: string): Promise<Deck> {
+  const replaced = renameDeck(replaceDeckContents(target, imported), name);
+  return save(touchDeck(replaced, nowIso()), target.revision);
 }
 
 export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {

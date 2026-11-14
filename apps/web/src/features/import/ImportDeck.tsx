@@ -3,7 +3,9 @@ import {
   DECK_NAME_MAX_LENGTH,
   ZONES,
   buildImportedDeck,
+  canChangeFormat,
   cardZoneEligibility,
+  countZone,
   createCardLookup,
   getDefaultEdition,
   omnidexSections,
@@ -15,6 +17,8 @@ import {
   zonesMissingInFormat,
   type CardId,
   type CatalogCard,
+  type Deck,
+  type DeckId,
   type FormatId,
   type ImportCandidate,
   type ImportPreview,
@@ -24,8 +28,10 @@ import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContex
 import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
 import { formatList } from '../catalog-browser/format';
-import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
+import { describeDeckError, replaceDeckWithImport, saveNewDeck } from '../decks/deck-actions';
 import { useFormatOptions } from '../decks/formats';
+import { useDeckList } from '../decks/useDeckList';
+import { Modal } from '../../ui/Modal';
 
 const DISPLAY_ORDER: readonly ZoneId[] = [
   'material',
@@ -48,8 +54,11 @@ const EXAMPLE = `# Material Deck
 # Sideboard
 2 Creative Tinder`;
 
-/** Tela de importação de decklists no formato de texto do Omnidex. */
-export function ImportDeck() {
+/**
+ * Tela de importação de decklists (texto do Omnidex ou código do deck).
+ * `into`: deck cujo conteúdo será substituído (rota `#/import/:id`).
+ */
+export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
   const { data, snapshot, phase, message, reload } = useCatalogContext();
 
   return (
@@ -61,7 +70,7 @@ export function ImportDeck() {
         </a>
       </div>
       {data && snapshot ? (
-        <Importer data={data} rulesets={snapshot.rulesets} />
+        <Importer data={data} rulesets={snapshot.rulesets} into={into} />
       ) : (
         <div className="panel" aria-busy={phase === 'loading'}>
           <p>
@@ -81,14 +90,29 @@ export function ImportDeck() {
   );
 }
 
+/** Resumo do conteúdo atual de um deck ("12 Material Deck · 60 Main Deck"). */
+function deckContents(deck: Deck): string {
+  const parts = DISPLAY_ORDER.filter((z) => countZone(deck, z) > 0).map(
+    (z) => `${countZone(deck, z)} ${ZONES[z].label}`,
+  );
+  return parts.length > 0 ? parts.join(' · ') : 'vazio';
+}
+
 function Importer({
   data,
   rulesets,
+  into,
 }: {
   readonly data: CatalogData;
   readonly rulesets: Parameters<typeof omnidexSections>[0];
+  readonly into: DeckId | null;
 }) {
   const { options, labelOf } = useFormatOptions();
+  const deckList = useDeckList();
+  const savedDecks = deckList.records.flatMap((r) => (r.kind === 'deck' ? [r.deck] : []));
+  const [destination, setDestination] = useState<'new' | 'replace'>(into ? 'replace' : 'new');
+  const [targetId, setTargetId] = useState<DeckId | null>(into);
+  const [confirming, setConfirming] = useState(false);
   const lookup = useMemo(() => createCardLookup([...data.byId.values()]), [data]);
   const sections = useMemo(() => omnidexSections(rulesets), [rulesets]);
 
@@ -118,7 +142,18 @@ function Importer({
   const skipped = preview?.candidates.filter((c) => !resolveCandidate(c, choices)) ?? [];
   const lineErrors = preview?.issues.filter((i) => i.severity === 'error') ?? [];
   const totalCards = resolved.reduce((sum, c) => sum + c.quantity, 0);
-  const canCreate = preview !== null && resolved.length > 0 && missingZones.length === 0 && !saving;
+  const replacing = destination === 'replace';
+  const target = replacing ? (savedDecks.find((d) => d.id === targetId) ?? null) : null;
+  const targetMissing =
+    replacing && deckList.phase === 'ready' && targetId !== null && target === null;
+  const formatBlocked = target !== null && !canChangeFormat(target.format, format);
+  const canCreate =
+    preview !== null &&
+    resolved.length > 0 &&
+    missingZones.length === 0 &&
+    !saving &&
+    (!replacing || (target !== null && !formatBlocked));
+  const finalName = (fallback: string) => name.trim() || fallback;
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -141,16 +176,19 @@ function Importer({
     if (!preview) return;
     setSaving(true);
     setSaveError(null);
+    setConfirming(false);
     try {
       const { deck } = buildImportedDeck({
         preview,
         choices,
-        id: newDeckId(),
-        name: name.trim() || preview.deckName || 'Deck importado',
+        id: target?.id ?? newDeckId(),
+        name: finalName(target?.name ?? (preview.deckName || 'Deck importado')),
         format,
         now: nowIso(),
       });
-      const saved = await saveNewDeck(deck);
+      const saved = target
+        ? await replaceDeckWithImport(target, deck, deck.name)
+        : await saveNewDeck(deck);
       navigate({ name: 'deck', id: saved.id });
     } catch (error) {
       setSaveError(describeDeckError(error));
@@ -217,13 +255,62 @@ function Importer({
         ) : (
           <>
             <div className="panel import-settings">
+              <fieldset className="radio-group">
+                <legend className="field__label">Destino</legend>
+                <label className="checkbox">
+                  <input
+                    type="radio"
+                    name="import-destination"
+                    checked={!replacing}
+                    onChange={() => setDestination('new')}
+                  />
+                  Criar um deck novo
+                </label>
+                <label className="checkbox">
+                  <input
+                    type="radio"
+                    name="import-destination"
+                    checked={replacing}
+                    disabled={savedDecks.length === 0}
+                    onChange={() => setDestination('replace')}
+                  />
+                  Substituir o conteúdo de um deck existente
+                </label>
+              </fieldset>
+              {replacing && (
+                <label className="field">
+                  <span className="field__label">Deck a substituir</span>
+                  <select
+                    value={targetId ?? ''}
+                    onChange={(e) => setTargetId(e.target.value || null)}
+                  >
+                    <option value="">Escolha um deck…</option>
+                    {savedDecks.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name} ({labelOf(d.format)}, {deckContents(d)})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {targetMissing && (
+                <p className="alert alert--error" role="alert">
+                  O deck escolhido não existe mais. Escolha outro ou crie um deck novo.
+                </p>
+              )}
+              {target && (
+                <p className="muted small">
+                  As zonas e o formato de “{target.name}” serão trocados pela lista importada. O
+                  nome (se você não digitar outro), as notas e a data de criação são mantidos.
+                </p>
+              )}
               <label className="field">
                 <span className="field__label">Nome do deck</span>
                 <input
                   type="text"
                   value={name}
                   maxLength={DECK_NAME_MAX_LENGTH}
-                  placeholder={preview.deckName || 'Deck importado'}
+                  placeholder={target?.name ?? (preview.deckName || 'Deck importado')}
                   onChange={(e) => setName(e.target.value)}
                 />
               </label>
@@ -246,6 +333,12 @@ function Importer({
                 <p className="alert alert--error" role="alert">
                   A lista tem a seção {missingZones.map((z) => ZONES[z].label).join(', ')}, que não
                   existe no formato {labelOf(format)}. Escolha o formato Pantheon.
+                </p>
+              )}
+              {formatBlocked && target && (
+                <p className="alert alert--error" role="alert">
+                  “{target.name}” é {labelOf(target.format)} e a importação é {labelOf(format)}: o
+                  formato Pantheon é definido na criação do deck. Importe como um deck novo.
                 </p>
               )}
             </div>
@@ -316,13 +409,54 @@ function Importer({
                 type="button"
                 className="button"
                 disabled={!canCreate}
-                onClick={() => void create()}
+                onClick={() => (target ? setConfirming(true) : void create())}
               >
-                {saving ? 'Criando…' : 'Criar deck'}
+                {saving
+                  ? target
+                    ? 'Substituindo…'
+                    : 'Criando…'
+                  : target
+                    ? 'Substituir deck…'
+                    : 'Criar deck'}
               </button>
             </div>
           </>
         )}
+        <Modal
+          open={confirming && target !== null}
+          title="Substituir o conteúdo do deck?"
+          onClose={() => setConfirming(false)}
+        >
+          {target && (
+            <>
+              <p>
+                O conteúdo atual de <strong>{target.name}</strong> ({labelOf(target.format)},{' '}
+                {deckContents(target)}) será trocado por <strong>{totalCards}</strong>{' '}
+                {totalCards === 1 ? 'carta importada' : 'cartas importadas'} no formato{' '}
+                {labelOf(format)}.
+              </p>
+              <p className="muted small">
+                Não é possível desfazer. Para guardar a versão atual, duplique o deck antes.
+              </p>
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => setConfirming(false)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="button button--danger"
+                  onClick={() => void create()}
+                >
+                  Substituir
+                </button>
+              </div>
+            </>
+          )}
+        </Modal>
       </div>
     </div>
   );
