@@ -5,6 +5,7 @@ import type { DeckRuleset } from '../catalog/types';
 import type { CatalogCard } from '../domain/card';
 import { createCardLookup } from '../interchange/card-lookup';
 import { buildImportedDeck, omnidexSections, parseOmnidexText } from '../interchange/omnidex-text';
+import statsCards from '../../test/fixtures/stats-cards.json';
 import validationCards from '../../test/fixtures/validation-cards.json';
 import { floatingMemoryKind, zoneStats } from './deck-stats';
 
@@ -87,5 +88,44 @@ describe('Floating Memory (texto oficial das cartas)', () => {
     const main = zoneStats(deck.zones.main, (id) => byId.get(id));
     // 4 Slime Eruption + 4 Limitless Slime, ambas com [Class Bonus].
     expect(main.floatingMemory).toEqual({ total: 8, conditional: 8 });
+  });
+});
+
+describe('raridade, cópias e tipo de custo', () => {
+  const main = zoneStats(deck.zones.main, (id) => byId.get(id));
+
+  it('cópias por carta: entradas e distribuição batem com o total', () => {
+    expect(main.distinct).toBe(deck.zones.main.length);
+    expect(main.copies.reduce((s, c) => s + c.cards, 0)).toBe(main.distinct);
+    expect(main.copies.reduce((s, c) => s + c.cards * c.copies, 0)).toBe(60);
+    const order = main.copies.map((c) => c.copies);
+    expect(order).toEqual([...order].sort((a, b) => b - a));
+  });
+
+  it('raridade soma todas as cópias do catálogo, em ordem crescente', () => {
+    expect(main.rarities.reduce((s, r) => s + r.count, 0)).toBe(60);
+    const order = main.rarities.map((r) => Number(r.value));
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('Main Deck só tem custo de reserva; Material de memória (mais sem custo)', () => {
+    expect(main.costKind).toBe('reserve');
+    const material = zoneStats(deck.zones.material, (id) => byId.get(id));
+    expect(material.costKind).toBe('memory');
+  });
+
+  it('raridade segue a edição escolhida na entrada', () => {
+    const [eruption] = statsCards as unknown as CatalogCard[];
+    if (!eruption) throw new Error('fixture vazia');
+    const get = (id: string) => (id === eruption.id ? eruption : undefined);
+    const entry = { cardId: eruption.id, quantity: 4, nameSnapshot: eruption.name };
+    // Sem edição escolhida: a padrão da API (ReC-SLM, raridade 2).
+    expect(zoneStats([{ ...entry, editionId: null }], get).rarities).toEqual([
+      { value: '2', count: 4 },
+    ]);
+    // Edição promocional P24 (raridade 6).
+    expect(zoneStats([{ ...entry, editionId: 'nv7hwnua6r' }], get).rarities).toEqual([
+      { value: '6', count: 4 },
+    ]);
   });
 });

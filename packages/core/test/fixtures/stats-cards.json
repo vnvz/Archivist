@@ -1,0 +1,71 @@
+[
+  {
+    "id": "m3zkl7lpvn",
+    "slug": "slime-eruption",
+    "name": "Slime Eruption",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "SLIME", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "You may banish any amount of fire element Slime ally cards and up to two non-fire element Slime ally cards from your graveyard. For each card banished this way, choose a unit and deal 1 damage to it.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8do76hac6o",
+    "editions": [
+      {
+        "id": "8do76hac6o",
+        "slug": "slime-eruption-rec-slm",
+        "collectorNumber": "021",
+        "rarity": 2,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/8do76hac6o.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "nv7hwnua6r",
+        "slug": "slime-eruption-p24",
+        "collectorNumber": "077",
+        "rarity": 6,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/nv7hwnua6r.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T19:49:32.940Z"
+  }
+]
