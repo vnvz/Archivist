@@ -15,7 +15,15 @@ export function App() {
 
   return (
     <CatalogProvider>
-      <a className="skip-link" href="#main">
+      {/* As rotas usam o hash: seguir "#main" trocaria de tela. Move só o foco. */}
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
         Pular para o conteúdo
       </a>
       <header className="app-header">

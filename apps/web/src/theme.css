@@ -40,11 +40,12 @@
     --border: #d9d3c4;
     --text: #1b1f2c;
     --text-muted: #5a6175;
-    --accent: #8a6a12;
+    /* Tons conferidos para contraste ≥ 4,5:1 (WCAG AA) em todas as superfícies claras. */
+    --accent: #785b0e;
     --accent-contrast: #ffffff;
-    --accent-soft: rgba(138, 106, 18, 0.12);
-    --ok: #1d8a57;
-    --warn: #8f6b00;
+    --accent-soft: rgba(120, 91, 14, 0.12);
+    --ok: #167347;
+    --warn: #7a5c00;
     --error: #c23434;
     --focus: #1f5fd1;
     --backdrop: rgba(20, 20, 30, 0.55);

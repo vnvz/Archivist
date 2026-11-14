@@ -1,0 +1,168 @@
+// Auditoria automática de acessibilidade (Fase 8) com axe-core, regras WCAG 2.1
+// A/AA, nas telas e diálogos principais, nos temas claro e escuro.
+// Requer o app em execução (`bun run dev` ou `bun run start`). Uso: bun run e2e:a11y
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { BASE, createReport, launchBrowser } from './lib.mjs';
+
+const require = createRequire(import.meta.url);
+const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const SILVIE = readFileSync(
+  fileURLToPath(
+    new URL('../packages/core/test/fixtures/omnidex/silvie-slime.standard.txt', import.meta.url),
+  ),
+  'utf8',
+).replace('Reduce to Ashes', 'Reduce to Ash');
+
+const report = createReport();
+const { ok } = report;
+const browser = await launchBrowser();
+
+/** Roda o axe na página (ou num seletor) e devolve as violações resumidas. */
+async function audit(page, context = 'document') {
+  // `page.evaluate` não é bloqueado pela CSP do build de produção.
+  if (!(await page.evaluate('typeof window.axe !== "undefined"'))) await page.evaluate(AXE);
+  return page.evaluate(async (ctx) => {
+    const target = ctx === 'document' ? document : document.querySelector(ctx);
+    const result = await window.axe.run(target, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    });
+    return result.violations.map((v) => ({
+      id: v.id,
+      impact: v.impact,
+      help: v.help,
+      nodes: v.nodes
+        .slice(0, 4)
+        .map((n) => `${n.target.join(' ')} — ${n.failureSummary?.split('\n')[1] ?? ''}`),
+      count: v.nodes.length,
+    }));
+  }, context);
+}
+
+function check(name, violations) {
+  const detail = violations
+    .map(
+      (v) =>
+        `\n    [${v.impact}] ${v.id} (${v.count}): ${v.help}\n      ${v.nodes.join('\n      ')}`,
+    )
+    .join('');
+  ok(`${name}: sem violações WCAG A/AA`, violations.length === 0, detail);
+}
+
+for (const scheme of ['dark', 'light']) {
+  const ctx = await browser.newContext({
+    viewport: { width: 1366, height: 900 },
+    colorScheme: scheme,
+  });
+  const page = await ctx.newPage();
+  const tag = `[${scheme === 'dark' ? 'escuro' : 'claro'}]`;
+
+  // Importação com prévia.
+  await page.goto(`${BASE}#/import`);
+  await page.locator('.import-textarea').waitFor({ timeout: 30000 });
+  await page.locator('.import-textarea').fill(SILVIE);
+  await page.locator('.import-summary').waitFor();
+  await page.waitForTimeout(300);
+  check(`${tag} importação com prévia`, await audit(page));
+  await page.getByLabel('Nome do deck').fill('Deck acessível');
+  await page.getByRole('button', { name: 'Criar deck' }).click();
+  await page.locator('.deck-editor').waitFor();
+
+  // Editor: imagens, validação e estatísticas abertas.
+  await page.locator('details.deck-stats summary').click();
+  await page.waitForTimeout(400);
+  check(`${tag} editor (imagens, estatísticas)`, await audit(page));
+  await page.getByRole('radio', { name: 'Lista' }).click();
+  check(`${tag} editor (lista)`, await audit(page, '.editor-deck'));
+
+  // Diálogos do editor.
+  await page.getByRole('button', { name: 'Versões' }).click();
+  await page
+    .locator('dialog.modal[open]')
+    .getByRole('button', { name: 'Salvar versão atual' })
+    .click();
+  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Comparar' }).click();
+  check(`${tag} diálogo de versões`, await audit(page, 'dialog[open]'));
+  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  await page.locator('dialog.modal[open] .export-image__options').waitFor();
+  await page.waitForTimeout(1500);
+  check(`${tag} exportar (imagem)`, await audit(page, 'dialog[open]'));
+  await page.locator('dialog.modal[open]').getByRole('tab', { name: 'Omnidex' }).click();
+  check(`${tag} exportar (Omnidex)`, await audit(page, 'dialog[open]'));
+  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Fechar' }).click();
+  await page.getByRole('radio', { name: 'Imagens' }).click();
+  await page
+    .getByRole('button', { name: /Ver detalhes de Slime Eruption/ })
+    .first()
+    .click();
+  await page.locator('dialog.card-dialog[open]').waitFor();
+  check(`${tag} detalhes da carta (com edições)`, await audit(page, 'dialog[open]'));
+  await page.keyboard.press('Escape');
+
+  // Lista de decks organizada e diálogo Organizar.
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-card').first().waitFor();
+  await page.getByRole('button', { name: 'Organizar' }).first().click();
+  const dialog = page.locator('dialog.modal[open]');
+  await dialog.getByLabel('Pasta').fill('Torneios');
+  await dialog.getByLabel('Tags').fill('Slime, Aggro');
+  check(`${tag} diálogo Organizar`, await audit(page, 'dialog[open]'));
+  await dialog.getByRole('button', { name: 'Salvar' }).click();
+  await page.locator('.deck-filters').waitFor();
+  check(`${tag} lista de decks (filtros, pasta, tags)`, await audit(page));
+
+  // Catálogo com filtros abertos.
+  await page.goto(`${BASE}#/catalog`);
+  await page.locator('.card-grid > li').first().waitFor({ timeout: 30000 });
+  const filters = page.getByRole('button', { name: /^Filtros/ });
+  if (await filters.count()) await filters.first().click();
+  await page.waitForTimeout(300);
+  check(`${tag} catálogo (filtros abertos)`, await audit(page));
+
+  await ctx.close();
+}
+
+// ---------- Teclado ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}#/catalog`);
+  await page.locator('.card-grid > li').first().waitFor({ timeout: 30000 });
+  await page.keyboard.press('Tab');
+  const skip = await page.evaluate(() => ({
+    text: document.activeElement?.textContent,
+    visible: document.activeElement?.getBoundingClientRect().top >= 0,
+  }));
+  ok(
+    'primeiro Tab: link "Pular para o conteúdo" visível',
+    skip.text === 'Pular para o conteúdo' && skip.visible,
+  );
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  ok(
+    'pular para o conteúdo: foco no conteúdo e a rota não muda',
+    page.url().endsWith('#/catalog') &&
+      (await page.evaluate(() => document.activeElement?.id)) === 'main',
+    page.url(),
+  );
+  await page.keyboard.press('Tab');
+  const focusStyle = await page.evaluate(() => {
+    const el = document.activeElement;
+    const style = el ? getComputedStyle(el) : null;
+    return {
+      tag: el?.tagName,
+      outline: style ? `${style.outlineStyle} ${style.outlineWidth}` : '',
+    };
+  });
+  ok(
+    'foco visível no próximo controle',
+    focusStyle.tag !== 'BODY' && !focusStyle.outline.startsWith('none'),
+    JSON.stringify(focusStyle),
+  );
+  await ctx.close();
+}
+
+await browser.close();
+process.exit(report.finish());
