@@ -7,6 +7,8 @@ import { DeckList } from './features/decks/DeckList';
 import { ImportDeck } from './features/import/ImportDeck';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
+import { BrandMark } from './ui/BrandMark';
+import { ThemeToggle } from './ui/ThemeToggle';
 
 export function App() {
   const route = parseRoute(useHash());
@@ -28,7 +30,10 @@ export function App() {
       </a>
       <header className="app-header">
         <h1 className="brand">
-          Grand Archive <span>Deckbuilder</span>
+          <BrandMark className="brand__mark" />
+          <span className="brand__text">
+            Grand Archive <span>Deckbuilder</span>
+          </span>
         </h1>
         <nav className="app-nav" aria-label="Principal">
           <NavLink to={{ name: 'decks' }} active={route.name !== 'catalog'}>
@@ -38,7 +43,10 @@ export function App() {
             Catálogo
           </NavLink>
         </nav>
-        <CatalogStatus />
+        <div className="app-header__end">
+          <CatalogStatus />
+          <ThemeToggle />
+        </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'catalog' && <CatalogBrowser />}

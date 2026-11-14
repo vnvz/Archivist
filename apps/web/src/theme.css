@@ -1,25 +1,42 @@
 /*
- * Tokens de design. Tema escuro por padrão; claro via preferência do sistema.
+ * Tokens de design — tema "Arquivo noturno".
+ * Escuro por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
+ * (`<html data-theme="light|dark">`, definido antes da pintura por `public/theme-init.js`).
  * Mantenha cores apenas aqui para facilitar ajustes de identidade visual.
+ * Contraste conferido (≥ 4,5:1, WCAG AA) com `bun run e2e:a11y` nos dois temas.
  */
 :root {
-  --bg: #0f1320;
-  --surface: #171d2e;
-  --surface-2: #1f2740;
-  --border: #2c3552;
-  --text: #e8eaf2;
-  --text-muted: #9aa3bd;
-  --accent: #d6b45c;
-  --accent-contrast: #1a1405;
-  --accent-soft: rgba(214, 180, 92, 0.16);
-  --ok: #4cc38a;
-  --warn: #e2b340;
-  --error: #ef6b6b;
-  --focus: #8ab4ff;
-  --backdrop: rgba(5, 7, 14, 0.72);
+  --bg: #10131b;
+  --bg-glow: rgba(217, 184, 103, 0.07);
+  --surface: #171b26;
+  --surface-2: #1f2432;
+  --surface-3: #282e3f;
+  --border: #2b3144;
+  --border-strong: #3d455c;
+  --text: #ece6d6;
+  --text-muted: #a9a293;
+  --accent: #d9b867;
+  --accent-strong: #ebcd82;
+  --accent-contrast: #1c1505;
+  --accent-soft: rgba(217, 184, 103, 0.14);
+  --accent-line: rgba(217, 184, 103, 0.45);
+  --ok: #5ccb97;
+  --warn: #e7bd52;
+  --error: #f27f7f;
+  --danger-fill: #b83a3a;
+  --focus: #8fb6ff;
+  --backdrop: rgba(6, 8, 14, 0.74);
+  --header-bg: rgba(16, 19, 27, 0.86);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 12px 28px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-3: 0 28px 64px -24px rgba(0, 0, 0, 0.85);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
 
-  --radius: 10px;
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
   --radius-card: 4.5% / 3.2%;
+  --font-display: 'Cinzel Variable', 'Cinzel', Georgia, 'Times New Roman', serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -32,23 +49,64 @@
   color-scheme: dark;
 }
 
+/* Tema claro: escolhido no botão OU vindo do sistema sem escolha explícita.
+ * Os dois blocos têm os mesmos valores (CSS não permite unir uma media query a um seletor). */
+:root[data-theme='light'] {
+  --bg: #f3efe6;
+  --bg-glow: rgba(120, 91, 14, 0.06);
+  --surface: #fffdf8;
+  --surface-2: #f2ecdf;
+  --surface-3: #e8e0cd;
+  --border: #ddd3bd;
+  --border-strong: #c2b597;
+  --text: #211e18;
+  --text-muted: #5b5547;
+  --accent: #785b0e;
+  --accent-strong: #614908;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(120, 91, 14, 0.11);
+  --accent-line: rgba(120, 91, 14, 0.4);
+  --ok: #167347;
+  --warn: #7a5c00;
+  --error: #b42f2f;
+  --danger-fill: #b42f2f;
+  --focus: #1f5fd1;
+  --backdrop: rgba(28, 24, 16, 0.5);
+  --header-bg: rgba(255, 253, 248, 0.88);
+  --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
+  --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
+  --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
+  --card-shadow: 0 4px 12px rgba(40, 30, 10, 0.25);
+  color-scheme: light;
+}
+
 @media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f5f3ee;
-    --surface: #ffffff;
-    --surface-2: #efece4;
-    --border: #d9d3c4;
-    --text: #1b1f2c;
-    --text-muted: #5a6175;
-    /* Tons conferidos para contraste ≥ 4,5:1 (WCAG AA) em todas as superfícies claras. */
+  :root:not([data-theme='dark']) {
+    --bg: #f3efe6;
+    --bg-glow: rgba(120, 91, 14, 0.06);
+    --surface: #fffdf8;
+    --surface-2: #f2ecdf;
+    --surface-3: #e8e0cd;
+    --border: #ddd3bd;
+    --border-strong: #c2b597;
+    --text: #211e18;
+    --text-muted: #5b5547;
     --accent: #785b0e;
+    --accent-strong: #614908;
     --accent-contrast: #ffffff;
-    --accent-soft: rgba(120, 91, 14, 0.12);
+    --accent-soft: rgba(120, 91, 14, 0.11);
+    --accent-line: rgba(120, 91, 14, 0.4);
     --ok: #167347;
     --warn: #7a5c00;
-    --error: #c23434;
+    --error: #b42f2f;
+    --danger-fill: #b42f2f;
     --focus: #1f5fd1;
-    --backdrop: rgba(20, 20, 30, 0.55);
+    --backdrop: rgba(28, 24, 16, 0.5);
+    --header-bg: rgba(255, 253, 248, 0.88);
+    --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
+    --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
+    --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
+    --card-shadow: 0 4px 12px rgba(40, 30, 10, 0.25);
     color-scheme: light;
   }
 }
@@ -68,12 +126,44 @@ body {
 
 body {
   min-height: 100vh;
-  background: var(--bg);
+  /* Brilho dourado discreto no topo; gradiente estático, sem custo de animação. */
+  background:
+    radial-gradient(1100px 420px at 50% -180px, var(--bg-glow), transparent 70%), var(--bg);
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+/* Títulos de página e de diálogo na fonte de exibição. */
+.brand,
+.page-header h2,
+.modal__body > h2,
+.card-detail__header h2,
+.deck-card__name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.page-header h2 {
+  font-size: 1.5rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
 }
 
 #app {
@@ -157,17 +247,64 @@ code {
   gap: var(--space-2) var(--space-4);
   padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--header-bg);
+  box-shadow: inset 0 -1px 0 var(--bg-glow);
 }
 
 .brand {
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 1.2rem;
   margin: 0;
-  letter-spacing: 0.02em;
+  white-space: nowrap;
 }
 
-.brand span {
+.brand__mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
   color: var(--accent);
+}
+
+.brand__text > span {
+  color: var(--accent);
+}
+
+.app-header__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background-color 0.15s;
+}
+
+.theme-toggle:hover {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.theme-toggle svg {
+  width: 20px;
+  height: 20px;
 }
 
 .app-main {
@@ -179,7 +316,7 @@ code {
 }
 
 .app-footer {
-  padding: var(--space-4);
+  padding: var(--space-6) var(--space-4);
   text-align: center;
   border-top: 1px solid var(--border);
 }
@@ -193,6 +330,7 @@ code {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-4);
+  box-shadow: var(--shadow-1);
 }
 
 .panel > :last-child {
@@ -233,27 +371,63 @@ code {
 
 .button {
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--accent-contrast);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-4);
   min-height: 40px;
+  box-shadow: var(--shadow-1);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    color 0.15s,
+    box-shadow 0.15s;
 }
 
-.button:hover {
-  filter: brightness(1.08);
+.button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
 .button--secondary {
+  font-weight: 500;
   background: var(--surface-2);
   border-color: var(--border);
   color: var(--text);
 }
 
+.button--secondary:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--accent-line);
+}
+
 .button--secondary[aria-pressed='true'] {
   border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Botão discreto (ações secundárias em cartões e listas). */
+.button--ghost {
+  font-weight: 500;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  min-height: 34px;
+  padding: var(--space-1) var(--space-3);
+}
+
+.button--ghost:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.button--ghost.button--danger-text:hover:not(:disabled) {
+  color: var(--error);
 }
 
 .link-button,
@@ -268,6 +442,13 @@ code {
 
 .link-button {
   text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.link-button:hover {
+  color: var(--accent-strong);
+  text-decoration-color: currentColor;
 }
 
 .icon-button {
@@ -288,10 +469,33 @@ select {
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   padding: var(--space-2) var(--space-3);
   min-height: 40px;
   width: 100%;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+input[type='search']:hover,
+input[type='text']:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+input[type='search']:focus,
+input[type='text']:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
 }
 
 .field {
@@ -354,8 +558,16 @@ select {
   background: var(--surface-2);
   color: var(--text);
   border-radius: 999px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   min-height: 32px;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+
+.chip:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-3);
 }
 
 .chip[aria-pressed='true'] {
@@ -364,18 +576,15 @@ select {
   font-weight: 600;
 }
 
-.segmented__item[aria-checked='true'] {
-  background: var(--accent-soft);
-  box-shadow: inset 0 -2px 0 var(--accent);
-  font-weight: 600;
-}
-
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
   margin-bottom: var(--space-2);
+  padding: 3px;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
 .segmented__item {
@@ -383,15 +592,29 @@ select {
   font-size: 0.8125rem;
   cursor: pointer;
   border: none;
-  border-right: 1px solid var(--border);
-  background: var(--surface-2);
+  border-radius: 6px;
+  background: transparent;
   color: var(--text);
-  padding: 6px 12px;
-  min-height: 32px;
+  padding: 4px 12px;
+  min-height: 28px;
+  transition: background-color 0.15s;
 }
 
-.segmented__item:last-child {
-  border-right: none;
+.segmented__item[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.segmented__item:hover {
+  background: var(--surface-3);
+}
+
+/* Item escolhido: "pílula" elevada em vez de sublinhado. */
+.segmented .segmented__item[aria-checked='true'] {
+  background: var(--surface);
+  box-shadow:
+    var(--shadow-1),
+    inset 0 0 0 1px var(--accent-line);
+  color: var(--text);
 }
 
 /* ---------- Catálogo ---------- */
@@ -434,6 +657,7 @@ select {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--space-4);
+  box-shadow: var(--shadow-1);
 }
 
 @media (min-width: 960px) {
@@ -510,9 +734,12 @@ select {
   border-radius: var(--radius);
 }
 
-.card-tile:hover .card-image {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+.card-tile:hover .card-image,
+.card-tile:focus-visible .card-image {
+  transform: translateY(-3px);
+  box-shadow:
+    var(--card-shadow),
+    0 0 0 1px var(--accent-line);
 }
 
 .card-tile__name {
@@ -521,6 +748,11 @@ select {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.15s;
+}
+
+.card-tile:hover .card-tile__name {
+  color: var(--text);
 }
 
 .card-image {
@@ -530,9 +762,15 @@ select {
   aspect-ratio: 5 / 7;
   border-radius: var(--radius-card);
   background: var(--surface-2);
+  box-shadow: var(--shadow-1);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
+}
+
+/* Espaço reservado enquanto a imagem não carrega: brilho estático, sem animação. */
+.card-image--pending {
+  background: linear-gradient(160deg, var(--surface-2), var(--surface-3));
 }
 
 .card-image--missing {
@@ -563,9 +801,10 @@ select {
   max-height: calc(100vh - 2 * var(--space-4));
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--shadow-3);
 }
 
 .card-dialog::backdrop {
@@ -707,16 +946,21 @@ select {
   color: var(--text-muted);
   text-decoration: none;
   padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
+  transition:
+    color 0.15s,
+    background-color 0.15s;
 }
 
 .app-nav__link:hover {
   color: var(--text);
+  background: var(--surface-2);
 }
 
 .app-nav__link[aria-current='page'] {
   color: var(--text);
   background: var(--accent-soft);
+  box-shadow: inset 0 -2px 0 var(--accent);
   font-weight: 600;
 }
 
@@ -756,7 +1000,10 @@ textarea {
   color: var(--text);
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
   padding: var(--space-2) var(--space-3);
   min-height: 40px;
   width: 100%;
@@ -775,9 +1022,15 @@ button:disabled {
 }
 
 .button--danger {
-  background: var(--error);
-  border-color: var(--error);
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
   color: #fff;
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--danger-fill);
+  border-color: var(--danger-fill);
+  filter: brightness(1.1);
 }
 
 .link-button--danger {
@@ -802,9 +1055,10 @@ button:disabled {
   width: min(480px, calc(100vw - 2 * var(--space-4)));
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--surface);
   color: var(--text);
+  box-shadow: var(--shadow-3);
 }
 
 .modal::backdrop {
@@ -813,6 +1067,13 @@ button:disabled {
 
 .modal__body {
   padding: var(--space-6);
+}
+
+.modal__body > h2 {
+  font-size: 1.3rem;
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
 }
 
 .form {
@@ -864,36 +1125,188 @@ button:disabled {
 }
 
 .deck-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   min-width: 0;
+  box-shadow: var(--shadow-1);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.15s;
 }
 
-.deck-card > * {
-  margin: 0;
+.deck-card:hover,
+.deck-card:focus-within {
+  border-color: var(--accent-line);
+  box-shadow: var(--shadow-2);
+}
+
+.deck-card:hover {
+  transform: translateY(-2px);
 }
 
 .deck-card--unreadable {
   border-color: var(--warn);
 }
 
-.deck-card__name {
-  font-size: 1.0625rem;
-  font-weight: 600;
+/* Faixa com a arte do Champion (recorte da imagem oficial da carta). */
+.deck-card__banner {
+  position: relative;
+  height: 132px;
+  background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.deck-card__art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
+  /* Ampliada para cortar a moldura e o canto de custo da carta, mostrando só a arte. */
+  transform: scale(1.18);
+  transform-origin: 50% 30%;
+  transition: transform 0.3s ease;
+}
+
+.deck-card:hover .deck-card__art {
+  transform: scale(1.23);
+}
+
+.deck-card__banner:has(.deck-card__art)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 55%, rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+.deck-card__placeholder {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 56px;
+  height: 56px;
+  color: var(--accent);
+  opacity: 0.4;
+}
+
+.deck-card__format {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-2);
+  z-index: 1;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
   color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.deck-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  flex: 1;
+}
+
+.deck-card__body > * {
+  margin: 0;
+}
+
+.deck-card__name {
+  font-size: 1.15rem;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+a.deck-card__name:hover {
+  color: var(--accent);
+}
+
+/* O cartão inteiro abre o deck; botões e o favorito ficam acima do link. */
+a.deck-card__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+a.deck-card__name:focus-visible {
+  outline: none;
+}
+
+.deck-card:has(a.deck-card__name:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.deck-card__champion {
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 
-.deck-card__actions {
+.deck-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.deck-card .deck-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.deck-card .deck-status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.deck-card__actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
   margin-top: auto;
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.deck-card__actions .button--ghost {
+  font-size: 0.875rem;
+  padding: var(--space-1) var(--space-2);
+}
+
+.deck-card__actions .button--danger-text {
+  margin-left: auto;
+}
+
+.deck-card--unreadable .deck-card__body {
+  padding-bottom: var(--space-3);
 }
 
 .zone-counts {
@@ -1923,18 +2336,6 @@ a.button {
 
 /* ---------- Favoritos ---------- */
 
-.deck-card__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.deck-card__head .deck-card__name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
 .favorite-toggle {
   flex: none;
   border: none;
@@ -1945,6 +2346,24 @@ a.button {
   padding: 2px 4px;
   border-radius: 6px;
   cursor: pointer;
+}
+
+.deck-card__banner .favorite-toggle {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 1.2rem;
+  box-shadow: var(--shadow-1);
 }
 
 .favorite-toggle[aria-pressed='true'] {
