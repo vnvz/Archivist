@@ -27,6 +27,8 @@ import { VersionsDialog } from './VersionsDialog';
 import { EditNoticeToast } from './EditNoticeToast';
 import { UndoIcon, RedoIcon } from '../../ui/icons';
 import { MoreMenu } from '../../ui/MoreMenu';
+import { IS_APPLE, isDialogOpen, isTextTarget } from '../../ui/keyboard';
+import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 
@@ -49,25 +51,9 @@ function saveViewMode(mode: DeckViewMode): void {
   }
 }
 
-const IS_APPLE =
-  typeof navigator !== 'undefined' &&
-  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 /** Atalhos de desfazer/refazer como o sistema os escreve. */
 const UNDO_KEYS = IS_APPLE ? '⌘Z' : 'Ctrl+Z';
 const REDO_KEYS = IS_APPLE ? '⇧⌘Z' : 'Ctrl+Shift+Z';
-
-/** Campos de texto têm o próprio desfazer: o atalho do editor não deve interferir. */
-function isTextTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true;
-  if (target instanceof HTMLSelectElement) return true;
-  return (
-    target instanceof HTMLInputElement &&
-    !['checkbox', 'radio', 'button', 'submit', 'reset', 'range', 'color', 'file'].includes(
-      target.type,
-    )
-  );
-}
 
 /** Tela de edição: catálogo à esquerda, deck (imagens por zona) à direita. */
 export function DeckEditor({ id }: { readonly id: DeckId }) {
@@ -75,6 +61,9 @@ export function DeckEditor({ id }: { readonly id: DeckId }) {
   const { state } = editor;
   const { m } = useI18n();
   const t = m.editor;
+  useDocumentTitle(
+    state.phase === 'ready' ? state.deck.name : state.phase === 'loading' ? t.opening : t.notFound,
+  );
 
   if (state.phase === 'ready') return <Editor deck={state.deck} editor={editor} />;
 
@@ -136,7 +125,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       const isUndo = key === 'z' && !event.shiftKey;
       const isRedo = (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
       if (!isUndo && !isRedo) return;
-      if (isTextTarget(event.target) || document.querySelector('dialog[open]')) return;
+      if (isTextTarget(event.target) || isDialogOpen()) return;
       event.preventDefault();
       if (isUndo) undo();
       else redo();

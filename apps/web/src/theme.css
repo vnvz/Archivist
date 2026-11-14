@@ -742,6 +742,37 @@ input[type='radio'] {
   flex-direction: row;
 }
 
+/* Dica do atalho "/" dentro do campo de busca; some ao focar, ao digitar e em telas de toque. */
+.catalog-toolbar .field--grow {
+  position: relative;
+  align-items: center;
+}
+
+.search-shortcut {
+  position: absolute;
+  right: var(--space-3);
+  pointer-events: none;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 3px 6px;
+  background: var(--surface);
+}
+
+.catalog-toolbar input:focus ~ .search-shortcut,
+.catalog-toolbar input:not(:placeholder-shown) ~ .search-shortcut {
+  display: none;
+}
+
+@media (hover: none) {
+  .search-shortcut {
+    display: none;
+  }
+}
+
 .catalog-toolbar select {
   width: auto;
 }

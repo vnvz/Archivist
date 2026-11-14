@@ -55,6 +55,7 @@ export const ptBR: Messages = {
     loading: 'Carregando catálogo…',
     searchLabel: 'Buscar cartas',
     searchPlaceholder: 'Buscar por nome…',
+    searchShortcut: 'Tecle / para buscar; Esc limpa',
     searchText: 'Buscar também no texto',
     sortBy: 'Ordenar por',
     sortOption: (label) => `Ordenar: ${label}`,

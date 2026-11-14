@@ -11,12 +11,21 @@ import { BrandMark } from './ui/BrandMark';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
+import { useDocumentTitle } from './ui/useDocumentTitle';
 
 export function App() {
   const route = parseRoute(useHash());
   const { m, locale } = useI18n();
 
   useEffect(requestPersistentStorage, []);
+  // O editor define o próprio título (nome do deck); `undefined` deixa o título com ele.
+  const titles = {
+    decks: m.deckList.title,
+    catalog: m.app.navCatalog,
+    import: m.importer.title,
+    deck: undefined,
+  };
+  useDocumentTitle(titles[route.name]);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);

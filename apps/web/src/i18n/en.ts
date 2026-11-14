@@ -59,6 +59,7 @@ export const en = {
     loading: 'Loading catalog…',
     searchLabel: 'Search cards',
     searchPlaceholder: 'Search by name…',
+    searchShortcut: 'Press / to search; Esc clears',
     searchText: 'Also search card text',
     sortBy: 'Sort by',
     sortOption: (label: string) => `Sort: ${label}`,

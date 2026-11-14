@@ -236,5 +236,86 @@ for (const width of [360, 390]) {
   await ctx.close();
 }
 
+// ---------- Título da aba e atalhos de teclado ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'atalhos');
+  const APP = 'Grand Archive Deckbuilder';
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-list').waitFor({ timeout: 30000 });
+  ok('título: lista de decks', (await page.title()) === `Meus decks · ${APP}`, await page.title());
+  await page.goto(`${BASE}#/catalog`);
+  const search = page.getByRole('searchbox');
+  await search.waitFor({ timeout: 30000 });
+  ok('título: catálogo', (await page.title()) === `Catálogo · ${APP}`, await page.title());
+
+  // "/" foca a busca; a dica some com o foco; Esc limpa.
+  const hint = page.locator('.search-shortcut');
+  ok('dica do atalho "/" à vista no campo vazio', await hint.isVisible());
+  await page.locator('.results-header').click();
+  await page.keyboard.press('/');
+  ok('"/" foca a busca', await search.evaluate((e) => e === document.activeElement));
+  ok('"/" não é digitado na busca', (await search.inputValue()) === '');
+  ok('dica some com o campo focado', await hint.isHidden());
+  await page.keyboard.type('slime');
+  await page.locator('.card-tile').first().waitFor();
+  await page.keyboard.press('Escape');
+  ok('Esc limpa a busca', (await search.inputValue()) === '');
+  await page.keyboard.type('a/b');
+  ok('"/" dentro da busca é digitado normalmente', (await search.inputValue()) === 'a/b');
+  await page.keyboard.press('Escape');
+
+  // Com um diálogo aberto, "/" não mexe na busca.
+  await page.locator('.card-tile').first().click();
+  await page.locator('dialog[open]').waitFor();
+  await page.keyboard.press('/');
+  ok(
+    'com diálogo aberto, "/" não foca a busca',
+    !(await search.evaluate((e) => e === document.activeElement)),
+  );
+  await page.keyboard.press('Escape');
+
+  await page.goto(`${BASE}#/import`);
+  await page.locator('.import-textarea').waitFor();
+  ok(
+    'título: importação',
+    (await page.title()) === `Importar decklist · ${APP}`,
+    await page.title(),
+  );
+  await importDeck(page, DECK, 'Título do deck');
+  ok(
+    'título: editor mostra o nome do deck',
+    (await page.title()) === `Título do deck · ${APP}`,
+    await page.title(),
+  );
+  const name = page.getByLabel('Nome do deck');
+  await name.fill('Nome novo');
+  await name.press('Enter');
+  await page.waitForTimeout(200);
+  ok(
+    'título acompanha a troca de nome',
+    (await page.title()) === `Nome novo · ${APP}`,
+    await page.title(),
+  );
+
+  // No editor, "/" também leva à busca de cartas.
+  await page.locator('.deck-zone__title').first().click();
+  await page.keyboard.press('/');
+  ok(
+    'editor: "/" foca a busca de cartas',
+    await page.getByRole('searchbox').evaluate((e) => e === document.activeElement),
+  );
+  await page.locator('a', { hasText: 'Meus decks' }).first().click();
+  await page.locator('.deck-list').waitFor();
+  ok(
+    'título volta ao sair do editor',
+    (await page.title()) === `Meus decks · ${APP}`,
+    await page.title(),
+  );
+  ok('atalhos: sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
+  await ctx.close();
+}
+
 await browser.close();
 process.exit(report.finish());
