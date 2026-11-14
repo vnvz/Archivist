@@ -4,6 +4,7 @@ import { CatalogService } from './catalog/service';
 import { FileSnapshotStore } from './catalog/store';
 import { syncCatalog } from './catalog/sync';
 import { loadConfig } from './config';
+import { createRootHandler, createWebHandler } from './web';
 
 const config = loadConfig(Bun.env);
 const api = new GatcgApi();
@@ -21,8 +22,14 @@ const catalog = new CatalogService({
   logger,
 });
 
-const app = createApp(catalog).listen(config.port);
-console.info(`Servidor ouvindo em http://localhost:${app.server?.port ?? config.port}`);
+const web = config.webDistPath ? createWebHandler({ distDir: config.webDistPath }) : null;
+const server = Bun.serve({
+  port: config.port,
+  fetch: createRootHandler(createApp(catalog), web, config.corsOrigin),
+});
+console.info(`Servidor ouvindo em http://localhost:${server.port}`);
+if (web) console.info(`Frontend servido de ${config.webDistPath}`);
+if (config.corsOrigin) console.info(`CORS liberado para ${config.corsOrigin}`);
 
 // Não bloqueia a inicialização: até o catálogo ficar pronto, as rotas respondem 503.
 void catalog.init().then(() => catalog.start());

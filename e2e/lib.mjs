@@ -72,3 +72,17 @@ export function horizontalOverflow(page) {
     return { scrollWidth: document.documentElement.scrollWidth, width, offenders };
   });
 }
+
+/**
+ * Espera até `predicate` (executada na página) ser verdadeira. Substitui
+ * `page.waitForFunction`, que avalia texto como código e é bloqueado pela
+ * Content-Security-Policy do build de produção (sem 'unsafe-eval').
+ */
+export async function waitFor(page, predicate, arg = null, { timeout = 30000 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(predicate, arg)) return;
+    if (Date.now() > end) throw new Error(`waitFor: ${timeout} ms sem ${predicate}`);
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
