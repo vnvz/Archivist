@@ -222,6 +222,9 @@ Implementada e conferida contra o validador oficial com 26 decklists reais
 
 ### 5.5 Exportação de imagem (Fase 5)
 Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin = 'anonymous'`).
+Visual do tema do site (redesenho de 2026-11-15): as cores são uma cópia dos tokens de
+`theme.css` em `PALETTES` (`deck-image.ts`), em versão escura e clara, porque o canvas não lê
+as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atualize as duas.
 
 ### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
 - Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Escuro
@@ -289,6 +292,13 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
   (e um link para o catálogo); o novo deck aceita nome vazio e nasce "Deck sem nome"; deck sem
   cartas mostra, antes da validação, como adicionar cartas (no celular, com botão para a aba de
   busca); a explicação de para onde "Deck" manda cada carta virou uma dica recolhível.
+- **Ordem das cartas no editor** (`core/domain/card-order.ts`, apresentação, não regra de jogo):
+  Main, Sideboard, Maybeboard, Tokens e Pantheon por elemento > custo > classe > velocidade
+  (Slow, Fast, sem velocidade); Material com os Champions primeiro por nível (Spirit = 0, depois
+  1, 2, 3), e o resto por elemento > classe > custo. Elementos: Norm, Fire, Water, Wind, depois
+  os avançados em ordem alfabética; numa carta com vários elementos, Norm é ignorado. Cartas sem
+  classe vêm depois das com classe; cartas fora do catálogo vão para o fim. Desempate pelo nome.
+  A exportação em imagem usa a mesma ordem; o texto Omnidex segue em ordem alfabética.
 
 ## 6. Execução e implantação
 

@@ -197,11 +197,19 @@ por deck (ex.: Fractal of Insight, "Card Counts" e "Elements"):
   elementos conta nos dois); o que não couber vira "+N outros".
 - **Curva de custo**: secundária, compacta, com o custo médio (no 16:9, na base do painel).
 
+- Visual do site ("Arquivo noturno", redesenho de 2026-11-15): fundo grafite com brilho
+  dourado, arte do Champion de destaque ao fundo do cabeçalho (recorte da ilustração, como na
+  lista de decks), títulos e rótulos das zonas em Cinzel com filete dourado, emblema do app no
+  topo e no rodapé, quantidade no estilo do editor e painel de estatísticas com as superfícies
+  e a curva dourada do site. **Tema da imagem**: escuro ou claro, começando pelo tema em uso
+  no site.
+- Ordem das cartas igual à do editor (`core/domain/card-order.ts`; ver `ARCHITECTURE.md` §5.8).
 - Zonas selecionáveis; Tokens e Maybeboard desmarcados por padrão.
 - O tamanho das cartas é o maior que faz todas as zonas caberem; abaixo de 80 px a tela sugere
   outro formato ou menos zonas. Nomes longos são reduzidos ou cortados com "…".
 - Imagem que não carrega: a carta é desenhada com o nome e a tela lista quais faltaram.
 - Sem QR code (exigiria publicar o app num endereço público).
 - Verificado em `bun run e2e:export`: PNG com as dimensões certas nos 4 formatos, canvas com as
-  imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal. Testado no Edge.
+  imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal, nos dois temas da
+  imagem. Testado no Edge.
   Layout conferido visualmente nos 4 formatos (deck Silvie da fixture).

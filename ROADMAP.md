@@ -494,6 +494,13 @@ capturas de tela no desktop e no celular.)*
 -   [x] Primeiros passos: boas-vindas na lista vazia, "Deck sem nome"
     como nome padrão, orientação no deck vazio e dica das zonas
     recolhível.
+-   [x] Ordem das cartas no editor por prioridade (pedido do usuário em
+    2026-11-14): Main/Sideboard por elemento > custo > classe >
+    velocidade; Material com Champions por nível (Spirit, 1, 2, 3) e
+    depois elemento > classe > custo. Ver `docs/ARCHITECTURE.md` §5.8.
+-   [x] Exportação em imagem com a mesma ordem do editor e redesenhada
+    no tema do site (fundo grafite e dourado, Cinzel, arte do Champion
+    no cabeçalho), com opção de tema escuro ou claro (2026-11-15).
 -   [x] Verificado: `bun run check` (262 testes) e todos os e2e no
     `bun run dev` e no build de produção com CSP, incluindo a nova
     `e2e:comfort` (88 verificações) e o axe no celular.
