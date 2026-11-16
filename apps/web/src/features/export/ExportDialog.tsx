@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   ZONES,
   compareCardsInZone,
@@ -22,15 +22,8 @@ import { formattersFor, useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
 import { editionImageUrl, formatList } from '../catalog-browser/format';
 import { displayZones } from '../deck-editor/zone-targeting';
-import {
-  IMAGE_PRESETS,
-  PRESET_ORDER,
-  renderDeckImage,
-  type DeckImageInput,
-  type ImagePreset,
-  type ImageTheme,
-  type ImageTile,
-} from './deck-image';
+import type { DeckImageInput, ImageTile } from './deck-image';
+import { CopyButton, ImageExportView, download, fileBase } from './export-ui';
 
 type Tab = 'image' | 'omnidex' | 'code';
 
@@ -84,52 +77,6 @@ export function ExportDialog({ open, onClose, deck, formatLabel, validation }: E
       </div>
     </Modal>
   );
-}
-
-/** Copia o texto; mostra "Copiado" por alguns segundos. */
-function CopyButton({ text, label }: { readonly text: string; readonly label: string }) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-  const t = useI18n().m.exporter;
-  useEffect(() => {
-    if (state === 'idle') return;
-    const timer = setTimeout(() => setState('idle'), 2500);
-    return () => clearTimeout(timer);
-  }, [state]);
-  return (
-    <button
-      type="button"
-      className="button"
-      disabled={!text}
-      onClick={() => {
-        navigator.clipboard.writeText(text).then(
-          () => setState('done'),
-          () => setState('failed'),
-        );
-      }}
-    >
-      {state === 'done' ? t.copied : state === 'failed' ? t.copyFailed : label}
-    </button>
-  );
-}
-
-function download(blob: Blob, fileName: string) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/** Nome de arquivo seguro a partir do nome do deck. */
-function fileBase(deck: Deck): string {
-  const base = deck.name
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^\w-]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .toLowerCase();
-  return base || 'deck';
 }
 
 function ZoneChecks(props: {
@@ -205,7 +152,7 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
           onClick={() =>
             download(
               new Blob([output], { type: 'text/plain;charset=utf-8' }),
-              `${fileBase(deck)}.txt`,
+              `${fileBase(deck.name, 'deck')}.txt`,
             )
           }
         >
@@ -357,7 +304,7 @@ export function buildImageInput(
     // "12 Material · 60 Main · 9 Sideboard": curto o bastante para o 16:9.
     cardCount:
       sections.map((s) => `${s.count} ${s.label.replace(/ Deck$/, '')}`).join(' · ') || t.emptyDeck,
-    format: formatLabel,
+    badge: formatLabel,
     valid,
     date: f.date.format(new Date(deck.updatedAt)),
     hero,
@@ -392,15 +339,6 @@ function sideboardPoints(
   return t.points(total);
 }
 
-/** Tema em uso no site (o mesmo critério de `ui/ThemeToggle.tsx`): padrão da imagem. */
-function currentSiteTheme(): ImageTheme {
-  const chosen = document.documentElement.dataset.theme;
-  if (chosen === 'light' || chosen === 'dark') return chosen;
-  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches
-    ? 'light'
-    : 'dark';
-}
-
 function ImageExport({
   deck,
   formatLabel,
@@ -412,20 +350,11 @@ function ImageExport({
 }) {
   const { data, snapshot } = useCatalogContext();
   const ruleset = snapshot?.rulesets[deck.format] ?? null;
-  const canvas = useRef<HTMLCanvasElement>(null);
   const available = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
-  const [preset, setPreset] = useState<ImagePreset>('feed');
   const [zones, setZones] = useState<readonly ZoneId[]>(() =>
     available.filter((z) => !PERSONAL_ZONES.includes(z)),
   );
   const [withStats, setWithStats] = useState(true);
-  const [theme, setTheme] = useState<ImageTheme>(currentSiteTheme);
-  const [state, setState] = useState<
-    | { phase: 'rendering' }
-    | { phase: 'ready'; missing: readonly string[]; tileWidth: number }
-    | { phase: 'error'; message: string }
-  >({ phase: 'rendering' });
-  const [shareError, setShareError] = useState<string | null>(null);
   const { m, locale } = useI18n();
   const t = m.exporter;
 
@@ -445,166 +374,23 @@ function ImageExport({
     [deck, data, zones, withStats, formatLabel, validation.status, ruleset, locale, m],
   );
 
-  useEffect(() => {
-    const element = canvas.current;
-    if (!element) return;
-    let cancelled = false;
-    setState({ phase: 'rendering' });
-    const style = getComputedStyle(document.documentElement);
-    const fonts = {
-      body: getComputedStyle(document.body).fontFamily,
-      display: style.getPropertyValue('--font-display').trim(),
-    };
-    document.fonts.ready
-      .then(() => renderDeckImage(element, input, preset, fonts, theme))
-      .then(
-        (result) => {
-          if (!cancelled) {
-            setState({
-              phase: 'ready',
-              missing: result.missingImages,
-              tileWidth: result.tileWidth,
-            });
-          }
-        },
-        (error: unknown) => {
-          if (!cancelled) {
-            setState({
-              phase: 'error',
-              message: error instanceof Error ? error.message : t.imageError,
-            });
-          }
-        },
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [input, preset, theme, t]);
-
-  const toBlob = () =>
-    new Promise<Blob>((resolve, reject) => {
-      const element = canvas.current;
-      if (!element) return reject(new Error(t.imageUnavailable));
-      element.toBlob(
-        (blob) => (blob ? resolve(blob) : reject(new Error(t.pngFailed))),
-        'image/png',
-      );
-    });
-  const fileName = `${fileBase(deck)}-${IMAGE_PRESETS[preset].ratio.replace(':', 'x')}.png`;
-  const canShare =
-    typeof navigator.canShare === 'function' &&
-    navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
-
-  const ready = state.phase === 'ready';
-  const { width, height } = IMAGE_PRESETS[preset];
-
   return (
-    <div className="export-image">
-      <div className="export-image__preview">
-        <canvas
-          ref={canvas}
-          className="export-canvas"
-          style={{ aspectRatio: `${width} / ${height}` }}
-          role="img"
-          aria-label={t.previewLabel(deck.name, `${width}×${height}`)}
+    <ImageExportView
+      input={input}
+      name={deck.name}
+      fileName={fileBase(deck.name, 'deck')}
+      catalogLoaded={data !== null}
+      footnote={validation.status !== 'valid' && <p className="muted small">{t.validOnly}</p>}
+    >
+      <ZoneChecks zones={available} selected={zones} deck={deck} onChange={setZones} />
+      <label className="checkbox">
+        <input
+          type="checkbox"
+          checked={withStats}
+          onChange={(e) => setWithStats(e.target.checked)}
         />
-        {state.phase === 'rendering' && <p className="muted small">{t.rendering}</p>}
-      </div>
-      <div className="export-image__options">
-        <fieldset className="export-presets">
-          <legend className="field__label">{t.imageFormat}</legend>
-          {PRESET_ORDER.map((p) => (
-            <label key={p} className="export-preset">
-              <input
-                type="radio"
-                name="image-preset"
-                checked={preset === p}
-                onChange={() => setPreset(p)}
-              />
-              <span>
-                {t.presets[p]}
-                <span className="muted small"> {IMAGE_PRESETS[p].ratio}</span>
-              </span>
-            </label>
-          ))}
-        </fieldset>
-        <fieldset className="export-presets">
-          <legend className="field__label">{t.imageTheme}</legend>
-          {(['dark', 'light'] as const).map((value) => (
-            <label key={value} className="export-preset">
-              <input
-                type="radio"
-                name="image-theme"
-                checked={theme === value}
-                onChange={() => setTheme(value)}
-              />
-              <span>{value === 'dark' ? t.themeDark : t.themeLight}</span>
-            </label>
-          ))}
-        </fieldset>
-        <ZoneChecks zones={available} selected={zones} deck={deck} onChange={setZones} />
-        <label className="checkbox">
-          <input
-            type="checkbox"
-            checked={withStats}
-            onChange={(e) => setWithStats(e.target.checked)}
-          />
-          {t.withStats}
-        </label>
-        {!data && <p className="alert small">{t.noCatalog}</p>}
-        {state.phase === 'error' && (
-          <p className="alert alert--error" role="alert">
-            {state.message}
-          </p>
-        )}
-        {ready && state.missing.length > 0 && (
-          <p className="alert small" role="status">
-            {t.missingImages(state.missing)}
-          </p>
-        )}
-        {ready && state.tileWidth < 80 && (
-          <p className="alert small" role="status">
-            {t.tooSmall}
-          </p>
-        )}
-        {validation.status !== 'valid' && <p className="muted small">{t.validOnly}</p>}
-        <div className="export-actions">
-          <button
-            type="button"
-            className="button"
-            disabled={!ready}
-            onClick={() => void toBlob().then((blob) => download(blob, fileName))}
-          >
-            {t.downloadImage}
-          </button>
-          {canShare && (
-            <button
-              type="button"
-              className="button button--secondary"
-              disabled={!ready}
-              onClick={() => {
-                setShareError(null);
-                void toBlob()
-                  .then((blob) =>
-                    navigator.share({
-                      files: [new File([blob], fileName, { type: 'image/png' })],
-                      title: deck.name,
-                    }),
-                  )
-                  .catch((error: unknown) => {
-                    if (!(error instanceof DOMException && error.name === 'AbortError')) {
-                      setShareError(t.shareFailed);
-                    }
-                  });
-              }}
-            >
-              {t.share}
-            </button>
-          )}
-        </div>
-        {shareError && <p className="alert small">{shareError}</p>}
-        <p className="muted small">{t.sizeNote(`${width}×${height}`)}</p>
-      </div>
-    </div>
+        {t.withStats}
+      </label>
+    </ImageExportView>
   );
 }

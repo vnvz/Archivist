@@ -22,8 +22,11 @@ import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
 import { editionImageUrl } from '../catalog-browser/format';
 import type { ApplyOptions } from './useDeckEditor';
 import { displayZones, type ZoneTargeting } from './zone-targeting';
+import type { WantAddMode } from '../wantlists/AddToWantlist';
 
 export type DeckViewMode = 'images' | 'list';
+
+const WANT_PICK: WantAddMode = { kind: 'pick' };
 
 interface DeckViewProps {
   readonly deck: Deck;
@@ -151,6 +154,7 @@ export function DeckView({
           data={data}
           onClose={() => setSelected(null)}
           deck={deckAdd}
+          want={WANT_PICK}
           entry={
             selected && selectedEntry
               ? {

@@ -213,3 +213,37 @@ por deck (ex.: Fractal of Insight, "Card Counts" e "Elements"):
   imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal, nos dois temas da
   imagem. Testado no Edge.
   Layout conferido visualmente nos 4 formatos (deck Silvie da fixture).
+
+## 5. Wantlist (2026-11-16)
+
+Seção Wantlist → abrir uma wantlist → **Exportar**. Formatos próprios do app: não existe um
+formato de wantlist documentado pela comunidade ou pelo Omnidex, então nada aqui afirma
+compatibilidade com outra ferramenta. Não há importação de wantlist.
+
+### 5.1 Texto (`core/interchange/wantlist-text.ts`)
+
+Para colar em grupos e fóruns. Primeira linha: o nome; depois uma linha em branco e uma carta por
+linha, em ordem alfabética (na mesma carta, "qualquer versão" antes das específicas):
+
+```
+Trocas
+
+3 Slime Eruption (NM)
+1 Spirit of Fire
+3 Spirit of Fire [ALC #001] (Foil)
+```
+
+- `[…]`: versão específica, como prefixo da coleção + número de colecionador (o que vem impresso
+  no rodapé da carta). Sem colchetes, qualquer versão serve.
+- `(…)`: observação livre do jogador.
+- Versão pedida que não existe mais no catálogo aparece como `[version not in catalog]` /
+  `[versão fora do catálogo]` — nunca vira "qualquer versão" em silêncio.
+- Wantlist vazia ⇒ texto vazio.
+
+### 5.2 Imagem
+
+Mesmo gerador, formatos e temas da imagem do deck (§4), com: título = nome da wantlist; selo
+"WANTLIST" (sem ✓); contagem "N cartas · M itens"; uma seção "Procurando" com a arte da versão
+pedida (ou a edição padrão, se for qualquer versão), ×quantidade, o nome e, abaixo, a versão e a
+observação; sem carta de destaque e sem estatísticas. Imagens que não carregam aparecem com o
+nome e são listadas num aviso, como no deck.

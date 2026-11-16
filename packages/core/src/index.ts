@@ -9,4 +9,5 @@ export * from './interchange/card-lookup';
 export * from './interchange/omnidex-text';
 export * from './interchange/omnidex-text-export';
 export * from './interchange/deck-code';
+export * from './interchange/wantlist-text';
 export * from './stats/deck-stats';

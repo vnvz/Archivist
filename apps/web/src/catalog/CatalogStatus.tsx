@@ -25,7 +25,11 @@ export function CatalogStatus() {
   }
 
   return (
-    <div className="catalog-status small" role="status" aria-live="polite">
+    <div
+      className={`catalog-status small${verified && !offline && phase === 'ready' ? ' catalog-status--ok' : ''}`}
+      role="status"
+      aria-live="polite"
+    >
       <span className={`dot ${dot}`} aria-hidden="true" />
       {/* No celular aparece só o resumo curto; o texto completo segue para o leitor de tela. */}
       <span

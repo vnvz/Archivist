@@ -40,6 +40,8 @@ export interface ImageTile {
   readonly name: string;
   readonly quantity: number;
   readonly imageUrl: string | null;
+  /** Linha extra sob o nome (ex.: versão pedida e observação, na wantlist). */
+  readonly detail?: string | null;
 }
 
 export interface ImageSection {
@@ -95,8 +97,9 @@ export interface DeckImageInput {
   /** Champion de destaque e classe (ex.: "Silvie, Slime Sovereign · Tamer"). */
   readonly subtitle: string | null;
   readonly cardCount: string;
-  readonly format: string;
-  /** `true` só quando a validação completa deu "válido". */
+  /** Texto do selo do cabeçalho: o formato do deck, ou "Wantlist". */
+  readonly badge: string;
+  /** `true` só quando a validação completa deu "válido" (selo com ✓). */
   readonly valid: boolean;
   readonly date: string;
   readonly hero: ImageTile | null;
@@ -325,9 +328,11 @@ function fitGrid(
 ): GridLayout {
   const gap = Math.round(12 * u);
   const labelH = Math.round(42 * u);
+  // Com linha de detalhe (versão/observação), cada carta reserva duas linhas de texto.
+  const hasDetail = sections.some((s) => s.tiles.some((t) => t.detail));
   const layoutFor = (tileW: number): GridLayout & { height: number } => {
     const cols = Math.max(1, Math.floor((areaW + gap) / (tileW + gap)));
-    const nameH = Math.round(Math.max(14 * u, tileW * 0.12) * 1.35);
+    const nameH = Math.round(Math.max(14 * u, tileW * 0.12) * (hasDetail ? 2.4 : 1.35));
     const rowH = tileW * CARD_RATIO + nameH + gap;
     const height = sections.reduce(
       (h, s) => h + labelH + Math.ceil(s.tiles.length / cols) * rowH,
@@ -514,7 +519,7 @@ export async function renderDeckImage(
   ty += 44 * u;
 
   // Selo do formato como na lista de decks (✓ só se a validação completa deu "válido").
-  const badge = (input.valid ? '✓ ' : '') + input.format.toUpperCase();
+  const badge = (input.valid ? '✓ ' : '') + input.badge.toUpperCase();
   ctx.font = `700 ${17 * u}px ${family}`;
   setTracking(ctx, 1.5 * u);
   const bw = ctx.measureText(badge).width + 34 * u;
@@ -644,6 +649,23 @@ export async function renderDeckImage(
         x + layout.tileW / 2,
         ty2 + layout.tileW * CARD_RATIO + 5 * u,
       );
+      if (tile.detail) {
+        ctx.fillStyle = colors.muted;
+        const detailSize = nameSize * 0.85;
+        ctx.fillText(
+          fitText(
+            ctx,
+            tile.detail,
+            layout.tileW + layout.gap * 0.6,
+            detailSize,
+            500,
+            family,
+            detailSize * 0.75,
+          ),
+          x + layout.tileW / 2,
+          ty2 + layout.tileW * CARD_RATIO + 5 * u + nameSize * 1.2,
+        );
+      }
     });
     y +=
       Math.ceil(section.tiles.length / layout.cols) *

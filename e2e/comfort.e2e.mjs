@@ -164,12 +164,26 @@ for (const width of [360, 390]) {
   const page = await ctx.newPage();
   const errors = collectErrors(page, `celular ${width}`);
   await page.goto(BASE);
-  await page.locator('.catalog-status__short').waitFor({ timeout: 30000 });
+  await page.locator('.catalog-status--ok').waitFor({ timeout: 30000 });
   const header = await page.locator('.app-header').boundingBox();
   ok(`${width}: cabeçalho em até 120 px de altura`, header.height <= 120, `${header.height} px`);
+  // Catálogo em dia: só o ponto verde no celular (resumo no title), para a navegação caber.
   ok(
-    `${width}: status curto ("cartas") à vista`,
-    /cartas$/.test((await page.locator('.catalog-status__short').textContent()) ?? ''),
+    `${width}: status em dia mostra o ponto, com o resumo no title`,
+    (await page.locator('.catalog-status .dot--ok').isVisible()) &&
+      !(await page.locator('.catalog-status__short').isVisible()) &&
+      /atualizado em/.test(
+        (await page.locator('.catalog-status__short').getAttribute('title')) ?? '',
+      ),
+  );
+  const navLinks = await page
+    .locator('.app-nav__link')
+    .evaluateAll((links) => links.map((a) => a.getBoundingClientRect()));
+  const statusBox = await page.locator('.catalog-status').boundingBox();
+  ok(
+    `${width}: links da navegação não se sobrepõem ao status`,
+    navLinks.length === 3 && navLinks.every((r) => r.right <= statusBox.x + 1),
+    `${navLinks.map((r) => Math.round(r.right)).join(',')} / status em ${Math.round(statusBox.x)}`,
   );
   ok(
     `${width}: texto completo do status continua para o leitor de tela`,
