@@ -5,6 +5,9 @@ import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
 import { DeckEditor } from './features/deck-editor/DeckEditor';
 import { DeckList } from './features/decks/DeckList';
 import { ImportDeck } from './features/import/ImportDeck';
+import type { WantAddMode } from './features/wantlists/AddToWantlist';
+import { WantlistEditor } from './features/wantlists/WantlistEditor';
+import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
@@ -12,6 +15,9 @@ import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { useDocumentTitle } from './ui/useDocumentTitle';
+
+/** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
+const WANT_PICK: WantAddMode = { kind: 'pick' };
 
 export function App() {
   const route = parseRoute(useHash());
@@ -24,6 +30,8 @@ export function App() {
     catalog: m.app.navCatalog,
     import: m.importer.title,
     deck: undefined,
+    wantlists: m.wantlists.title,
+    wantlist: undefined,
   };
   useDocumentTitle(titles[route.name]);
   useEffect(() => {
@@ -51,11 +59,20 @@ export function App() {
           </span>
         </h1>
         <nav className="app-nav" aria-label={m.app.navLabel}>
-          <NavLink to={{ name: 'decks' }} active={route.name !== 'catalog'}>
+          <NavLink
+            to={{ name: 'decks' }}
+            active={route.name === 'decks' || route.name === 'deck' || route.name === 'import'}
+          >
             {m.app.navDecks}
           </NavLink>
           <NavLink to={{ name: 'catalog' }} active={route.name === 'catalog'}>
             {m.app.navCatalog}
+          </NavLink>
+          <NavLink
+            to={{ name: 'wantlists' }}
+            active={route.name === 'wantlists' || route.name === 'wantlist'}
+          >
+            {m.app.navWantlists}
           </NavLink>
         </nav>
         <div className="app-header__end">
@@ -65,10 +82,12 @@ export function App() {
         </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
-        {route.name === 'catalog' && <CatalogBrowser />}
+        {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
         {route.name === 'decks' && <DeckList />}
         {route.name === 'import' && <ImportDeck key={route.into ?? ''} into={route.into ?? null} />}
         {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
+        {route.name === 'wantlists' && <WantlistList />}
+        {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
       </main>
       <footer className="app-footer muted small">
         <p>{m.app.footerData}</p>

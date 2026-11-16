@@ -509,6 +509,40 @@ capturas de tela no desktop e no celular.)*
     `bun run dev` e no build de produção com CSP, incluindo a nova
     `e2e:comfort` (88 verificações) e o axe no celular.
 
+## Fase 12 --- Wantlist
+
+**Objetivo:** guardar e compartilhar listas de cartas procuradas.
+*(Pedido do usuário em 2026-11-16. Não reabre a "coleção pessoal",
+descartada em 2026-11-14: a wantlist é uma lista de pedidos, sem
+controle de cartas possuídas.)*
+
+Decisões do usuário (2026-11-16): várias wantlists com nome; versão
+= edição oficial (ou qualquer) + observação livre (foil não vem da
+API); imagem no mesmo visual da do deck; texto para copiar; enviar
+cartas de um deck; **sem** estatísticas (são do deckbuilder).
+
+-   [x] Modelo e operações no `core` (versão, observação, junção de
+    entradas, deck → wantlist pelo maior valor), leitura segura e
+    contrato de persistência, com testes.
+-   [x] Persistência no mesmo banco dos decks (object store
+    `wantlists`, banco versão 2, decks preservados na atualização),
+    salvamento automático e conflitos entre abas como nos decks.
+-   [x] Seção "Wantlist" no cabeçalho: lista (criar, renomear,
+    duplicar, excluir) e editor (busca com "+", versão, observação,
+    quantidades, notas).
+-   [x] "Adicionar à wantlist" no detalhe da carta: catálogo, editor
+    de deck e editor da wantlist.
+-   [x] Editor de deck → "Para a wantlist" (zonas, versões opcionais).
+-   [x] Exportação: imagem (4 formatos, tema claro/escuro) e texto
+    (`docs/IMPORT-EXPORT.md` §5).
+-   [x] Celular: navegação com três links; status do catálogo em dia
+    vira só o ponto verde para caber.
+-   [x] Verificado: `bun run check` (309 testes) e todos os e2e no
+    `bun run dev` e no build estático de produção com CSP, incluindo
+    a nova `e2e:wantlist` (28 verificações) e o axe nas telas novas.
+-   [ ] Sem desfazer/refazer no editor da wantlist (o editor de deck
+    tem). Avaliar se faz falta.
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação
@@ -669,3 +703,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     com seletor de idioma (inglês/português) no cabeçalho.
 -   **Fase 11 concluída** (2026-11-14): desfazer/refazer, celular mais
     enxuto, atalhos e título da aba, primeiros passos.
+-   **Fase 12 concluída** (2026-11-16): seção Wantlist (várias listas,
+    versão e observação por carta, adicionar pelo catálogo e pelo
+    editor de deck, imagem e texto).

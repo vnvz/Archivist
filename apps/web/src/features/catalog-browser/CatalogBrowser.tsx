@@ -14,6 +14,7 @@ import { useI18n } from '../../i18n/store';
 import { CardDetailDialog } from './CardDetailDialog';
 import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
+import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
 
 const PAGE_SIZE = 60;
@@ -35,12 +36,14 @@ export interface DeckAddOptions {
 
 interface CatalogBrowserProps {
   readonly deck?: DeckAddOptions | undefined;
+  /** Formulário "Adicionar à wantlist" no detalhe da carta. */
+  readonly want?: WantAddMode | undefined;
   /** Layout para espaço reduzido (filtros sempre recolhíveis). */
   readonly compact?: boolean;
 }
 
 /** Tela de catálogo: aguarda os dados e então exibe busca, filtros e resultados. */
-export function CatalogBrowser({ deck, compact = false }: CatalogBrowserProps) {
+export function CatalogBrowser({ deck, want, compact = false }: CatalogBrowserProps) {
   const { data, phase, message, reload } = useCatalogContext();
   const { m } = useI18n();
 
@@ -57,16 +60,18 @@ export function CatalogBrowser({ deck, compact = false }: CatalogBrowserProps) {
       </section>
     );
   }
-  return <Browser data={data} deck={deck} compact={compact} />;
+  return <Browser data={data} deck={deck} want={want} compact={compact} />;
 }
 
 function Browser({
   data,
   deck,
+  want,
   compact,
 }: {
   readonly data: CatalogData;
   readonly deck: DeckAddOptions | undefined;
+  readonly want: WantAddMode | undefined;
   readonly compact: boolean;
 }) {
   const [query, setQuery] = useState<CardQuery>(EMPTY_QUERY);
@@ -223,7 +228,13 @@ function Browser({
         </section>
       </div>
 
-      <CardDetailDialog card={selected} data={data} deck={deck} onClose={() => setSelected(null)} />
+      <CardDetailDialog
+        card={selected}
+        data={data}
+        deck={deck}
+        want={want}
+        onClose={() => setSelected(null)}
+      />
     </div>
   );
 }

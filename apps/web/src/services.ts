@@ -1,6 +1,8 @@
 import { IndexedDbCatalogCache } from './catalog/indexeddb-cache';
 import { ServerCatalogRemote } from './catalog/server-remote';
 import { IndexedDbDeckRepository } from './persistence/indexeddb-deck-repository';
+import { IndexedDbWantlistRepository } from './persistence/indexeddb-wantlist-repository';
+import { createUserDbOpener } from './persistence/user-db';
 
 /**
  * Instâncias compartilhadas de serviços. Componentes importam daqui e nunca
@@ -10,7 +12,10 @@ const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').replace(/\/+$/, '');
 
 export const catalogRemote = new ServerCatalogRemote(serverUrl);
 export const catalogCache = new IndexedDbCatalogCache();
-export const deckRepository = new IndexedDbDeckRepository();
+// Uma conexão com o banco do usuário, compartilhada por decks e wantlists.
+const openUserDb = createUserDbOpener();
+export const deckRepository = new IndexedDbDeckRepository({ open: openUserDb });
+export const wantlistRepository = new IndexedDbWantlistRepository({ open: openUserDb });
 
 /** Identificador aleatório para novos decks (também fora de contexto seguro). */
 export function newDeckId(): string {

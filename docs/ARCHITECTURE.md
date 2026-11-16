@@ -38,14 +38,16 @@ Dependências só de desenvolvimento com justificativa específica:
 │   ├── web/                     # @ga-deckbuilder/web — React + Vite (somente UI)
 │   │   ├── src/
 │   │   │   ├── main.tsx, App.tsx, theme.css
-│   │   │   ├── routing.ts       # navegação por hash (#/decks, #/decks/:id, #/catalog)
-│   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositório de decks)
+│   │   │   ├── routing.ts       # navegação por hash (#/decks, #/decks/:id, #/catalog, #/wants, #/wants/:id)
+│   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositórios de decks e wantlists)
 │   │   │   ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
-│   │   │   ├── persistence/     # repositório de decks (IndexedDB), salvamento automático, avisos entre abas
+│   │   │   ├── persistence/     # banco do usuário (decks e wantlists), salvamento automático, avisos entre abas
 │   │   │   ├── features/
 │   │   │   │   ├── catalog-browser/  # busca, filtros, grade e detalhe (com modo "adicionar ao deck")
 │   │   │   │   ├── decks/            # lista de decks e ações (criar, renomear, duplicar, excluir)
-│   │   │   │   └── deck-editor/      # editor: painel do deck, indicador de salvamento
+│   │   │   │   ├── deck-editor/      # editor: painel do deck, indicador de salvamento
+│   │   │   │   ├── export/           # exportação do deck e peças comuns (imagem, copiar, baixar)
+│   │   │   │   └── wantlists/        # seção Wantlist: lista, editor, exportação, adicionar pelo catálogo/deck
 │   │   │   ├── lib/idb.ts       # utilitários do IndexedDB
 │   │   │   └── ui/              # componentes genéricos (ChipGroup, CardImage, Modal)
 │   │   └── test/                # testes do repositório e do salvamento automático
@@ -143,6 +145,10 @@ web: loadCatalog ◄────────────────────
 | `web/features/decks`, `deck-editor` | Lista de decks (favoritos, pastas, tags, filtros) e editor (diálogo de versões) | 3/7 |
 | `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
 | `server/web.ts` | Entrega opcional do frontend compilado (CSP, cache, gzip) e CORS para frontend em outro domínio | 8 |
+| `core/domain/wantlist.ts`, `wantlist-repository.ts` | Wantlists: modelo, operações (versão, observação, deck → wantlist), leitura segura e contrato de persistência | 12 |
+| `core/interchange/wantlist-text.ts` | Wantlist em texto simples (formato próprio, `IMPORT-EXPORT.md` §5) | 12 |
+| `web/persistence/user-db.ts` | Banco do usuário (versão e object stores) e operações comuns de registros com revisão | 12 |
+| `web/features/wantlists` | Seção Wantlist (lista, editor, exportação) e "Adicionar à wantlist" no catálogo e no editor de deck | 12 |
 
 ## 5. Decisões principais
 
@@ -198,12 +204,15 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
 - **Servidor:** snapshot do catálogo em arquivo JSON (`CATALOG_SNAPSHOT_PATH`), gravado de forma
   atômica. Não há banco de dados.
 - **Navegador:** IndexedDB com bancos separados: `ga-deckbuilder-cache` (catálogo, descartável)
-  e `ga-deckbuilder-user` (decks, object store `decks`, chave `id`). Apagar o cache nunca afeta os
-  decks. A versão do banco cuida só da estrutura; a forma de cada deck é versionada por
-  `schemaVersion` e migrada na leitura.
+  e `ga-deckbuilder-user` (dados do usuário: object stores `decks` e `wantlists`, chave `id`).
+  Apagar o cache nunca afeta os dados do usuário. A versão do banco (`user-db.ts`; 1 = `decks`,
+  2 = `wantlists`, 2026-11-16) cuida só da estrutura; a forma de cada registro é versionada pelo
+  próprio `schemaVersion` e migrada na leitura. Decks e wantlists compartilham uma conexão
+  (`services.ts`) e o mesmo código de leitura/gravação com revisão (`IndexedDbRecordStore`).
 - **Registros ilegíveis** (corrompidos ou gravados por versão mais nova do app) aparecem na lista
   como "Deck ilegível" e nunca são apagados ou sobrescritos automaticamente.
-- **Salvamento automático (`DeckSaver`):** grava ~400 ms após a última alteração; gravações
+- **Salvamento automático (`RecordSaver`, com `DeckSaver` para decks; também usado pelas
+  wantlists):** grava ~400 ms após a última alteração; gravações
   serializadas (sempre o estado completo); salva também ao ocultar/fechar a página; falhas são
   repetidas com espera crescente (1 s, 3 s, 10 s, 30 s) e as alterações ficam na aba, com aviso
   ao tentar fechar. Leitura da revisão e gravação ocorrem na mesma transação.
@@ -211,6 +220,10 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
   pendentes recarrega sozinha; com alterações, a gravação detecta o conflito e pausa até o usuário
   escolher "carregar a versão salva" ou "manter as alterações desta aba".
 - O app pede `navigator.storage.persist()` para reduzir o risco de remoção automática dos dados.
+- **Wantlists** seguem as mesmas regras (registro ilegível preservado, revisão, conflito entre
+  abas, salvamento automático no editor). Ações fora do editor (catálogo, envio de um deck) leem
+  a versão atual e gravam exigindo essa revisão: nunca sobrescrevem uma alteração feita em outro
+  lugar.
 - Decks permanecem locais; `DeckRepository` é uma interface para permitir sincronização remota
   futura.
 
@@ -299,6 +312,29 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
   os avançados em ordem alfabética; numa carta com vários elementos, Norm é ignorado. Cartas sem
   classe vêm depois das com classe; cartas fora do catálogo vão para o fim. Desempate pelo nome.
   A exportação em imagem usa a mesma ordem; o texto Omnidex segue em ordem alfabética.
+
+### 5.9 Wantlist (2026-11-16)
+
+Seção própria (`#/wants`), decidida pelo usuário: várias wantlists com nome; cada carta pode
+pedir **qualquer versão** ou uma **edição oficial** (coleção + número de colecionador, com a arte
+certa), mais uma **observação livre** para o que a API não informa (foil, idioma, estado — a API
+não tem campo de acabamento). Sem validação nem estatísticas (decisão do usuário: estatísticas
+são do deckbuilder).
+
+- **Modelo** (`core/domain/wantlist.ts`): entrada = carta (id oficial) + versão (`editionId`,
+  `null` = qualquer) + quantidade + observação; no máximo uma entrada por par carta/versão.
+  Trocar a versão para uma que já existe junta as entradas.
+- **Adicionar:** "+" na busca do editor (1 cópia, qualquer versão); detalhe da carta com versão,
+  quantidade e observação — no editor da wantlist, no catálogo e no editor de deck (escolhendo a
+  wantlist, ou criando uma; a última usada fica lembrada no navegador).
+- **Deck → wantlist** (editor de deck, "Para a wantlist"): soma as zonas escolhidas por carta e
+  fica com o **maior** valor entre o que já está na wantlist e o que o deck usa (reenviar o mesmo
+  deck não dobra). Opcional: pedir as versões escolhidas no deck.
+- **Exportação:** imagem com o mesmo motor e visual da do deck (`renderDeckImage`, selo
+  "Wantlist", versão e observação sob cada carta) e texto para copiar. As partes comuns do
+  diálogo ficam em `web/features/export/export-ui.tsx`.
+- **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
+  (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
 
 ## 6. Execução e implantação
 

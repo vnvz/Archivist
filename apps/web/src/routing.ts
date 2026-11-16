@@ -9,17 +9,23 @@ import { useSyncExternalStore } from 'react';
  *   #/catalog     catálogo
  *   #/import      importar decklist
  *   #/import/:id  importar substituindo o conteúdo de um deck
+ *   #/wants       lista de wantlists
+ *   #/wants/:id   editor de wantlist
  */
 export type Route =
   | { readonly name: 'decks' }
   | { readonly name: 'import'; readonly into?: string }
   | { readonly name: 'deck'; readonly id: string }
-  | { readonly name: 'catalog' };
+  | { readonly name: 'catalog' }
+  | { readonly name: 'wantlists' }
+  | { readonly name: 'wantlist'; readonly id: string };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
+  if (first === 'wants')
+    return second ? { name: 'wantlist', id: decodeURIComponent(second) } : { name: 'wantlists' };
   if (first === 'import')
     return second ? { name: 'import', into: decodeURIComponent(second) } : { name: 'import' };
   if (first === 'decks' && second) return { name: 'deck', id: decodeURIComponent(second) };
@@ -34,6 +40,10 @@ export function routeHref(route: Route): string {
       return route.into ? `#/import/${encodeURIComponent(route.into)}` : '#/import';
     case 'deck':
       return `#/decks/${encodeURIComponent(route.id)}`;
+    case 'wantlists':
+      return '#/wants';
+    case 'wantlist':
+      return `#/wants/${encodeURIComponent(route.id)}`;
     default:
       return '#/decks';
   }

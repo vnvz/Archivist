@@ -40,7 +40,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas e conforto de uso). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso e wantlist). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
 | `bun run e2e:responsive` | Sem rolagem horizontal em celular, tablet e desktop |
 | `bun run perf` | Mede o carregamento (primeira visita e retorno, desktop e celular) |
 
@@ -67,4 +67,4 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - [`docs/QUALITY.md`](docs/QUALITY.md) — testes, medições de carregamento, acessibilidade, segurança e navegadores
 - [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
 - [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação
-- [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md) — formatos (Omnidex, texto, JSON, imagem)
+- [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md) — formatos (Omnidex, texto, JSON, imagem; wantlists em §5)

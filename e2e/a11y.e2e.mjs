@@ -121,6 +121,29 @@ for (const scheme of ['dark', 'light']) {
   await page.waitForTimeout(300);
   check(`${tag} catálogo (filtros abertos)`, await audit(page));
 
+  // Wantlist: detalhe da carta com o formulário, lista e editor.
+  await page.getByRole('searchbox', { name: 'Buscar cartas' }).fill('Slime Eruption');
+  await page.locator('.card-tile', { hasText: 'Slime Eruption' }).first().click();
+  const card = page.locator('dialog.card-dialog[open]');
+  await card.locator('.want-add').waitFor();
+  check(
+    `${tag} detalhe da carta com "Adicionar a uma wantlist"`,
+    await audit(page, 'dialog[open]'),
+  );
+  await card.getByLabel('Observação (opcional)').fill('Foil');
+  await card.getByRole('button', { name: 'Adicionar à wantlist' }).click();
+  await card.getByRole('link', { name: 'Abrir wantlist' }).click();
+  await page.locator('.want-entry').first().waitFor();
+  await page.locator('.card-grid > li').first().waitFor({ timeout: 30000 });
+  check(`${tag} editor de wantlist`, await audit(page));
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  await page.locator('dialog.modal[open] canvas').waitFor();
+  check(`${tag} exportar wantlist`, await audit(page, 'dialog[open]'));
+  await page.keyboard.press('Escape');
+  await page.goto(`${BASE}#/wants`);
+  await page.locator('.deck-card').first().waitFor();
+  check(`${tag} lista de wantlists`, await audit(page));
+
   await ctx.close();
 }
 

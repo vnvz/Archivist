@@ -22,6 +22,7 @@ export const en = {
     navLabel: 'Main',
     navDecks: 'Decks',
     navCatalog: 'Catalog',
+    navWantlists: 'Wantlist',
     footerData: 'Card data and images: official Grand Archive API (api.gatcg.com).',
     footerFan: 'Fan project, not official.',
     language: 'Language',
@@ -128,6 +129,8 @@ export const en = {
     rulings: 'Rulings',
     addTo: (zone: string) => `Add to ${zone}`,
     countIn: (n: number, zone: string) => `${n} in ${zone}`,
+    addToWantlist: 'Add to a wantlist',
+    addToThisWantlist: 'Add to this wantlist',
   },
 
   deckList: {
@@ -284,6 +287,8 @@ export const en = {
     added: (name: string, zone: string) => `Added ${name} to ${zone}`,
     removed: (name: string, zone: string) => `Removed ${name} from ${zone}`,
     dismiss: 'Dismiss',
+    toWantlist: 'To wantlist',
+    toWantlistTitle: 'Send this deck’s cards to a wantlist',
   },
 
   targeting: {
@@ -512,7 +517,7 @@ export const en = {
     imageError: 'Could not generate the image.',
     imageUnavailable: 'Image unavailable.',
     pngFailed: 'Could not generate the PNG.',
-    previewLabel: (name: string, size: string) => `Preview of the image of deck ${name} (${size})`,
+    previewLabel: (name: string, size: string) => `Preview of the image of ${name} (${size})`,
     rendering: 'Generating image…',
     imageFormat: 'Image format',
     imageTheme: 'Image theme',
@@ -550,6 +555,140 @@ export const en = {
     conditional: (n: number) => `${n} conditional`,
     points: (n: number) => plural(n, 'point', 'points'),
     canvasUnavailable: 'Canvas is not available in this browser.',
+  },
+
+  wantlistStorage: {
+    readAll: 'Could not read the saved wantlists.',
+    read: 'Could not read the wantlist.',
+    save: 'Could not save the wantlist.',
+    remove: 'Could not delete the wantlist.',
+  },
+
+  wantlistErrors: {
+    nameRequired: 'The wantlist name is required.',
+    nameTooLong: (max: number) => `The wantlist name can have at most ${max} characters.`,
+    noteTooLong: (max: number) => `The note can have at most ${max} characters.`,
+    invalidQuantity: (max: number) => `The quantity must be a whole number from 1 to ${max}.`,
+    deletedElsewhere: 'The wantlist was deleted in another tab or window.',
+    changedElsewhere: 'The wantlist was changed in another tab or window after it was opened here.',
+    notWritable:
+      'This wantlist was saved by a newer version of the app or is unreadable: it was not overwritten.',
+    notFound: 'Wantlist not found.',
+  },
+
+  wantlists: {
+    title: 'Wantlists',
+    newWantlist: 'New wantlist',
+    intro:
+      'Lists of cards you are looking for, saved in this browser. Share them as an image or text.',
+    loading: 'Loading wantlists…',
+    loadError: 'Error reading the wantlists.',
+    emptyTitle: 'No wantlists yet',
+    emptyText: 'Keep track of the cards you want to trade for or buy — down to the exact version.',
+    createHint: 'Create a list and add cards from the official catalog.',
+    fromCatalog: 'Browse the catalog',
+    fromCatalogHint: 'Open a card and use “Add to a wantlist”.',
+    fromDeckHint: 'In the deck editor, “To wantlist” sends a deck’s cards to a wantlist.',
+    unreadable: 'Unreadable wantlist',
+    untitled: 'My wants',
+    create: 'Create wantlist',
+    renameTitle: 'Rename wantlist',
+    deleteTitle: 'Delete wantlist?',
+    badge: 'Wantlist',
+    emptyList: 'No cards yet',
+    counts: (total: number, distinct: number) =>
+      `${plural(total, 'card', 'cards')} · ${plural(distinct, 'entry', 'entries')}`,
+  },
+
+  wantAdd: {
+    loading: 'Loading wantlists…',
+    formLabel: 'Add to a wantlist',
+    wantlist: 'Wantlist',
+    option: (name: string, n: number) => `${name} (${n})`,
+    newOption: '+ New wantlist…',
+    newName: 'Name of the new wantlist',
+    defaultName: 'My wants',
+    version: 'Version',
+    anyVersion: 'Any version',
+    thisVersion: (label: string) => `Only this version (${label})`,
+    versionHint: 'To ask for another version, select it in the editions list first.',
+    quantity: 'Quantity',
+    note: 'Note (optional)',
+    notePlaceholder: 'e.g. Foil, Japanese, NM',
+    submit: 'Add to wantlist',
+    submitFixed: 'Add to this wantlist',
+    added: (quantity: number, card: string, wantlist: string) =>
+      `Added ${quantity}× ${card} to “${wantlist}”.`,
+    open: 'Open wantlist',
+  },
+
+  sendToWantlist: {
+    title: 'Send to a wantlist',
+    intro:
+      'Adds the cards of the chosen zones to a wantlist — for example, the cards you still need to build this deck.',
+    defaultName: (deck: string) => `Wants: ${deck}`,
+    zones: 'Zones',
+    keepEditions: 'Ask for the versions chosen in the deck (otherwise, any version)',
+    maxNote:
+      'A card already in the wantlist keeps the larger quantity: sending the same deck again does not double it.',
+    submit: (n: number) => `Send ${plural(n, 'card', 'cards')}`,
+    done: (n: number, wantlist: string) =>
+      n === 0
+        ? `“${wantlist}” already had every card in these quantities.`
+        : `“${wantlist}” updated: ${plural(n, 'entry', 'entries')} added or increased.`,
+    open: 'Open wantlist',
+  },
+
+  wantlistEditor: {
+    opening: 'Opening wantlist…',
+    notFound: 'Wantlist not found',
+    notFoundDetail: 'It may have been deleted, or the address is wrong.',
+    deleted: 'Wantlist deleted',
+    deletedDetail: 'This wantlist was deleted in another tab or window.',
+    unreadable: 'Unreadable wantlist',
+    openError: 'Could not open the wantlist',
+    back: 'Back to wantlists',
+    myWantlists: '← Wantlists',
+    name: 'Wantlist name',
+    listTab: (n: number) => `Wantlist (${n})`,
+    noCatalog: 'Without the catalog you cannot add cards, but the wantlist can still be edited.',
+    region: (name: string) => `Wantlist: ${name}`,
+    wanted: 'Wanted',
+    emptyTitle: 'This wantlist is empty',
+    emptyHint: (phone: boolean): string =>
+      phone
+        ? 'Open “Search cards”, find a card and tap + to add it. Open a card to ask for a specific version.'
+        : 'Search for cards on the left and press + to add them. Open a card to ask for a specific version.',
+    versionHelp: '“Any version” accepts any printing; choose an edition to ask for that one only.',
+    notes: 'Notes',
+    notesPlaceholder: 'e.g. how to contact you, what you have for trade',
+    details: (name: string) => `View details of ${name}`,
+    versionOf: (name: string) => `Version of ${name}`,
+    anyVersion: 'Any version',
+    editionOption: (set: string, prefix: string, number: string, rarity: string) =>
+      `${set} (${prefix}) #${number} · ${rarity}`,
+    noteOf: (name: string) => `Note for ${name}`,
+    notePlaceholder: 'Note (e.g. Foil)',
+    removeOne: (name: string) => `Remove one copy of ${name}`,
+    addOne: (name: string) => `Add one copy of ${name}`,
+    remove: (name: string) => `Remove ${name} from the wantlist`,
+  },
+
+  wantExport: {
+    title: 'Export wantlist',
+    tabText: 'Text',
+    textIntro:
+      'One card per line: quantity and name, the version in [brackets] when a specific one is wanted, and the note in (parentheses).',
+    textNoCatalog: 'Without the catalog loaded, specific versions cannot be named.',
+    textLabel: 'Wantlist',
+    empty: 'Empty wantlist',
+    counts: (total: number, distinct: number) =>
+      `${plural(total, 'card', 'cards')} · ${plural(distinct, 'entry', 'entries')}`,
+    badge: 'Wantlist',
+    section: 'Wanted',
+    imageNote: 'Under each card: the version wanted (when specific) and the note.',
+    tooSmall:
+      'Too many cards for this format: they came out small. Try Stories (9:16) or X and Facebook (16:9).',
   },
 };
 

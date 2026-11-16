@@ -11,6 +11,7 @@ import type { CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
 import type { DeckAddOptions } from './CatalogBrowser';
+import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
 import {
   editionImageUrl,
   formatCost,
@@ -28,6 +29,8 @@ interface CardDetailDialogProps {
   readonly deck?: DeckAddOptions | undefined;
   /** Presente quando o diálogo foi aberto a partir de uma entrada do deck. */
   readonly entry?: DeckEntryEdition | undefined;
+  /** Formulário "Adicionar à wantlist" (catálogo, editores de deck e de wantlist). */
+  readonly want?: WantAddMode | undefined;
 }
 
 /** Edição (versão/arte) usada por uma entrada do deck e como trocá-la. */
@@ -40,7 +43,14 @@ export interface DeckEntryEdition {
 }
 
 /** Diálogo modal nativo (`<dialog>`): foco preso, Esc fecha, clique fora fecha. */
-export function CardDetailDialog({ card, data, onClose, deck, entry }: CardDetailDialogProps) {
+export function CardDetailDialog({
+  card,
+  data,
+  onClose,
+  deck,
+  entry,
+  want,
+}: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -68,6 +78,7 @@ export function CardDetailDialog({ card, data, onClose, deck, entry }: CardDetai
           data={data}
           deck={deck}
           entry={entry}
+          want={want}
         />
       )}
     </dialog>
@@ -79,11 +90,13 @@ function CardDetail({
   data,
   deck,
   entry,
+  want,
 }: {
   readonly card: CatalogCard;
   readonly data: CatalogData;
   readonly deck: DeckAddOptions | undefined;
   readonly entry: DeckEntryEdition | undefined;
+  readonly want: WantAddMode | undefined;
 }) {
   // Aberto pelo deck: começa na edição usada pela entrada (se ainda existir no catálogo).
   const entryEdition = entry
@@ -191,7 +204,15 @@ function CardDetail({
           </form>
         </header>
 
-        {deck && <AddToDeck card={card} deck={deck} />}
+        {/* No editor de wantlist, o formulário da wantlist substitui o "Adicionar". */}
+        {deck && want?.kind !== 'fixed' && <AddToDeck card={card} deck={deck} />}
+
+        {want && (
+          <details className="want-add-section" open={!deck || want.kind === 'fixed'}>
+            <summary>{want.kind === 'fixed' ? t.addToThisWantlist : t.addToWantlist}</summary>
+            <AddToWantlist card={card} edition={edition} mode={want} />
+          </details>
+        )}
 
         {canSwitch && editionsSection}
 

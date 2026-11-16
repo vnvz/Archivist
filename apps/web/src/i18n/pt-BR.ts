@@ -18,6 +18,7 @@ export const ptBR: Messages = {
     navLabel: 'Principal',
     navDecks: 'Decks',
     navCatalog: 'Catálogo',
+    navWantlists: 'Wantlist',
     footerData: 'Dados de cartas e imagens: API oficial de Grand Archive (api.gatcg.com).',
     footerFan: 'Projeto de fã, não oficial.',
     language: 'Idioma',
@@ -124,6 +125,8 @@ export const ptBR: Messages = {
     rulings: 'Rulings',
     addTo: (zone) => `Adicionar em ${zone}`,
     countIn: (n, zone) => `${n} em ${zone}`,
+    addToWantlist: 'Adicionar a uma wantlist',
+    addToThisWantlist: 'Adicionar a esta wantlist',
   },
 
   deckList: {
@@ -281,6 +284,8 @@ export const ptBR: Messages = {
     added: (name, zone) => `${name} adicionada em ${zone}`,
     removed: (name, zone) => `${name} removida de ${zone}`,
     dismiss: 'Fechar aviso',
+    toWantlist: 'Para a wantlist',
+    toWantlistTitle: 'Enviar as cartas deste deck para uma wantlist',
   },
 
   targeting: {
@@ -506,7 +511,7 @@ export const ptBR: Messages = {
     imageError: 'Falha ao gerar a imagem.',
     imageUnavailable: 'Imagem indisponível.',
     pngFailed: 'Falha ao gerar o PNG.',
-    previewLabel: (name, size) => `Prévia da imagem do deck ${name} (${size})`,
+    previewLabel: (name, size) => `Prévia da imagem de ${name} (${size})`,
     rendering: 'Gerando imagem…',
     imageFormat: 'Formato da imagem',
     imageTheme: 'Tema da imagem',
@@ -543,5 +548,139 @@ export const ptBR: Messages = {
     conditional: (n) => `${n} com condição`,
     points: (n) => plural(n, 'ponto', 'pontos'),
     canvasUnavailable: 'Canvas indisponível neste navegador.',
+  },
+
+  wantlistStorage: {
+    readAll: 'Não foi possível ler as wantlists salvas.',
+    read: 'Não foi possível ler a wantlist.',
+    save: 'Não foi possível salvar a wantlist.',
+    remove: 'Não foi possível excluir a wantlist.',
+  },
+
+  wantlistErrors: {
+    nameRequired: 'O nome da wantlist é obrigatório.',
+    nameTooLong: (max) => `O nome da wantlist pode ter no máximo ${max} caracteres.`,
+    noteTooLong: (max) => `A observação pode ter no máximo ${max} caracteres.`,
+    invalidQuantity: (max) => `A quantidade deve ser um número inteiro de 1 a ${max}.`,
+    deletedElsewhere: 'A wantlist foi excluída em outra aba ou janela.',
+    changedElsewhere: 'A wantlist foi alterada em outra aba ou janela depois de aberta aqui.',
+    notWritable:
+      'Esta wantlist foi salva por uma versão mais nova do app ou está ilegível: ela não foi sobrescrita.',
+    notFound: 'Wantlist não encontrada.',
+  },
+
+  wantlists: {
+    title: 'Wantlists',
+    newWantlist: 'Nova wantlist',
+    intro:
+      'Listas das cartas que você está procurando, salvas neste navegador. Compartilhe como imagem ou texto.',
+    loading: 'Carregando wantlists…',
+    loadError: 'Erro ao ler as wantlists.',
+    emptyTitle: 'Nenhuma wantlist ainda',
+    emptyText: 'Anote as cartas que você quer trocar ou comprar — inclusive a versão exata.',
+    createHint: 'Crie uma lista e adicione cartas do catálogo oficial.',
+    fromCatalog: 'Explorar o catálogo',
+    fromCatalogHint: 'Abra uma carta e use “Adicionar a uma wantlist”.',
+    fromDeckHint:
+      'No editor de deck, “Para a wantlist” envia as cartas de um deck para uma wantlist.',
+    unreadable: 'Wantlist ilegível',
+    untitled: 'Minhas wants',
+    create: 'Criar wantlist',
+    renameTitle: 'Renomear wantlist',
+    deleteTitle: 'Excluir wantlist?',
+    badge: 'Wantlist',
+    emptyList: 'Nenhuma carta ainda',
+    counts: (total, distinct) =>
+      `${plural(total, 'carta', 'cartas')} · ${plural(distinct, 'item', 'itens')}`,
+  },
+
+  wantAdd: {
+    loading: 'Carregando wantlists…',
+    formLabel: 'Adicionar a uma wantlist',
+    wantlist: 'Wantlist',
+    option: (name, n) => `${name} (${n})`,
+    newOption: '+ Nova wantlist…',
+    newName: 'Nome da nova wantlist',
+    defaultName: 'Minhas wants',
+    version: 'Versão',
+    anyVersion: 'Qualquer versão',
+    thisVersion: (label) => `Só esta versão (${label})`,
+    versionHint: 'Para pedir outra versão, selecione-a antes na lista de edições.',
+    quantity: 'Quantidade',
+    note: 'Observação (opcional)',
+    notePlaceholder: 'ex.: Foil, japonesa, NM',
+    submit: 'Adicionar à wantlist',
+    submitFixed: 'Adicionar a esta wantlist',
+    added: (quantity, card, wantlist) => `${quantity}× ${card} adicionada(s) a “${wantlist}”.`,
+    open: 'Abrir wantlist',
+  },
+
+  sendToWantlist: {
+    title: 'Enviar para uma wantlist',
+    intro:
+      'Adiciona as cartas das zonas escolhidas a uma wantlist — por exemplo, as cartas que ainda faltam para montar este deck.',
+    defaultName: (deck) => `Wants: ${deck}`,
+    zones: 'Zonas',
+    keepEditions: 'Pedir as versões escolhidas no deck (senão, qualquer versão)',
+    maxNote:
+      'Uma carta que já está na wantlist fica com a maior quantidade: enviar o mesmo deck de novo não dobra os pedidos.',
+    submit: (n) => `Enviar ${plural(n, 'carta', 'cartas')}`,
+    done: (n, wantlist) =>
+      n === 0
+        ? `“${wantlist}” já tinha todas as cartas nessas quantidades.`
+        : `“${wantlist}” atualizada: ${plural(n, 'item adicionado ou aumentado', 'itens adicionados ou aumentados')}.`,
+    open: 'Abrir wantlist',
+  },
+
+  wantlistEditor: {
+    opening: 'Abrindo wantlist…',
+    notFound: 'Wantlist não encontrada',
+    notFoundDetail: 'Ela pode ter sido excluída, ou o endereço está errado.',
+    deleted: 'Wantlist excluída',
+    deletedDetail: 'Esta wantlist foi excluída em outra aba ou janela.',
+    unreadable: 'Wantlist ilegível',
+    openError: 'Não foi possível abrir a wantlist',
+    back: 'Voltar às wantlists',
+    myWantlists: '← Wantlists',
+    name: 'Nome da wantlist',
+    listTab: (n) => `Wantlist (${n})`,
+    noCatalog: 'Sem o catálogo não é possível adicionar cartas, mas a wantlist pode ser editada.',
+    region: (name) => `Wantlist: ${name}`,
+    wanted: 'Procurando',
+    emptyTitle: 'Esta wantlist está vazia',
+    emptyHint: (phone) =>
+      phone
+        ? 'Abra “Buscar cartas”, encontre uma carta e toque em + para adicioná-la. Abra a carta para pedir uma versão específica.'
+        : 'Busque cartas à esquerda e pressione + para adicioná-las. Abra a carta para pedir uma versão específica.',
+    versionHelp:
+      '“Qualquer versão” aceita qualquer impressão; escolha uma edição para pedir só aquela.',
+    notes: 'Notas',
+    notesPlaceholder: 'ex.: como falar com você, o que você tem para troca',
+    details: (name) => `Ver detalhes de ${name}`,
+    versionOf: (name) => `Versão de ${name}`,
+    anyVersion: 'Qualquer versão',
+    editionOption: (set, prefix, number, rarity) => `${set} (${prefix}) #${number} · ${rarity}`,
+    noteOf: (name) => `Observação de ${name}`,
+    notePlaceholder: 'Observação (ex.: Foil)',
+    removeOne: (name) => `Remover uma cópia de ${name}`,
+    addOne: (name) => `Adicionar uma cópia de ${name}`,
+    remove: (name) => `Remover ${name} da wantlist`,
+  },
+
+  wantExport: {
+    title: 'Exportar wantlist',
+    tabText: 'Texto',
+    textIntro:
+      'Uma carta por linha: quantidade e nome, a versão entre [colchetes] quando uma específica é pedida, e a observação entre (parênteses).',
+    textNoCatalog: 'Sem o catálogo carregado, as versões específicas não podem ser nomeadas.',
+    textLabel: 'Wantlist',
+    empty: 'Wantlist vazia',
+    counts: (total, distinct) =>
+      `${plural(total, 'carta', 'cartas')} · ${plural(distinct, 'item', 'itens')}`,
+    badge: 'Wantlist',
+    section: 'Procurando',
+    imageNote: 'Sob cada carta: a versão pedida (quando específica) e a observação.',
+    tooSmall:
+      'Cartas demais para este formato: elas ficaram pequenas. Tente Stories (9:16) ou X e Facebook (16:9).',
   },
 };

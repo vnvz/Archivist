@@ -6,3 +6,5 @@ export * from './deck-ops';
 export * from './deck-organize';
 export * from './deck-schema';
 export * from './deck-repository';
+export * from './wantlist';
+export * from './wantlist-repository';

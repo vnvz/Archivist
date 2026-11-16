@@ -1,36 +1,10 @@
-import type { DeckId } from '@ga-deckbuilder/core';
+import { createRecordEvents, type RecordEvent } from './record-events';
 
-/**
- * Avisos de alteração de decks entre abas/janelas (BroadcastChannel nativo).
- * A própria aba também recebe os avisos que emite (pelos assinantes locais),
- * para que listas e editores abertos se mantenham atualizados.
- */
-export type DeckEvent =
-  | { readonly type: 'saved'; readonly id: DeckId; readonly revision: number }
-  | { readonly type: 'deleted'; readonly id: DeckId };
+/** Avisos de alteração de decks entre abas (ver `record-events.ts`). */
+export type DeckEvent = RecordEvent;
 
-type Listener = (event: DeckEvent) => void;
+const events = createRecordEvents('ga-deckbuilder-decks');
 
-const CHANNEL = 'ga-deckbuilder-decks';
-const listeners = new Set<Listener>();
-let channel: BroadcastChannel | null = null;
-
-function getChannel(): BroadcastChannel | null {
-  if (channel || typeof BroadcastChannel === 'undefined') return channel;
-  channel = new BroadcastChannel(CHANNEL);
-  channel.onmessage = (message: MessageEvent<DeckEvent>) => {
-    for (const listener of listeners) listener(message.data);
-  };
-  return channel;
-}
-
-export function publishDeckEvent(event: DeckEvent): void {
-  getChannel()?.postMessage(event);
-  for (const listener of listeners) listener(event);
-}
-
-export function subscribeDeckEvents(listener: Listener): () => void {
-  getChannel();
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+export const publishDeckEvent = (event: DeckEvent): void => events.publish(event);
+export const subscribeDeckEvents = (listener: (event: DeckEvent) => void): (() => void) =>
+  events.subscribe(listener);

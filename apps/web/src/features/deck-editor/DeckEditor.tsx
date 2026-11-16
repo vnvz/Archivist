@@ -31,8 +31,13 @@ import { IS_APPLE, isDialogOpen, isTextTarget } from '../../ui/keyboard';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
+import type { WantAddMode } from '../wantlists/AddToWantlist';
+import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
+
+/** No editor de deck, o detalhe da carta também adiciona a uma wantlist salva. */
+const WANT_PICK: WantAddMode = { kind: 'pick' };
 
 /** Preferência de visualização (conveniência por navegador; falha silenciosa). */
 function readViewMode(): DeckViewMode {
@@ -103,6 +108,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [pane, setPane] = useState<'search' | 'deck'>('search');
   const [exporting, setExporting] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
+  const [sendingWants, setSendingWants] = useState(false);
   const targeting = useZoneTargeting(deck);
   const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
@@ -180,6 +186,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       </button>
       <button type="button" className={actionClass} onClick={() => setExporting(true)}>
         {t.export}
+      </button>
+      <button
+        type="button"
+        className={actionClass}
+        title={t.toWantlistTitle}
+        disabled={isEmpty}
+        onClick={() => setSendingWants(true)}
+      >
+        {t.toWantlist}
       </button>
     </>
   );
@@ -275,6 +290,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         validation={validation}
       />
 
+      <SendToWantlistDialog
+        open={sendingWants}
+        onClose={() => setSendingWants(false)}
+        deck={deck}
+      />
+
       <EditNoticeToast
         notice={editor.notice}
         canUndo={editor.canUndo}
@@ -312,7 +333,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       <div className="editor-layout" data-pane={pane}>
         <section className="editor-catalog" aria-label={t.searchTab}>
           {!data && <p className="muted small">{t.noCatalog}</p>}
-          <CatalogBrowser deck={deckAdd} compact />
+          <CatalogBrowser deck={deckAdd} want={WANT_PICK} compact />
         </section>
         <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
           {/* Deck vazio: o caminho para começar vem antes dos erros (esperados) de validação. */}
