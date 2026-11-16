@@ -1,20 +1,77 @@
 # Publicação
 
-> Estado (2026-11-14): o app está pronto para ser publicado, mas **a hospedagem ainda não foi
-> escolhida**. Este guia descreve as opções suportadas sem depender de um provedor específico.
-> Quando houver uma URL própria, o compartilhamento por link (Fase 7) pode ser implementado.
+> Estado (2026-11-16): hospedagem escolhida — **Vercel** (plano Hobby, gratuito, subdomínio
+> `*.vercel.app`), sem servidor contínuo (seção 2). A configuração está no repositório e foi
+> verificada localmente; falta criar o projeto na Vercel e fazer o primeiro deploy. As opções A e B
+> (seções 3 e 4) continuam suportadas para quem quiser hospedar com o servidor Bun.
+> Quando houver a URL final, o compartilhamento por link (Fase 7) pode ser implementado.
 
 ## 1. O que precisa rodar
 
 | Parte | O que é | Precisa de servidor? |
 | --- | --- | --- |
 | Frontend (`apps/web/dist`) | HTML, JS e CSS estáticos gerados por `bun run build` | Não: qualquer hospedagem de arquivos estáticos |
-| Servidor (`apps/server`) | Processo Bun que sincroniza o catálogo com a API oficial a cada 24 h e o entrega em `GET /api/catalog` | Sim: processo contínuo com disco gravável (para o snapshot) |
+| Servidor (`apps/server`) | Processo Bun que sincroniza o catálogo com a API oficial a cada 24 h e o entrega em `GET /api/catalog` | Nas opções A e B: processo contínuo com disco gravável. Na Vercel (seção 2) é substituído por uma sincronização no build |
 
 Os decks do usuário ficam **só no navegador** (IndexedDB). O servidor não guarda dados de usuário,
 não tem login e não precisa de banco de dados. A API oficial não exige chave, então não há segredos.
 
-## 2. Opção A — um único serviço (recomendada para começar)
+## 2. Vercel — site estático com catálogo gerado no deploy (escolhida)
+
+A Vercel não mantém processos rodando nem disco persistente, então o catálogo é sincronizado **no
+build**, e não por um servidor:
+
+1. `bun run build:static` gera o frontend (`apps/web/dist`) e roda a mesma sincronização do
+   servidor (`syncCatalog`, ~50 s), gravando `dist/catalog/snapshot.json` e `dist/catalog/meta.json`
+   (`apps/server/src/build-static-catalog.ts`). Se a API oficial falhar ou devolver um catálogo
+   incompleto, o build falha e a Vercel **mantém o deploy anterior** no ar.
+2. O `vercel.json` (na raiz):
+   - define instalação (`bun install --frozen-lockfile`), build e a pasta publicada;
+   - reescreve `/api/catalog` → `/catalog/snapshot.json` e `/api/catalog/meta` →
+     `/catalog/meta.json` — o frontend continua igual;
+   - aplica a mesma CSP e os mesmos cabeçalhos de segurança da seção 5 e o cache: `/assets/*`
+     imutável por 1 ano; o resto (página e catálogo) revalidado a cada acesso. ETag/304 e compressão
+     ficam por conta da Vercel.
+3. `.github/workflows/refresh-catalog.yml` dispara um novo deploy todo dia às 06:17 UTC (e
+   manualmente, em *Actions → Atualizar catálogo → Run workflow*) chamando o Deploy Hook da Vercel.
+
+Um teste (`apps/server/test/static-publish.test.ts`) garante que a CSP, os cabeçalhos e as
+reescritas do `vercel.json` continuam iguais aos do servidor.
+
+**Verificação local** (o mais próximo possível da Vercel):
+
+```bash
+bun run build:static
+bun run preview:static                                # aplica vercel.json, porta 3000
+E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
+```
+
+**Configuração na Vercel (uma vez):**
+
+1. Em vercel.com, entrar com o GitHub → *Add New… → Project* → importar
+   `vnvz/grand-archive-deckbuilder`.
+2. *Framework Preset*: **Other**; *Root Directory*: a raiz do repositório. Os comandos vêm do
+   `vercel.json` — não é preciso preencher nada. Nenhuma variável de ambiente é necessária.
+3. *Deploy*. O endereço fica em `https://<nome-do-projeto>.vercel.app`.
+4. *Settings → Git → Deploy Hooks*: criar um hook (ex.: nome `catalog`, branch `main`) e copiar a
+   URL.
+5. No GitHub, *Settings → Secrets and variables → Actions → New repository secret*:
+   `VERCEL_DEPLOY_HOOK_URL` = a URL do hook. Testar em *Actions → Atualizar catálogo → Run
+   workflow* e conferir o novo deploy na Vercel.
+
+**Limitações:**
+
+- Sem `/api/health`: a data da última sincronização está em `/api/catalog/meta` (`generatedAt`) e
+  falhas aparecem como deploys com erro no painel da Vercel.
+- O GitHub desativa workflows agendados após 60 dias sem atividade no repositório; se isso
+  acontecer, basta reativá-lo na aba *Actions*.
+- O plano Hobby da Vercel é para uso não comercial.
+- Cada push no `main` também gera um deploy (e uma sincronização) — o comportamento padrão da
+  Vercel.
+- A Vercel instala o Bun pela própria imagem de build (detecta o `bun.lock`). Se a versão
+  disponível lá for antiga demais para o `bun.lock`, o log do build mostrará o erro na instalação.
+
+## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.
 
@@ -30,7 +87,7 @@ disco que preserve `CATALOG_SNAPSHOT_PATH` entre reinicializações — sem disc
 funciona, mas cada reinício refaz a sincronização (~50 s, com o catálogo indisponível nesse tempo).
 HTTPS fica a cargo do provedor ou de um proxy reverso.
 
-## 3. Opção B — frontend estático + API separada
+## 4. Opção B — frontend estático + API separada
 
 1. Publique a API (servidor sem `WEB_DIST_PATH`) em, por exemplo, `https://api.exemplo.com`, com
    `CORS_ORIGIN=https://deck.exemplo.com`.
@@ -40,11 +97,11 @@ HTTPS fica a cargo do provedor ou de um proxy reverso.
    VITE_SERVER_URL=https://api.exemplo.com bun run build
    ```
 
-Na hospedagem estática, configure os mesmos cabeçalhos da opção A (seção 4): a CSP precisa
+Na hospedagem estática, configure os mesmos cabeçalhos da opção A (seção 5): a CSP precisa
 incluir a origem da API em `connect-src`. O app usa rotas por hash (`#/decks`), então não é preciso
 regra de reescrita de URLs.
 
-## 4. Segurança e cache (opção A, aplicados pelo servidor)
+## 5. Segurança e cache (opção A, aplicados pelo servidor)
 
 | Cabeçalho | Valor |
 | --- | --- |
@@ -61,7 +118,7 @@ Todos os testes ponta a ponta passam com essa política (`E2E_BASE_URL=http://lo
 
 Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo servidor.
 
-## 5. Variáveis de ambiente (`apps/server/.env.example`)
+## 6. Variáveis de ambiente (`apps/server/.env.example`)
 
 | Variável | Padrão | Uso |
 | --- | --- | --- |
@@ -73,11 +130,11 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `CORS_ORIGIN` | vazio | Origem do frontend em outro domínio (opção B); vazio = sem CORS |
 | `VITE_SERVER_URL` (build do web) | vazio | URL da API quando ela está em outro domínio (opção B) |
 
-## 6. Checklist antes de publicar
+## 7. Checklist antes de publicar
 
 - [ ] `bun run check` passa.
-- [ ] `bun run start` e, em outro terminal, `E2E_BASE_URL=http://localhost:3000/ bun run e2e`
-      (todos os testes contra o build de produção).
+- [ ] `bun run build:static`, `bun run preview:static` e, em outro terminal,
+      `E2E_BASE_URL=http://localhost:3000/ bun run e2e` (todos os testes contra o build estático).
 - [ ] Testar no navegador do celular e, se possível, em Firefox e Safari (só o Edge foi testado).
+- [ ] Depois do primeiro deploy: abrir a URL, conferir o catálogo e o Deploy Hook (seção 2).
 - [ ] Definir a URL final e, então, o compartilhamento por link.
-- [ ] Monitorar `GET /api/health` (estado do catálogo e último erro de sincronização).

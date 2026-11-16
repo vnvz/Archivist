@@ -30,6 +30,8 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run dev` | Inicia servidor e frontend em modo desenvolvimento |
 | `bun run dev:web` / `dev:server` | Inicia só o frontend / só o servidor |
 | `bun run start` | Build de produção + servidor entregando o site e a API num só serviço (http://localhost:3000) — ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
+| `bun run build:static` | Build para hospedagem estática (Vercel): frontend + catálogo sincronizado em `apps/web/dist/catalog/` |
+| `bun run preview:static` | Serve `apps/web/dist` com as reescritas e cabeçalhos do `vercel.json` (http://localhost:3000) |
 | `bun run start:server` | Inicia só a API, sem recarga automática |
 | `bun run build` | Type-check + build de produção do frontend (`apps/web/dist`) |
 | `bun run preview` | Serve o build de produção localmente |
@@ -61,7 +63,7 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - [`ROADMAP.md`](ROADMAP.md) — fases e status
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura, decisões e convenções
 - [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md) — API oficial: endpoints, modelos, cache, erros
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — como publicar (um serviço ou frontend + API separados)
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — como publicar (Vercel, um serviço ou frontend + API separados)
 - [`docs/QUALITY.md`](docs/QUALITY.md) — testes, medições de carregamento, acessibilidade, segurança e navegadores
 - [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
 - [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação

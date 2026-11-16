@@ -1,0 +1,28 @@
+# Atualiza o catálogo publicado na Vercel uma vez por dia.
+# O build da Vercel sincroniza o catálogo com a API oficial (ver docs/DEPLOYMENT.md);
+# este workflow só dispara um novo deploy pelo Deploy Hook do projeto.
+#
+# Requer o secret VERCEL_DEPLOY_HOOK_URL (Settings → Secrets and variables → Actions).
+name: Atualizar catálogo
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # 06:17 UTC, diariamente
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  redeploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Disparar deploy na Vercel
+        env:
+          HOOK_URL: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK_URL não configurado."
+            exit 1
+          fi
+          curl --fail --silent --show-error --max-time 30 -X POST "$HOOK_URL"
