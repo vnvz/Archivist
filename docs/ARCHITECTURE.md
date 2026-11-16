@@ -304,9 +304,13 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha
   `/api` para o servidor (`apps/web/vite.config.ts`).
-- **Produção (a definir na Fase 8):** o build do frontend é estático (`apps/web/dist`). O servidor
-  pode ficar na mesma origem (atrás de proxy reverso) ou em outra, informada em `VITE_SERVER_URL`
-  no build — neste caso será preciso habilitar CORS no servidor.
+- **Produção (Vercel, decisão do usuário em 2026-11-16):** sem servidor contínuo. O build
+  (`bun run build:static`) gera o frontend e roda a mesma sincronização do servidor
+  (`syncCatalog`) uma vez, gravando `catalog/snapshot.json` e `catalog/meta.json` no `dist`. O
+  `vercel.json` reescreve `/api/catalog` e `/api/catalog/meta` para esses arquivos, então o
+  frontend não muda. Um workflow diário do GitHub Actions dispara um novo deploy (atualização do
+  catálogo). O servidor Elysia continua sendo usado no desenvolvimento e na publicação como
+  serviço único (opção A). Detalhes em `docs/DEPLOYMENT.md`.
 
 ## 7. Convenções
 

@@ -17,6 +17,8 @@
     "start:server": "bun run --filter @ga-deckbuilder/server start",
     "start": "bun run build && bun run --filter @ga-deckbuilder/server start:prod",
     "build": "bun run --filter @ga-deckbuilder/web build",
+    "build:static": "bun run build && bun apps/server/src/build-static-catalog.ts apps/web/dist",
+    "preview:static": "bun apps/server/src/preview-static.ts",
     "preview": "bun run --filter @ga-deckbuilder/web preview",
     "test": "bun test",
     "typecheck": "bun run --filter '*' typecheck",

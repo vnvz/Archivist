@@ -436,8 +436,12 @@ básico nem a performance do deckbuilder.
 -   [x] Validar o fluxo completo com decks reais de teste. *(Decklist
     Silvie em todos os fluxos.)*
 -   [ ] Testar em Firefox e Safari. *(Sem os navegadores no ambiente.)*
--   [ ] Publicar em uma URL própria. *(Aguarda a escolha da
-    hospedagem.)*
+-   [ ] Publicar em uma URL própria. *(Hospedagem escolhida em
+    2026-11-16: Vercel, plano gratuito, subdomínio `*.vercel.app`.
+    Build estático com catálogo gerado no deploy, `vercel.json` e
+    atualização diária via GitHub Actions prontos e verificados
+    localmente (todos os e2e contra `preview:static`); falta criar o
+    projeto na Vercel e o primeiro deploy.)*
 
 **Critério de conclusão:** a aplicação está documentada, testada e
 estável nos navegadores definidos como suportados.
@@ -655,8 +659,9 @@ Atualize esta seção conforme o desenvolvimento avançar.
     versões manuais com comparação e restauração.
 -   **Fase 8 quase concluída** (2026-11-14): acessibilidade,
     responsividade, carregamento, segurança e estratégia de
-    publicação. Pendentes: Firefox/Safari e a publicação em si (aguarda
-    a escolha da hospedagem); depois, o compartilhamento por link.
+    publicação. Pendentes: Firefox/Safari e a publicação em si
+    (Vercel escolhida em 2026-11-16; configuração pronta, falta o
+    primeiro deploy); depois, o compartilhamento por link.
 -   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
     claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos
     títulos e polimento geral da interface.
