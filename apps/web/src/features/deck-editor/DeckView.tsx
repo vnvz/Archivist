@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   ZONES,
   changeQuantity,
+  compareCardsInZone,
   countZone,
   getDefaultEdition,
   moveCard,
@@ -35,8 +36,6 @@ interface DeckViewProps {
   readonly apply: (operation: (deck: Deck) => Deck, options?: ApplyOptions) => boolean;
   readonly readOnly: boolean;
 }
-
-const collator = new Intl.Collator('en', { sensitivity: 'base' });
 
 /** Dados de exibição de uma entrada do deck, comuns às duas visualizações. */
 interface EntryView {
@@ -90,7 +89,7 @@ export function DeckView({
       {displayZones(deck.format).map((zone) => {
         const entries = deck.zones[zone]
           .map((entry) => view(entry, zone))
-          .sort((a, b) => collator.compare(a.name, b.name));
+          .sort(compareCardsInZone(zone));
         const titleId = `zone-${zone}`;
         return (
           <section key={zone} className="deck-zone" aria-labelledby={titleId}>

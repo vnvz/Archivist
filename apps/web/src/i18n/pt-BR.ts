@@ -509,6 +509,9 @@ export const ptBR: Messages = {
     previewLabel: (name, size) => `Prévia da imagem do deck ${name} (${size})`,
     rendering: 'Gerando imagem…',
     imageFormat: 'Formato da imagem',
+    imageTheme: 'Tema da imagem',
+    themeDark: 'Escuro',
+    themeLight: 'Claro',
     withStats: 'Estatísticas do Main Deck',
     noCatalog: 'Sem o catálogo carregado, as imagens das cartas não aparecem.',
     missingImages: (names) =>

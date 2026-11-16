@@ -62,26 +62,33 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
     Quadrado: [1080, 1080],
     'X e Facebook': [1600, 900],
   };
-  for (const [label, [w, h]] of Object.entries(presets)) {
-    await dialog.getByRole('radio', { name: new RegExp(`^${label}`) }).check();
-    const download = dialog.getByRole('button', { name: 'Baixar imagem' });
-    await waitFor(
-      page,
-      () => !document.querySelector('dialog[open] .export-image__preview p'),
-      null,
-      { timeout: 30000 },
-    );
-    await download.waitFor();
-    const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
-    const path = `${SHOTS}export-${label.replace(/\W+/g, '-').toLowerCase()}.png`;
-    await file.saveAs(path);
-    const size = pngSize(readFileSync(path));
-    ok(
-      `imagem ${label}: PNG ${w}×${h} baixado`,
-      size.width === w && size.height === h && file.suggestedFilename().endsWith('.png'),
-      `${size.width}×${size.height} ${file.suggestedFilename()}`,
-    );
-  }
+  // O tema da imagem começa no tema do site (aqui, o claro do sistema do navegador).
+  ok(
+    'tema da imagem segue o do site',
+    await dialog.getByRole('radio', { name: 'Claro', exact: true }).isChecked(),
+  );
+  for (const theme of ['Claro', 'Escuro'])
+    for (const [label, [w, h]] of Object.entries(presets)) {
+      await dialog.getByRole('radio', { name: theme, exact: true }).check();
+      await dialog.getByRole('radio', { name: new RegExp(`^${label}`) }).check();
+      const download = dialog.getByRole('button', { name: 'Baixar imagem' });
+      await waitFor(
+        page,
+        () => !document.querySelector('dialog[open] .export-image__preview p'),
+        null,
+        { timeout: 30000 },
+      );
+      await download.waitFor();
+      const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
+      const path = `${SHOTS}export-${theme.toLowerCase()}-${label.replace(/\W+/g, '-').toLowerCase()}.png`;
+      await file.saveAs(path);
+      const size = pngSize(readFileSync(path));
+      ok(
+        `imagem ${label} (${theme}): PNG ${w}×${h} baixado`,
+        size.width === w && size.height === h && file.suggestedFilename().endsWith('.png'),
+        `${size.width}×${size.height} ${file.suggestedFilename()}`,
+      );
+    }
   const pixels = await dialog.locator('canvas').evaluate((canvas) => {
     const c = canvas.getContext('2d');
     // Amostra no centro da grade: deve ter conteúdo variado (imagens de cartas).

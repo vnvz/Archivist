@@ -515,6 +515,9 @@ export const en = {
     previewLabel: (name: string, size: string) => `Preview of the image of deck ${name} (${size})`,
     rendering: 'Generating image…',
     imageFormat: 'Image format',
+    imageTheme: 'Image theme',
+    themeDark: 'Dark',
+    themeLight: 'Light',
     withStats: 'Main Deck statistics',
     noCatalog: 'Without the catalog loaded, card images do not appear.',
     missingImages: (names: readonly string[]) =>

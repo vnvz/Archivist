@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ZONES,
+  compareCardsInZone,
   createCardLookup,
   encodeDeckCode,
   exportOmnidexText,
@@ -9,7 +10,6 @@ import {
   omnidexDefaultZones,
   omnidexExportZones,
   zoneStats,
-  type CatalogCard,
   type Deck,
   type DeckRuleset,
   type Locale,
@@ -28,6 +28,7 @@ import {
   renderDeckImage,
   type DeckImageInput,
   type ImagePreset,
+  type ImageTheme,
   type ImageTile,
 } from './deck-image';
 
@@ -240,16 +241,6 @@ function CodeExport({ deck }: { readonly deck: Deck }) {
 
 // ---------- Imagem ----------
 
-const collator = new Intl.Collator('en', { sensitivity: 'base' });
-
-/** Ordem na grade: Champions por nível, depois por custo e nome. */
-function sortKey(card: CatalogCard | undefined): [number, number] {
-  if (!card) return [2, 99];
-  const isChampion = card.types.includes('CHAMPION');
-  const cost = typeof card.cost?.value === 'number' ? card.cost.value : 99;
-  return isChampion ? [0, card.level ?? 99] : [1, cost];
-}
-
 export function buildImageInput(
   deck: Deck,
   data: CatalogData | null,
@@ -281,13 +272,13 @@ export function buildImageInput(
   const sections = displayZones(deck.format)
     .filter((zone) => zones.includes(zone) && deck.zones[zone].length > 0)
     .map((zone) => {
+      // Mesma ordem do editor (core/domain/card-order.ts).
+      const compare = compareCardsInZone(zone);
       const items = deck.zones[zone]
         .map((e) => tileOf(e.cardId, e.editionId, e.quantity, e.nameSnapshot))
-        .sort((a, b) => {
-          const [ga, va] = sortKey(a.card);
-          const [gb, vb] = sortKey(b.card);
-          return ga - gb || va - vb || collator.compare(a.tile.name, b.tile.name);
-        });
+        .sort((a, b) =>
+          compare({ name: a.tile.name, card: a.card }, { name: b.tile.name, card: b.card }),
+        );
       return {
         label: ZONES[zone].label,
         count: deck.zones[zone].reduce((s, e) => s + e.quantity, 0),
@@ -401,6 +392,15 @@ function sideboardPoints(
   return t.points(total);
 }
 
+/** Tema em uso no site (o mesmo critério de `ui/ThemeToggle.tsx`): padrão da imagem. */
+function currentSiteTheme(): ImageTheme {
+  const chosen = document.documentElement.dataset.theme;
+  if (chosen === 'light' || chosen === 'dark') return chosen;
+  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches
+    ? 'light'
+    : 'dark';
+}
+
 function ImageExport({
   deck,
   formatLabel,
@@ -419,6 +419,7 @@ function ImageExport({
     available.filter((z) => !PERSONAL_ZONES.includes(z)),
   );
   const [withStats, setWithStats] = useState(true);
+  const [theme, setTheme] = useState<ImageTheme>(currentSiteTheme);
   const [state, setState] = useState<
     | { phase: 'rendering' }
     | { phase: 'ready'; missing: readonly string[]; tileWidth: number }
@@ -449,9 +450,13 @@ function ImageExport({
     if (!element) return;
     let cancelled = false;
     setState({ phase: 'rendering' });
-    const family = getComputedStyle(document.body).fontFamily;
+    const style = getComputedStyle(document.documentElement);
+    const fonts = {
+      body: getComputedStyle(document.body).fontFamily,
+      display: style.getPropertyValue('--font-display').trim(),
+    };
     document.fonts.ready
-      .then(() => renderDeckImage(element, input, preset, family))
+      .then(() => renderDeckImage(element, input, preset, fonts, theme))
       .then(
         (result) => {
           if (!cancelled) {
@@ -474,7 +479,7 @@ function ImageExport({
     return () => {
       cancelled = true;
     };
-  }, [input, preset, t]);
+  }, [input, preset, theme, t]);
 
   const toBlob = () =>
     new Promise<Blob>((resolve, reject) => {
@@ -520,6 +525,20 @@ function ImageExport({
                 {t.presets[p]}
                 <span className="muted small"> {IMAGE_PRESETS[p].ratio}</span>
               </span>
+            </label>
+          ))}
+        </fieldset>
+        <fieldset className="export-presets">
+          <legend className="field__label">{t.imageTheme}</legend>
+          {(['dark', 'light'] as const).map((value) => (
+            <label key={value} className="export-preset">
+              <input
+                type="radio"
+                name="image-theme"
+                checked={theme === value}
+                onChange={() => setTheme(value)}
+              />
+              <span>{value === 'dark' ? t.themeDark : t.themeLight}</span>
             </label>
           ))}
         </fieldset>
