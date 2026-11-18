@@ -3412,6 +3412,10 @@ body::before {
 /* Marca: "Archivist" com o jogo como subtítulo (some quando falta espaço). */
 .brand__text {
   color: var(--text);
+  /* A Cinzel só tem maiúsculas/versaletes (sem descendentes): a tinta fica no
+     alto da caixa da linha. Desce ~2px para centrar com o ícone e alinhar a
+     linha de base com os rótulos da navegação. */
+  translate: 0 0.1em;
 }
 
 .brand__tagline {
