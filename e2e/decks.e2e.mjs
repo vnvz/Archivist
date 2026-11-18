@@ -175,22 +175,27 @@ const addButton = (page, card, zoneLabel) =>
   await page.getByRole('button', { name: 'Ver detalhes de Spirit of Fire' }).click();
   const detail = page.locator('dialog.card-dialog[open]');
   await detail.waitFor();
-  const editionButtons = detail.locator('.edition');
+  const editionSelect = detail.locator('select.edition-select');
+  const selectedInDeck = async () =>
+    (await editionSelect.locator('option:checked').textContent()).endsWith('— no deck');
   ok(
-    'detalhe pelo deck: edição atual marcada "no deck"',
-    (await editionButtons.count()) > 1 &&
-      (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck' &&
-      (await detail.locator('.edition-item__use').count()) === 0,
+    'detalhe pelo deck: menu de edições começa na edição do deck',
+    (await editionSelect.locator('option').count()) > 1 &&
+      (await selectedInDeck()) &&
+      (await detail.locator('.edition-use').count()) === 0,
   );
-  await detail.locator('.edition[aria-pressed="false"]').first().click();
+  const otherEdition = await editionSelect
+    .locator('option:not(:checked)')
+    .first()
+    .getAttribute('value');
+  await editionSelect.selectOption(otherEdition);
   await detail.getByRole('button', { name: 'Usar esta edição em Material Deck' }).click();
   stored = await waitStored(page, id, (d) => d.zones.material[0]?.editionId != null);
   const chosenEdition = stored?.zones.material[0]?.editionId;
   ok('edição escolhida é gravada no deck', typeof chosenEdition === 'string', chosenEdition);
   ok(
     'diálogo confirma a edição em uso',
-    (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck' &&
-      (await detail.locator('.edition-item__use').count()) === 0,
+    (await selectedInDeck()) && (await detail.locator('.edition-use').count()) === 0,
   );
   await page.keyboard.press('Escape');
   const srcAfter = await spiritTile.getAttribute('src');
@@ -206,7 +211,7 @@ const addButton = (page, card, zoneLabel) =>
   await detail.waitFor();
   ok(
     'ao reabrir, o detalhe começa na edição do deck',
-    (await detail.locator('.edition[aria-pressed="true"] .badge').textContent()) === 'no deck',
+    (await editionSelect.inputValue()) === chosenEdition && (await selectedInDeck()),
   );
   await page.keyboard.press('Escape');
 

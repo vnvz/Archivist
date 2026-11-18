@@ -245,5 +245,10 @@ Trocas
 Mesmo gerador, formatos e temas da imagem do deck (§4), com: título = nome da wantlist; selo
 "WANTLIST" (sem ✓); contagem "N cartas · M itens"; uma seção "Procurando" com a arte da versão
 pedida (ou a edição padrão, se for qualquer versão), ×quantidade, o nome e, abaixo, a versão e a
-observação; sem carta de destaque e sem estatísticas. Imagens que não carregam aparecem com o
-nome e são listadas num aviso, como no deck.
+observação; sem carta de destaque. No lugar das estatísticas do deck, um painel **Raridade**
+(pedido do usuário em 2026-11-18) com as cópias por raridade, no visual dos blocos de contagem do
+deck: conta a raridade da versão pedida ou, em "qualquer versão", a da edição padrão (a arte que
+aparece na imagem) — a mesma regra das estatísticas do deck (`zoneStats`). Cartas fora do catálogo
+ficam num bloco "fora do catálogo". No 16:9 o painel fica na coluna da esquerda; nos outros
+formatos, acima do rodapé. Imagens que não carregam aparecem com o nome e são listadas num aviso,
+como no deck.

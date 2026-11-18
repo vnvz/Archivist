@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { CatalogProvider } from './catalog/CatalogContext';
 import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
@@ -38,6 +38,23 @@ export function App() {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  // Altura do cabeçalho (fixo no topo no desktop) em `--header-h`, para os painéis
+  // que também ficam fixos ao rolar começarem logo abaixo dele.
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = header.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty('--header-h', `${element.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty('--header-h');
+    };
+  }, []);
+
   return (
     <CatalogProvider>
       {/* As rotas usam o hash: seguir "#main" trocaria de tela. Move só o foco. */}
@@ -51,12 +68,11 @@ export function App() {
       >
         {m.app.skipLink}
       </a>
-      <header className="app-header">
+      <header className="app-header" ref={header}>
         <h1 className="brand">
           <BrandMark className="brand__mark" />
-          <span className="brand__text">
-            Grand Archive <span>Deckbuilder</span>
-          </span>
+          <span className="brand__text">Archivist</span>
+          <span className="brand__tagline">{m.app.tagline}</span>
         </h1>
         <nav className="app-nav" aria-label={m.app.navLabel}>
           <NavLink

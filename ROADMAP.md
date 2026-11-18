@@ -392,8 +392,9 @@ não misturam categorias indevidamente.
 -   [x] Permitir comparar duas versões de uma lista. *(Versão × deck
     atual ou versão × versão, por zona e carta.)*
 -   [ ] Implementar compartilhamento por URL, se houver infraestrutura
-    adequada. *(Adiado pelo usuário: depois que o site estiver
-    publicado em URL própria. Até lá, o código do deck.)*
+    adequada. *(Adiado pelo usuário até a publicação, feita em
+    2026-11-18: https://ga-deckbuilder.vercel.app/. Pronto para
+    começar.)*
 -   [x] ~~Avaliar coleção pessoal de cartas.~~ *(Descartado pelo
     usuário em 2026-11-14: o produto é só um deckbuilder.)*
 -   [x] ~~Avaliar indicação de cartas faltantes para completar um
@@ -436,12 +437,11 @@ básico nem a performance do deckbuilder.
 -   [x] Validar o fluxo completo com decks reais de teste. *(Decklist
     Silvie em todos os fluxos.)*
 -   [ ] Testar em Firefox e Safari. *(Sem os navegadores no ambiente.)*
--   [ ] Publicar em uma URL própria. *(Hospedagem escolhida em
-    2026-11-16: Vercel, plano gratuito, subdomínio `*.vercel.app`.
-    Build estático com catálogo gerado no deploy, `vercel.json` e
-    atualização diária via GitHub Actions prontos e verificados
-    localmente (todos os e2e contra `preview:static`); falta criar o
-    projeto na Vercel e o primeiro deploy.)*
+-   [x] Publicar em uma URL própria. *(Publicado em 2026-11-18 em
+    https://ga-deckbuilder.vercel.app/ — Vercel, plano gratuito.
+    Build estático com catálogo gerado no deploy; todos os e2e
+    passaram contra a URL publicada. Atualização diária via GitHub
+    Actions depende do secret `VERCEL_DEPLOY_HOOK_URL`.)*
 
 **Critério de conclusão:** a aplicação está documentada, testada e
 estável nos navegadores definidos como suportados.
@@ -463,6 +463,34 @@ acessibilidade.
 -   [x] Fonte própria nos títulos (Cinzel, ~26 KB, servida pelo site).
 -   [x] Verificado: `bun run check`, todos os e2e (também contra o
     build de produção com CSP), axe nos dois temas.
+-   [x] Toques de vidro inspirados no Liquid Glass (pedido do usuário
+    em 2026-11-18), mínimos: fundo dos diálogos desfocado, diálogos
+    com véu translúcido, menu "Mais" e aviso de "Desfazer" em vidro,
+    e brilho especular no topo de diálogos, botões e moldura da
+    carta. Opaco sem suporte a `backdrop-filter` ou com "reduzir
+    transparência" no sistema. Tokens `--glass-*` em `theme.css`.
+-   [x] Segunda rodada de vidro (2026-11-18): cabeçalho fixo no topo
+    no desktop, em vidro (o conteúdo passa desfocado; painéis fixos
+    ao rolar começam abaixo dele via `--header-h`); navegação e
+    seletores segmentados em "cápsula" com lente no item ativo;
+    botões em pílula; painéis levemente translúcidos com filete de
+    luz; brilho ambiente fixo no fundo. No celular o cabeçalho
+    continua rolando junto.
+-   [x] Novo nome: **Archivist** (decisão do usuário em 2026-11-18;
+    antes "Grand Archive Deckbuilder"), com o subtítulo "for Grand
+    Archive TCG" no cabeçalho em telas largas. Mudam o cabeçalho, o
+    título da aba e o rodapé das imagens; nomes internos (pacotes
+    `@ga-deckbuilder/*`, bancos IndexedDB `ga-deckbuilder-*`), URL
+    da Vercel e repositório ficam como estão, para não perder dados.
+-   [x] Animações de abrir e fechar (pedido do usuário em
+    2026-11-18): só `opacity`/`transform`, curva de desaceleração
+    forte; diálogos (e o fundo), menu "Mais", filtros no celular e
+    seções recolhíveis. Abrir: 135–180 ms. Fechar: o mesmo movimento
+    ao contrário, 80–110 ms, em CSS (`transition-behavior:
+    allow-discrete`, `overlay`, `::details-content`); navegadores sem
+    suporte fecham na hora. Todas as transições do site ficaram 10%
+    mais rápidas. Desligadas com "reduzir movimento". Nos e2e, o axe
+    espera as animações e os testes do menu esperam ele sumir.
 
 ## Fase 10 --- Idiomas
 
@@ -505,6 +533,16 @@ capturas de tela no desktop e no celular.)*
 -   [x] Exportação em imagem com a mesma ordem do editor e redesenhada
     no tema do site (fundo grafite e dourado, Cinzel, arte do Champion
     no cabeçalho), com opção de tema escuro ou claro (2026-11-15).
+-   [x] Detalhe da carta reorganizado (pedido do usuário em
+    2026-11-18). Desktop: à esquerda, parados, a carta com moldura no
+    tema (filete dourado duplo), o menu de edições (antes uma lista de
+    botões) e as informações curtas (tipo, elemento/classe, custo e
+    atributos, restrições por formato lado a lado); à direita, só
+    essa coluna rola: adicionar ao deck/wantlist, texto, errata
+    impressa, flavor e rulings, com título e "×" sempre visíveis. A
+    carta encolhe para caber (mín. 300 px de altura; abaixo disso a
+    coluna esquerda rola). Celular: título, carta, edição, informações
+    curtas e o resto, numa rolagem só. Verificado nos e2e.
 -   [x] Verificado: `bun run check` (262 testes) e todos os e2e no
     `bun run dev` e no build de produção com CSP, incluindo a nova
     `e2e:comfort` (88 verificações) e o axe no celular.
@@ -540,6 +578,11 @@ cartas de um deck; **sem** estatísticas (são do deckbuilder).
 -   [x] Verificado: `bun run check` (309 testes) e todos os e2e no
     `bun run dev` e no build estático de produção com CSP, incluindo
     a nova `e2e:wantlist` (28 verificações) e o axe nas telas novas.
+-   [x] Painel "Raridade" na imagem da wantlist (pedido do usuário em
+    2026-11-18; revê a decisão "sem estatísticas" só para a
+    raridade): cópias por raridade da versão pedida ou, em "qualquer
+    versão", da edição padrão, como nas estatísticas do deck.
+    `docs/IMPORT-EXPORT.md` §5.2.
 -   [ ] Sem desfazer/refazer no editor da wantlist (o editor de deck
     tem). Avaliar se faz falta.
 
@@ -671,7 +714,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-13.
+-   **Última atualização:** 2026-11-18.
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -693,9 +736,9 @@ Atualize esta seção conforme o desenvolvimento avançar.
     versões manuais com comparação e restauração.
 -   **Fase 8 quase concluída** (2026-11-14): acessibilidade,
     responsividade, carregamento, segurança e estratégia de
-    publicação. Pendentes: Firefox/Safari e a publicação em si
-    (Vercel escolhida em 2026-11-16; configuração pronta, falta o
-    primeiro deploy); depois, o compartilhamento por link.
+    publicação. **Publicado em 2026-11-18** em
+    https://ga-deckbuilder.vercel.app/ (Vercel). Pendente: testar em
+    Firefox/Safari; em seguida, o compartilhamento por link.
 -   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
     claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos
     títulos e polimento geral da interface.

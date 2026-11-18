@@ -92,6 +92,18 @@ export interface ImageStats {
   readonly average: number | null;
 }
 
+/**
+ * Painel simples de contagens (ex.: raridade na wantlist): título e blocos
+ * "número + rótulo", no mesmo visual das contagens do painel de estatísticas.
+ */
+export interface ImageSummary {
+  /** Título já no idioma (ex.: "RARIDADE"). */
+  readonly title: string;
+  readonly items: readonly ImageCount[];
+  /** Rótulo do bloco "+N" quando nem todos os itens cabem. */
+  readonly hidden: (n: number) => string;
+}
+
 export interface DeckImageInput {
   readonly title: string;
   /** Champion de destaque e classe (ex.: "Silvie, Slime Sovereign · Tamer"). */
@@ -105,6 +117,8 @@ export interface DeckImageInput {
   readonly hero: ImageTile | null;
   readonly sections: readonly ImageSection[];
   readonly stats: ImageStats | null;
+  /** Painel de contagens no lugar das estatísticas (usado quando `stats` é `null`). */
+  readonly summary?: ImageSummary | null;
   /** Rodapé (créditos) no idioma. */
   readonly footer: string;
   readonly canvasUnavailable: string;
@@ -553,11 +567,9 @@ export async function renderDeckImage(
   const brandX = pad + 32 * u;
   ctx.font = `600 ${24 * u}px ${display}`;
   setTracking(ctx, 0.5 * u);
-  ctx.fillStyle = colors.text;
-  ctx.fillText('Grand Archive', brandX, brandY);
-  const brandW = ctx.measureText('Grand Archive ').width;
+  // Nome do site (rebrand "Archivist", 2026-11-18), em dourado como no cabeçalho.
   ctx.fillStyle = colors.accent;
-  ctx.fillText('Deckbuilder', brandX + brandW, brandY);
+  ctx.fillText('Archivist', brandX, brandY);
   setTracking(ctx, 0);
   ctx.textAlign = wide ? 'left' : 'right';
   ctx.font = `400 ${17 * u}px ${family}`;
@@ -586,6 +598,22 @@ export async function renderDeckImage(
       display,
       colors,
       wide,
+    );
+    if (!wide) statsTop = sy;
+  } else if (input.summary && input.summary.items.length > 0) {
+    const sx = pad;
+    const sw = (wide ? 520 * u : W - pad) - pad;
+    const sh = summaryHeight(ctx, input.summary, sw, u, family, display, wide ? 6 : 2);
+    const sy = wide ? headerBottom + 36 * u : footerY - 28 * u - sh;
+    drawSummary(
+      ctx,
+      input.summary,
+      { x: sx, y: sy, w: sw, h: sh },
+      u,
+      family,
+      display,
+      colors,
+      wide ? 6 : 2,
     );
     if (!wide) statsTop = sy;
   }
@@ -745,91 +773,26 @@ function drawStats(
   // Contagens (Floating Memory + tipos): blocos de largura variável
   // ("37 Ally"), quebrando linha; o que não couber vira um bloco "+N".
   const countsW = stacked ? right - left : (right - left) * 0.5;
-  const gap = 8 * u;
-  const tileH = 48 * u;
-  const tilePad = 12 * u;
   const maxRows = Math.max(
     1,
-    Math.floor((bodyBottom - bodyTop - (stacked ? 100 * u : 0) + gap) / (tileH + gap)),
+    Math.floor(
+      (bodyBottom - bodyTop - (stacked ? 100 * u : 0) + TILE_GAP * u) / ((TILE_H + TILE_GAP) * u),
+    ),
   );
   const rowsAvail = stacked ? Math.min(3, maxRows) : maxRows;
-  const numberFont = `700 ${26 * u}px ${display}`;
-  const labelFont = `500 ${15 * u}px ${family}`;
-  const noteFont = `500 ${13 * u}px ${family}`;
-  const measure = (item: ImageCount) => {
-    ctx.font = numberFont;
-    const numberW = ctx.measureText(String(item.count)).width;
-    ctx.font = labelFont;
-    let textW = ctx.measureText(item.label).width;
-    if (item.note) {
-      ctx.font = noteFont;
-      textW = Math.max(textW, ctx.measureText(item.note).width);
-    }
-    return { numberW, width: Math.min(countsW, tilePad * 2 + numberW + 8 * u + textW) };
-  };
-  type Placed = { item: ImageCount; x: number; row: number; width: number; numberW: number };
-  const layoutTiles = (items: readonly ImageCount[]): Placed[] | null => {
-    const out: Placed[] = [];
-    let cx = 0;
-    let row = 0;
-    for (const item of items) {
-      const { width, numberW } = measure(item);
-      if (cx > 0 && cx + width > countsW) {
-        cx = 0;
-        row += 1;
-      }
-      if (row >= rowsAvail) return null;
-      out.push({ item, x: cx, row, width, numberW });
-      cx += width + gap;
-    }
-    return out;
-  };
-  let placed = layoutTiles(stats.counts);
-  for (let keep = stats.counts.length - 1; !placed && keep >= 0; keep--) {
-    const rest = stats.counts.length - keep;
-    placed = layoutTiles([
-      ...stats.counts.slice(0, keep),
-      {
-        label: stats.typesHidden(rest),
-        count: rest,
-        note: null,
-        highlight: false,
-      },
-    ]);
-  }
-  placed ??= [];
-  const rows = Math.max(1, (placed.at(-1)?.row ?? 0) + 1);
-  for (const { item, x: px, row, width, numberW } of placed) {
-    const tx = left + px;
-    const ty = bodyTop + row * (tileH + gap);
-    roundRect(ctx, tx, ty, width, tileH, 10 * u);
-    ctx.fillStyle = item.highlight ? colors.accentSoft : colors.surface2;
-    ctx.fill();
-    if (item.highlight) {
-      ctx.strokeStyle = colors.accentLine;
-      ctx.lineWidth = Math.max(1, u);
-      ctx.stroke();
-    }
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    ctx.font = numberFont;
-    ctx.fillStyle = item.highlight ? colors.accent : colors.text;
-    ctx.fillText(String(item.count), tx + tilePad, ty + tileH / 2 + 1 * u);
-    const textX = tx + tilePad + numberW + 8 * u;
-    const textMax = tx + width - tilePad - textX;
-    ctx.fillStyle = item.highlight ? colors.text : colors.muted;
-    if (item.note) {
-      ctx.fillText(fitText(ctx, item.label, textMax, 15 * u, 500, family), textX, ty + 17 * u);
-      ctx.fillStyle = colors.muted;
-      ctx.fillText(fitText(ctx, item.note, textMax, 13 * u, 500, family), textX, ty + 34 * u);
-    } else {
-      ctx.fillText(
-        fitText(ctx, item.label, textMax, 15 * u, 500, family),
-        textX,
-        ty + tileH / 2 + 1 * u,
-      );
-    }
-  }
+  const placed = layoutCountTiles(
+    ctx,
+    stats.counts,
+    countsW,
+    rowsAvail,
+    stats.typesHidden,
+    u,
+    family,
+    display,
+  );
+  const rows = drawCountTiles(ctx, placed, left, bodyTop, u, family, display, colors);
+  const tileH = TILE_H * u;
+  const gap = TILE_GAP * u;
 
   // Elementos: barra empilhada + legenda com contagem e %.
   const ex = stacked ? left : left + countsW + 24 * u;
@@ -941,4 +904,193 @@ function drawMiniCurve(
     ctx.fillText(b.label, bx + bw / 2, baseline + 2 * u);
   });
   return true;
+}
+
+// ---------- Blocos de contagem ("37 Ally"), compartilhados pelos painéis ----------
+
+const TILE_H = 48;
+const TILE_GAP = 8;
+
+interface PlacedTile {
+  readonly item: ImageCount;
+  readonly x: number;
+  readonly row: number;
+  readonly width: number;
+  readonly numberW: number;
+}
+
+/**
+ * Blocos de largura variável, quebrando linha dentro de `width`; o que não couber
+ * em `maxRows` linhas vira um bloco "+N" (`hidden`).
+ */
+function layoutCountTiles(
+  ctx: CanvasRenderingContext2D,
+  items: readonly ImageCount[],
+  width: number,
+  maxRows: number,
+  hidden: (n: number) => string,
+  u: number,
+  family: string,
+  display: string,
+): PlacedTile[] {
+  const gap = TILE_GAP * u;
+  const tilePad = 12 * u;
+  const measure = (item: ImageCount) => {
+    ctx.font = `700 ${26 * u}px ${display}`;
+    const numberW = ctx.measureText(String(item.count)).width;
+    ctx.font = `500 ${15 * u}px ${family}`;
+    let textW = ctx.measureText(item.label).width;
+    if (item.note) {
+      ctx.font = `500 ${13 * u}px ${family}`;
+      textW = Math.max(textW, ctx.measureText(item.note).width);
+    }
+    return { numberW, width: Math.min(width, tilePad * 2 + numberW + 8 * u + textW) };
+  };
+  const tryLayout = (list: readonly ImageCount[]): PlacedTile[] | null => {
+    const out: PlacedTile[] = [];
+    let cx = 0;
+    let row = 0;
+    for (const item of list) {
+      const m = measure(item);
+      if (cx > 0 && cx + m.width > width) {
+        cx = 0;
+        row += 1;
+      }
+      if (row >= maxRows) return null;
+      out.push({ item, x: cx, row, width: m.width, numberW: m.numberW });
+      cx += m.width + gap;
+    }
+    return out;
+  };
+  let placed = tryLayout(items);
+  for (let keep = items.length - 1; !placed && keep >= 0; keep--) {
+    const rest = items.length - keep;
+    placed = tryLayout([
+      ...items.slice(0, keep),
+      { label: hidden(rest), count: rest, note: null, highlight: false },
+    ]);
+  }
+  return placed ?? [];
+}
+
+/** Desenha os blocos a partir de (`left`, `top`) e devolve quantas linhas ocupou. */
+function drawCountTiles(
+  ctx: CanvasRenderingContext2D,
+  placed: readonly PlacedTile[],
+  left: number,
+  top: number,
+  u: number,
+  family: string,
+  display: string,
+  colors: Palette,
+): number {
+  const tileH = TILE_H * u;
+  const gap = TILE_GAP * u;
+  const tilePad = 12 * u;
+  for (const { item, x: px, row, width, numberW } of placed) {
+    const tx = left + px;
+    const ty = top + row * (tileH + gap);
+    roundRect(ctx, tx, ty, width, tileH, 10 * u);
+    ctx.fillStyle = item.highlight ? colors.accentSoft : colors.surface2;
+    ctx.fill();
+    if (item.highlight) {
+      ctx.strokeStyle = colors.accentLine;
+      ctx.lineWidth = Math.max(1, u);
+      ctx.stroke();
+    }
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = `700 ${26 * u}px ${display}`;
+    ctx.fillStyle = item.highlight ? colors.accent : colors.text;
+    ctx.fillText(String(item.count), tx + tilePad, ty + tileH / 2 + 1 * u);
+    const textX = tx + tilePad + numberW + 8 * u;
+    const textMax = tx + width - tilePad - textX;
+    ctx.fillStyle = item.highlight ? colors.text : colors.muted;
+    if (item.note) {
+      ctx.fillText(fitText(ctx, item.label, textMax, 15 * u, 500, family), textX, ty + 17 * u);
+      ctx.fillStyle = colors.muted;
+      ctx.fillText(fitText(ctx, item.note, textMax, 13 * u, 500, family), textX, ty + 34 * u);
+    } else {
+      ctx.fillText(
+        fitText(ctx, item.label, textMax, 15 * u, 500, family),
+        textX,
+        ty + tileH / 2 + 1 * u,
+      );
+    }
+  }
+  return Math.max(1, (placed.at(-1)?.row ?? 0) + 1);
+}
+
+// ---------- Painel de contagens (wantlist: raridade) ----------
+
+const SUMMARY_INNER = 22;
+const SUMMARY_TITLE = 42;
+
+/** Altura do painel: título + as linhas de blocos que os itens ocupam (até `maxRows`). */
+function summaryHeight(
+  ctx: CanvasRenderingContext2D,
+  summary: ImageSummary,
+  width: number,
+  u: number,
+  family: string,
+  display: string,
+  maxRows: number,
+): number {
+  const inner = SUMMARY_INNER * u;
+  const placed = layoutCountTiles(
+    ctx,
+    summary.items,
+    width - 2 * inner,
+    maxRows,
+    summary.hidden,
+    u,
+    family,
+    display,
+  );
+  const rows = Math.max(1, (placed.at(-1)?.row ?? 0) + 1);
+  return Math.round(2 * inner + SUMMARY_TITLE * u + rows * TILE_H * u + (rows - 1) * TILE_GAP * u);
+}
+
+function drawSummary(
+  ctx: CanvasRenderingContext2D,
+  summary: ImageSummary,
+  { x, y, w, h }: Box,
+  u: number,
+  family: string,
+  display: string,
+  colors: Palette,
+  maxRows: number,
+) {
+  // Mesmo painel do de estatísticas: superfície, borda e filete dourado no topo.
+  roundRect(ctx, x, y, w, h, 16 * u);
+  ctx.fillStyle = colors.surface;
+  ctx.fill();
+  ctx.strokeStyle = colors.border;
+  ctx.lineWidth = Math.max(1, u);
+  ctx.stroke();
+  ctx.fillStyle = colors.accentLine;
+  ctx.fillRect(x + 22 * u, y, Math.min(120 * u, w / 3), Math.max(1.5, 2 * u));
+
+  const inner = SUMMARY_INNER * u;
+  const left = x + inner;
+  const top = y + inner;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 ${17 * u}px ${display}`;
+  setTracking(ctx, 1.2 * u);
+  ctx.fillStyle = colors.accent;
+  ctx.fillText(summary.title, left, top + 12 * u);
+  setTracking(ctx, 0);
+
+  const placed = layoutCountTiles(
+    ctx,
+    summary.items,
+    w - 2 * inner,
+    maxRows,
+    summary.hidden,
+    u,
+    family,
+    display,
+  );
+  drawCountTiles(ctx, placed, left, top + SUMMARY_TITLE * u, u, family, display, colors);
 }

@@ -4,6 +4,7 @@ import {
   exportWantlistText,
   getDefaultEdition,
   wantLines,
+  zoneStats,
   type Locale,
   type Wantlist,
 } from '@ga-deckbuilder/core';
@@ -12,7 +13,7 @@ import type { Messages } from '../../i18n/en';
 import { formattersFor, useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
 import { editionImageUrl } from '../catalog-browser/format';
-import type { DeckImageInput } from '../export/deck-image';
+import type { DeckImageInput, ImageSummary } from '../export/deck-image';
 import { CopyButton, ImageExportView, download, fileBase } from '../export/export-ui';
 
 type Tab = 'image' | 'text';
@@ -123,9 +124,36 @@ export function buildWantlistImageInput(
     hero: null,
     sections: tiles.length > 0 ? [{ label: t.section, count: total, detail: null, tiles }] : [],
     stats: null,
+    summary: tiles.length > 0 ? raritySummary(wantlist, data, m) : null,
     footer: m.image.footer,
     canvasUnavailable: m.image.canvasUnavailable,
   };
+}
+
+/**
+ * Raridade das cartas pedidas, por cópia: a da versão pedida ou, em "qualquer
+ * versão", a da edição padrão (a mesma regra das estatísticas do deck e a arte
+ * que aparece na imagem). Cartas fora do catálogo ficam num bloco à parte.
+ */
+function raritySummary(
+  wantlist: Wantlist,
+  data: CatalogData | null,
+  m: Messages,
+): ImageSummary | null {
+  if (!data) return null;
+  const t = m.wantExport;
+  const stats = zoneStats(wantlist.entries, (id) => data.byId.get(id));
+  const items = stats.rarities.map(({ value, count }) => ({
+    label:
+      data.facets.rarities.find((r) => String(r.value) === value)?.label ??
+      m.stats.rarityFallback(value),
+    count,
+    note: null,
+    highlight: false,
+  }));
+  if (stats.unknown > 0)
+    items.push({ label: t.rarityUnknown, count: stats.unknown, note: null, highlight: false });
+  return { title: t.rarityTitle.toUpperCase(), items, hidden: t.rarityHidden };
 }
 
 function WantlistImage({ wantlist }: { readonly wantlist: Wantlist }) {

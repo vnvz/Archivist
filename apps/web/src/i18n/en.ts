@@ -20,6 +20,7 @@ export const en = {
   app: {
     skipLink: 'Skip to content',
     navLabel: 'Main',
+    tagline: 'for Grand Archive TCG',
     navDecks: 'Decks',
     navCatalog: 'Catalog',
     navWantlists: 'Wantlist',
@@ -121,9 +122,9 @@ export const en = {
     class: (list: string) => `Class: ${list}`,
     printedText: 'Text printed on this edition (differs from the current one)',
     legalityTitle: 'Format restrictions',
-    noLimit: 'no restriction recorded',
-    banned: 'banned',
-    limited: (n: number) => `limited to ${plural(n, 'copy', 'copies')}`,
+    noLimitShort: 'No restriction',
+    banned: 'Banned',
+    limitedShort: (n: number) => `Max. ${plural(n, 'copy', 'copies')}`,
     legalitySource:
       'Source: legality reported by the official API. Full deck validation is in the deck editor.',
     rulings: 'Rulings',
@@ -611,7 +612,7 @@ export const en = {
     version: 'Version',
     anyVersion: 'Any version',
     thisVersion: (label: string) => `Only this version (${label})`,
-    versionHint: 'To ask for another version, select it in the editions list first.',
+    versionHint: 'To ask for another version, pick it in the editions menu first.',
     quantity: 'Quantity',
     note: 'Note (optional)',
     notePlaceholder: 'e.g. Foil, Japanese, NM',
@@ -686,7 +687,11 @@ export const en = {
       `${plural(total, 'card', 'cards')} · ${plural(distinct, 'entry', 'entries')}`,
     badge: 'Wantlist',
     section: 'Wanted',
-    imageNote: 'Under each card: the version wanted (when specific) and the note.',
+    imageNote:
+      'Under each card: the version wanted (when specific) and the note. Rarity counts the version wanted or, for "any version", the default edition (the art shown).',
+    rarityTitle: 'Rarity',
+    rarityHidden: (n: number) => `+${plural(n, 'rarity', 'rarities')}`,
+    rarityUnknown: 'not in catalog',
     tooSmall:
       'Too many cards for this format: they came out small. Try Stories (9:16) or X and Facebook (16:9).',
   },

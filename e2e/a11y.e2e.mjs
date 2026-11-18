@@ -23,6 +23,16 @@ const browser = await launchBrowser();
 async function audit(page, context = 'document') {
   // `page.evaluate` não é bloqueado pela CSP do build de produção.
   if (!(await page.evaluate('typeof window.axe !== "undefined"'))) await page.evaluate(AXE);
+  // Espera as animações de abertura (diálogos, menus) terminarem: no meio do fade a
+  // opacidade parcial faria o axe medir um contraste menor que o real.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   return page.evaluate(async (ctx) => {
     const target = ctx === 'document' ? document : document.querySelector(ctx);
     const result = await window.axe.run(target, {

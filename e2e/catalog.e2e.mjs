@@ -84,7 +84,11 @@ const resultsCount = async (page) => {
   for (let i = 0; i < 80; i++) {
     const remaining = await page.locator('.card-grid__more').count();
     if (!remaining) break;
-    await page.locator('.card-grid__more').scrollIntoViewIfNeeded();
+    // O botão pode sumir entre a contagem e a rolagem (última página): segue o laço.
+    await page
+      .locator('.card-grid__more')
+      .scrollIntoViewIfNeeded({ timeout: 2000 })
+      .catch(() => {});
     await page.waitForTimeout(60);
   }
   const allRendered = await tiles.count();
@@ -237,6 +241,26 @@ const resultsCount = async (page) => {
     document.querySelector('dialog')?.contains(document.activeElement),
   );
   ok('foco movido para o diálogo', focusInDialog);
+  // Desktop: só a coluna de informações rola; a carta (com moldura) fica parada e centralizada.
+  const layout = await dialog.evaluate((d) => {
+    const info = d.querySelector('.card-detail__info');
+    const media = d.querySelector('.card-detail__media').getBoundingClientRect();
+    const box = d.getBoundingClientRect();
+    return {
+      dialogOverflow: getComputedStyle(d).overflowY,
+      infoOverflow: getComputedStyle(info).overflowY,
+      framed: d.querySelector('.card-frame img.card-image') !== null,
+      centerOffset: Math.round((media.top + media.bottom) / 2 - (box.top + box.bottom) / 2),
+    };
+  });
+  ok(
+    'detalhe: só as informações rolam, carta emoldurada e centralizada',
+    layout.dialogOverflow === 'hidden' &&
+      layout.infoOverflow === 'auto' &&
+      layout.framed &&
+      Math.abs(layout.centerOffset) <= 1,
+    JSON.stringify(layout),
+  );
   await page.screenshot({ path: OUT + 'desktop-dialog.png' });
   await page.keyboard.press('Escape');
   await page.waitForTimeout(200);

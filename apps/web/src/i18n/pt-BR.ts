@@ -16,6 +16,7 @@ export const ptBR: Messages = {
   app: {
     skipLink: 'Pular para o conteúdo',
     navLabel: 'Principal',
+    tagline: 'para Grand Archive TCG',
     navDecks: 'Decks',
     navCatalog: 'Catálogo',
     navWantlists: 'Wantlist',
@@ -117,9 +118,9 @@ export const ptBR: Messages = {
     class: (list) => `Classe: ${list}`,
     printedText: 'Texto impresso nesta edição (difere do atual)',
     legalityTitle: 'Limitações por formato',
-    noLimit: 'sem limitação registrada',
-    banned: 'banida',
-    limited: (n) => `limitada a ${n} cópia(s)`,
+    noLimitShort: 'Sem limitação',
+    banned: 'Banida',
+    limitedShort: (n) => `Máx. ${n} cópia(s)`,
     legalitySource:
       'Fonte: legalidade informada pela API oficial. A validação completa do deck fica no editor.',
     rulings: 'Rulings',
@@ -605,7 +606,7 @@ export const ptBR: Messages = {
     version: 'Versão',
     anyVersion: 'Qualquer versão',
     thisVersion: (label) => `Só esta versão (${label})`,
-    versionHint: 'Para pedir outra versão, selecione-a antes na lista de edições.',
+    versionHint: 'Para pedir outra versão, escolha-a antes no menu de edições.',
     quantity: 'Quantidade',
     note: 'Observação (opcional)',
     notePlaceholder: 'ex.: Foil, japonesa, NM',
@@ -679,7 +680,11 @@ export const ptBR: Messages = {
       `${plural(total, 'carta', 'cartas')} · ${plural(distinct, 'item', 'itens')}`,
     badge: 'Wantlist',
     section: 'Procurando',
-    imageNote: 'Sob cada carta: a versão pedida (quando específica) e a observação.',
+    imageNote:
+      'Sob cada carta: a versão pedida (quando específica) e a observação. A raridade conta a versão pedida ou, em "qualquer versão", a edição padrão (a da imagem).',
+    rarityTitle: 'Raridade',
+    rarityHidden: (n) => `+${n} raridade(s)`,
+    rarityUnknown: 'fora do catálogo',
     tooSmall:
       'Cartas demais para este formato: elas ficaram pequenas. Tente Stories (9:16) ou X e Facebook (16:9).',
   },

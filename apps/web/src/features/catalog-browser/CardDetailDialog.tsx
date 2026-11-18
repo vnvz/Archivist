@@ -121,48 +121,47 @@ function CardDetail({
   const printedText =
     edition?.effectText && edition.effectText !== card.effectText ? edition.effectText : null;
 
-  // No deck, a lista de edições sobe para perto do topo (é onde se escolhe a versão).
-  const editionsSection = (
-    <section aria-labelledby="editions-title">
-      <h3 id="editions-title">{t.editions(card.editions.length)}</h3>
+  // Seletor de edições logo abaixo da imagem: é ele que troca a arte exibida.
+  const editionPicker = (
+    <div className="card-detail__editions">
+      <label className="field">
+        <span className="field__label">{t.editions(card.editions.length)}</span>
+        <select
+          className="edition-select"
+          value={edition?.id ?? ''}
+          onChange={(event) => {
+            const next = card.editions.find((e) => e.id === event.target.value);
+            if (!next) return;
+            setEdition(next);
+            setShowBack(false);
+          }}
+        >
+          {card.editions.map((e) => (
+            // Prefixo e número primeiro: é o que sobra visível com o menu fechado.
+            <option key={e.id} value={e.id}>
+              {e.set.prefix} #{e.collectorNumber} · {e.set.name} · {rarityLabel(facets, e.rarity)}
+              {entry && e.id === entryEdition?.id ? ` — ${t.inDeck}` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {edition && (edition.illustrator || date(edition.set.releaseDate)) && (
+        <p className="muted small edition-meta">
+          {[edition.illustrator, date(edition.set.releaseDate)].filter(Boolean).join(' · ')}
+        </p>
+      )}
       {canSwitch && entry && <p className="muted small">{t.editionHint(entry.zoneLabel)}</p>}
-      <ul className="edition-list">
-        {card.editions.map((e) => (
-          <li key={e.id} className="edition-item">
-            <button
-              type="button"
-              className="edition"
-              aria-pressed={e.id === edition?.id}
-              onClick={() => {
-                setEdition(e);
-                setShowBack(false);
-              }}
-            >
-              <span>
-                {e.set.name} <span className="muted">({e.set.prefix})</span>
-                {entry && e.id === entryEdition?.id && <span className="badge">{t.inDeck}</span>}
-              </span>
-              <span className="muted small">
-                #{e.collectorNumber} · {rarityLabel(facets, e.rarity)}
-                {e.illustrator ? ` · ${e.illustrator}` : ''}
-                {date(e.set.releaseDate) ? ` · ${date(e.set.releaseDate)}` : ''}
-              </span>
-            </button>
-            {/* Junto da edição selecionada, para ficar ao alcance também no celular. */}
-            {canSwitch && entry && e.id === edition?.id && e.id !== entryEdition?.id && (
-              <button
-                type="button"
-                className="button edition-item__use"
-                disabled={entry.readOnly}
-                onClick={() => entry.onChoose(e.id)}
-              >
-                {t.useEdition(entry.zoneLabel)}
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </section>
+      {canSwitch && entry && edition && edition.id !== entryEdition?.id && (
+        <button
+          type="button"
+          className="button edition-use"
+          disabled={entry.readOnly}
+          onClick={() => entry.onChoose(edition.id)}
+        >
+          {t.useEdition(entry.zoneLabel)}
+        </button>
+      )}
+    </div>
   );
 
   const stats: [string, string | number | null][] = [
@@ -176,12 +175,29 @@ function CardDetail({
 
   return (
     <div className="card-detail">
+      <header className="card-detail__header">
+        <h2 id="card-detail-title">{card.name}</h2>
+        <form method="dialog">
+          <button type="submit" className="icon-button" aria-label={m.common.close}>
+            ×
+          </button>
+        </form>
+      </header>
+
+      {/*
+       * Coluna da carta: imagem, edição e as informações curtas. No desktop fica parada
+       * e centralizada; só a coluna de informações (à direita) rola.
+       */}
       <div className="card-detail__media">
-        <CardImage
-          src={imageUrl}
-          alt={showBack && backFace ? backFace.name : card.name}
-          loading="eager"
-        />
+        <div className="card-detail__art">
+          <div className="card-frame">
+            <CardImage
+              src={imageUrl}
+              alt={showBack && backFace ? backFace.name : card.name}
+              loading="eager"
+            />
+          </div>
+        </div>
         {backFace?.imagePath && (
           <button
             type="button"
@@ -192,18 +208,52 @@ function CardDetail({
             {showBack ? t.showFront : t.showBack(backFace.name)}
           </button>
         )}
+        {editionPicker}
+
+        <div className="card-detail__facts">
+          <p className="card-detail__types">
+            {formatList(card.types, facets.types)}
+            {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
+          </p>
+          <p className="muted small">
+            {card.elements.length > 0 && t.element(formatList(card.elements, facets.elements))}
+            {card.classes.length > 0 && ` · ${t.class(formatList(card.classes, facets.classes))}`}
+          </p>
+
+          <dl className="stat-list">
+            {stats
+              .filter(([, value]) => value !== null)
+              .map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+          </dl>
+
+          <section aria-labelledby="legality-title">
+            <h3 id="legality-title" className="field__label">
+              {t.legalityTitle}
+            </h3>
+            <dl className="stat-list legality-list">
+              {facets.formats.map((format) => {
+                const limit = getFormatLimit(card, format.value);
+                const text =
+                  limit === null ? t.noLimitShort : limit === 0 ? t.banned : t.limitedShort(limit);
+                return (
+                  <div key={format.value} data-banned={limit === 0}>
+                    <dt>{format.label}</dt>
+                    <dd>{text}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <p className="muted small">{t.legalitySource}</p>
+          </section>
+        </div>
       </div>
 
       <div className="card-detail__info">
-        <header className="card-detail__header">
-          <h2 id="card-detail-title">{card.name}</h2>
-          <form method="dialog">
-            <button type="submit" className="icon-button" aria-label={m.common.close}>
-              ×
-            </button>
-          </form>
-        </header>
-
         {/* No editor de wantlist, o formulário da wantlist substitui o "Adicionar". */}
         {deck && want?.kind !== 'fixed' && <AddToDeck card={card} deck={deck} />}
 
@@ -213,28 +263,6 @@ function CardDetail({
             <AddToWantlist card={card} edition={edition} mode={want} />
           </details>
         )}
-
-        {canSwitch && editionsSection}
-
-        <p className="card-detail__types">
-          {formatList(card.types, facets.types)}
-          {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
-        </p>
-        <p className="muted small">
-          {card.elements.length > 0 && t.element(formatList(card.elements, facets.elements))}
-          {card.classes.length > 0 && ` · ${t.class(formatList(card.classes, facets.classes))}`}
-        </p>
-
-        <dl className="stat-list">
-          {stats
-            .filter(([, value]) => value !== null)
-            .map(([label, value]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-        </dl>
 
         {card.effectText && <p className="card-text">{card.effectText}</p>}
         {printedText && (
@@ -246,22 +274,6 @@ function CardDetail({
         {(edition?.flavor ?? card.flavor) && (
           <p className="card-flavor">{edition?.flavor ?? card.flavor}</p>
         )}
-
-        <section aria-labelledby="legality-title">
-          <h3 id="legality-title">{t.legalityTitle}</h3>
-          <ul className="legality-list">
-            {facets.formats.map((format) => {
-              const limit = getFormatLimit(card, format.value);
-              const text = limit === null ? t.noLimit : limit === 0 ? t.banned : t.limited(limit);
-              return (
-                <li key={format.value} data-banned={limit === 0}>
-                  <strong>{format.label}:</strong> {text}
-                </li>
-              );
-            })}
-          </ul>
-          <p className="muted small">{t.legalitySource}</p>
-        </section>
 
         {card.rulings.length > 0 && (
           <section aria-labelledby="rulings-title">
@@ -280,8 +292,6 @@ function CardDetail({
             </ul>
           </section>
         )}
-
-        {!canSwitch && editionsSection}
       </div>
     </div>
   );

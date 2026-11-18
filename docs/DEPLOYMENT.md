@@ -1,10 +1,13 @@
 # Publicação
 
-> Estado (2026-11-16): hospedagem escolhida — **Vercel** (plano Hobby, gratuito, subdomínio
-> `*.vercel.app`), sem servidor contínuo (seção 2). A configuração está no repositório e foi
-> verificada localmente; falta criar o projeto na Vercel e fazer o primeiro deploy. As opções A e B
-> (seções 3 e 4) continuam suportadas para quem quiser hospedar com o servidor Bun.
-> Quando houver a URL final, o compartilhamento por link (Fase 7) pode ser implementado.
+> Estado (2026-11-18): **publicado em https://ga-deckbuilder.vercel.app/** — Vercel (plano Hobby,
+> gratuito), projeto `ga-deckbuilder`, sem servidor contínuo (seção 2). Primeiro deploy em
+> 2026-11-18, conferido com todos os e2e contra a URL publicada. As opções A e B (seções 3 e 4)
+> continuam suportadas para quem quiser hospedar com o servidor Bun.
+>
+> Na importação, a Vercel detecta `apps/server` e `apps/web` e sugere um projeto com vários
+> *services*. **Não usar:** o servidor Elysia depende de processo contínuo e disco (seção 3). Importar
+> como projeto único, raiz `./`, preset **Other**; o resto vem do `vercel.json`.
 
 ## 1. O que precisa rodar
 

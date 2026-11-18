@@ -27,6 +27,19 @@
   --focus: #8fb6ff;
   --backdrop: rgba(6, 8, 14, 0.74);
   --header-bg: rgba(16, 19, 27, 0.86);
+  /* Vidro (ver "Vidro" no fim do arquivo): fundo translúcido, filete de luz e brilho. */
+  --glass-bg: rgba(23, 27, 38, 0.72);
+  --glass-bg-strong: rgba(23, 27, 38, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.1);
+  --glass-shine: rgba(255, 255, 255, 0.07);
+  --glass-blur: blur(18px) saturate(160%);
+  --backdrop-glass: rgba(6, 8, 14, 0.55);
+  --glass-header: rgba(16, 19, 27, 0.62);
+  --surface-glass: rgba(23, 27, 38, 0.8);
+  --glass-track: rgba(255, 255, 255, 0.04);
+  --glass-lens: rgba(255, 255, 255, 0.07);
+  --ambient-a: rgba(217, 184, 103, 0.09);
+  --ambient-b: rgba(96, 120, 210, 0.08);
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 12px 28px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
   --shadow-3: 0 28px 64px -24px rgba(0, 0, 0, 0.85);
@@ -73,6 +86,17 @@
   --focus: #1f5fd1;
   --backdrop: rgba(28, 24, 16, 0.5);
   --header-bg: rgba(255, 253, 248, 0.88);
+  --glass-bg: rgba(255, 253, 248, 0.72);
+  --glass-bg-strong: rgba(255, 253, 248, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.8);
+  --glass-shine: rgba(255, 255, 255, 0.6);
+  --backdrop-glass: rgba(28, 24, 16, 0.32);
+  --glass-header: rgba(255, 253, 248, 0.66);
+  --surface-glass: rgba(255, 253, 248, 0.76);
+  --glass-track: rgba(33, 30, 24, 0.05);
+  --glass-lens: rgba(255, 255, 255, 0.85);
+  --ambient-a: rgba(200, 160, 60, 0.12);
+  --ambient-b: rgba(120, 150, 220, 0.1);
   --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
   --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
   --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
@@ -103,6 +127,17 @@
     --focus: #1f5fd1;
     --backdrop: rgba(28, 24, 16, 0.5);
     --header-bg: rgba(255, 253, 248, 0.88);
+    --glass-bg: rgba(255, 253, 248, 0.72);
+    --glass-bg-strong: rgba(255, 253, 248, 0.9);
+    --glass-rim: rgba(255, 255, 255, 0.8);
+    --glass-shine: rgba(255, 255, 255, 0.6);
+    --backdrop-glass: rgba(28, 24, 16, 0.32);
+    --glass-header: rgba(255, 253, 248, 0.66);
+    --surface-glass: rgba(255, 253, 248, 0.76);
+    --glass-track: rgba(33, 30, 24, 0.05);
+    --glass-lens: rgba(255, 255, 255, 0.85);
+    --ambient-a: rgba(200, 160, 60, 0.12);
+    --ambient-b: rgba(120, 150, 220, 0.1);
     --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
     --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
     --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
@@ -267,10 +302,6 @@ code {
   color: var(--accent);
 }
 
-.brand__text > span {
-  color: var(--accent);
-}
-
 .app-header__end {
   display: flex;
   align-items: center;
@@ -292,9 +323,9 @@ code {
   color: var(--text-muted);
   cursor: pointer;
   transition:
-    color 0.15s,
-    border-color 0.15s,
-    background-color 0.15s;
+    color 0.135s,
+    border-color 0.135s,
+    background-color 0.135s;
 }
 
 .theme-toggle:hover {
@@ -500,10 +531,10 @@ code {
   min-height: 40px;
   box-shadow: var(--shadow-1);
   transition:
-    background-color 0.15s,
-    border-color 0.15s,
-    color 0.15s,
-    box-shadow 0.15s;
+    background-color 0.135s,
+    border-color 0.135s,
+    color 0.135s,
+    box-shadow 0.135s;
 }
 
 .button:hover:not(:disabled) {
@@ -593,8 +624,8 @@ select {
   min-height: 40px;
   width: 100%;
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.135s,
+    box-shadow 0.135s;
 }
 
 input[type='search']:hover,
@@ -680,8 +711,8 @@ input[type='radio'] {
   padding: 4px 12px;
   min-height: 32px;
   transition:
-    background-color 0.15s,
-    border-color 0.15s;
+    background-color 0.135s,
+    border-color 0.135s;
 }
 
 .chip:hover {
@@ -716,7 +747,7 @@ input[type='radio'] {
   color: var(--text);
   padding: 4px 12px;
   min-height: 28px;
-  transition: background-color 0.15s;
+  transition: background-color 0.135s;
 }
 
 .segmented__item[aria-checked='true'] {
@@ -819,8 +850,8 @@ input[type='radio'] {
   .catalog-filters {
     display: block;
     position: sticky;
-    top: var(--space-4);
-    max-height: calc(100vh - 2 * var(--space-4));
+    top: calc(var(--header-offset) + var(--space-4));
+    max-height: calc(100vh - var(--header-offset) - 2 * var(--space-4));
     overflow-y: auto;
   }
 
@@ -899,8 +930,8 @@ input[type='radio'] {
   box-shadow: var(--shadow-1);
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background-color 0.15s;
+    border-color 0.135s,
+    background-color 0.135s;
 }
 
 .welcome__option:hover {
@@ -966,7 +997,7 @@ input[type='radio'] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  transition: color 0.15s;
+  transition: color 0.135s;
 }
 
 .card-tile:hover .card-tile__name {
@@ -982,8 +1013,8 @@ input[type='radio'] {
   background: var(--surface-2);
   box-shadow: var(--shadow-1);
   transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease;
+    transform 0.135s ease,
+    box-shadow 0.135s ease;
 }
 
 /* Espaço reservado enquanto a imagem não carrega: brilho estático, sem animação. */
@@ -1036,13 +1067,6 @@ input[type='radio'] {
   padding: var(--space-4);
 }
 
-@media (min-width: 760px) {
-  .card-detail {
-    grid-template-columns: minmax(260px, 400px) minmax(0, 1fr);
-    padding: var(--space-6);
-  }
-}
-
 .card-detail__media {
   display: flex;
   flex-direction: column;
@@ -1050,6 +1074,92 @@ input[type='radio'] {
   max-width: 400px;
   width: 100%;
   margin: 0 auto;
+}
+
+/* Moldura da carta no diálogo: filete dourado duplo sobre o fundo do tema. */
+.card-frame {
+  padding: var(--space-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 70%),
+    linear-gradient(160deg, var(--surface-2), var(--surface-3));
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--accent-soft),
+    var(--shadow-2);
+}
+
+/*
+ * Desktop: o diálogo ocupa a altura da tela e não rola como um todo. À esquerda, a
+ * carta (que encolhe para caber), a edição e as informações curtas ficam paradas e
+ * centralizadas; só a coluna de informações longas, à direita, rola. O título fica
+ * fixo no topo dessa coluna. No celular (uma coluna) o diálogo inteiro rola.
+ */
+@media (min-width: 760px) {
+  .card-dialog {
+    overflow: hidden;
+  }
+
+  .card-detail {
+    height: calc(100dvh - 2 * var(--space-4) - 2px);
+    grid-template-columns: minmax(300px, 448px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'media header'
+      'media info';
+    gap: 0;
+    padding: 0;
+  }
+
+  .card-detail__header {
+    grid-area: header;
+    padding: var(--space-6) var(--space-6) var(--space-3) var(--space-2);
+  }
+
+  .card-detail__media {
+    grid-area: media;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-6);
+    overflow-y: auto;
+    container-type: size;
+  }
+
+  /* Centraliza na altura sem esconder o topo se, por acaso, faltar espaço. */
+  .card-detail__media > :first-child {
+    margin-top: auto;
+  }
+
+  .card-detail__media > :last-child {
+    margin-bottom: auto;
+  }
+
+  /*
+   * Espaço da carta: o tamanho natural (largura da coluna) quando cabe; senão encolhe
+   * até 200px de altura, deixando lugar para as informações curtas logo abaixo.
+   * 26px = respiro (2 × 12px) + borda (2 × 1px) da moldura.
+   */
+  .card-detail__art {
+    flex: 0 1 calc((100cqw - 26px) * 7 / 5 + 26px);
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+
+  .card-detail__art .card-frame {
+    width: min(100cqw, calc((100cqh - 26px) * 5 / 7 + 26px));
+  }
+
+  .card-detail__info {
+    grid-area: info;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-6) var(--space-6) var(--space-2);
+  }
 }
 
 .card-detail__header {
@@ -1065,6 +1175,55 @@ input[type='radio'] {
 
 .card-detail__info section {
   margin-top: var(--space-6);
+}
+
+.card-detail__info > :first-child {
+  margin-top: 0;
+}
+
+.card-detail__editions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.edition-meta {
+  margin: 0;
+}
+
+.edition-use {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
+.card-detail__facts .stat-list {
+  margin: var(--space-2) 0;
+}
+
+.card-detail__facts p {
+  margin: 0;
+}
+
+/* Restrições por formato: os três formatos lado a lado, em uma linha. */
+.card-detail__facts .legality-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+.card-detail__facts .legality-list div {
+  padding: var(--space-1) var(--space-2);
+}
+
+.card-detail__facts .legality-list dd {
+  font-size: 0.8125rem;
+}
+
+.card-detail__facts .legality-list + p {
+  font-size: 0.75rem;
+}
+
+.card-detail__facts section h3 {
+  margin: var(--space-3) 0 0;
 }
 
 .card-detail__types {
@@ -1109,9 +1268,7 @@ input[type='radio'] {
   color: var(--text-muted);
 }
 
-.legality-list,
-.ruling-list,
-.edition-list {
+.ruling-list {
   list-style: none;
   margin: 0 0 var(--space-2);
   padding: 0;
@@ -1120,7 +1277,7 @@ input[type='radio'] {
   gap: var(--space-2);
 }
 
-.legality-list li[data-banned='true'] {
+.legality-list [data-banned='true'] dd {
   color: var(--error);
 }
 
@@ -1131,25 +1288,6 @@ input[type='radio'] {
 
 .ruling-list p {
   margin: 0;
-}
-
-.edition {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--space-2) var(--space-3);
-}
-
-.edition[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
 }
 
 /* ---------- Navegação e páginas ---------- */
@@ -1166,8 +1304,8 @@ input[type='radio'] {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   transition:
-    color 0.15s,
-    background-color 0.15s;
+    color 0.135s,
+    background-color 0.135s;
 }
 
 .app-nav__link:hover {
@@ -1220,8 +1358,8 @@ textarea {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s;
+    border-color 0.135s,
+    box-shadow 0.135s;
   padding: var(--space-2) var(--space-3);
   min-height: 40px;
   width: 100%;
@@ -1353,9 +1491,9 @@ button:disabled {
   min-width: 0;
   box-shadow: var(--shadow-1);
   transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+    border-color 0.135s,
+    box-shadow 0.135s,
+    transform 0.135s;
 }
 
 .deck-card:hover,
@@ -1390,7 +1528,7 @@ button:disabled {
   /* Ampliada para cortar a moldura e o canto de custo da carta, mostrando só a arte. */
   transform: scale(1.18);
   transform-origin: 50% 30%;
-  transition: transform 0.3s ease;
+  transition: transform 0.27s ease;
 }
 
 .deck-card:hover .deck-card__art {
@@ -1779,7 +1917,7 @@ a.deck-card__name:focus-visible {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius);
   box-shadow: var(--shadow-3);
-  animation: edit-toast-in 0.18s ease-out;
+  animation: edit-toast-in 0.162s ease-out;
 }
 
 .edit-toast__text {
@@ -1887,8 +2025,8 @@ a.deck-card__name:focus-visible {
 
   .editor-deck {
     position: sticky;
-    top: var(--space-4);
-    max-height: calc(100vh - 2 * var(--space-4));
+    top: calc(var(--header-offset) + var(--space-4));
+    max-height: calc(100vh - var(--header-offset) - 2 * var(--space-4));
     overflow-y: auto;
   }
 }
@@ -2087,7 +2225,7 @@ div.deck-tile__image {
     border-top: 1px solid var(--border);
     border-radius: 0 0 6px 6px;
     opacity: 0;
-    transition: opacity 0.12s;
+    transition: opacity 0.108s;
   }
 
   .deck-tile:hover .deck-tile__controls,
@@ -2393,7 +2531,7 @@ a.button {
 
   .import-input {
     position: sticky;
-    top: var(--space-4);
+    top: calc(var(--header-offset) + var(--space-4));
   }
 }
 
@@ -2500,18 +2638,6 @@ a.button {
     transition: none !important;
     animation: none !important;
   }
-}
-
-/* ---------- Troca de edição no deck ---------- */
-
-.edition-item {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.edition-item__use {
-  align-self: flex-start;
 }
 
 /* ---------- Validação ---------- */
@@ -3073,4 +3199,384 @@ a.button {
 
 .version-diff__delta[data-sign='down'] {
   color: var(--error);
+}
+
+/* ---------- Vidro (inspirado no Liquid Glass) ---------- */
+
+/*
+ * Linguagem visual de vidro, mínima e sem custo perceptível:
+ * - brilho ambiente fixo no fundo (o "algo" que o vidro reflete);
+ * - cabeçalho fixo no topo (desktop) em vidro, com o conteúdo passando desfocado;
+ * - navegação e seletores segmentados como "cápsulas" com uma lente elevada no item ativo;
+ * - botões em pílula; painéis levemente translúcidos com um filete de luz no topo;
+ * - blur real (`backdrop-filter`) só em poucas camadas: cabeçalho, fundo dos diálogos,
+ *   diálogos, menu "Mais" e aviso de "Desfazer".
+ * Sem suporte a `backdrop-filter` ou com "reduzir transparência" no sistema, as
+ * superfícies voltam a ser opacas (regras acima).
+ */
+
+:root {
+  /* 0 no celular (cabeçalho rola junto); a altura medida no desktop (cabeçalho fixo). */
+  --header-offset: 0px;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-offset) + var(--space-4));
+}
+
+/* Brilho ambiente: camada fixa atrás de tudo (composta pela GPU; não repinta ao rolar). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 640px at 88% 8%, var(--ambient-a), transparent 70%),
+    radial-gradient(820px 700px at 4% 96%, var(--ambient-b), transparent 70%);
+}
+
+@media (min-width: 760px) {
+  :root {
+    --header-offset: var(--header-h, 0px);
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+}
+
+/* Cápsula da navegação: trilho translúcido e lente elevada no item ativo. */
+.app-nav {
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--glass-track);
+}
+
+.app-nav__link {
+  border-radius: 999px;
+  padding: 6px var(--space-4);
+}
+
+.app-nav__link[aria-current='page'] {
+  background:
+    linear-gradient(180deg, var(--glass-shine), transparent 70%),
+    linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-lens);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+/* Seletores segmentados: mesma cápsula. */
+.segmented {
+  border-radius: 999px;
+  background: var(--glass-track);
+}
+
+.segmented__item {
+  border-radius: 999px;
+}
+
+.segmented .segmented__item[aria-checked='true'],
+.segmented .segmented__item[aria-selected='true'] {
+  background: linear-gradient(180deg, var(--glass-shine), transparent 70%), var(--glass-lens);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+/* Botões em pílula, com reflexo no topo (botões "fantasma" ficam de fora do reflexo). */
+.button {
+  border-radius: 999px;
+  padding-inline: 18px;
+}
+
+.button--icon {
+  padding: 0;
+}
+
+.button:not(.button--ghost) {
+  background-image: linear-gradient(180deg, var(--glass-shine), transparent 55%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-1);
+}
+
+.theme-toggle {
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* Painéis: vidro leve (translúcido sobre o brilho ambiente) e filete de luz no topo. */
+.panel,
+.filter-panel,
+.welcome,
+.deck-card,
+.editor-deck,
+.validation,
+.deck-stats {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--glass-shine), transparent 96px), var(--surface-glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-1);
+}
+
+.deck-card:hover,
+.deck-card:focus-within {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-2);
+}
+
+/* Brilho especular em diálogos e na moldura da carta. */
+.card-dialog,
+.modal {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-3);
+}
+
+.card-frame {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--accent-soft),
+    var(--shadow-2);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    /* Cabeçalho: o conteúdo passa por baixo, desfocado. */
+    .app-header {
+      background: var(--glass-header);
+      border-bottom-color: var(--glass-rim);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      box-shadow:
+        inset 0 -1px 0 var(--glass-shine),
+        0 8px 24px -18px rgba(0, 0, 0, 0.5);
+    }
+
+    /* A página atrás de um diálogo fica levemente desfocada. */
+    .card-dialog::backdrop,
+    .modal::backdrop {
+      background: var(--backdrop-glass);
+      -webkit-backdrop-filter: blur(6px) saturate(120%);
+      backdrop-filter: blur(6px) saturate(120%);
+    }
+
+    /* Diálogos: quase opacos (a leitura vem primeiro), com um véu de vidro. */
+    .card-dialog,
+    .modal {
+      background: var(--glass-bg-strong);
+      border-color: var(--glass-rim);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+    }
+
+    /* Superfícies flutuantes sobre o conteúdo: vidro de verdade. */
+    .more-menu__panel,
+    .edit-toast {
+      background: var(--glass-bg);
+      border-color: var(--glass-rim);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      box-shadow:
+        inset 0 1px 0 var(--glass-shine),
+        var(--shadow-3);
+    }
+  }
+}
+
+/* "Reduzir transparência": painéis voltam a ser opacos e o brilho ambiente some. */
+@media (prefers-reduced-transparency: reduce) {
+  body::before {
+    display: none;
+  }
+
+  .panel,
+  .filter-panel,
+  .welcome,
+  .deck-card,
+  .editor-deck,
+  .validation,
+  .deck-stats {
+    background: var(--surface);
+  }
+}
+
+/* Marca: "Archivist" com o jogo como subtítulo (some quando falta espaço). */
+.brand__text {
+  color: var(--text);
+}
+
+.brand__tagline {
+  display: none;
+  align-self: flex-end;
+  margin-bottom: 3px;
+  font-family: var(--font);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+@media (min-width: 1200px) {
+  .brand__tagline {
+    display: inline;
+  }
+}
+
+/* ---------- Animações de abrir e fechar ---------- */
+
+/*
+ * Leves e rápidas: só `opacity` e `transform`, que a GPU compõe sem recalcular layout.
+ * Abrir: animação com desaceleração forte (começa rápido e "assenta", como vidro
+ * pousando). Fechar: o mesmo movimento ao contrário, ~40% mais rápido, como transição
+ * do estado fechado; `transition-behavior: allow-discrete` mantém o elemento à vista
+ * até o fim. Navegadores sem esse suporte fecham na hora, como antes.
+ * Com "reduzir movimento" no sistema, nada anima (regra global acima + pseudo-elementos aqui).
+ */
+:root {
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes glass-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ----- Abrir ----- */
+
+/* Diálogos (carta, exportar, importar, confirmações) e o fundo atrás deles. */
+.card-dialog[open],
+.modal[open] {
+  animation: glass-pop 180ms var(--ease-settle);
+}
+
+.card-dialog[open]::backdrop,
+.modal[open]::backdrop {
+  animation: fade-in 180ms ease-out;
+}
+
+/* Menu "Mais" do editor: cresce a partir do botão (canto superior direito). */
+.more-menu__panel {
+  transform-origin: top right;
+}
+
+.more-menu__panel:not([hidden]) {
+  animation: menu-pop 135ms var(--ease-settle);
+}
+
+/* Painel de filtros no celular (no desktop ele fica sempre à vista, sem animar). */
+@media (max-width: 959px) {
+  .catalog-layout[data-filters-open='true'] .catalog-filters {
+    animation: drop-in 162ms var(--ease-settle);
+  }
+}
+
+/* Seções recolhíveis abertas pelo usuário (painéis que já abrem prontos ficam de fora). */
+details:not(.deck-stats, .validation)[open] > :not(summary) {
+  animation: drop-in 144ms var(--ease-settle);
+}
+
+/* ----- Fechar (a transição fica no estado fechado: só vale ao fechar) ----- */
+
+/* Diálogos: `overlay` mantém o diálogo e o fundo na camada do topo durante a saída. */
+@supports (overlay: auto) {
+  .card-dialog:not([open]),
+  .modal:not([open]) {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+    transition:
+      opacity 110ms var(--ease-leave),
+      transform 110ms var(--ease-leave),
+      overlay 110ms allow-discrete,
+      display 110ms allow-discrete;
+  }
+
+  .card-dialog:not([open])::backdrop,
+  .modal:not([open])::backdrop {
+    opacity: 0;
+    transition:
+      opacity 110ms var(--ease-leave),
+      overlay 110ms allow-discrete,
+      display 110ms allow-discrete;
+  }
+}
+
+@supports (transition-behavior: allow-discrete) {
+  .more-menu__panel[hidden] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transition:
+      opacity 80ms var(--ease-leave),
+      transform 80ms var(--ease-leave),
+      display 80ms allow-discrete;
+  }
+
+  @media (max-width: 959px) {
+    .catalog-layout:not([data-filters-open='true']) .catalog-filters {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition:
+        opacity 100ms var(--ease-leave),
+        transform 100ms var(--ease-leave),
+        display 100ms allow-discrete;
+    }
+  }
+}
+
+/* Seções recolhíveis: o conteúdo some num fade curto (onde há `::details-content`). */
+@supports selector(::details-content) {
+  details:not(.deck-stats, .validation):not([open])::details-content {
+    opacity: 0;
+    transition:
+      opacity 90ms var(--ease-leave),
+      content-visibility 90ms allow-discrete;
+  }
+}
+
+/* A regra global de "reduzir movimento" (`*`) não alcança pseudo-elementos. */
+@media (prefers-reduced-motion: reduce) {
+  .card-dialog::backdrop,
+  .modal::backdrop,
+  .card-dialog[open]::backdrop,
+  .modal[open]::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Em regra separada: onde `::details-content` não existe, só esta é descartada. */
+  details::details-content {
+    transition: none !important;
+  }
 }
