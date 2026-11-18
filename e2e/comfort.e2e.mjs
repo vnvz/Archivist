@@ -176,14 +176,29 @@ for (const width of [360, 390]) {
         (await page.locator('.catalog-status__short').getAttribute('title')) ?? '',
       ),
   );
-  const navLinks = await page
-    .locator('.app-nav__link')
-    .evaluateAll((links) => links.map((a) => a.getBoundingClientRect()));
-  const statusBox = await page.locator('.catalog-status').boundingBox();
+  // Navegação: barra de abas fixa no rodapé (cápsula), com os três links lado a lado e à vista.
+  const tabBar = await page.locator('.app-nav').evaluate((nav) => {
+    const r = nav.getBoundingClientRect();
+    const links = [...nav.querySelectorAll('.app-nav__link')].map((a) => a.getBoundingClientRect());
+    return {
+      position: getComputedStyle(nav).position,
+      gapToBottom: Math.round(innerHeight - r.bottom),
+      inside: r.left >= 0 && r.right <= innerWidth,
+      links: links.length,
+      sideBySide: links.every((l, i) => i === 0 || l.left >= links[i - 1].right - 1),
+      icons: nav.querySelectorAll('.app-nav__icon svg').length,
+    };
+  });
   ok(
-    `${width}: links da navegação não se sobrepõem ao status`,
-    navLinks.length === 3 && navLinks.every((r) => r.right <= statusBox.x + 1),
-    `${navLinks.map((r) => Math.round(r.right)).join(',')} / status em ${Math.round(statusBox.x)}`,
+    `${width}: navegação em barra de abas no rodapé`,
+    tabBar.position === 'fixed' &&
+      tabBar.gapToBottom >= 0 &&
+      tabBar.gapToBottom <= 32 &&
+      tabBar.inside &&
+      tabBar.links === 3 &&
+      tabBar.sideBySide &&
+      tabBar.icons === 3,
+    JSON.stringify(tabBar),
   );
   ok(
     `${width}: texto completo do status continua para o leitor de tela`,

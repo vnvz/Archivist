@@ -17,6 +17,7 @@ import { useI18n } from '../../i18n/store';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { deckChampion } from './deck-champion';
+import { elementAccent } from '../stats/element-colors';
 import { useDeckValidation } from '../deck-editor/validation';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { Modal } from '../../ui/Modal';
@@ -316,7 +317,7 @@ function DeckCard(props: {
   const t = m.deckList;
   const champion = useMemo(() => deckChampion(deck, data), [deck, data]);
   return (
-    <li className="deck-card">
+    <li className="deck-card" style={elementAccent(champion?.elements ?? [])}>
       <div className="deck-card__banner">
         {champion?.imageUrl ? (
           // Decorativa: o nome do Champion aparece em texto logo abaixo.

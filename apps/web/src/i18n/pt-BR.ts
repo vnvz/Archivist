@@ -60,6 +60,8 @@ export const ptBR: Messages = {
     searchShortcut: 'Tecle / para buscar; Esc limpa',
     searchText: 'Buscar também no texto',
     sortBy: 'Ordenar por',
+    cardSize: 'Tamanho das cartas',
+    cardSizes: { small: 'Cartas pequenas', medium: 'Cartas médias', large: 'Cartas grandes' },
     sortOption: (label) => `Ordenar: ${label}`,
     sorts: {
       name: 'Nome',

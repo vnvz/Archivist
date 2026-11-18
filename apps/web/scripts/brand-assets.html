@@ -1,0 +1,187 @@
+<!doctype html>
+<!-- Modelo das imagens da marca; gerado por scripts/brand-assets.mjs (não é servido pelo site). -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Cinzel';
+        src: url('CINZEL_URL') format('woff2');
+        font-weight: 400 900;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        background: transparent;
+      }
+      .og {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background:
+          radial-gradient(760px 520px at 92% 0%, rgba(217, 184, 103, 0.22), transparent 70%),
+          radial-gradient(720px 560px at 0% 100%, rgba(96, 120, 210, 0.2), transparent 70%), #10131b;
+        font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+        color: #ece6d6;
+      }
+      .og__panel {
+        position: absolute;
+        left: 72px;
+        top: 76px;
+        width: 640px;
+        height: 478px;
+        padding: 56px 56px 48px;
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent 140px),
+          rgba(23, 27, 38, 0.72);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          0 40px 80px -30px rgba(0, 0, 0, 0.8);
+      }
+      .og__eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-family: 'Cinzel', serif;
+        font-weight: 600;
+        font-size: 22px;
+        letter-spacing: 6px;
+        color: #d9b867;
+      }
+      .og__eyebrow svg {
+        width: 34px;
+        height: 34px;
+      }
+      .og__name {
+        margin-top: 28px;
+        font-family: 'Cinzel', serif;
+        font-weight: 700;
+        font-size: 104px;
+        line-height: 1;
+        letter-spacing: 2px;
+        color: #f3ead2;
+      }
+      .og__rule {
+        width: 120px;
+        height: 3px;
+        margin-top: 30px;
+        border-radius: 2px;
+        background: linear-gradient(90deg, #d9b867, transparent);
+      }
+      .og__tagline {
+        margin-top: 26px;
+        font-size: 30px;
+        line-height: 1.35;
+        color: #cfc7b5;
+      }
+      .og__foot {
+        position: absolute;
+        left: 56px;
+        bottom: 40px;
+        font-size: 20px;
+        color: #a9a293;
+      }
+      .og__cards {
+        position: absolute;
+        right: 70px;
+        top: 120px;
+        width: 380px;
+        height: 420px;
+      }
+      .og__card {
+        position: absolute;
+        width: 220px;
+        height: 308px;
+        border-radius: 14px;
+        border: 2px solid rgba(217, 184, 103, 0.75);
+        background:
+          linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.02) 45%),
+          rgba(31, 36, 50, 0.7);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 30px 60px -24px rgba(0, 0, 0, 0.85);
+      }
+      .og__card::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 56px;
+        height: 96px;
+        transform: translate(-50%, -50%);
+        background: linear-gradient(180deg, #f0d488, #c9a24c);
+        clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+        opacity: 0.9;
+      }
+      .og__card--1 {
+        left: 0;
+        top: 40px;
+        transform: rotate(-12deg);
+        opacity: 0.55;
+      }
+      .og__card--2 {
+        left: 150px;
+        top: 30px;
+        transform: rotate(10deg);
+        opacity: 0.7;
+      }
+      .og__card--3 {
+        left: 78px;
+        top: 0;
+        background:
+          linear-gradient(115deg, transparent 30%, rgba(255, 228, 150, 0.35) 46%, transparent 62%),
+          linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.03) 45%),
+          rgb(31, 36, 50);
+      }
+      /* Ícone da tela inicial: quadrado cheio (o iOS aplica a própria máscara arredondada). */
+      .icon {
+        display: block;
+        width: 180px;
+        height: 180px;
+        background: linear-gradient(135deg, #232a3c, #0e1118);
+      }
+      .icon img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="og" id="og">
+      <div class="og__cards">
+        <div class="og__card og__card--1"></div>
+        <div class="og__card og__card--2"></div>
+        <div class="og__card og__card--3"></div>
+      </div>
+      <div class="og__panel">
+        <div class="og__eyebrow">
+          <svg viewBox="0 0 32 32">
+            <rect
+              x="9"
+              y="5"
+              width="14"
+              height="22"
+              rx="2.5"
+              fill="none"
+              stroke="#d9b867"
+              stroke-width="2"
+            />
+            <path d="M16 10l3.4 6-3.4 6-3.4-6z" fill="#d9b867" />
+          </svg>
+          GRAND ARCHIVE TCG
+        </div>
+        <div class="og__name">Archivist</div>
+        <div class="og__rule"></div>
+        <div class="og__tagline">Deckbuilder &amp; wantlists<br />for Grand Archive TCG</div>
+        <div class="og__foot">Fan project · card data from the official API</div>
+      </div>
+    </div>
+    <div class="icon" id="icon"><img src="FAVICON_URL" alt="" /></div>
+  </body>
+</html>

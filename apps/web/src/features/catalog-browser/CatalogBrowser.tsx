@@ -16,6 +16,7 @@ import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
+import { CARD_SIZES, useCardSize, type CardSize } from '../../ui/useCardSize';
 
 const PAGE_SIZE = 60;
 
@@ -79,6 +80,7 @@ function Browser({
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [cardSize, setCardSize] = useCardSize();
   const { m, number } = useI18n();
   const t = m.catalog;
 
@@ -180,6 +182,20 @@ function Browser({
         >
           {sort.direction === 'asc' ? '↑' : '↓'}
         </button>
+        <label className="field card-size-select">
+          <span className="visually-hidden">{t.cardSize}</span>
+          <select
+            value={cardSize}
+            title={t.cardSize}
+            onChange={(e) => setCardSize(e.target.value as CardSize)}
+          >
+            {CARD_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {t.cardSizes[size]}
+              </option>
+            ))}
+          </select>
+        </label>
         <button
           type="button"
           className="button button--secondary filters-toggle"
@@ -223,6 +239,7 @@ function Browser({
               onShowMore={showMore}
               onSelect={setSelected}
               deck={deck}
+              size={cardSize}
             />
           )}
         </section>

@@ -8,6 +8,8 @@ export interface DeckChampion {
   readonly classes: string;
   /** Imagem da edição escolhida no deck (ou a padrão); `null` se indisponível. */
   readonly imageUrl: string | null;
+  /** Elementos do Champion (valores da API), para o acento de cor do cartão. */
+  readonly elements: readonly string[];
 }
 
 /**
@@ -32,5 +34,6 @@ export function deckChampion(deck: Deck, data: CatalogData | null): DeckChampion
     name: card.name,
     classes: formatList(card.classes, data.facets.classes),
     imageUrl: editionImageUrl(data.imageBaseUrl, edition),
+    elements: card.elements,
   };
 }
