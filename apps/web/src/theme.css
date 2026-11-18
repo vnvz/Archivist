@@ -985,7 +985,6 @@ input[type='radio'] {
 
 .card-tile:hover .card-image,
 .card-tile:focus-visible .card-image {
-  transform: translateY(-3px);
   box-shadow:
     var(--card-shadow),
     0 0 0 1px var(--accent-line);
@@ -3578,5 +3577,419 @@ details:not(.deck-stats, .validation)[open] > :not(summary) {
   /* Em regra separada: onde `::details-content` não existe, só esta é descartada. */
   details::details-content {
     transition: none !important;
+  }
+}
+
+/* ---------- Brilho foil nas cartas ---------- */
+
+/*
+ * Ao passar o mouse, um reflexo diagonal atravessa a carta, como numa carta holográfica.
+ * A intensidade segue a raridade da edição exibida (`ui/foil.ts`): suave em
+ * Common/Uncommon, mais claro em Rare, dourado em Super/Ultra/Promo e arco-íris nas
+ * Collector. Só no hover (dispositivos com mouse); custo de pintura só na carta apontada.
+ */
+.foil {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.18) 46%,
+    transparent 58%
+  );
+  position: relative;
+  display: block;
+  border-radius: var(--radius-card);
+  transition: transform 0.135s ease;
+}
+
+.foil[data-foil='rare'] {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.32) 46%,
+    transparent 62%
+  );
+}
+
+.foil[data-foil='super'] {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 26%,
+    rgba(255, 222, 140, 0.32) 39%,
+    rgba(255, 246, 214, 0.5) 47%,
+    rgba(255, 210, 110, 0.3) 55%,
+    transparent 68%
+  );
+}
+
+/* Collector: faixa arco-íris + textura holográfica de listras finas. */
+.foil[data-foil='collector'] {
+  --foil-sheen:
+    repeating-linear-gradient(65deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 6px),
+    linear-gradient(
+      115deg,
+      transparent 14%,
+      rgba(255, 80, 150, 0.4) 27%,
+      rgba(255, 210, 80, 0.45) 36%,
+      rgba(100, 255, 160, 0.45) 45%,
+      rgba(80, 180, 255, 0.45) 54%,
+      rgba(180, 110, 255, 0.4) 63%,
+      transparent 78%
+    );
+}
+
+.foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  /* "screen" clareia como um reflexo de luz (overlay quase não aparece em arte clara). */
+  mix-blend-mode: screen;
+  background: var(--foil-sheen);
+  background-size: 260% 260%;
+  background-position: 100% 100%;
+  transition:
+    opacity 0.162s ease-out,
+    background-position 0.63s var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .card-tile:hover .foil,
+  .card-tile:focus-visible .foil {
+    transform: translateY(-3px);
+  }
+
+  .card-tile:hover .foil::after,
+  .card-tile:focus-visible .foil::after,
+  .deck-tile__image:hover .foil::after,
+  .deck-tile__image:focus-visible .foil::after {
+    opacity: 1;
+    /* Atravessa a carta e repousa com o reflexo à vista enquanto o mouse está em cima. */
+    background-position: 28% 28%;
+  }
+}
+
+/* ---------- Carregamento das imagens (skeleton) ---------- */
+
+/* Enquanto a imagem não chega: um brilho passando devagar sobre a superfície. */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.card-image--pending,
+.card-image--loading {
+  background: linear-gradient(
+      100deg,
+      var(--surface-2) 35%,
+      var(--surface-3) 50%,
+      var(--surface-2) 65%
+    )
+    var(--surface-2);
+  background-size: 250% 100%;
+  animation: shimmer 1.35s linear infinite;
+}
+
+/* ---------- Tamanho das cartas na grade ---------- */
+
+.card-grid[data-size='small'] {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-2);
+}
+
+.card-grid[data-size='small'] .card-tile__name {
+  font-size: 0.75rem;
+}
+
+.card-grid[data-size='large'] {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .card-grid[data-size='small'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .card-grid[data-size='large'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Acentos de cor por elemento ---------- */
+
+/* Moldura do detalhe da carta: brilho e borda com as cores dos elementos da carta. */
+.card-detail[style] .card-frame {
+  border-color: color-mix(in srgb, var(--element-1) 55%, var(--accent-line));
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--element-1) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--element-2) 16%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(160deg, var(--surface-2), var(--surface-3));
+}
+
+/* Cartões de deck: brilho do elemento do Champion subindo da base da arte e um filete. */
+.deck-card[style] .deck-card__banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--element-1), var(--element-2)) bottom / 100% 3px no-repeat,
+    radial-gradient(
+      120% 80% at 50% 115%,
+      color-mix(in srgb, var(--element-1) 38%, transparent),
+      transparent 65%
+    );
+}
+
+.deck-card[style]:hover,
+.deck-card[style]:focus-within {
+  border-color: color-mix(in srgb, var(--element-1) 55%, var(--border));
+}
+
+/* ---------- Transição entre telas ---------- */
+
+/* `routing.ts` usa a View Transitions API: a tela antiga some rápido e a nova aparece. */
+@keyframes view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: view-out 100ms var(--ease-leave) both;
+}
+
+::view-transition-new(root) {
+  animation: view-in 160ms var(--ease-settle) both;
+}
+
+/* ---------- Barra de abas no celular ---------- */
+
+.app-nav__icon {
+  display: none;
+}
+
+/*
+ * Celular: a navegação vira uma cápsula de vidro flutuando no rodapé, ao alcance do
+ * polegar (como as barras de abas do iOS); o cabeçalho fica numa linha só.
+ */
+@media (max-width: 599px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'brand status lang theme';
+    align-items: center;
+  }
+
+  .app-nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 40;
+    gap: 2px;
+    padding: 5px;
+    border-color: var(--border-strong);
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      var(--shadow-3);
+  }
+
+  .app-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 78px;
+    padding: 6px 12px 5px;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .app-nav__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .app-nav__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Espaço para a barra não cobrir o fim da página nem o aviso de "Desfazer". */
+  .app-footer {
+    padding-bottom: calc(var(--space-6) + 76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .edit-toast-region {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      /*
+       * Sem blur no cabeçalho do celular: `backdrop-filter` faria dele o bloco de
+       * referência da barra fixa (que ficaria presa no cabeçalho). Ele rola junto e
+       * não tem nada passando por baixo, então o blur não faria diferença.
+       */
+      .app-header {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background: var(--header-bg);
+      }
+
+      .app-nav {
+        background: var(--glass-bg);
+        border-color: var(--glass-rim);
+        -webkit-backdrop-filter: var(--glass-blur);
+        backdrop-filter: var(--glass-blur);
+      }
+    }
+  }
+}
+
+/* ---------- Botão de adicionar carta (lente de vidro) ---------- */
+
+/*
+ * Antes: um disco dourado sólido de 40px colado na arte. Agora: uma lente pequena e
+ * translúcida que deixa a carta aparecer; ganha força quando o mouse passa pela carta
+ * e vira uma lente dourada com blur real só quando apontada (uma camada de blur por
+ * vez, nunca a grade inteira). A área de toque continua com 40px (`::before`).
+ */
+.card-tile__add {
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18),
+    0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  opacity: 0.88;
+  transition:
+    opacity 0.135s ease,
+    transform 0.135s var(--ease-settle),
+    background-color 0.135s ease,
+    color 0.135s ease,
+    border-color 0.135s ease;
+}
+
+.card-tile__add::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.card-tile__add svg {
+  width: 16px;
+  height: 16px;
+}
+
+.card-tile__add:hover {
+  filter: none;
+}
+
+/* Mouse sobre a carta: a lente sobe junto com ela e fica mais nítida. */
+@media (hover: hover) {
+  .card-grid__item:hover .card-tile__add,
+  .card-grid__item:focus-within .card-tile__add {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+
+  /* Lente apontada: dourada, com blur real do que está atrás. */
+  button.card-tile__add:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
+    color: var(--accent-contrast);
+    transform: translateY(-3px) scale(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(170%);
+    backdrop-filter: blur(10px) saturate(170%);
+  }
+}
+
+button.card-tile__add:active {
+  transform: translateY(-3px) scale(0.94);
+}
+
+button.card-tile__add:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Carta que não pode entrar no deck: a mesma lente, apagada. */
+.card-tile__add--blocked {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  border-color: var(--glass-rim);
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  opacity: 0.75;
+}
+
+/*
+ * Cópias já no deck: a lente se alonga numa cápsula "2 (+)" no mesmo canto, em vez de
+ * outra pílula por cima do custo da carta. O botão fica por cima, na ponta direita.
+ */
+.card-tile__count {
+  top: 7px;
+  left: auto;
+  right: 7px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 34px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-rim);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  transition: transform 0.135s var(--ease-settle);
+}
+
+/* Dentro da cápsula, a lente perde a própria sombra e borda para parecerem uma peça só. */
+.card-tile__count + .card-tile__add {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .card-grid__item:hover .card-tile__count {
+    transform: translateY(-3px);
   }
 }

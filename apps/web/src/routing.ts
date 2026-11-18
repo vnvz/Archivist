@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 
 /**
  * Navegação por hash (sem biblioteca de roteamento): funciona em hospedagem
@@ -53,9 +54,29 @@ export function navigate(route: Route): void {
   window.location.hash = routeHref(route);
 }
 
+/**
+ * Troca de tela com a View Transitions API: o navegador fotografa a tela antiga,
+ * o React desenha a nova (`flushSync`, dentro do callback) e as duas se cruzam
+ * num fade curto (`theme.css`, "Transição entre telas"). Sem suporte, com
+ * "reduzir movimento" ou com a aba em segundo plano, a troca é imediata.
+ */
+function withViewTransition(update: () => void) {
+  const reduce =
+    typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof document.startViewTransition !== 'function' || reduce || document.hidden) {
+    update();
+    return;
+  }
+  const transition = document.startViewTransition(() => flushSync(update));
+  // Duas trocas seguidas (ex.: um redirecionamento) cancelam a primeira animação; a tela
+  // é atualizada do mesmo jeito, então a rejeição de `ready` não é erro.
+  transition.ready.catch(() => undefined);
+}
+
 function subscribe(callback: () => void) {
-  window.addEventListener('hashchange', callback);
-  return () => window.removeEventListener('hashchange', callback);
+  const onChange = () => withViewTransition(callback);
+  window.addEventListener('hashchange', onChange);
+  return () => window.removeEventListener('hashchange', onChange);
 }
 
 export function useHash(): string {

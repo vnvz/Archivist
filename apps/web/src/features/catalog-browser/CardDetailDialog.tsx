@@ -10,6 +10,7 @@ import {
 import type { CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
+import { elementAccent } from '../stats/element-colors';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
 import {
@@ -174,7 +175,7 @@ function CardDetail({
   ];
 
   return (
-    <div className="card-detail">
+    <div className="card-detail" style={elementAccent(card.elements)}>
       <header className="card-detail__header">
         <h2 id="card-detail-title">{card.name}</h2>
         <form method="dialog">

@@ -5,7 +5,7 @@ rápido e leve, para **Grand Archive TCG**: criar, editar, validar, importar,
 exportar e compartilhar decklists. Os dados de cartas vêm da
 [API oficial](https://api-docs.gatcg.com/).
 
-**No ar:** https://ga-deckbuilder.vercel.app/
+**No ar:** https://archivist-ga.vercel.app/
 
 > Projeto em desenvolvimento — fase atual e próximos passos em [`ROADMAP.md`](ROADMAP.md).
 > Projeto de fã, não afiliado oficialmente a Grand Archive.
@@ -35,6 +35,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run start` | Build de produção + servidor entregando o site e a API num só serviço (http://localhost:3000) — ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | `bun run build:static` | Build para hospedagem estática (Vercel): frontend + catálogo sincronizado em `apps/web/dist/catalog/` |
 | `bun run preview:static` | Serve `apps/web/dist` com as reescritas e cabeçalhos do `vercel.json` (http://localhost:3000) |
+| `bun run brand:assets` | Regera `og.png` (prévia do link) e `apple-touch-icon.png` em `apps/web/public/` a partir de `apps/web/scripts/brand-assets.html` (usa o Edge/Chrome dos e2e) |
 | `bun run start:server` | Inicia só a API, sem recarga automática |
 | `bun run build` | Type-check + build de produção do frontend (`apps/web/dist`) |
 | `bun run preview` | Serve o build de produção localmente |

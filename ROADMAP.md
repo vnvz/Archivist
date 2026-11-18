@@ -393,7 +393,7 @@ não misturam categorias indevidamente.
     atual ou versão × versão, por zona e carta.)*
 -   [ ] Implementar compartilhamento por URL, se houver infraestrutura
     adequada. *(Adiado pelo usuário até a publicação, feita em
-    2026-11-18: https://ga-deckbuilder.vercel.app/. Pronto para
+    2026-11-18: https://archivist-ga.vercel.app/. Pronto para
     começar.)*
 -   [x] ~~Avaliar coleção pessoal de cartas.~~ *(Descartado pelo
     usuário em 2026-11-14: o produto é só um deckbuilder.)*
@@ -438,7 +438,8 @@ básico nem a performance do deckbuilder.
     Silvie em todos os fluxos.)*
 -   [ ] Testar em Firefox e Safari. *(Sem os navegadores no ambiente.)*
 -   [x] Publicar em uma URL própria. *(Publicado em 2026-11-18 em
-    https://ga-deckbuilder.vercel.app/ — Vercel, plano gratuito.
+    https://archivist-ga.vercel.app/ — Vercel, plano gratuito; o
+    endereço inicial, ga-deckbuilder.vercel.app, redireciona para ele.
     Build estático com catálogo gerado no deploy; todos os e2e
     passaram contra a URL publicada. Atualização diária via GitHub
     Actions depende do secret `VERCEL_DEPLOY_HOOK_URL`.)*
@@ -481,7 +482,10 @@ acessibilidade.
     Archive TCG" no cabeçalho em telas largas. Mudam o cabeçalho, o
     título da aba e o rodapé das imagens; nomes internos (pacotes
     `@ga-deckbuilder/*`, bancos IndexedDB `ga-deckbuilder-*`), URL
-    da Vercel e repositório ficam como estão, para não perder dados.
+    da Vercel e repositório ficaram de início; depois o usuário
+    renomeou o projeto e o repositório para `archivist`/`Archivist` e o
+    site passou a `archivist-ga.vercel.app`. Nomes internos e bancos
+    continuam iguais, para não perder dados.
 -   [x] Animações de abrir e fechar (pedido do usuário em
     2026-11-18): só `opacity`/`transform`, curva de desaceleração
     forte; diálogos (e o fundo), menu "Mais", filtros no celular e
@@ -491,6 +495,26 @@ acessibilidade.
     suporte fecham na hora. Todas as transições do site ficaram 10%
     mais rápidas. Desligadas com "reduzir movimento". Nos e2e, o axe
     espera as animações e os testes do menu esperam ele sumir.
+-   [x] Rodada visual de 2026-11-18 (pedido do usuário):
+    -   Prévia do link (Open Graph, `og.png` 1200×630), favicon em
+        vidro e `apple-touch-icon`; geradas por `bun run brand:assets`.
+    -   Brilho "foil" nas cartas ao passar o mouse (catálogo e deck),
+        mais forte nas raridades altas: suave (C/U), claro (R),
+        dourado (SR/UR/PR) e arco-íris holográfico (Collector).
+    -   Transição entre telas com a View Transitions API (fade curto;
+        imediata sem suporte ou com "reduzir movimento").
+    -   Skeleton com brilho enquanto as imagens das cartas carregam.
+    -   Cores de elemento como acento: moldura do detalhe da carta e
+        brilho/filete do Champion nos cartões de deck.
+    -   Tamanho das cartas na grade (pequenas, médias, grandes), lembrado
+        no navegador.
+    -   Celular: navegação numa barra de abas em vidro no rodapé, com
+        ícones; cabeçalho numa linha só.
+    -   Botão de adicionar carta redesenhado (referência do usuário,
+        `referências/botao_adicionar.png`): de disco dourado sólido de
+        40px para uma lente de vidro de 28px (área de toque de 40px);
+        dourada com blur real só sob o mouse. Com cópias no deck, vira
+        uma cápsula "2 +" no mesmo canto, sem cobrir o custo da carta.
 
 ## Fase 10 --- Idiomas
 
@@ -737,7 +761,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 8 quase concluída** (2026-11-14): acessibilidade,
     responsividade, carregamento, segurança e estratégia de
     publicação. **Publicado em 2026-11-18** em
-    https://ga-deckbuilder.vercel.app/ (Vercel). Pendente: testar em
+    https://archivist-ga.vercel.app/ (Vercel). Pendente: testar em
     Firefox/Safari; em seguida, o compartilhamento por link.
 -   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
     claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos

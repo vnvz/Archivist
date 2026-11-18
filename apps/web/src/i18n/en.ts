@@ -64,6 +64,8 @@ export const en = {
     searchShortcut: 'Press / to search; Esc clears',
     searchText: 'Also search card text',
     sortBy: 'Sort by',
+    cardSize: 'Card size',
+    cardSizes: { small: 'Small cards', medium: 'Medium cards', large: 'Large cards' },
     sortOption: (label: string) => `Sort: ${label}`,
     sorts: {
       name: 'Name',

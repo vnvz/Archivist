@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { CatalogProvider } from './catalog/CatalogContext';
 import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
@@ -11,6 +11,7 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
+import { CatalogIcon, DecksIcon, WantlistIcon } from './ui/icons';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -78,15 +79,21 @@ export function App() {
           <NavLink
             to={{ name: 'decks' }}
             active={route.name === 'decks' || route.name === 'deck' || route.name === 'import'}
+            icon={<DecksIcon />}
           >
             {m.app.navDecks}
           </NavLink>
-          <NavLink to={{ name: 'catalog' }} active={route.name === 'catalog'}>
+          <NavLink
+            to={{ name: 'catalog' }}
+            active={route.name === 'catalog'}
+            icon={<CatalogIcon />}
+          >
             {m.app.navCatalog}
           </NavLink>
           <NavLink
             to={{ name: 'wantlists' }}
             active={route.name === 'wantlists' || route.name === 'wantlist'}
+            icon={<WantlistIcon />}
           >
             {m.app.navWantlists}
           </NavLink>
@@ -113,14 +120,16 @@ export function App() {
   );
 }
 
-function NavLink(props: { to: Route; active: boolean; children: string }) {
+/** Link da navegação; o ícone só aparece na barra de abas do celular. */
+function NavLink(props: { to: Route; active: boolean; icon: ReactNode; children: string }) {
   return (
     <a
       className="app-nav__link"
       href={routeHref(props.to)}
       aria-current={props.active ? 'page' : undefined}
     >
-      {props.children}
+      <span className="app-nav__icon">{props.icon}</span>
+      <span className="app-nav__label">{props.children}</span>
     </a>
   );
 }

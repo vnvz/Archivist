@@ -15,3 +15,17 @@ export const ELEMENT_COLORS: Readonly<Record<string, string>> = {
   EXIA: '#d86ea0',
 };
 export const elementColor = (id: string) => ELEMENT_COLORS[id] ?? '#8090a0';
+
+/**
+ * Variáveis CSS com as cores dos elementos de uma carta, para acentos sutis
+ * (moldura do detalhe, cartões de deck): `--element-1` e `--element-2` (o segundo
+ * elemento, ou o mesmo do primeiro). Sem elemento: nada (fica o dourado do tema).
+ */
+export function elementAccent(elements: readonly string[]): Record<string, string> | undefined {
+  const [first, second] = elements;
+  if (!first) return undefined;
+  return {
+    '--element-1': elementColor(first),
+    '--element-2': elementColor(second ?? first),
+  };
+}

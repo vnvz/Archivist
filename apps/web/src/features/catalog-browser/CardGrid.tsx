@@ -2,6 +2,9 @@ import { useEffect, useRef } from 'react';
 import type { CatalogCard } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
+import { cardFoilTier } from '../../ui/foil';
+import { PlusIcon } from '../../ui/icons';
+import type { CardSize } from '../../ui/useCardSize';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { defaultImageUrl } from './format';
 
@@ -13,6 +16,8 @@ interface CardGridProps {
   readonly onSelect: (card: CatalogCard) => void;
   /** Quando presente, cada carta ganha um botão para adicioná-la ao deck. */
   readonly deck?: DeckAddOptions | undefined;
+  /** Densidade da grade escolhida pelo usuário. */
+  readonly size?: CardSize;
 }
 
 /**
@@ -26,6 +31,7 @@ export function CardGrid({
   onShowMore,
   onSelect,
   deck,
+  size = 'medium',
 }: CardGridProps) {
   const sentinel = useRef<HTMLDivElement>(null);
   const { m } = useI18n();
@@ -47,14 +53,17 @@ export function CardGrid({
 
   return (
     <>
-      <ul className="card-grid">
+      <ul className="card-grid" data-size={size}>
         {cards.slice(0, limit).map((card) => {
           const inDeck = deck?.countFor(card) ?? 0;
           const destination = deck?.destination(card);
           return (
             <li key={card.id} className="card-grid__item">
               <button type="button" className="card-tile" onClick={() => onSelect(card)}>
-                <CardImage src={defaultImageUrl(imageBaseUrl, card)} alt={card.name} />
+                {/* Brilho foil ao passar o mouse, mais forte nas raridades altas. */}
+                <span className="foil" data-foil={cardFoilTier(card)}>
+                  <CardImage src={defaultImageUrl(imageBaseUrl, card)} alt={card.name} />
+                </span>
                 <span className="card-tile__name">{card.name}</span>
               </button>
               {deck && destination && (
@@ -72,7 +81,7 @@ export function CardGrid({
                       title={t.addTo(destination.label)}
                       onClick={() => deck.onAdd(card)}
                     >
-                      +
+                      <PlusIcon />
                     </button>
                   ) : (
                     <span

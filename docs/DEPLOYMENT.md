@@ -1,7 +1,9 @@
 # Publicação
 
-> Estado (2026-11-18): **publicado em https://ga-deckbuilder.vercel.app/** — Vercel (plano Hobby,
-> gratuito), projeto `ga-deckbuilder`, sem servidor contínuo (seção 2). Primeiro deploy em
+> Estado (2026-11-18): **publicado em https://archivist-ga.vercel.app/** — Vercel (plano Hobby,
+> gratuito), projeto `archivist` (repositório `vnvz/Archivist`), sem servidor contínuo (seção 2).
+> O endereço antigo, `ga-deckbuilder.vercel.app`, redireciona (308) para o novo, para links já
+> compartilhados continuarem funcionando. `archivist.vercel.app` pertence a outro site. Primeiro deploy em
 > 2026-11-18, conferido com todos os e2e contra a URL publicada. As opções A e B (seções 3 e 4)
 > continuam suportadas para quem quiser hospedar com o servidor Bun.
 >
@@ -52,7 +54,7 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
 **Configuração na Vercel (uma vez):**
 
 1. Em vercel.com, entrar com o GitHub → *Add New… → Project* → importar
-   `vnvz/grand-archive-deckbuilder`.
+   `vnvz/Archivist`.
 2. *Framework Preset*: **Other**; *Root Directory*: a raiz do repositório. Os comandos vêm do
    `vercel.json` — não é preciso preencher nada. Nenhuma variável de ambiente é necessária.
 3. *Deploy*. O endereço fica em `https://<nome-do-projeto>.vercel.app`.
@@ -73,6 +75,11 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
   Vercel.
 - A Vercel instala o Bun pela própria imagem de build (detecta o `bun.lock`). Se a versão
   disponível lá for antiga demais para o `bun.lock`, o log do build mostrará o erro na instalação.
+
+**Prévia do link e ícones:** `index.html` declara as meta tags Open Graph/Twitter com a imagem
+`https://archivist-ga.vercel.app/og.png` (URL absoluta, exigida pelas redes sociais). Se o
+endereço do site mudar, atualize `og:url` e `og:image`. As imagens são geradas por
+`bun run brand:assets`.
 
 ## 3. Opção A — um único serviço (com servidor Bun)
 

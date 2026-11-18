@@ -17,6 +17,7 @@ import {
 import type { CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
+import { cardFoilTier } from '../../ui/foil';
 import type { DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
 import { editionImageUrl } from '../catalog-browser/format';
@@ -275,7 +276,12 @@ function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
 
 function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
   const { card, name, imageUrl, entry } = view;
-  const image = <CardImage src={imageUrl} alt={name} />;
+  // Brilho foil ao passar o mouse, pela raridade da edição usada no deck.
+  const image = (
+    <span className="foil" data-foil={card ? cardFoilTier(card, entry.editionId) : 'base'}>
+      <CardImage src={imageUrl} alt={name} />
+    </span>
+  );
   const t = useI18n().m.deckView;
   return (
     <li className="deck-tile" data-copies={Math.min(entry.quantity, 4)}>

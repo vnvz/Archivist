@@ -50,6 +50,8 @@ function observe(element: Element, listener: Listener): () => void {
  */
 export function CardImage({ src, alt, loading = 'lazy', className = '' }: CardImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  // Enquanto a imagem baixa, o fundo mostra um brilho passando (skeleton, `theme.css`).
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [near, setNear] = useState(loading === 'eager');
   const placeholder = useRef<HTMLDivElement>(null);
   const { m } = useI18n();
@@ -84,13 +86,14 @@ export function CardImage({ src, alt, loading = 'lazy', className = '' }: CardIm
 
   return (
     <img
-      className={`card-image ${className}`}
+      className={`card-image ${loadedSrc === src ? '' : 'card-image--loading'} ${className}`}
       src={src}
       alt={alt}
       width={500}
       height={700}
       loading={loading}
       decoding="async"
+      onLoad={() => setLoadedSrc(src)}
       onError={() => setFailedSrc(src)}
     />
   );
