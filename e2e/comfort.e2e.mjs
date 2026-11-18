@@ -214,6 +214,12 @@ for (const width of [360, 390]) {
 
   await toggle.click();
   const panel = page.locator('.more-menu__panel');
+  // O menu fecha com uma animação curta (80 ms): espera ele sumir, sem exigir que seja instantâneo.
+  const closes = () =>
+    panel.waitFor({ state: 'hidden', timeout: 1000 }).then(
+      () => true,
+      () => false,
+    );
   ok(`${width}: menu abre`, (await toggle.getAttribute('aria-expanded')) === 'true');
   ok(
     `${width}: menu tem Importar, Versões e Exportar`,
@@ -229,20 +235,20 @@ for (const width of [360, 390]) {
     o3.offenders.join(', '),
   );
   await page.keyboard.press('Escape');
-  ok(`${width}: Esc fecha o menu`, await panel.isHidden());
+  ok(`${width}: Esc fecha o menu`, await closes());
   ok(
     `${width}: foco volta para o botão do menu`,
     await toggle.evaluate((b) => b === document.activeElement),
   );
   await toggle.click();
   await page.locator('.editor-tabs').click({ position: { x: 5, y: 5 } });
-  ok(`${width}: clique fora fecha o menu`, await panel.isHidden());
+  ok(`${width}: clique fora fecha o menu`, await closes());
   await editorAction(page, 'Versões');
   const dialog = page.locator('dialog.modal[open]');
   await dialog.waitFor({ timeout: 3000 }).catch(() => {});
   ok(
     `${width}: escolher Versões abre o diálogo e fecha o menu`,
-    (await dialog.count()) === 1 && (await panel.isHidden()),
+    (await dialog.count()) === 1 && (await closes()),
   );
   await dialog.getByRole('button', { name: 'Fechar' }).click();
   await page.screenshot({ path: `${SHOTS}comfort-${width}-editor.png` });
@@ -255,7 +261,7 @@ for (const width of [360, 390]) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
   const errors = collectErrors(page, 'atalhos');
-  const APP = 'Grand Archive Deckbuilder';
+  const APP = 'Archivist';
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   ok('título: lista de decks', (await page.title()) === `Meus decks · ${APP}`, await page.title());

@@ -300,7 +300,7 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
 - **Atalhos e título da aba** (`ui/keyboard.ts`, `ui/useDocumentTitle.ts`): "/" foca a busca de
   cartas (catálogo e editor; com dica visível só em telas com mouse) e Esc a limpa; atalhos
   globais ficam desligados em campos de texto e com diálogo aberto. O título da aba mostra a tela
-  ("Meus decks · Grand Archive Deckbuilder") ou o nome do deck aberto.
+  ("Meus decks · Archivist") ou o nome do deck aberto.
 - **Primeiros passos**: lista vazia mostra boas-vindas com "Começar do zero" e "Importar decklist"
   (e um link para o catálogo); o novo deck aceita nome vazio e nasce "Deck sem nome"; deck sem
   cartas mostra, antes da validação, como adicionar cartas (no celular, com botão para a aba de

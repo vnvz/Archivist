@@ -1,8 +1,11 @@
-# Grand Archive TCG Deckbuilder
+# Archivist
 
-Deckbuilder web, rápido e leve, para **Grand Archive TCG**: criar, editar, validar, importar,
+**Archivist** (antes "Grand Archive Deckbuilder"; novo nome em 2026-11-18) é um deckbuilder web,
+rápido e leve, para **Grand Archive TCG**: criar, editar, validar, importar,
 exportar e compartilhar decklists. Os dados de cartas vêm da
 [API oficial](https://api-docs.gatcg.com/).
+
+**No ar:** https://ga-deckbuilder.vercel.app/
 
 > Projeto em desenvolvimento — fase atual e próximos passos em [`ROADMAP.md`](ROADMAP.md).
 > Projeto de fã, não afiliado oficialmente a Grand Archive.

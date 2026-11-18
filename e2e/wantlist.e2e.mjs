@@ -111,7 +111,11 @@ async function closeDialog(page) {
     (await dialog.locator('.want-add-section[open] summary').textContent()) ===
       'Adicionar a esta wantlist' && (await dialog.locator('.card-detail__add').count()) === 0,
   );
-  await dialog.locator('.edition', { hasText: '(ALC)' }).click();
+  const alcEdition = await dialog
+    .locator('select.edition-select option', { hasText: /^ALC #/ })
+    .first()
+    .getAttribute('value');
+  await dialog.locator('select.edition-select').selectOption(alcEdition);
   await dialog.getByLabel('Só esta versão (ALC #001)').check();
   await dialog.getByLabel('Quantidade').fill('2');
   await dialog.getByLabel('Observação (opcional)').fill('  Foil  ');
@@ -185,6 +189,8 @@ async function closeDialog(page) {
   );
   const [file] = await Promise.all([page.waitForEvent('download'), download.click()]);
   ok('baixa PNG com o nome da wantlist', file.suggestedFilename() === 'trocas-4x5.png');
+  // PNG completo para conferência visual (inclui o painel de raridade).
+  await file.saveAs(`${SHOTS}wantlist-image-4x5.png`);
   await exportDialog
     .locator('.export-image__preview')
     .screenshot({ path: `${SHOTS}wantlist-image.png` });
