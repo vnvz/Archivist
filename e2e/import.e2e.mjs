@@ -27,7 +27,7 @@ const zoneCount = async (page, zone) =>
 
 async function openImport(page) {
   await page.goto(`${BASE}#/decks`);
-  await page.getByRole('link', { name: 'Importar decklist' }).click();
+  await page.getByRole('link', { name: 'Importar decklist', exact: true }).click();
   await page.getByRole('heading', { name: 'Importar decklist' }).waitFor();
   await page.locator('.import-textarea').waitFor({ timeout: 30000 });
 }
