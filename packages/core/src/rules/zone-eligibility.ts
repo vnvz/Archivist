@@ -142,3 +142,43 @@ export function autoZoneForCard(
   }
   return null;
 }
+
+/**
+ * Main Deck e Material Deck têm conjuntos de cartas disjuntos (custo de reserva
+ * × custo de memória; docs/GAME-RULES.md §4, item 4: 0 cartas do catálogo
+ * entram nas duas). Por isso mover uma carta diretamente de um para o outro
+ * nunca é permitido — nem quando a carta está fora do catálogo ou o ruleset
+ * não foi carregado. O Sideboard e o Maybeboard continuam aceitando cartas de
+ * ambos, conforme a elegibilidade.
+ */
+export function isMainMaterialSwap(from: ZoneId, to: ZoneId): boolean {
+  return (from === 'main' && to === 'material') || (from === 'material' && to === 'main');
+}
+
+/**
+ * Resultado de levar uma carta para `to` (de outra zona ou, com `from` nulo,
+ * do catálogo):
+ * - `allowed`: pode;
+ * - `same-zone`: a carta já está nessa zona (nada a fazer);
+ * - `main-material`: troca direta entre Main e Material (sempre bloqueada);
+ * - `not-allowed`: o ruleset do formato não aceita a carta na zona.
+ *
+ * Elegibilidade `unknown` (regra que o app não sabe avaliar) ou carta/ruleset
+ * ausentes não bloqueiam, como no restante do editor: a validação apontará o
+ * problema, se houver.
+ */
+export type ZoneMoveCheck = 'allowed' | 'same-zone' | 'main-material' | 'not-allowed';
+
+export function checkZoneMove(
+  card: CatalogCard | null,
+  from: ZoneId | null,
+  to: ZoneId,
+  ruleset: DeckRuleset | null,
+): ZoneMoveCheck {
+  if (from === to) return 'same-zone';
+  if (from !== null && isMainMaterialSwap(from, to)) return 'main-material';
+  if (card && ruleset && cardZoneEligibility(card, to, ruleset) === 'not-allowed') {
+    return 'not-allowed';
+  }
+  return 'allowed';
+}

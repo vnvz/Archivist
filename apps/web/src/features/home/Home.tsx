@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Deck } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { CatalogIcon, WantlistIcon } from '../../ui/icons';
+import { CreateDeckDialog } from '../decks/DeckList';
 import { useDeckList } from '../decks/useDeckList';
 import { installApp, usePwa } from '../../pwa/register';
 
@@ -18,8 +19,11 @@ const RECENT = 3;
 export function Home() {
   const { m, dateTime } = useI18n();
   const t = m.home;
-  const { records } = useDeckList();
+  const { phase, records } = useDeckList();
   const { canInstall } = usePwa();
+  const [creating, setCreating] = useState(false);
+  // Sem nenhum deck, o caminho é criar o primeiro; com decks, ir para a lista.
+  const noDecks = phase === 'ready' && records.length === 0;
   const recent = records
     .flatMap((record): Deck[] => (record.kind === 'deck' ? [record.deck] : []))
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))
@@ -35,9 +39,15 @@ export function Home() {
         <p className="home__tagline">{t.tagline}</p>
         <p className="home__lead">{t.lead}</p>
         <div className="home__actions">
-          <a className="button home__cta" href={routeHref({ name: 'decks' })}>
-            {recent.length > 0 ? t.yourDecks : t.startDeck}
-          </a>
+          {noDecks ? (
+            <button type="button" className="button home__cta" onClick={() => setCreating(true)}>
+              {m.deckList.newDeck}
+            </button>
+          ) : (
+            <a className="button home__cta" href={routeHref({ name: 'decks' })}>
+              {t.yourDecks}
+            </a>
+          )}
           <a className="button button--secondary home__cta" href={routeHref({ name: 'catalog' })}>
             {t.browseCatalog}
           </a>
@@ -55,10 +65,9 @@ export function Home() {
 
       {recent.length > 0 && (
         <section className="home__recent" aria-labelledby="home-recent">
-          <div className="home__section-head">
-            <h3 id="home-recent">{t.recentTitle}</h3>
-            <a href={routeHref({ name: 'decks' })}>{t.allDecks}</a>
-          </div>
+          <h3 id="home-recent" className="home__recent-title">
+            {t.recentTitle}
+          </h3>
           <ul className="home__recent-list">
             {recent.map((deck) => (
               <li key={deck.id}>
@@ -90,6 +99,7 @@ export function Home() {
       </section>
 
       <p className="home__fan muted small">{t.fanNote}</p>
+      <CreateDeckDialog open={creating} onClose={() => setCreating(false)} />
     </div>
   );
 }

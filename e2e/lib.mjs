@@ -83,10 +83,16 @@ export function collectErrors(page, label) {
 }
 
 /**
- * Clica numa ação do cabeçalho do editor (Importar, Versões, Exportar). No celular
- * elas ficam no menu "Mais", aberto aqui antes do clique.
+ * Clica numa ação do cabeçalho do editor (Importar, Versões, Exportar, Duplicar…).
+ * Se ela não estiver à vista (celular; ou Duplicar/Excluir, sempre no menu), abre
+ * o menu "Mais" antes do clique.
  */
 export async function editorAction(page, name, role = 'button') {
+  const direct = page.locator('main .editor-header').getByRole(role, { name });
+  if ((await direct.count()) && (await direct.first().isVisible())) {
+    await direct.first().click();
+    return;
+  }
   const more = page.locator('main .more-menu__toggle');
   if ((await more.count()) && (await more.isVisible())) {
     if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();

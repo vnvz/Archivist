@@ -185,7 +185,7 @@ export function DeckList() {
           {t.showing(visible.length, records.length)}{' '}
           <button
             type="button"
-            className="link-button"
+            className="button button--ghost button--compact"
             onClick={() => {
               setOnlyFavorites(false);
               setFolderFilter(undefined);
@@ -236,16 +236,7 @@ export function DeckList() {
         )}
       </ul>
 
-      <Modal open={dialog.kind === 'create'} title={t.newDeck} onClose={close}>
-        <CreateDeckForm
-          onCancel={close}
-          onSubmit={async (name, format) => {
-            const deck = await createNewDeck(name, format);
-            close();
-            navigate({ name: 'deck', id: deck.id });
-          }}
-        />
-      </Modal>
+      <CreateDeckDialog open={dialog.kind === 'create'} onClose={close} />
 
       <Modal open={dialog.kind === 'rename'} title={t.renameTitle} onClose={close}>
         {dialog.kind === 'rename' && (
@@ -610,6 +601,29 @@ function Welcome({ onCreate }: { readonly onCreate: () => void }) {
         </a>
       </p>
     </div>
+  );
+}
+
+/** Diálogo "Novo deck": cria o deck e abre o editor. Usado pela lista e pela página inicial. */
+export function CreateDeckDialog({
+  open,
+  onClose,
+}: {
+  readonly open: boolean;
+  readonly onClose: () => void;
+}) {
+  const t = useI18n().m.deckList;
+  return (
+    <Modal open={open} title={t.newDeck} onClose={onClose}>
+      <CreateDeckForm
+        onCancel={onClose}
+        onSubmit={async (name, format) => {
+          const deck = await createNewDeck(name, format);
+          onClose();
+          navigate({ name: 'deck', id: deck.id });
+        }}
+      />
+    </Modal>
   );
 }
 

@@ -8,3 +8,4 @@ export * from './deck-schema';
 export * from './deck-repository';
 export * from './wantlist';
 export * from './wantlist-repository';
+export * from './wantlist-sets';

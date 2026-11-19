@@ -217,7 +217,91 @@ async function closeDialog(page) {
     text === 'Trocas\n\n3 Slime Eruption (NM)\n3 Spirit of Fire [ALC #001] (Foil)\n',
     JSON.stringify(text),
   );
+
+  // ---------- Filtro de coleção (vale para as duas abas) ----------
+  const setSelect = exportDialog.getByLabel('Coleção');
+  const setOptions = await setSelect.locator('option').allTextContents();
+  // Slime Eruption (qualquer versão): ReC-SLM e P24. Spirit of Fire fixado em ALC: só ALC
+  // (as outras coleções do Spirit, como DTR, não entram). Da mais recente à mais antiga.
+  ok(
+    'filtro: só coleções que atendem alguma carta, da mais recente à mais antiga',
+    setOptions.join('|') ===
+      'Todas as coleções|Re:Collection Slime Sovereign (ReC-SLM)|Alchemical Revolution (ALC)|Promotional 2024 (P24)',
+    setOptions.join('|'),
+  );
+  await setSelect.selectOption({ label: 'Promotional 2024 (P24)' });
+  ok(
+    'texto filtrado: cabeçalho com a coleção, mesmas linhas',
+    (await exportDialog.locator('textarea').inputValue()) ===
+      'Trocas · P24\n\n3 Slime Eruption (NM)\n',
+    JSON.stringify(await exportDialog.locator('textarea').inputValue()),
+  );
+  await setSelect.selectOption({ label: 'Alchemical Revolution (ALC)' });
+  ok(
+    'versão fixada só aparece na coleção dela',
+    (await exportDialog.locator('textarea').inputValue()) ===
+      'Trocas · ALC\n\n3 Spirit of Fire [ALC #001] (Foil)\n',
+    JSON.stringify(await exportDialog.locator('textarea').inputValue()),
+  );
+  // Imagem com P24: a arte do Slime Eruption vem da edição P24 (não da padrão, ReC-SLM).
+  const imageRequests = [];
+  const onRequest = (request) => imageRequests.push(request.url());
+  page.on('request', onRequest);
+  await setSelect.selectOption({ label: 'Promotional 2024 (P24)' });
+  await exportDialog.getByRole('tab', { name: 'Imagem' }).click();
+  ok('filtro continua ao trocar de aba', (await setSelect.inputValue()) !== '');
+  await waitFor(page, () => !document.querySelector('dialog[open] .export-image__preview p'));
+  page.off('request', onRequest);
+  const p24Path = await page.evaluate(async () => {
+    const response = await fetch('/api/catalog');
+    const snapshot = await response.json();
+    const card = snapshot.cards.find((c) => c.name === 'Slime Eruption');
+    return card.editions.find((e) => e.set.prefix === 'P24')?.imagePath ?? null;
+  });
+  ok(
+    'imagem filtrada usa a arte da coleção escolhida',
+    p24Path !== null && imageRequests.some((url) => url.endsWith(p24Path)),
+    `${p24Path} em ${imageRequests.length} requisições`,
+  );
+  const [filtered] = await Promise.all([
+    page.waitForEvent('download'),
+    exportDialog.getByRole('button', { name: 'Baixar imagem' }).click(),
+  ]);
+  ok('PNG filtrado leva a coleção no nome', filtered.suggestedFilename() === 'trocas-p24-4x5.png');
+  await exportDialog
+    .locator('.export-image__preview')
+    .screenshot({ path: `${SHOTS}wantlist-image-p24.png` });
+
+  // Estado vazio: a coleção escolhida deixa de atender a lista (carta removida).
+  await setSelect.selectOption({ label: 'Re:Collection Slime Sovereign (ReC-SLM)' });
   await exportDialog.getByRole('button', { name: 'Fechar' }).last().click();
+  await page.getByRole('button', { name: 'Remover Slime Eruption da wantlist' }).click();
+  await waitFor(page, () => document.querySelectorAll('.want-entry').length === 1);
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  await exportDialog.getByRole('heading', { name: 'Exportar wantlist' }).waitFor();
+  ok(
+    'filtro sem cartas: estado vazio, sem gerar imagem',
+    (await exportDialog
+      .getByText(
+        'Nenhuma carta desta wantlist pode ser atendida com Re:Collection Slime Sovereign (ReC-SLM).',
+      )
+      .isVisible()) && (await exportDialog.locator('canvas').count()) === 0,
+  );
+  await exportDialog.getByRole('tab', { name: 'Texto' }).click();
+  ok(
+    'filtro sem cartas: estado vazio também no texto',
+    (await exportDialog.locator('textarea').count()) === 0 &&
+      (await exportDialog.locator('.empty-state').isVisible()),
+  );
+  await setSelect.selectOption({ label: 'Todas as coleções' });
+  ok(
+    '"Todas as coleções" volta ao comportamento original',
+    (await exportDialog.locator('textarea').inputValue()) ===
+      'Trocas\n\n3 Spirit of Fire [ALC #001] (Foil)\n',
+  );
+  await exportDialog.getByRole('button', { name: 'Fechar' }).last().click();
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  await waitFor(page, () => document.querySelectorAll('.want-entry').length === 2);
 
   // ---------- Pelo catálogo ----------
   await page.goto(`${BASE}#/catalog`);

@@ -44,11 +44,9 @@ export const en = {
     title: 'Archivist',
     tagline: 'Deckbuilder & wantlists for Grand Archive TCG',
     lead: 'Build, validate and share your decks with the official card catalog. Free, fast and right in your browser, no install needed.',
-    startDeck: 'Build a deck',
     browseCatalog: 'Browse the catalog',
     yourDecks: 'Your decks',
     recentTitle: 'Pick up where you left off',
-    allDecks: 'See all decks',
     updated: (when: string) => `Updated ${when}`,
     featuresTitle: 'What you can do',
     features: [
@@ -405,6 +403,7 @@ export const en = {
     moreLabel: 'More deck actions',
     added: (name: string, zone: string) => `Added ${name} to ${zone}`,
     removed: (name: string, zone: string) => `Removed ${name} from ${zone}`,
+    moved: (n: number, name: string, zone: string) => `Moved ${n}× ${name} to ${zone}`,
     dismiss: 'Dismiss',
     toWantlist: 'To wantlist',
     toWantlistTitle: 'Send this deck’s cards to a wantlist',
@@ -416,6 +415,9 @@ export const en = {
       `By the official rules, only Main Deck or Material Deck cards can go to the ${zone}. Use the Maybeboard to keep it.`,
     noRules: 'Format rules unavailable (catalog not loaded).',
     noZoneForCard: 'This card does not fit any zone of the deck. Use the Maybeboard to keep it.',
+    mainMaterialSwap:
+      'Main Deck and Material Deck cards are never interchangeable: move it to the Sideboard or Maybeboard instead.',
+    notAllowedIn: (zone: string) => `By the official format rules, this card cannot go to ${zone}.`,
   },
 
   deckView: {
@@ -442,6 +444,8 @@ export const en = {
     removeTitle: 'Remove',
     badgeBanned: 'banned',
     badgeOverLimit: 'over the copy limit',
+    dragHint:
+      'Tip: drag cards from the search into any zone, or between zones (hold Shift to move a single copy).',
   },
 
   save: {
@@ -452,8 +456,7 @@ export const en = {
     retryNow: 'Try now',
     conflictPaused: 'Saving is paused.',
     loadSaved: 'Load the saved version (discards this tab’s changes)',
-    or: 'or',
-    keepMine: 'keep this tab’s changes',
+    keepMine: 'Keep this tab’s changes',
     readOnly: (message: string) => `Read only: ${message}`,
   },
 
@@ -829,7 +832,14 @@ export const en = {
     badge: 'Wantlist',
     section: 'Wanted',
     imageNote:
-      'Under each card: the version wanted (when specific) and the note. Rarity counts the version wanted or, for "any version", the default edition (the art shown).',
+      'Under each card: the version wanted (when specific) and the note. Rarity counts the version wanted or, for "any version", the edition whose art is shown (the default one or, with a collection chosen, one from that collection).',
+    setLabel: 'Collection',
+    setAll: 'All collections',
+    setOption: (name: string, prefix: string) => `${name} (${prefix})`,
+    setHint:
+      'Only the cards this collection can fill: versions wanted from it, and "any version" cards printed in it. Nothing is saved.',
+    setEmpty: (name: string) => `No card in this wantlist can be filled with ${name}.`,
+    setSubtitle: (name: string, prefix: string) => `Collection: ${name} (${prefix})`,
     rarityTitle: 'Rarity',
     rarityHidden: (n: number) => `+${plural(n, 'rarity', 'rarities')}`,
     rarityUnknown: 'not in catalog',

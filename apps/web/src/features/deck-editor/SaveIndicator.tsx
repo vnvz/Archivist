@@ -27,7 +27,7 @@ export function SaveIndicator({ status, onRetry, onReload, onOverwrite }: SaveIn
       {state === 'error' && (
         <span className="save-indicator__problem">
           <span className="dot dot--error" aria-hidden="true" /> {t.error(message ?? '')}{' '}
-          <button type="button" className="link-button" onClick={onRetry}>
+          <button type="button" className="button button--ghost button--compact" onClick={onRetry}>
             {t.retryNow}
           </button>
         </span>
@@ -35,11 +35,14 @@ export function SaveIndicator({ status, onRetry, onReload, onOverwrite }: SaveIn
       {state === 'conflict' && (
         <span className="save-indicator__problem">
           <span className="dot dot--error" aria-hidden="true" /> {message} {t.conflictPaused}{' '}
-          <button type="button" className="link-button" onClick={onReload}>
+          <button type="button" className="button button--ghost button--compact" onClick={onReload}>
             {t.loadSaved}
           </button>{' '}
-          {t.or}{' '}
-          <button type="button" className="link-button" onClick={onOverwrite}>
+          <button
+            type="button"
+            className="button button--ghost button--compact"
+            onClick={onOverwrite}
+          >
             {t.keepMine}
           </button>
         </span>
