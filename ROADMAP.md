@@ -748,6 +748,24 @@ usuário em 2026-11-19.)*
 
 ------------------------------------------------------------------------
 
+## Fase 15 --- Ferramentas de mesa
+
+**Objetivo:** ferramentas para usar durante a partida, no celular,
+independentes dos decks. *(Pedido do usuário em 2026-11-19.)*
+
+-   [x] Contador de dano para o celular (2026-11-19, pedido do
+    usuário; `docs/ARCHITECTURE.md` §5.12): tela cheia em `#/counter`
+    para dois jogadores (metade de cima girada), dano de 0 a 99, toque
+    ±1 e segurar ±5, indicador flutuante, menu central (zerar, nomes,
+    sair), segurar o centro zera com Desfazer, tela sempre acesa (Wake
+    Lock), nomes e valores salvos no navegador. Item na barra de abas só
+    no celular. Verificado: `bun run check`, `e2e:counter` (celular e
+    desktop, axe) e `bun run e2e`. Pendente: conferir em celular real
+    (iOS Safari e Android Chrome), principalmente o toque longo e o Wake
+    Lock.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser

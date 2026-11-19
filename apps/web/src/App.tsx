@@ -18,7 +18,8 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
-import { CatalogIcon, DecksIcon, WantlistIcon } from './ui/icons';
+import { CatalogIcon, CounterIcon, DecksIcon, WantlistIcon } from './ui/icons';
+import { DamageCounter } from './features/damage-counter/DamageCounter';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -44,6 +45,7 @@ export function App() {
     wantlist: undefined,
     share: undefined, // a tela usa o nome do deck
     feedback: null,
+    counter: undefined, // a tela define o próprio título
   };
   useDocumentTitle(titles[route.name]);
   useEffect(() => {
@@ -123,6 +125,15 @@ export function App() {
           >
             {m.app.navWantlists}
           </NavLink>
+          {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
+          <NavLink
+            to={{ name: 'counter' }}
+            active={route.name === 'counter'}
+            icon={<CounterIcon />}
+            className="app-nav__link--phone"
+          >
+            {m.app.navCounter}
+          </NavLink>
         </nav>
         <div className="app-header__end">
           <CatalogStatus />
@@ -140,6 +151,7 @@ export function App() {
         {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
         {route.name === 'wantlists' && <WantlistList />}
         {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
+        {route.name === 'counter' && <DamageCounter />}
       </main>
       <UpdateToast />
       <FeedbackDialog route={route} />
@@ -161,10 +173,16 @@ export function App() {
 }
 
 /** Link da navegação; o ícone só aparece na barra de abas do celular. */
-function NavLink(props: { to: Route; active: boolean; icon: ReactNode; children: string }) {
+function NavLink(props: {
+  to: Route;
+  active: boolean;
+  icon: ReactNode;
+  children: string;
+  className?: string;
+}) {
   return (
     <a
-      className="app-nav__link"
+      className={props.className ? `app-nav__link ${props.className}` : 'app-nav__link'}
       href={routeHref(props.to)}
       aria-current={props.active ? 'page' : undefined}
     >

@@ -187,6 +187,7 @@ Protector entrava sem ter essa edição).
 | `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail ao mantenedor (§5.11) | — |
 | `core/moderation` | Filtro de palavrões nos nomes (`checkName`, lista de termos, allowlist; `DECK-VALIDATION.md` §8) | — |
 | `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
+| `web/features/damage-counter`, `web/ui/useWakeLock.ts` | Contador de dano de dois jogadores (`#/counter`, §5.12): lógica pura, persistência local, tela cheia, tela sempre acesa | — |
 | `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
 
 ## 5. Decisões principais
@@ -456,6 +457,35 @@ navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)
   e-mail só pode ir para o e-mail da conta do Resend. O plano gratuito do Resend envia até 100
   e-mails por dia (o limite do formulário é 200): acima disso, os relatos continuam gravados, sem
   e-mail.
+
+### 5.12 Contador de dano (2026-11-19)
+
+Ferramenta de mesa para o celular: dano de dois jogadores, de 0 a 99, sem ligação com decks,
+Champion ou validação. Especificação do usuário (2026-11-19).
+
+- **Onde fica a lógica:** `web/features/damage-counter/counter-state.ts` (puro: limites, ±1,
+  repetição de ±5 em função do tempo pressionado — `holdRepeats` —, zerar e desfazer, nomes) e
+  `counter-storage.ts` (persistência). Fica em `apps/web`, não no `core`: é uma ferramenta da
+  interface, sem relação com o domínio de decks e cartas que o `core` modela e compartilha com o
+  servidor. Constantes ajustáveis: `HOLD_DELAY_MS` (500), `HOLD_INTERVAL_MS` (400),
+  `UNDO_WINDOW_MS` (5000).
+- **Rota e acesso:** `#/counter`, em tela cheia por cima do app (cabeçalho e barra ficam por
+  baixo). O item "Contador" da barra de abas só aparece no celular (`.app-nav__link--phone`, mesmo
+  breakpoint de 599 px); a rota abre em qualquer tela. "Sair" volta para a tela anterior do app
+  (`goBack` em `routing.ts`) ou para a inicial, se a página abriu direto no contador.
+- **Orientação:** cada metade tem dois botões (diminuir à esquerda, aumentar à direita de quem
+  joga). A metade de cima é girada 180° inteira, então a "direita" do oponente fica à esquerda da
+  tela sem lógica especial, e o indicador flutuante (+1, −5) aparece na orientação dele.
+- **Persistência:** `localStorage`, chave `ga-damage-counter-v1` (`{ version, damage, names }`),
+  separada dos decks (IndexedDB). Leitura e gravação nunca lançam; dado corrompido volta ao
+  inicial e campos inválidos são corrigidos. Nome vazio = nome padrão no idioma atual.
+- **Tela acesa:** `useWakeLock` (Screen Wake Lock API) pede o bloqueio ao abrir, de novo quando a
+  aba volta a ficar visível, e solta ao sair. Sem a API ou se o pedido falhar, nada muda.
+- **Toque:** `touch-action: none`, sem seleção de texto nem menu do toque longo, sem rolagem da
+  página atrás. **Acessibilidade:** botões com rótulo ("Jogador 1: aumentar dano"), Enter/Espaço,
+  foco visível, valor anunciado em `aria-live`, instruções para leitores de tela; menu e nomes em
+  `<dialog>` nativo. Nomes passam pelo filtro de nomes (`DECK-VALIDATION.md` §8).
+- **Testes:** `web/test/damage-counter.test.ts` e `e2e/counter.e2e.mjs` (celular e desktop, axe).
 
 ## 6. Execução e implantação
 

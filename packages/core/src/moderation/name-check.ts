@@ -24,7 +24,7 @@ export type NameCheckResult =
   { readonly ok: true } | { readonly ok: false; readonly reason: 'offensive' };
 
 /** Campo de nome, para a interface escolher a mensagem. */
-export type NameField = 'deck' | 'wantlist' | 'folder' | 'tag' | 'version';
+export type NameField = 'deck' | 'wantlist' | 'folder' | 'tag' | 'version' | 'player';
 
 /** Nome recusado pelo filtro. Não carrega o termo encontrado. */
 export class NameNotAllowedError extends Error {

@@ -26,6 +26,8 @@ export function routePattern(route: Route): string {
       return '#/share';
     case 'feedback':
       return '#/feedback';
+    case 'counter':
+      return '#/counter';
   }
 }
 
