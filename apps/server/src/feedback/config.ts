@@ -11,8 +11,10 @@ const DEFAULT_FROM = 'Archivist <onboarding@resend.dev>';
  *
  * - `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `FEEDBACK_ORIGIN_SALT`: obrigatórias
  *   para gravar. Sem alguma delas, `/api/feedback` responde 503 e o app avisa.
- * - `RESEND_API_KEY`, `FEEDBACK_SECURITY_EMAIL` (e `FEEDBACK_EMAIL_FROM`,
- *   opcional): e-mail para relatos de segurança. Sem elas, só grava.
+ * - `RESEND_API_KEY`, `FEEDBACK_EMAIL` (e `FEEDBACK_EMAIL_FROM`, opcional): cada
+ *   relato também vai por e-mail ao mantenedor. Sem elas, só grava. O nome
+ *   antigo `FEEDBACK_SECURITY_EMAIL` (de quando só os relatos de segurança iam
+ *   por e-mail) continua aceito.
  */
 export function loadFeedbackDeps(env: Env, logger?: FeedbackDeps['logger']): FeedbackDeps {
   const read = (key: string) => env[key]?.trim() || null;
@@ -20,7 +22,7 @@ export function loadFeedbackDeps(env: Env, logger?: FeedbackDeps['logger']): Fee
   const secretKey = read('SUPABASE_SECRET_KEY');
   const salt = read('FEEDBACK_ORIGIN_SALT');
   const resendKey = read('RESEND_API_KEY');
-  const to = read('FEEDBACK_SECURITY_EMAIL');
+  const to = read('FEEDBACK_EMAIL') ?? read('FEEDBACK_SECURITY_EMAIL');
 
   if (salt !== null && salt.length < 16) {
     throw new Error('FEEDBACK_ORIGIN_SALT deve ter pelo menos 16 caracteres');
