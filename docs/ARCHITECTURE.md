@@ -160,7 +160,7 @@ web: loadCatalog ◄────────────────────
 | `web/account` | Conta opcional (Supabase, carregado sob demanda), menu no cabeçalho, quando sincronizar | 13 |
 | `web/persistence/sync-base-store.ts` | Bases da sincronização no banco do usuário (versão 3) | 13 |
 | `core/feedback` | Esquema, limites e saneamento dos relatos do formulário de contato (§5.11) | — |
-| `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail de segurança (§5.11) | — |
+| `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail ao mantenedor (§5.11) | — |
 | `core/moderation` | Filtro de palavrões nos nomes (`checkName`, lista de termos, allowlist; `DECK-VALIDATION.md` §8) | — |
 | `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
 | `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
@@ -392,13 +392,14 @@ configuração e limites em [`ACCOUNTS.md`](ACCOUNTS.md).
 
 Canal para qualquer visitante (com ou sem conta) reportar bugs, mandar sugestões, pedidos e
 relatos de segurança, já que o repositório passou a ser privado. Decisões do usuário
-(2026-11-19): relatos gravados no Supabase e lidos pelo painel; só os do tipo **Segurança**
-também vão por e-mail ao mantenedor.
+(2026-11-19): relatos gravados no Supabase e lidos pelo painel; **todos** também vão por e-mail
+ao mantenedor (no início, só os de Segurança; mudado a pedido do usuário no mesmo dia). O e-mail
+é só aviso: se falhar, o relato continua gravado.
 
 ```
 navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)   ──rpc submit_feedback──▶ Supabase
  (FeedbackDialog)                  = handler de apps/server/src/feedback      (chave secreta)      tabela feedback
-                                   (Elysia no dev/opções A e B)          ──(só Segurança)──▶ Resend → e-mail
+                                   (Elysia no dev/opções A e B)          ──(cada relato)──▶ Resend → e-mail
 ```
 
 - **Camadas:** esquema, limites e saneamento em `core/feedback` (puro, usado pelo formulário e
@@ -428,7 +429,9 @@ navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)
   `e2e/feedback.e2e.mjs` (destino simulado no navegador).
 - **Limitações:** no servidor Bun das opções A/B atrás de um proxy reverso, todos os envios
   aparecem com o IP do proxy e dividem o limite por origem. Sem domínio verificado no Resend, o
-  e-mail de segurança só pode ir para o e-mail da conta do Resend.
+  e-mail só pode ir para o e-mail da conta do Resend. O plano gratuito do Resend envia até 100
+  e-mails por dia (o limite do formulário é 200): acima disso, os relatos continuam gravados, sem
+  e-mail.
 
 ## 6. Execução e implantação
 
