@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../../i18n/store';
+import { currentTheme } from '../../ui/theme';
 import {
   IMAGE_PRESETS,
   PRESET_ORDER,
@@ -70,13 +71,9 @@ export function fileBase(name: string, fallback: string): string {
   return base || fallback;
 }
 
-/** Tema em uso no site (o mesmo critério de `ui/ThemeToggle.tsx`): padrão da imagem. */
+/** Tema em uso no site (`ui/theme.ts`) como padrão da imagem; Midnight usa a imagem escura. */
 function currentSiteTheme(): ImageTheme {
-  const chosen = document.documentElement.dataset.theme;
-  if (chosen === 'light' || chosen === 'dark') return chosen;
-  return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches
-    ? 'light'
-    : 'dark';
+  return currentTheme() === 'light' ? 'light' : 'dark';
 }
 
 interface ImageExportViewProps {

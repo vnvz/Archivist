@@ -1,46 +1,42 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '../i18n/store';
-
-type Theme = 'light' | 'dark';
-
-/** Mesma chave lida por `public/prefs-init.js` antes da primeira pintura. */
-const STORAGE_KEY = 'ga-theme';
-const LIGHT_QUERY = '(prefers-color-scheme: light)';
-
-function systemTheme(): Theme {
-  return typeof matchMedia === 'function' && matchMedia(LIGHT_QUERY).matches ? 'light' : 'dark';
-}
-
-/** Escolha salva neste navegador; `null` = seguir o sistema. */
-function storedTheme(): Theme | null {
-  try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : null;
-  } catch {
-    return null;
-  }
-}
+import {
+  PHONE_DEVICE_QUERY,
+  PREFERS_LIGHT_QUERY,
+  chooseTheme,
+  currentTheme,
+  nextTheme,
+  storedTheme,
+  type Theme,
+} from './theme';
 
 /**
- * Alterna entre tema claro e escuro. Sem escolha salva, o app segue o sistema
- * (e acompanha mudanças dele); a escolha fica só neste navegador.
+ * Botão de tema do cabeçalho: claro → escuro → Midnight → claro. Mostra o
+ * tema em uso; o rótulo diz para qual vai. Sem escolha salva, o site segue o
+ * sistema (e acompanha mudanças dele); a escolha fica só neste navegador.
  */
 export function ThemeToggle() {
   const { m } = useI18n();
-  const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
+  const [theme, setTheme] = useState<Theme>(currentTheme);
 
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
-    const query = matchMedia(LIGHT_QUERY);
+    const queries = [matchMedia(PREFERS_LIGHT_QUERY), matchMedia(PHONE_DEVICE_QUERY)];
     const follow = () => {
-      if (!storedTheme()) setTheme(systemTheme());
+      if (!storedTheme()) setTheme(currentTheme());
     };
-    query.addEventListener('change', follow);
-    return () => query.removeEventListener('change', follow);
+    for (const query of queries) query.addEventListener('change', follow);
+    return () => {
+      for (const query of queries) query.removeEventListener('change', follow);
+    };
   }, []);
 
-  const next: Theme = theme === 'dark' ? 'light' : 'dark';
-  const label = next === 'light' ? m.app.themeToLight : m.app.themeToDark;
+  const next = nextTheme(theme);
+  const label = {
+    light: m.app.themeToLight,
+    dark: m.app.themeToDark,
+    midnight: m.app.themeToMidnight,
+  }[next];
 
   return (
     <button
@@ -49,16 +45,11 @@ export function ThemeToggle() {
       aria-label={label}
       title={label}
       onClick={() => {
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem(STORAGE_KEY, next);
-        } catch {
-          // Sem armazenamento (ex.: modo privado restrito): vale só nesta visita.
-        }
+        chooseTheme(next);
         setTheme(next);
       }}
     >
-      {theme === 'dark' ? <MoonIcon /> : <SunIcon />}
+      {theme === 'light' ? <SunIcon /> : theme === 'dark' ? <MoonIcon /> : <MidnightIcon />}
     </button>
   );
 }
@@ -87,6 +78,22 @@ function MoonIcon() {
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+/** Midnight: lua cheia (preenchida) com uma estrela, para diferenciar do escuro. */
+function MidnightIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M17.5 15.6A7.4 7.4 0 0 1 8 6a7.4 7.4 0 1 0 9.5 9.6z"
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+      />
+      <path d="m18 3.5.7 1.6 1.6.7-1.6.7L18 8.1l-.7-1.6-1.6-.7 1.6-.7Z" fill="currentColor" />
     </svg>
   );
 }

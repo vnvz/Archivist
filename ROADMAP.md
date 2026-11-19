@@ -516,6 +516,15 @@ acessibilidade.
         40px para uma lente de vidro de 28px (área de toque de 40px);
         dourada com blur real só sob o mouse. Com cópias no deck, vira
         uma cápsula "2 +" no mesmo canto, sem cobrir o custo da carta.
+-   [x] Tema Midnight (2026-11-19, pedido do usuário;
+    `docs/ARCHITECTURE.md` §5.6): fundo #000000 e superfícies quase
+    pretas para telas OLED/AMOLED economizarem bateria, no desktop e no
+    celular. É o escuro padrão no celular (sistema escuro, sem escolha
+    salva); o botão do cabeçalho passa a percorrer claro → escuro →
+    Midnight. Barra do navegador na cor do tema. Verificado:
+    `bun run check` (consistência CSS/HTML/script testada) e
+    `e2e:a11y` (axe no Midnight; celular em pé e deitado, tablet e
+    desktop).
 
 ## Fase 10 --- Idiomas
 

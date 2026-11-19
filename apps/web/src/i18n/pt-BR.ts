@@ -29,6 +29,7 @@ export const ptBR: Messages = {
     language: 'Idioma',
     themeToLight: 'Usar tema claro',
     themeToDark: 'Usar tema escuro',
+    themeToMidnight: 'Usar tema Midnight (preto puro, economiza bateria em telas OLED)',
   },
 
   pwa: {
