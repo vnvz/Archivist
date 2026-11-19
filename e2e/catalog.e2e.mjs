@@ -214,6 +214,48 @@ const resultsCount = async (page) => {
   await page.getByRole('combobox', { name: 'Ordenar por' }).selectOption('name');
   await page.getByRole('button', { name: /Ordem decrescente/ }).click();
 
+  // Filtro de coleção: a carta aparece com a arte da edição dessa coleção.
+  // Aesan Protector (snapshot 2026-11-18): padrão DOA Alter #198 (437wrwhqq1, Uncommon);
+  // SP2 #001 (41t70u4bzz, Rare, arte própria).
+  const aesanTile = page.locator('.card-grid__item', { hasText: /^Aesan Protector$/ });
+  const aesanSrc = () => aesanTile.locator('img').getAttribute('src');
+  await search.fill('Aesan Protector');
+  await page.waitForTimeout(300);
+  ok('sem filtro: arte da edição padrão', (await aesanSrc())?.includes('437wrwhqq1'));
+  const setSelect = filters.getByRole('combobox', { name: /Coleção/ });
+  await setSelect.selectOption('SP2');
+  await page.waitForTimeout(300);
+  ok(
+    'filtro SP2: arte da edição SP2 na grade',
+    (await aesanSrc())?.includes('41t70u4bzz'),
+    await aesanSrc(),
+  );
+  await aesanTile.locator('.card-tile').click();
+  const detail = page.locator('dialog.card-dialog');
+  await detail.waitFor({ state: 'visible' });
+  ok(
+    'filtro SP2: detalhe abre na edição SP2',
+    (await detail.locator('img').first().getAttribute('src'))?.includes('41t70u4bzz'),
+  );
+  await page.keyboard.press('Escape');
+  await detail.waitFor({ state: 'hidden' });
+  const rarityGroup = filters.getByRole('group', { name: /Raridade/ });
+  await rarityGroup.locator('button[title="Uncommon"]').click();
+  await page.waitForTimeout(300);
+  ok(
+    'SP2 + Uncommon: fora (não existe edição SP2 Uncommon)',
+    (await aesanTile.count()) === 0 && (await page.locator('.empty-state').isVisible()),
+  );
+  await rarityGroup.locator('button[title="Uncommon"]').click();
+  await rarityGroup.locator('button[title="Rare"]').click();
+  await page.waitForTimeout(300);
+  ok(
+    'SP2 + Rare: dentro, com a arte SP2',
+    (await aesanTile.count()) === 1 && (await aesanSrc())?.includes('41t70u4bzz'),
+  );
+  await page.getByRole('button', { name: 'Limpar busca e filtros' }).click();
+  await page.waitForTimeout(200);
+
   // Diálogo de detalhe: Esc
   await search.fill('Spirit of Fire');
   await page.waitForTimeout(300);

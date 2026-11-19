@@ -736,6 +736,16 @@ usuário em 2026-11-19.)*
     sem descartar o deck. Verificado contra os nomes de todas as
     cartas (nenhum bloqueado), `bun run check` e `e2e:names`.
 
+### Correções
+
+-   [x] Catálogo mostrava a arte da edição padrão com filtro de
+    coleção (2026-11-19, relatado por usuários; `docs/ARCHITECTURE.md`
+    §3.1): coleção e raridade passam a valer para a mesma edição; a
+    grade, o detalhe e a ordenação usam a edição exibida (regra comum
+    `resolveDisplayEdition`, também usada pela wantlist). Verificado
+    com cartas reais (Aesan Protector no SP2), `bun run check`,
+    `bun run e2e` e medição de desempenho.
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação

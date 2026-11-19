@@ -303,7 +303,8 @@ Origins: Armaments). Em "qualquer versão" aparece nos três filtros; fixada em 
 Alter.
 
 **Arte e raridade** com o filtro: versão específica usa ela mesma; "qualquer versão" usa uma
-edição de X — a padrão, se for de X; senão, a de menor número de colecionador pela parte numérica
+edição de X pela regra comum `resolveDisplayEdition` (a mesma do catálogo, `ARCHITECTURE.md`
+§3.1) — a padrão, se for de X; senão, a de menor número de colecionador pela parte numérica
 (`018` antes de `041`), depois pelo número completo (`048A` antes de `048B`) e, em empate total
 (ex.: duas edições `120` de Academy Guide em P24, de raridades diferentes), pelo `id` da edição.
 A raridade do painel vem da mesma edição da arte: as linhas trazem a edição exibida

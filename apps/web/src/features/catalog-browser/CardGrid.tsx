@@ -1,19 +1,20 @@
 import { useEffect, useRef } from 'react';
-import type { CatalogCard } from '@ga-deckbuilder/core';
+import type { CardSearchResult } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
-import { cardFoilTier } from '../../ui/foil';
+import { foilTier } from '../../ui/foil';
 import { PlusIcon } from '../../ui/icons';
 import type { CardSize } from '../../ui/useCardSize';
 import type { DeckAddOptions } from './CatalogBrowser';
-import { defaultImageUrl } from './format';
+import { editionImageUrl } from './format';
 
 interface CardGridProps {
-  readonly cards: readonly CatalogCard[];
+  /** Cartas com a edição exibida (a da coleção/raridade filtrada, ou a padrão). */
+  readonly results: readonly CardSearchResult[];
   readonly limit: number;
   readonly imageBaseUrl: string;
   readonly onShowMore: () => void;
-  readonly onSelect: (card: CatalogCard) => void;
+  readonly onSelect: (result: CardSearchResult) => void;
   /** Quando presente, cada carta ganha um botão para adicioná-la ao deck. */
   readonly deck?: DeckAddOptions | undefined;
   /** Densidade da grade escolhida pelo usuário. */
@@ -25,7 +26,7 @@ interface CardGridProps {
  * carrega mais ao rolar até o fim (ou pelo botão, acessível por teclado).
  */
 export function CardGrid({
-  cards,
+  results,
   limit,
   imageBaseUrl,
   onShowMore,
@@ -36,7 +37,7 @@ export function CardGrid({
   const sentinel = useRef<HTMLDivElement>(null);
   const { m } = useI18n();
   const t = m.catalog;
-  const remaining = cards.length - limit;
+  const remaining = results.length - limit;
 
   useEffect(() => {
     const element = sentinel.current;
@@ -54,7 +55,8 @@ export function CardGrid({
   return (
     <>
       <ul className="card-grid" data-size={size}>
-        {cards.slice(0, limit).map((card) => {
+        {results.slice(0, limit).map((result) => {
+          const { card, edition } = result;
           const inDeck = deck?.countFor(card) ?? 0;
           const destination = deck?.destination(card);
           return (
@@ -65,10 +67,10 @@ export function CardGrid({
               onDragStart={deck?.drag ? (event) => deck.drag?.start(event, card) : undefined}
               onDragEnd={deck?.drag?.end}
             >
-              <button type="button" className="card-tile" onClick={() => onSelect(card)}>
-                {/* Brilho foil ao passar o mouse, mais forte nas raridades altas. */}
-                <span className="foil" data-foil={cardFoilTier(card)}>
-                  <CardImage src={defaultImageUrl(imageBaseUrl, card)} alt={card.name} />
+              <button type="button" className="card-tile" onClick={() => onSelect(result)}>
+                {/* Arte e brilho foil da edição exibida (a da coleção filtrada, se houver). */}
+                <span className="foil" data-foil={foilTier(edition?.rarity)}>
+                  <CardImage src={editionImageUrl(imageBaseUrl, edition)} alt={card.name} />
                 </span>
                 <span className="card-tile__name">{card.name}</span>
               </button>

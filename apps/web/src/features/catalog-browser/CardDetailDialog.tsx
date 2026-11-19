@@ -30,6 +30,11 @@ interface CardDetailDialogProps {
   readonly deck?: DeckAddOptions | undefined;
   /** Presente quando o diálogo foi aberto a partir de uma entrada do deck. */
   readonly entry?: DeckEntryEdition | undefined;
+  /**
+   * Edição em que o detalhe abre quando não vem de uma entrada do deck (ex.: a
+   * edição exibida na grade do catálogo com filtro de coleção/raridade).
+   */
+  readonly initialEditionId?: EditionId | null | undefined;
   /** Formulário "Adicionar à wantlist" (catálogo, editores de deck e de wantlist). */
   readonly want?: WantAddMode | undefined;
 }
@@ -51,6 +56,7 @@ export function CardDetailDialog({
   deck,
   entry,
   want,
+  initialEditionId = null,
 }: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -74,12 +80,13 @@ export function CardDetailDialog({
     >
       {card && (
         <CardDetail
-          key={`${card.id}:${entry?.zoneLabel ?? ''}`}
+          key={`${card.id}:${entry?.zoneLabel ?? ''}:${initialEditionId ?? ''}`}
           card={card}
           data={data}
           deck={deck}
           entry={entry}
           want={want}
+          initialEditionId={initialEditionId}
         />
       )}
     </dialog>
@@ -92,19 +99,25 @@ function CardDetail({
   deck,
   entry,
   want,
+  initialEditionId,
 }: {
   readonly card: CatalogCard;
   readonly data: CatalogData;
   readonly deck: DeckAddOptions | undefined;
   readonly entry: DeckEntryEdition | undefined;
   readonly want: WantAddMode | undefined;
+  readonly initialEditionId: EditionId | null;
 }) {
   // Aberto pelo deck: começa na edição usada pela entrada (se ainda existir no catálogo).
   const entryEdition = entry
     ? (card.editions.find((e) => e.id === entry.editionId) ?? getDefaultEdition(card))
     : null;
+  // Aberto pelo catálogo: começa na edição exibida na grade (a da coleção filtrada).
   const [edition, setEdition] = useState<CardEdition | null>(
-    () => entryEdition ?? getDefaultEdition(card),
+    () =>
+      entryEdition ??
+      card.editions.find((e) => e.id === initialEditionId) ??
+      getDefaultEdition(card),
   );
   const [showBack, setShowBack] = useState(false);
   const { facets } = data;
