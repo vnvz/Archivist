@@ -55,6 +55,7 @@ apps/web/            Frontend React + Vite
 apps/server/         Servidor Bun + Elysia (catálogo da API oficial, REST)
 packages/core/       Domínio puro: cartas, decks, zonas, catálogo, contratos de import/export
 packages/gatcg-api/  Cliente da API oficial (HTTP, validação e mapeamento)
+supabase/            Migrações do banco das contas (Supabase)
 e2e/                 Testes ponta a ponta (navegador headless)
 docs/                Documentação técnica
 ```
@@ -68,6 +69,7 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura, decisões e convenções
 - [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md) — API oficial: endpoints, modelos, cache, erros
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — como publicar (Vercel, um serviço ou frontend + API separados)
+- [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md) — contas opcionais (Google/Discord) e sincronização: funcionamento e configuração
 - [`docs/QUALITY.md`](docs/QUALITY.md) — testes, medições de carregamento, acessibilidade, segurança e navegadores
 - [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
 - [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação

@@ -1,0 +1,181 @@
+# Contas e sincronização
+
+> Estado: **implementado (2026-11-18)**, aguardando a configuração do projeto Supabase e dos
+> provedores (seção 3) para funcionar no site publicado. Sem essa configuração o site funciona
+> como antes, só com armazenamento local, e o botão de conta não aparece.
+
+## 1. O que é
+
+- **Conta opcional.** Sem conta, tudo continua salvo só no navegador (IndexedDB), como sempre.
+- **Login sem senha**, pelo Google ou pelo Discord (OAuth). O app não guarda nem vê senhas; o
+  Supabase cuida do login, dos tokens e da sessão.
+- **Com conta**, decks e wantlists sincronizam entre dispositivos. No primeiro login, o que já
+  estava no navegador sobe para a conta automaticamente (decisão do usuário, 2026-11-18).
+- **Local-first:** o app lê e grava sempre no navegador; a sincronização copia nos dois sentidos
+  em segundo plano. Funciona offline e sincroniza quando a conexão volta.
+- **Sair** mantém os dados no navegador (só encerra a sessão neste navegador).
+
+Escolhas (decididas pelo usuário em 2026-11-18): Supabase (Google e Discord nativos, Postgres
+com regras de acesso por usuário, plano gratuito; o site continua estático na Vercel), conta
+opcional, envio automático dos dados locais no primeiro login.
+
+## 2. Como funciona
+
+### 2.1 Dados na nuvem
+
+Tabela `public.user_records` (`supabase/migrations/20261118000000_user_records.sql`): uma linha
+por deck ou wantlist, com o mesmo JSON guardado no navegador.
+
+| Coluna | Uso |
+| --- | --- |
+| `user_id` | Dono (`auth.uid()`), preenchido pelo banco |
+| `kind`, `id` | `deck` ou `wantlist` e o id do registro (chave: `user_id, kind, id`) |
+| `data` | O deck ou a wantlist (JSON com `schemaVersion`); `null` quando excluído |
+| `deleted` | Marca de exclusão, para a exclusão chegar aos outros dispositivos |
+| `version` | Incrementada **pelo banco** a cada gravação (gatilho) |
+
+- **Segurança:** RLS ligado; cada conta só lê e altera as próprias linhas. Visitantes sem login
+  não têm acesso. A chave pública do projeto vai no JavaScript do site (é pública por natureza);
+  quem protege os dados são as regras do banco.
+- **Limites contra abuso:** até 2.000 registros por conta e 1 MB por registro (um deck grande tem
+  poucas dezenas de KB).
+- **O que fica guardado da pessoa:** id da conta, nome e e-mail (vindos do provedor, na tabela de
+  usuários do Supabase) e os decks e wantlists. Nada mais.
+
+### 2.2 Sincronização (`packages/core/src/sync/`)
+
+O motor é puro (sem rede nem banco) e testado em `sync.test.ts`. Cada registro tem a `revision`
+local (já existente, sobe a cada gravação neste navegador) e a `version` da nuvem. A **base**
+(object store `syncBases` do banco do navegador, versão 3, por conta) guarda as duas como estavam
+na última sincronização. Comparando com ela:
+
+| Mudou só aqui | Mudou só na nuvem | Mudou dos dois lados |
+| --- | --- | --- |
+| Envia (`update ... where version = base`) | Baixa e grava localmente | Compara o conteúdo: igual → só atualiza a base; diferente → **conflito** |
+
+- **Conflito:** nenhuma versão é descartada. A versão da nuvem vira uma cópia local
+  ("Nome (outro dispositivo)"), enviada como registro novo, e a deste navegador segue no id
+  original. O painel da conta avisa quantos conflitos houve.
+- **Edição vence exclusão:** se um lado excluiu e o outro editou, o registro volta.
+- **Registros ilegíveis** (corrompidos ou gravados por uma versão mais nova do app) nunca são
+  enviados nem substituídos; um registro da nuvem que este app não entende fica onde está.
+- **Edição durante a sincronização:** a gravação local exige a revisão lida; se o usuário alterou
+  o registro nesse meio tempo, aquele registro fica para a próxima rodada.
+- **Bases por conta:** entrar com outra conta neste navegador envia os dados locais para ela
+  (como um primeiro login).
+
+### 2.3 Quando sincroniza (`apps/web/src/account/account.ts`)
+
+- Ao entrar e ao abrir o app com sessão salva.
+- 2 s depois de cada alteração local (junta edições seguidas).
+- Ao voltar para a aba, ao reconectar e a cada 5 minutos com a página visível.
+- Em "Sincronizar agora", no menu da conta.
+- Falhas tentam de novo após 15 s, 1 min e 5 min. Sem conexão, o estado vira "Sem conexão".
+- Uma aba por vez (Web Locks), para duas abas não gerarem conflito falso.
+
+O cliente do Supabase (~60 KB comprimido) é carregado sob demanda: só quando há sessão salva,
+retorno do login na URL ou um clique em "Entrar". Quem não usa conta não baixa nada a mais.
+
+### 2.4 Login
+
+Fluxo OAuth com PKCE: "Continuar com Google/Discord" → provedor → Supabase → volta para a raiz do
+site com `?code=`; o cliente troca o código pela sessão, a URL é limpa e o app reabre a tela de
+onde a pessoa saiu. A sessão fica no `localStorage` (`archivist-auth`) e é renovada sozinha.
+
+## 3. Configuração (passo a passo)
+
+Precisa ser feito uma vez, por quem administra o site. Anote o **Project URL** do Supabase do
+passo 1: ele aparece nos passos 4 e 5 como `https://SEU-PROJETO.supabase.co`.
+
+### 1. Projeto no Supabase
+
+1. Crie uma conta em <https://supabase.com> e um projeto novo (nome `archivist`; região
+   **South America (São Paulo)**; guarde a senha do banco, mas o app não a usa).
+2. Em **Project Settings → API Keys**, copie a **Publishable key** (`sb_publishable_...`; a
+   antiga "anon key" também serve). Em **Project Settings → Data API**, copie o **Project URL**.
+
+### 2. Tabela e regras de acesso
+
+1. No painel do projeto, abra **SQL Editor → New query**.
+2. Cole todo o conteúdo de `supabase/migrations/20261118000000_user_records.sql` e clique
+   **Run**. Deve aparecer "Success. No rows returned".
+3. Em **Table Editor**, confira a tabela `user_records` com o selo **RLS enabled**.
+
+### 3. Endereços permitidos para o retorno do login
+
+Em **Authentication → URL Configuration**:
+
+- **Site URL:** `https://archivist-ga.vercel.app`
+- **Redirect URLs** (adicione as duas):
+  - `https://archivist-ga.vercel.app/**`
+  - `http://localhost:5173/**` (para testar no computador com `bun run dev`)
+
+### 4. Login com Google
+
+1. Em <https://console.cloud.google.com>, crie um projeto (ex.: `Archivist`).
+2. **Google Auth Platform → Branding** (ou "Tela de permissão OAuth"): nome do app `Archivist`,
+   e-mail de suporte, logo opcional. Em **Authorized domains**, adicione `supabase.co` e
+   `vercel.app`.
+3. **Audience:** tipo **External**. Depois de testar, clique **Publish app** (sem isso só os
+   e-mails cadastrados como teste conseguem entrar). Como o app só pede nome e e-mail
+   (`openid`, `email`, `profile`), a publicação não exige verificação do Google.
+4. **Clients → Create client:** tipo **Web application**.
+   - **Authorized JavaScript origins:** `https://archivist-ga.vercel.app` e
+     `http://localhost:5173`
+   - **Authorized redirect URIs:** `https://SEU-PROJETO.supabase.co/auth/v1/callback`
+5. Copie o **Client ID** e o **Client secret**. No Supabase, **Authentication → Sign In /
+   Providers → Google**: ative, cole os dois e salve.
+
+### 5. Login com Discord
+
+1. Em <https://discord.com/developers/applications>, **New Application** → `Archivist`.
+2. **OAuth2 → Redirects → Add Redirect:** `https://SEU-PROJETO.supabase.co/auth/v1/callback` e
+   salve.
+3. Copie o **Client ID** e, em **Client Secret**, clique **Reset Secret** e copie.
+4. No Supabase, **Authentication → Sign In / Providers → Discord**: ative, cole os dois e salve.
+
+### 6. Variáveis na Vercel
+
+Em **Vercel → projeto archivist → Settings → Environment Variables**, crie (marque Production e
+Preview):
+
+| Nome | Valor |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Project URL (`https://SEU-PROJETO.supabase.co`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_...`) |
+
+Depois, **Deployments → ⋯ → Redeploy** (as variáveis entram no build). A CSP do site já libera
+`https://*.supabase.co`.
+
+### 7. No computador (opcional)
+
+Crie `apps/web/.env.local` (ignorado pelo git) com as mesmas duas variáveis e rode `bun run dev`.
+
+### 8. Conferir
+
+1. Abra o site → **Entrar** → Google. Volta para o site com a inicial do nome no canto.
+2. Abra o menu da conta: "Sincronizado às HH:MM".
+3. No Supabase, **Table Editor → user_records**: os decks e wantlists aparecem.
+4. Abra o site em outro navegador ou no celular, entre com a mesma conta e confira os decks.
+5. Repita com o Discord.
+
+## 4. Testes
+
+- `packages/core/src/sync/sync.test.ts`: motor (dois dispositivos, edição, exclusão, conflito,
+  edição × exclusão, registros ilegíveis, edição durante o download, bases por conta).
+- `apps/web/test/sync-base-store.test.ts`: banco do navegador versão 2 → 3 sem perder decks;
+  bases por conta; sincronização entre dois IndexedDB.
+- `e2e/account.e2e.mjs` (`bun run e2e:account`): sobe o Vite com uma configuração fictícia e
+  simula a API do Supabase na rede do navegador (sessão salva + tabela em memória com a mesma
+  regra de versão). Cobre: sem configuração não há botão; sem conta o cliente não é carregado;
+  primeiro login envia os decks; outro dispositivo recebe; "Sincronizar agora"; sair mantém os
+  dados; celular. **Não cobre** o redirecionamento real para Google/Discord (conferir à mão,
+  seção 3.8). Pulado quando `E2E_BASE_URL` aponta para outro servidor.
+
+## 5. Pendências e limites
+
+- **Excluir conta e dados da nuvem** pelo próprio app ainda não existe. Por enquanto: Supabase →
+  Authentication → Users → excluir o usuário (as linhas dele saem junto, `on delete cascade`).
+- Sincronização por consulta (não em tempo real): outro dispositivo vê a alteração ao voltar para
+  a aba, a cada 5 minutos ou em "Sincronizar agora".
+- O plano gratuito do Supabase pausa projetos sem uso por 7 dias (reativação manual no painel).

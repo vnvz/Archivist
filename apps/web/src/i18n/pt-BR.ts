@@ -27,6 +27,33 @@ export const ptBR: Messages = {
     themeToDark: 'Usar tema escuro',
   },
 
+  account: {
+    signIn: 'Entrar',
+    loading: 'Carregando conta…',
+    signInTitle: 'Entre para sincronizar',
+    signInText: 'Salve seus decks e wantlists em uma conta e abra em seus outros dispositivos.',
+    localNote: 'Sem conta, tudo continua salvo só neste navegador.',
+    continueWith: (provider: string) => `Continuar com ${provider}`,
+    providers: { google: 'Google', discord: 'Discord' } as Record<string, string>,
+    privacy: 'Nenhuma senha é guardada aqui: o provedor só compartilha seu nome e e-mail.',
+    signInFailed: (detail: string) => `Não foi possível entrar: ${detail}`,
+    menuLabel: (name: string) => `Conta: ${name}`,
+    signedInWith: (provider: string) => `Conectado com ${provider}`,
+    syncNow: 'Sincronizar agora',
+    signOut: 'Sair',
+    signOutNote: 'Ao sair, seus decks e wantlists continuam neste navegador.',
+    syncIdle: 'Aguardando sincronização…',
+    syncing: 'Sincronizando…',
+    synced: (time: string) => `Sincronizado às ${time}`,
+    offline: 'Sem conexão: as alterações sincronizam quando a internet voltar.',
+    errorAuth: 'Sua sessão expirou. Saia e entre de novo.',
+    errorServer: 'Falha ao sincronizar. Tentando de novo automaticamente.',
+    errorStorage: 'Não foi possível ler os dados deste navegador para sincronizar.',
+    conflicts: (n: number) =>
+      `${plural(n, 'item foi editado', 'itens foram editados')} em dois dispositivos: as duas versões foram mantidas (procure “(outro dispositivo)”).`,
+    conflictCopy: (name: string) => `${name} (outro dispositivo)`,
+  },
+
   catalogStatus: {
     loading: 'Carregando catálogo…',
     unavailable: 'Catálogo indisponível',
@@ -137,6 +164,8 @@ export const ptBR: Messages = {
     importButton: 'Importar decklist',
     newDeck: 'Novo deck',
     intro: 'Os decks ficam salvos neste navegador e as alterações são gravadas automaticamente.',
+    introSynced:
+      'Os decks ficam salvos neste navegador e sincronizados com sua conta; as alterações são gravadas automaticamente.',
     loading: 'Carregando decks…',
     loadError: 'Erro ao ler os decks.',
     welcomeTitle: 'Nenhum deck ainda — vamos montar o primeiro',
@@ -577,6 +606,8 @@ export const ptBR: Messages = {
     newWantlist: 'Nova wantlist',
     intro:
       'Listas das cartas que você está procurando, salvas neste navegador. Compartilhe como imagem ou texto.',
+    introSynced:
+      'Listas das cartas que você está procurando, sincronizadas com sua conta. Compartilhe como imagem ou texto.',
     loading: 'Carregando wantlists…',
     loadError: 'Erro ao ler as wantlists.',
     emptyTitle: 'Nenhuma wantlist ainda',

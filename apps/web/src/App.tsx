@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { initAccount } from './account/account';
+import { AccountMenu } from './account/AccountMenu';
 import { CatalogProvider } from './catalog/CatalogContext';
 import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
@@ -25,6 +27,7 @@ export function App() {
   const { m, locale } = useI18n();
 
   useEffect(requestPersistentStorage, []);
+  useEffect(initAccount, []);
   // O editor define o próprio título (nome do deck); `undefined` deixa o título com ele.
   const titles = {
     decks: m.deckList.title,
@@ -102,6 +105,7 @@ export function App() {
           <CatalogStatus />
           <LanguageSelect />
           <ThemeToggle />
+          <AccountMenu />
         </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>

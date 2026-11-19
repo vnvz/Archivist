@@ -139,6 +139,8 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `WEB_DIST_PATH` | vazio | Pasta do build do frontend (opção A); vazio = só API |
 | `CORS_ORIGIN` | vazio | Origem do frontend em outro domínio (opção B); vazio = sem CORS |
 | `VITE_SERVER_URL` (build do web) | vazio | URL da API quando ela está em outro domínio (opção B) |
+| `VITE_SUPABASE_URL` (build do web) | vazio | Projeto Supabase das contas; vazio = sem contas ([`ACCOUNTS.md`](ACCOUNTS.md)) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` (build do web) | vazio | Chave pública do projeto Supabase |
 
 ## 7. Checklist antes de publicar
 

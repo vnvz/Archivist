@@ -13,7 +13,7 @@ const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').replace(/\/+$/, '');
 export const catalogRemote = new ServerCatalogRemote(serverUrl);
 export const catalogCache = new IndexedDbCatalogCache();
 // Uma conexão com o banco do usuário, compartilhada por decks e wantlists.
-const openUserDb = createUserDbOpener();
+export const openUserDb = createUserDbOpener();
 export const deckRepository = new IndexedDbDeckRepository({ open: openUserDb });
 export const wantlistRepository = new IndexedDbWantlistRepository({ open: openUserDb });
 
