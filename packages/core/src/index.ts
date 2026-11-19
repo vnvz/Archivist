@@ -13,3 +13,4 @@ export * from './interchange/wantlist-text';
 export * from './stats/deck-stats';
 export * from './sync';
 export * from './feedback';
+export * from './moderation';

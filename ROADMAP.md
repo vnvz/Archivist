@@ -725,7 +725,15 @@ usuário em 2026-11-19.)*
     §2.1: migração `20261119000000_feedback.sql`, chave secreta, sal,
     Resend) e conferir um envio real num deploy de preview (o runtime
     Bun da Vercel não pôde ser testado localmente).
--   [ ] Filtro de palavrões nos nomes.
+-   [x] Filtro de palavrões nos nomes (2026-11-19,
+    `docs/DECK-VALIDATION.md` §8): função pura em `core/moderation`
+    (inglês e português, contra leetspeak, acentos, letras parecidas,
+    repetidas e separadas, sem bloquear palavras que só contêm um
+    termo); aviso ao digitar e gravação barrada em deck, wantlist,
+    pasta, tag e versão; nomes antigos continuam carregando; exportar
+    pede nome aceito; link compartilhado e importação trocam o nome
+    sem descartar o deck. Verificado contra os nomes de todas as
+    cartas (nenhum bloqueado), `bun run check` e `e2e:names`.
 
 ------------------------------------------------------------------------
 
@@ -912,5 +920,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     aviso de versão nova); `bun run check` no GitHub Actions a cada
     push; licença MIT e `SECURITY.md`.
 -   **Fase 14 em andamento** (2026-11-19): repositório privado sem
-    referências no site; formulário de contato implementado (falta
-    configurar na Vercel/Supabase e conferir em produção).
+    referências no site; formulário de contato e filtro de nomes
+    implementados (falta configurar o formulário na Vercel/Supabase e
+    conferir em produção).

@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import {
   WANTLIST_NAME_MAX_LENGTH,
   countWants,
@@ -14,6 +14,7 @@ import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { editionImageUrl } from '../catalog-browser/format';
 import {
   createNewWantlist,
@@ -282,6 +283,8 @@ function NameForm(props: {
 }) {
   const [name, setName] = useState(props.initial);
   const [error, setError] = useState<string | null>(null);
+  const problemId = useId();
+  const problem = useNameProblem(name, 'wantlist', props.initial);
   const [busy, setBusy] = useState(false);
   const { m } = useI18n();
   const submit = async (event: FormEvent) => {
@@ -306,8 +309,11 @@ function NameForm(props: {
           maxLength={WANTLIST_NAME_MAX_LENGTH}
           placeholder={props.placeholder}
           required={props.placeholder === undefined}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problemId}
           autoFocus
         />
+        <NameProblem id={problemId} message={problem} />
       </label>
       {error && (
         <p className="alert alert--error" role="alert">

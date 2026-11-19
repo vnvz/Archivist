@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   DeckOperationError,
   buildImportedDeck,
+  checkName,
   createCardLookup,
   parseDeckCode,
   type Deck,
@@ -53,7 +54,9 @@ export function SharedDeck({ code }: { readonly code: string }) {
         preview,
         choices: NO_CHOICES,
         id: PREVIEW_ID,
-        name: preview.deckName || m.importer.defaultName,
+        // O link pode ter sido montado à mão, sem passar pelo app: um nome recusado pelo
+        // filtro (core/moderation) não é exibido; vale "Deck compartilhado" (também na cópia).
+        name: preview.deckName && checkName(preview.deckName).ok ? preview.deckName : t.label,
         format: preview.deckFormat,
         now: nowIso(),
       });
@@ -62,7 +65,7 @@ export function SharedDeck({ code }: { readonly code: string }) {
       if (error instanceof DeckOperationError) return { kind: 'invalid' };
       throw error;
     }
-  }, [code, data, locale, m.importer.defaultName]);
+  }, [code, data, locale, t.label]);
 
   useDocumentTitle(shared?.kind === 'ok' ? shared.deck.name : t.label);
 
