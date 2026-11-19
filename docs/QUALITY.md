@@ -67,8 +67,10 @@ bloqueado pela CSP.
   (validado, nunca executado); nomes vindos do link são texto escapado pelo React.
 - Foto de perfil: redesenhada no navegador (sem metadados), formato e tamanho conferidos também
   pelo banco (`user_profiles`, RLS).
-- Repositório: licença MIT, `SECURITY.md` com relato privado de vulnerabilidades (ativado no
-  GitHub), *secret scanning* e Dependabot ativos, verificação automática (`ci.yml`) a cada push.
+- Repositório (privado desde 2026-11-19): licença MIT, `SECURITY.md` com relato privado de
+  vulnerabilidades pelo formulário de contato do site (tipo "Segurança", enviado por e-mail ao
+  mantenedor), *secret scanning* e Dependabot ativos, verificação automática (`ci.yml`) a cada
+  push.
 - Entrada: decks salvos são validados ao ler (`deck-schema.ts`); importação limitada a 200 KB.
 - `bun audit` (2026-11-14): 1 vulnerabilidade moderada no `minimatch`, só na cadeia do ESLint
   (ferramenta de desenvolvimento, padrões de arquivo nossos). A correção depende de uma nova versão
