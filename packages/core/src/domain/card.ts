@@ -121,6 +121,47 @@ export function getDefaultEdition(card: CatalogCard): CardEdition | null {
   );
 }
 
+/** Parte numérica inicial do número de colecionador (`044A` → 44); sem número, vai por último. */
+function collectorValue(collectorNumber: string): number {
+  const value = Number.parseInt(collectorNumber, 10);
+  return Number.isNaN(value) ? Number.POSITIVE_INFINITY : value;
+}
+
+/** Comparação por unidades de código: igual em qualquer idioma do navegador. */
+function byCodeUnits(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * Edição que representa a carta quando só algumas edições interessam (filtro
+ * de coleção/raridade do catálogo, filtro de coleção da wantlist): a edição
+ * padrão (`getDefaultEdition`), se ela atender a `matches`; senão, a que
+ * atende com menor número de colecionador (parte numérica), depois o número
+ * completo (`048A` antes de `048B`) e, em empate total, o `id` da edição.
+ * `null` se nenhuma edição atende. Determinística. Ver docs/ARCHITECTURE.md
+ * §3.1.
+ */
+export function resolveDisplayEdition(
+  card: CatalogCard,
+  matches: (edition: CardEdition) => boolean,
+): CardEdition | null {
+  const preferred = getDefaultEdition(card);
+  if (preferred && matches(preferred)) return preferred;
+  let best: CardEdition | null = null;
+  for (const edition of card.editions) {
+    if (matches(edition) && (best === null || compareEditions(edition, best) < 0)) best = edition;
+  }
+  return best;
+}
+
+function compareEditions(a: CardEdition, b: CardEdition): number {
+  return (
+    collectorValue(a.collectorNumber) - collectorValue(b.collectorNumber) ||
+    byCodeUnits(a.collectorNumber, b.collectorNumber) ||
+    byCodeUnits(a.id, b.id)
+  );
+}
+
 /** Limite de cópias imposto pela legalidade da carta em um formato, se houver. */
 export function getFormatLimit(card: CatalogCard, format: FormatId): number | null {
   return card.legality?.[format]?.limit ?? null;

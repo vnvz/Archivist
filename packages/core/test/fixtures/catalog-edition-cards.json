@@ -1,0 +1,621 @@
+[
+  {
+    "id": "heq49UQGvQ",
+    "slug": "aesan-protector",
+    "name": "Aesan Protector",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "HUMAN"],
+    "classes": ["GUARDIAN"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": 3,
+    "life": 4,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)\n\nOn Enter: Return target ally you control to its owner's hand.",
+    "effectMarkup": "**Intercept** *(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)*\n\n**On Enter:** Return target ally you control to its owner's hand.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "437wrwhqq1",
+    "editions": [
+      {
+        "id": "437wrwhqq1",
+        "slug": "aesan-protector-doa-alter",
+        "collectorNumber": "198",
+        "rarity": 2,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/437wrwhqq1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "2GqYUWJSrl",
+        "slug": "aesan-protector-doa1e",
+        "collectorNumber": "198",
+        "rarity": 2,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/2GqYUWJSrl.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "aB93Fl6PFL",
+        "slug": "aesan-protector-doap",
+        "collectorNumber": "084",
+        "rarity": 2,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/aB93Fl6PFL.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "qEnwUcxRpU",
+        "slug": "aesan-protector-rdo",
+        "collectorNumber": "253",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/qEnwUcxRpU.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "hWzVMRqvPy",
+        "slug": "aesan-protector-rdopd",
+        "collectorNumber": "163",
+        "rarity": 2,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/hWzVMRqvPy.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "D Lam",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "41t70u4bzz",
+        "slug": "aesan-protector-sp2",
+        "collectorNumber": "001",
+        "rarity": 3,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/41t70u4bzz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": "Intercept\n\nOn Enter: Return target ally you control to its owner's hand.",
+        "flavor": "True strength lies with the company you keep.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:28:33.637Z"
+  },
+  {
+    "id": "vc8sugly4w",
+    "slug": "cell-assembler",
+    "name": "Cell Assembler",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "AUTOMATON"],
+    "classes": ["GUARDIAN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: You may pay (2). If you do, summon a Powercell token rested.",
+    "effectMarkup": "**On Enter:** You may pay (2). If you do, **summon** a Powercell token rested.",
+    "flavor": "“Krustal’s freeze got you locked in your castle? With the latest line of assemblers, you’ll never go cold!”\n— Gearstride Automatics Advertisement",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "m7o1i184h5",
+    "editions": [
+      {
+        "id": "m7o1i184h5",
+        "slug": "cell-assembler-mrc",
+        "collectorNumber": "043",
+        "rarity": 1,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/m7o1i184h5.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "7zxt64kzgk",
+        "slug": "cell-assembler-sp2",
+        "collectorNumber": "003",
+        "rarity": 2,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/7zxt64kzgk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "“Carefully handcrafted by our latest models!”\n— Gearstride Automatics Advertisement",
+        "otherFaces": []
+      },
+      {
+        "id": "yuutx1ckl1",
+        "slug": "cell-assembler-p24",
+        "collectorNumber": "064",
+        "rarity": 6,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/yuutx1ckl1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T11:51:39.025Z"
+  },
+  {
+    "id": "1wl8ao8bls",
+    "slug": "carter-synthetic-reaper",
+    "name": "Carter, Synthetic Reaper",
+    "types": ["UNIQUE", "ALLY"],
+    "subtypes": ["GUARDIAN", "RANGER", "HUMAN"],
+    "classes": ["GUARDIAN", "RANGER"],
+    "elements": ["UMBRA"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] Cleave\n\nWhenever an ally dies, recover 1.\n\nOn Enter: You may sacrifice another ally. If you do, Carter gets +2 POWER until end of turn. If an Automaton ally was sacrificed this way, draw a card.",
+    "effectMarkup": "[Class Bonus] **Cleave**\n\nWhenever an ally dies, **recover 1.**\n\n**On Enter:** You may sacrifice another ally. If you do, Carter gets +2 [POWER] until end of turn. If an Automaton ally was sacrificed this way, draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "i3sphwpisz",
+    "editions": [
+      {
+        "id": "i3sphwpisz",
+        "slug": "carter-synthetic-reaper-alc",
+        "collectorNumber": "203",
+        "rarity": 5,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/i3sphwpisz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "D Lam",
+        "effectText": "[Class Bonus] Cleave\n\nWhenever an ally dies, recover 1.\n\nOn Enter: You may sacrifice another ally. If you do, Carter gets +2 POWER until end of turn. If an Automaton ally was sacrificed this way, draw a card.",
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "difeeqvrii",
+        "slug": "carter-synthetic-reaper-alc-alter",
+        "collectorNumber": "203",
+        "rarity": 5,
+        "set": {
+          "id": "38iythn2z4",
+          "name": "Alchemical Revolution Alter Edition",
+          "prefix": "ALC Alter",
+          "language": "EN",
+          "releaseDate": "2025-01-10T00:00:00"
+        },
+        "imagePath": "/cards/images/difeeqvrii.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "qgzfnxkwnp",
+        "slug": "carter-synthetic-reaper-sp2-csr",
+        "collectorNumber": "002",
+        "rarity": 7,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/qgzfnxkwnp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:40:08.204Z"
+  },
+  {
+    "id": "0ejcyuvuxn",
+    "slug": "corhazi-arsonist",
+    "name": "Corhazi Arsonist",
+    "types": ["ALLY"],
+    "subtypes": ["ASSASSIN", "HUMAN"],
+    "classes": ["ASSASSIN"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Remove a preparation counter from your champion: Corhazi Arsonist gains stealth until end of turn.\n\nIf a unit hit by Corhazi Arsonist this turn would die, banish it instead.",
+    "effectMarkup": "**Remove a preparation counter from your champion:** CARDNAME gains **stealth** until end of turn.\n\nIf a unit hit by CARDNAME this turn would die, banish it instead.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nsdvlwz1vc",
+    "editions": [
+      {
+        "id": "nsdvlwz1vc",
+        "slug": "corhazi-arsonist-ftc",
+        "collectorNumber": "051",
+        "rarity": 2,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/nsdvlwz1vc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "檸檬夾心餅",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "sfiU58vtDj",
+        "slug": "corhazi-arsonist-rdopd",
+        "collectorNumber": "126",
+        "rarity": 2,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/sfiU58vtDj.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "檸檬夾心餅",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "a0v0luu579",
+        "slug": "corhazi-arsonist-sp2",
+        "collectorNumber": "006",
+        "rarity": 3,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/a0v0luu579.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "There can be no evidence if all that is left is ash.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:17:49.970Z"
+  },
+  {
+    "id": "y7wbtbasch",
+    "slug": "dissuading-halt",
+    "name": "Dissuading Halt",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "REACTION"],
+    "classes": ["CLERIC"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target unit's attacks get -3 POWER until end of turn.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "Target unit's attacks get -3 [POWER] until end of turn.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "q0w7px8xn1",
+    "editions": [
+      {
+        "id": "q0w7px8xn1",
+        "slug": "dissuading-halt-rec-idy",
+        "collectorNumber": "019",
+        "rarity": 2,
+        "set": {
+          "id": "f1bxvdbqfu",
+          "name": "Re:Collection Idyll Corsage",
+          "prefix": "ReC-IDY",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/q0w7px8xn1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "yXL7KsXtob",
+        "slug": "dissuading-halt-rdoevp",
+        "collectorNumber": "004",
+        "rarity": 2,
+        "set": {
+          "id": "aff6e1eb29",
+          "name": "Radiant Origins Event Pack",
+          "prefix": "RDOEVP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/yXL7KsXtob.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "tAWiDTqw9N",
+        "slug": "dissuading-halt-p25",
+        "collectorNumber": "041",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/tAWiDTqw9N.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "G5AaW2kvvi",
+        "slug": "dissuading-halt-p25-omnidex",
+        "collectorNumber": "018",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/G5AaW2kvvi.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Dragonart",
+        "effectText": "Target unit's attacks get -3POWER until end of turn. \n\n[Class Bonus] Floating Memory",
+        "flavor": "\"I would say ice is a pretty persuasive argument.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "izf4wdsbz9",
+    "slug": "companion-fatestone",
+    "name": "Companion Fatestone",
+    "types": ["ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Put a buff counter on Companion Fatestone or a Fatebound ally you control.\n\nWhenever a Fatebound ally you control dies, you may transform Companion Fatestone.",
+    "effectMarkup": "**On Enter**: Put a **buff** counter on Companion Fatestone or a Fatebound ally you control.\n\nWhenever a Fatebound ally you control dies, you may transform CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "l51jtpmz99",
+    "editions": [
+      {
+        "id": "l51jtpmz99",
+        "slug": "companion-fatestone-rec-hvf",
+        "collectorNumber": "013",
+        "rarity": 2,
+        "set": {
+          "id": "3qci8c2wz3",
+          "name": "Re:Collection Heaven's Favored",
+          "prefix": "ReC-HVF",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/l51jtpmz99.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "vb9xebivoe",
+            "name": "Fatebound Caracal",
+            "slug": "fatebound-caracal",
+            "editionId": "x8wc254ris",
+            "imagePath": "/cards/images/x8wc254ris.jpg"
+          }
+        ]
+      },
+      {
+        "id": "SXy6ujjCxB",
+        "slug": "companion-fatestone-p25",
+        "collectorNumber": "039",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/SXy6ujjCxB.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "vb9xebivoe",
+            "name": "Fatebound Caracal",
+            "slug": "fatebound-caracal",
+            "editionId": "r1nS4nDTyM",
+            "imagePath": "/cards/images/r1nS4nDTyM.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  }
+]
