@@ -60,6 +60,16 @@ describe('IndexedDbSyncBaseStore', () => {
     expect(await store.list('u2')).toHaveLength(1);
   });
 
+  it('clear esquece só as bases da conta excluída', async () => {
+    const store = new IndexedDbSyncBaseStore(createUserDbOpener({ factory: new IDBFactory() }));
+    await store.put({ userId: 'u1', kind: 'deck', id: 'a', version: 1, revision: 1 });
+    await store.put({ userId: 'u1', kind: 'wantlist', id: 'b', version: 1, revision: 1 });
+    await store.put({ userId: 'u2', kind: 'deck', id: 'a', version: 1, revision: 1 });
+    await store.clear('u1');
+    expect(await store.list('u1')).toEqual([]);
+    expect(await store.list('u2')).toHaveLength(1);
+  });
+
   it('sincroniza os repositórios IndexedDB de dois navegadores', async () => {
     const remote = new MemorySyncRemote();
     const browser = () => {

@@ -6,6 +6,7 @@ import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
 import { DeckEditor } from './features/deck-editor/DeckEditor';
 import { DeckList } from './features/decks/DeckList';
+import { Home } from './features/home/Home';
 import { ImportDeck } from './features/import/ImportDeck';
 import type { WantAddMode } from './features/wantlists/AddToWantlist';
 import { WantlistEditor } from './features/wantlists/WantlistEditor';
@@ -30,6 +31,7 @@ export function App() {
   useEffect(initAccount, []);
   // O editor define o próprio título (nome do deck); `undefined` deixa o título com ele.
   const titles = {
+    home: null, // só "Archivist"
     decks: m.deckList.title,
     catalog: m.app.navCatalog,
     import: m.importer.title,
@@ -74,9 +76,15 @@ export function App() {
       </a>
       <header className="app-header" ref={header}>
         <h1 className="brand">
-          <BrandMark className="brand__mark" />
-          <span className="brand__text">Archivist</span>
-          <span className="brand__tagline">{m.app.tagline}</span>
+          <a
+            className="brand__link"
+            href={routeHref({ name: 'home' })}
+            aria-current={route.name === 'home' ? 'page' : undefined}
+          >
+            <BrandMark className="brand__mark" />
+            <span className="brand__text">Archivist</span>
+            <span className="brand__tagline">{m.app.tagline}</span>
+          </a>
         </h1>
         <nav className="app-nav" aria-label={m.app.navLabel}>
           <NavLink
@@ -109,6 +117,7 @@ export function App() {
         </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
+        {route.name === 'home' && <Home />}
         {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
         {route.name === 'decks' && <DeckList />}
         {route.name === 'import' && <ImportDeck key={route.into ?? ''} into={route.into ?? null} />}

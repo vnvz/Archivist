@@ -23,6 +23,16 @@ export class IndexedDbSyncBaseStore implements SyncBaseStore {
     await transactionDone(tx);
   }
 
+  /** Esquece todas as bases de uma conta (conta excluída). */
+  async clear(userId: string): Promise<void> {
+    const db = await this.open();
+    const tx = db.transaction(SYNC_BASES_STORE, 'readwrite');
+    const store = tx.objectStore(SYNC_BASES_STORE);
+    const keys = await promisifyRequest(store.index('userId').getAllKeys(userId));
+    for (const key of keys) store.delete(key);
+    await transactionDone(tx);
+  }
+
   async delete(userId: string, kind: SyncKind, id: string): Promise<void> {
     const db = await this.open();
     const tx = db.transaction(SYNC_BASES_STORE, 'readwrite');

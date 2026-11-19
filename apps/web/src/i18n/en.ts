@@ -33,6 +33,47 @@ export const en = {
     themeToDark: 'Use dark theme',
   },
 
+  home: {
+    title: 'Archivist',
+    tagline: 'Deckbuilder & wantlists for Grand Archive TCG',
+    lead: 'Build, validate and share your decks with the official card catalog. Free, fast and right in your browser, no install needed.',
+    startDeck: 'Build a deck',
+    browseCatalog: 'Browse the catalog',
+    yourDecks: 'Your decks',
+    recentTitle: 'Pick up where you left off',
+    allDecks: 'See all decks',
+    updated: (when: string) => `Updated ${when}`,
+    featuresTitle: 'What you can do',
+    features: [
+      {
+        title: 'Official catalog',
+        text: 'Search every card with filters by type, element, cost, rarity and set. Data and images come from the official Grand Archive API, refreshed daily.',
+      },
+      {
+        title: 'Build and validate',
+        text: 'Main Deck, Material Deck, Sideboard and a personal Maybeboard, checked against the official rules of each format as you build.',
+      },
+      {
+        title: 'Import and export',
+        text: 'Bring lists from Omnidex, share a deck code, or export a ready-to-post image for social media and chats.',
+      },
+      {
+        title: 'Deck statistics',
+        text: 'Cost curve, elements, types and rarity, updated with every change.',
+      },
+      {
+        title: 'Wantlists',
+        text: 'Keep lists of the cards you are looking for, with edition and notes, and share them as an image or text.',
+      },
+      {
+        title: 'Your data, your way',
+        text: 'Works without an account and offline. Sign in with Google or Discord to sync your decks and wantlists across devices.',
+      },
+    ],
+    fanNote:
+      'Archivist is a free fan project, not affiliated with Grand Archive. Card data and images belong to their owners.',
+  },
+
   account: {
     signIn: 'Sign in',
     loading: 'Loading account…',
@@ -47,18 +88,40 @@ export const en = {
     continueWith: (provider: string) => `Continue with ${provider}`,
     providers: { google: 'Google', discord: 'Discord' } as Record<string, string>,
     privacy: 'No password is stored here: the provider only shares your name and email.',
-    signInFailed: (detail: string) => `Could not sign in: ${detail}`,
+    signInFailed: 'Could not sign in. Please try again.',
+    signInCancelled: 'Sign-in was cancelled.',
     menuLabel: (name: string) => `Account: ${name}`,
     signedInWith: (provider: string) => `Signed in with ${provider}`,
     syncNow: 'Sync now',
     signOut: 'Sign out',
     signOutNote: 'Signing out keeps your decks and wantlists in this browser.',
+    deleteAccount: 'Delete account…',
+    deleteTitle: 'Delete your account?',
+    deleteText:
+      'This permanently deletes your account and every deck and wantlist stored in it. It can’t be undone.',
+    deleteOtherDevices: 'Other devices signed in to this account stop syncing and are signed out.',
+    deleteWipeLocal: 'Also delete the decks and wantlists saved in this browser',
+    deleteKeepLocal: 'Unchecked, they stay in this browser and keep working without an account.',
+    deleteUnderstand: 'I understand this can’t be undone',
+    deleteConfirm: 'Delete account permanently',
+    deleting: 'Deleting…',
+    deleteFailed: {
+      network: 'No connection. Nothing was deleted; try again when you’re online.',
+      'not-set-up': 'Account deletion isn’t set up on the server yet. Nothing was deleted.',
+      server: 'Couldn’t delete the account. Nothing was deleted; please try again.',
+    } as Record<string, string>,
+    deletedTitle: 'Account deleted',
+    deletedText: 'Your account and the decks and wantlists stored in it were deleted.',
+    deletedLocalKept: 'The decks and wantlists in this browser are still here.',
+    deletedLocalWiped: 'The decks and wantlists in this browser were deleted too.',
     syncIdle: 'Waiting to sync…',
     syncing: 'Syncing…',
     synced: (time: string) => `Synced at ${time}`,
     offline: 'Offline: changes sync when you reconnect.',
     errorAuth: 'Your session expired. Sign out and sign in again.',
     errorServer: 'Sync failed. Trying again automatically.',
+    errorRate:
+      'Lots of changes in a short time: syncing resumes in about a minute. Nothing is lost; your changes are saved in this browser.',
     errorStorage: 'Could not read this browser’s data to sync.',
     conflicts: (n: number) =>
       `${plural(n, 'item was', 'items were')} edited on two devices: both versions were kept (look for “(other device)”).`,

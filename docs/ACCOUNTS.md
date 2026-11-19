@@ -39,6 +39,12 @@ por deck ou wantlist, com o mesmo JSON guardado no navegador.
   quem protege os dados são as regras do banco.
 - **Limites contra abuso:** até 2.000 registros por conta e 1 MB por registro (um deck grande tem
   poucas dezenas de KB).
+- **Limite de gravações:** até **300 gravações e 10 MB por minuto** por conta
+  (`supabase/migrations/20261118000200_write_rate_limit.sql`; janela fixa de 1 minuto, contada no
+  banco numa tabela que os clientes não enxergam). O caso legítimo mais pesado é o primeiro login,
+  que envia de uma vez tudo o que estava no navegador. Acima do limite o banco recusa
+  (`hint = 'rate_limited'`); o app mostra "Muitas alterações em pouco tempo", mantém tudo no
+  navegador e tenta de novo depois de ~1 minuto, continuando de onde parou.
 - **O que fica guardado da pessoa:** id da conta, nome e e-mail (vindos do provedor, na tabela de
   usuários do Supabase) e os decks e wantlists. Nada mais.
 
@@ -82,6 +88,23 @@ Fluxo OAuth com PKCE: "Continuar com Google/Discord" → provedor → Supabase �
 site com `?code=`; o cliente troca o código pela sessão, a URL é limpa e o app reabre a tela de
 onde a pessoa saiu. A sessão fica no `localStorage` (`archivist-auth`) e é renovada sozinha.
 
+### 2.5 Excluir a conta
+
+Menu da conta → **Excluir conta…** → diálogo que explica o que é apagado, oferece **apagar também
+os decks e wantlists deste navegador** (desmarcado por padrão) e só libera o botão depois de a
+pessoa marcar "Entendo que isso não pode ser desfeito".
+
+- O app chama a função `delete_my_account()` do banco
+  (`supabase/migrations/20261118000100_delete_my_account.sql`). Ela roda com privilégios elevados,
+  não recebe parâmetros e apaga só a conta de quem chama (`auth.uid()`): linhas de `user_records`,
+  identidades e sessões. O navegador não tem como apagar outra conta.
+- Roda sob a mesma trava da sincronização (nenhuma aba enviando dados ao mesmo tempo). Em caso de
+  falha nada é apagado, a mensagem explica o motivo (sem conexão, função não instalada no banco,
+  erro do servidor) e a sincronização volta a funcionar.
+- Depois: esquece as bases da conta neste navegador, encerra a sessão e mostra o resultado.
+  Outros dispositivos saem da conta quando a sessão deles expira (até cerca de 1 hora); até lá,
+  as tentativas de envio falham sem efeito.
+
 ## 3. Configuração (passo a passo)
 
 Precisa ser feito uma vez, por quem administra o site. Anote o **Project URL** do Supabase do
@@ -99,7 +122,14 @@ passo 1: ele aparece nos passos 4 e 5 como `https://SEU-PROJETO.supabase.co`.
 1. No painel do projeto, abra **SQL Editor → New query**.
 2. Cole todo o conteúdo de `supabase/migrations/20261118000000_user_records.sql` e clique
    **Run**. Deve aparecer "Success. No rows returned".
-3. Em **Table Editor**, confira a tabela `user_records` com o selo **RLS enabled**.
+3. Repita (nova query) com `supabase/migrations/20261118000100_delete_my_account.sql`, que
+   permite a cada pessoa excluir a própria conta pelo site (§2.5), e depois com
+   `supabase/migrations/20261118000200_write_rate_limit.sql` (limite de gravações por minuto,
+   §2.1).
+4. Em **Table Editor**, confira a tabela `user_records` com o selo **RLS enabled**; em
+   **Database → Functions**, a função `delete_my_account`.
+
+Cada arquivo novo em `supabase/migrations/` precisa ser rodado uma vez, na ordem dos nomes.
 
 ### 3. Endereços permitidos para o retorno do login
 
@@ -133,6 +163,17 @@ Em **Authentication → URL Configuration**:
    salve.
 3. Copie o **Client ID** e, em **Client Secret**, clique **Reset Secret** e copie.
 4. No Supabase, **Authentication → Sign In / Providers → Discord**: ative, cole os dois e salve.
+
+### 5b. Desativar o login por e-mail e senha
+
+O Supabase cria o projeto com o login por **e-mail e senha** ativo e com o cadastro aberto. O
+Archivist não usa esse login, mas, ativo, qualquer pessoa pode criar contas e disparar e-mails de
+confirmação pela API pública, usando a chave publicável que vai no site.
+
+Em **Authentication → Sign In / Providers → Email**, desligue **Enable Email provider** e salve.
+Isso não afeta quem entra com Google ou Discord. Para conferir, a resposta de
+`https://SEU-PROJETO.supabase.co/auth/v1/settings` (com o cabeçalho `apikey`) deve mostrar
+`"email":false`.
 
 ### 6. Variáveis na Vercel
 
@@ -169,7 +210,9 @@ Crie `apps/web/.env.local` (ignorado pelo git) com as mesmas duas variáveis e r
   simula a API do Supabase na rede do navegador (sessão salva + tabela em memória com a mesma
   regra de versão). Cobre: sem configuração não há botão; sem conta o cliente não é carregado;
   primeiro login envia os decks; outro dispositivo recebe; "Sincronizar agora"; sair mantém os
-  dados; celular. **Não cobre** o redirecionamento real para Google/Discord (conferir à mão,
+  dados; celular; excluir a conta (botão bloqueado até confirmar, falha sem apagar nada quando a
+  função não existe, exclusão apagando nuvem, sessão e, se marcado, os dados do navegador);
+  limite de gravações (aviso, nada perdido, retomada). **Não cobre** o redirecionamento real para Google/Discord (conferir à mão,
   seção 3, passo 8). Pulado quando `E2E_BASE_URL` aponta para outro servidor.
 
 ## 5. Privacidade e termos
@@ -177,13 +220,13 @@ Crie `apps/web/.env.local` (ignorado pelo git) com as mesmas duas variáveis e r
 Páginas estáticas, em inglês e português, sem scripts: `apps/web/public/privacy.html` e
 `terms.html` (publicadas em `/privacy.html` e `/terms.html`, com links no rodapé do app e no
 painel de login). Exigidas pelo Google para publicar o login. Descrevem exatamente o que a seção
-2.1 lista; **atualize-as junto** se os dados guardados ou os serviços usados mudarem. Contato para
-pedidos (inclusive exclusão de conta): issues do repositório.
+2.1 lista; **atualize-as junto** se os dados guardados ou os serviços usados mudarem. A exclusão
+da conta é feita pelo próprio app (§2.5); as issues do repositório ficam como contato para os
+demais pedidos e para quem não consegue mais entrar (nesse caso: Supabase → Authentication →
+Users → excluir o usuário; as linhas dele saem junto, `on delete cascade`).
 
 ## 6. Pendências e limites
 
-- **Excluir conta e dados da nuvem** pelo próprio app ainda não existe. Por enquanto: Supabase →
-  Authentication → Users → excluir o usuário (as linhas dele saem junto, `on delete cascade`).
 - Sincronização por consulta (não em tempo real): outro dispositivo vê a alteração ao voltar para
   a aba, a cada 5 minutos ou em "Sincronizar agora".
 - O plano gratuito do Supabase pausa projetos sem uso por 7 dias (reativação manual no painel).
