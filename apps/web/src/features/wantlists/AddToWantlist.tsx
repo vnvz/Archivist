@@ -174,7 +174,10 @@ export function AddToWantlist({ card, edition, mode }: AddToWantlistProps) {
             <>
               {result.text}{' '}
               {result.id && (
-                <a className="link-button" href={routeHref({ name: 'wantlist', id: result.id })}>
+                <a
+                  className="button button--ghost button--compact"
+                  href={routeHref({ name: 'wantlist', id: result.id })}
+                >
                   {t.open}
                 </a>
               )}

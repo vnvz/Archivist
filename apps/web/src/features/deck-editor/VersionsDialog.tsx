@@ -116,7 +116,7 @@ export function VersionsDialog({
                 <div className="version-item__actions">
                   <button
                     type="button"
-                    className="link-button"
+                    className="button button--ghost button--compact"
                     onClick={() => setCompare({ from: version.id, to: CURRENT })}
                   >
                     {t.compare}
@@ -125,14 +125,14 @@ export function VersionsDialog({
                     <>
                       <button
                         type="button"
-                        className="link-button"
+                        className="button button--ghost button--compact"
                         onClick={() => setConfirm({ kind: 'restore', version, name })}
                       >
                         {t.restore}
                       </button>
                       <button
                         type="button"
-                        className="link-button link-button--danger"
+                        className="button button--ghost button--compact button--danger-text"
                         onClick={() => setConfirm({ kind: 'delete', version, name })}
                       >
                         {m.common.delete}

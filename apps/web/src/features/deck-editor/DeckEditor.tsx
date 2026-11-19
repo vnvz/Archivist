@@ -14,9 +14,11 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
-import { routeHref } from '../../routing';
+import { navigate, routeHref } from '../../routing';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { useFormatOptions } from '../decks/formats';
+import { deleteDeck, describeDeckError, duplicateExistingDeck } from '../decks/deck-actions';
+import { Modal } from '../../ui/Modal';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
@@ -32,6 +34,7 @@ import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
+import { beginCardDrag, type CardDrag } from './card-drag';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
 
@@ -104,6 +107,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [exporting, setExporting] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [sendingWants, setSendingWants] = useState(false);
+  const [drag, setDrag] = useState<CardDrag | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [deckError, setDeckError] = useState<string | null>(null);
   const targeting = useZoneTargeting(deck);
   const validation = useDeckValidation(deck);
   const readOnly = saveStatus.state === 'read-only';
@@ -138,7 +145,40 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
               notice: t.added(card.name, ZONES[zone].label),
             });
         },
+        drag: {
+          start: (event, card) => {
+            const next: CardDrag = { cardId: card.id, name: card.name, card, from: null };
+            beginCardDrag(event, next);
+            setDrag(next);
+          },
+          end: () => setDrag(null),
+        },
       };
+  /** Duplicar/excluir gravam antes o que estiver pendente (a cópia sai com tudo). */
+  const runDeckAction = async (action: () => Promise<void>) => {
+    setBusy(true);
+    setDeckError(null);
+    try {
+      await action();
+    } catch (error) {
+      setDeckError(describeDeckError(error));
+      setBusy(false);
+    }
+  };
+  const duplicate = () =>
+    runDeckAction(async () => {
+      await editor.saveNow();
+      const copy = await duplicateExistingDeck(deck);
+      navigate({ name: 'deck', id: copy.id });
+    });
+  const remove = () =>
+    runDeckAction(async () => {
+      setConfirmDelete(false);
+      await editor.stopSaving();
+      await deleteDeck(deck.id);
+      navigate({ name: 'decks' });
+    });
+
   const changeMode = (next: DeckViewMode) => {
     setMode(next);
     saveViewMode(next);
@@ -178,6 +218,29 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       </button>
     </>
   );
+  // Ações sobre o deck inteiro: no menu "Mais" também no desktop (menos usadas).
+  const manageActions = (
+    <>
+      <button
+        type="button"
+        className="more-menu__item"
+        disabled={busy}
+        onClick={() => void duplicate()}
+      >
+        {m.deckList.duplicate}
+      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          className="more-menu__item more-menu__item--danger"
+          disabled={busy}
+          onClick={() => setConfirmDelete(true)}
+        >
+          {m.deckList.delete}
+        </button>
+      )}
+    </>
+  );
   const formatOptions = options.filter((o) => canChangeFormat(deck.format, o.value));
   if (!formatOptions.some((o) => o.value === deck.format)) {
     formatOptions.unshift({ value: deck.format, label: labelOf(deck.format) });
@@ -186,7 +249,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   return (
     <div className="deck-editor">
       <div className="editor-header">
-        <a className="link-button small" href={routeHref({ name: 'decks' })}>
+        <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
           {t.myDecks}
         </a>
         <DeckNameInput
@@ -223,9 +286,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         {phone ? (
           <MoreMenu label={t.moreLabel} text={t.more}>
             {deckActions}
+            {manageActions}
           </MoreMenu>
         ) : (
-          deckActions
+          <>
+            {deckActions}
+            <MoreMenu label={t.moreLabel} text={t.more}>
+              {manageActions}
+            </MoreMenu>
+          </>
         )}
         <SaveIndicator
           status={saveStatus}
@@ -257,6 +326,37 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         onClose={() => setSendingWants(false)}
         deck={deck}
       />
+
+      <Modal
+        open={confirmDelete}
+        title={m.deckList.deleteTitle}
+        onClose={() => setConfirmDelete(false)}
+      >
+        <p>{m.deckList.deleteConfirm(deck.name)}</p>
+        <div className="form-actions">
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => setConfirmDelete(false)}
+          >
+            {m.common.cancel}
+          </button>
+          <button
+            type="button"
+            className="button button--danger"
+            disabled={busy}
+            onClick={() => void remove()}
+          >
+            {m.deckList.delete}
+          </button>
+        </div>
+      </Modal>
+
+      {deckError && (
+        <p className="alert alert--error" role="alert">
+          {deckError}
+        </p>
+      )}
 
       <EditNoticeToast
         notice={editor.notice}
@@ -376,6 +476,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             deckAdd={deckAdd}
             apply={apply}
             readOnly={readOnly}
+            drag={drag}
+            onDragChange={setDrag}
           />
         </section>
       </div>

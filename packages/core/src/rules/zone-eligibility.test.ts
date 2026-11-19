@@ -4,7 +4,12 @@ import cardsFixture from '../../test/fixtures/catalog-cards.json';
 import zoneCardsFixture from '../../test/fixtures/zone-cards.json';
 import type { DeckRuleset } from '../catalog/types';
 import type { CatalogCard } from '../domain/card';
-import { autoZoneForCard, cardZoneEligibility, sideboardHomeZone } from './zone-eligibility';
+import {
+  autoZoneForCard,
+  cardZoneEligibility,
+  checkZoneMove,
+  sideboardHomeZone,
+} from './zone-eligibility';
 
 const rulesets = rulesetsFixture as unknown as Record<string, DeckRuleset>;
 const STANDARD = rulesets['STANDARD'] as DeckRuleset;
@@ -110,5 +115,47 @@ describe('autoZoneForCard', () => {
   it('Token e Mastery vão para a zona Tokens', () => {
     expect(autoZoneForCard(card('Atmos Shield'), 'STANDARD', STANDARD)).toBe('tokens');
     expect(autoZoneForCard(card('Divine Comedy'), 'PANTHEON', PANTHEON)).toBe('tokens');
+  });
+});
+
+describe('checkZoneMove', () => {
+  it('bloqueia Main ↔ Material mesmo sem carta ou ruleset', () => {
+    expect(checkZoneMove(null, 'main', 'material', null)).toBe('main-material');
+    expect(checkZoneMove(null, 'material', 'main', null)).toBe('main-material');
+    expect(checkZoneMove(card('Slime Eruption'), 'main', 'material', STANDARD)).toBe(
+      'main-material',
+    );
+    expect(checkZoneMove(card('Spirit of Fire'), 'material', 'main', STANDARD)).toBe(
+      'main-material',
+    );
+  });
+
+  it('permite Main/Material ↔ Sideboard e Maybeboard', () => {
+    expect(checkZoneMove(card('Slime Eruption'), 'main', 'sideboard', STANDARD)).toBe('allowed');
+    expect(checkZoneMove(card('Spirit of Fire'), 'material', 'sideboard', STANDARD)).toBe(
+      'allowed',
+    );
+    expect(checkZoneMove(card('Spirit of Fire'), 'sideboard', 'material', STANDARD)).toBe(
+      'allowed',
+    );
+    expect(checkZoneMove(card('Slime Eruption'), 'material', 'maybeboard', STANDARD)).toBe(
+      'allowed',
+    );
+  });
+
+  it('do Sideboard/Maybeboard/catálogo segue a elegibilidade do ruleset', () => {
+    expect(checkZoneMove(card('Spirit of Fire'), 'sideboard', 'main', STANDARD)).toBe(
+      'not-allowed',
+    );
+    expect(checkZoneMove(card('Slime Eruption'), 'maybeboard', 'material', STANDARD)).toBe(
+      'not-allowed',
+    );
+    expect(checkZoneMove(card('Slime Eruption'), null, 'main', STANDARD)).toBe('allowed');
+    expect(checkZoneMove(card('Spirit of Fire'), null, 'main', STANDARD)).toBe('not-allowed');
+    expect(checkZoneMove(card('Spirit of Fire'), null, 'sideboard', STANDARD)).toBe('allowed');
+  });
+
+  it('mesma zona não é movimentação', () => {
+    expect(checkZoneMove(card('Slime Eruption'), 'main', 'main', STANDARD)).toBe('same-zone');
   });
 });

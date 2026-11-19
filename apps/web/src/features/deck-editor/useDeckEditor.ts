@@ -55,6 +55,13 @@ export interface DeckEditor {
   readonly reload: () => void;
   /** Em conflito, grava a versão desta aba por cima da salva. */
   readonly overwrite: () => void;
+  /** Grava agora o que estiver pendente (ex.: antes de duplicar o deck). */
+  readonly saveNow: () => Promise<void>;
+  /**
+   * Grava o pendente e para de salvar este deck (antes de excluí-lo: uma
+   * gravação atrasada não pode recriar o deck excluído).
+   */
+  readonly stopSaving: () => Promise<void>;
 }
 
 /**
@@ -221,6 +228,15 @@ export function useDeckEditor(id: DeckId): DeckEditor {
     if (saver && deckRef.current) void saver.overwrite(deckRef.current);
   }, [saver]);
 
+  const saveNow = useCallback(async () => {
+    await saver?.flush();
+  }, [saver]);
+  const stopSaving = useCallback(async () => {
+    if (!saver) return;
+    await saver.flush();
+    saver.dispose();
+  }, [saver]);
+
   const editable = saveStatus.state !== 'read-only';
   return {
     state,
@@ -236,5 +252,7 @@ export function useDeckEditor(id: DeckId): DeckEditor {
     retrySave,
     reload,
     overwrite,
+    saveNow,
+    stopSaving,
   };
 }
