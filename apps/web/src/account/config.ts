@@ -11,7 +11,12 @@ export interface AccountConfig {
 }
 
 function readConfig(): AccountConfig | null {
-  const url = (import.meta.env.VITE_SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
+  // Aceita também o endereço da API REST (`…/rest/v1/`), que o painel mostra perto da chave:
+  // o cliente precisa só da raiz do projeto.
+  const url = (import.meta.env.VITE_SUPABASE_URL ?? '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/rest\/v1$/, '');
   const key = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
   return url && key ? { url, key } : null;
 }
