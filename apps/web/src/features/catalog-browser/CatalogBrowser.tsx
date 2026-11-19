@@ -11,8 +11,9 @@ import {
   DEFAULT_SORT,
   EMPTY_QUERY,
   countActiveFilters,
-  searchCards,
+  searchCatalog,
   type CardQuery,
+  type CardSearchResult,
   type CardSort,
   type CatalogCard,
   type SortKey,
@@ -93,7 +94,8 @@ function Browser({
   const [query, setQuery] = useState<CardQuery>(EMPTY_QUERY);
   const [sort, setSort] = useState<CardSort>(DEFAULT_SORT);
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const [selected, setSelected] = useState<CatalogCard | null>(null);
+  // Carta aberta no detalhe e a edição exibida na grade (com filtro de coleção/raridade).
+  const [selected, setSelected] = useState<CardSearchResult | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [cardSize, setCardSize] = useCardSize();
   const { m, number } = useI18n();
@@ -102,7 +104,7 @@ function Browser({
   // Mantém a digitação fluida: a filtragem usa o valor "adiado" da consulta.
   const deferredQuery = useDeferredValue(query);
   const results = useMemo(
-    () => searchCards(data.index, deferredQuery, sort),
+    () => searchCatalog(data.index, deferredQuery, sort),
     [data.index, deferredQuery, sort],
   );
   const activeFilters = countActiveFilters(query);
@@ -252,7 +254,7 @@ function Browser({
             <p className="empty-state">{t.empty}</p>
           ) : (
             <CardGrid
-              cards={results}
+              results={results}
               limit={limit}
               imageBaseUrl={data.imageBaseUrl}
               onShowMore={showMore}
@@ -265,7 +267,8 @@ function Browser({
       </div>
 
       <CardDetailDialog
-        card={selected}
+        card={selected?.card ?? null}
+        initialEditionId={selected?.edition?.id ?? null}
         data={data}
         deck={deck}
         want={want}

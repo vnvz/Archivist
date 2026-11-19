@@ -1,5 +1,6 @@
 import {
   getDefaultEdition,
+  resolveDisplayEdition,
   type CardEdition,
   type CardId,
   type CardSet,
@@ -36,34 +37,17 @@ export function wantMatchesSet(
   return card.editions.some((e) => e.set.id === setId);
 }
 
-/** Parte numérica inicial do número de colecionador (`044A` → 44); sem número, vai por último. */
-const collectorValue = (collectorNumber: string): number => {
-  const value = Number.parseInt(collectorNumber, 10);
-  return Number.isNaN(value) ? Number.POSITIVE_INFINITY : value;
-};
-
 /** Comparação por unidades de código: igual em qualquer idioma do navegador. */
 const byCodeUnits = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /**
  * Edição da carta usada para representá-la na coleção `setId` (arte e
- * raridade): a edição padrão, se for dessa coleção; senão, a de menor número
- * de colecionador (parte numérica), depois o número completo (`048A` antes de
- * `048B`) e, em empate total, o `id` da edição. `null` se a carta não tem
- * edição na coleção.
+ * raridade), pela regra comum `resolveDisplayEdition` (a mesma do filtro do
+ * catálogo): a edição padrão, se for dessa coleção; senão, a de menor número
+ * de colecionador. `null` se a carta não tem edição na coleção.
  */
 export function editionInSet(card: CatalogCard, setId: string): CardEdition | null {
-  const inSet = card.editions.filter((e) => e.set.id === setId);
-  if (inSet.length === 0) return null;
-  const preferred = getDefaultEdition(card);
-  if (preferred && preferred.set.id === setId) return preferred;
-  const sorted = [...inSet].sort(
-    (a, b) =>
-      collectorValue(a.collectorNumber) - collectorValue(b.collectorNumber) ||
-      byCodeUnits(a.collectorNumber, b.collectorNumber) ||
-      byCodeUnits(a.id, b.id),
-  );
-  return sorted[0] ?? null;
+  return resolveDisplayEdition(card, (edition) => edition.set.id === setId);
 }
 
 /**

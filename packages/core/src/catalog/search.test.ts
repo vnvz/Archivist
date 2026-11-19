@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import type { CatalogCard } from '../domain/card';
+import { getDefaultEdition, resolveDisplayEdition, type CatalogCard } from '../domain/card';
 import cardsFixture from '../../test/fixtures/catalog-cards.json';
+import editionCardsFixture from '../../test/fixtures/catalog-edition-cards.json';
 import optionsFixture from '../../test/fixtures/options.sample.json';
 import { buildFacets, facetLabel } from './facets';
 import { resolveImageUrl } from './images';
@@ -11,6 +12,7 @@ import {
   countActiveFilters,
   normalizeText,
   searchCards,
+  searchCatalog,
   type CardQuery,
   type CardSort,
 } from './search';
@@ -159,5 +161,104 @@ describe('buildFacets', () => {
       { value: 'FIRE', label: 'FIRE', short: null },
       { value: 'WATER', label: 'WATER', short: null },
     ]);
+  });
+});
+
+// ---------- Edição exibida com filtros de edição (coleção/raridade) ----------
+// Cartas reais do snapshot 8cdc2dac0020330e (API oficial, 2026-11-18), com todas as edições.
+const editionCards = editionCardsFixture as unknown as CatalogCard[];
+const editionIndex = buildCardIndex(editionCards);
+const results = (query: Partial<CardQuery>, sort?: CardSort) =>
+  searchCatalog(editionIndex, { ...EMPTY_QUERY, ...query }, sort);
+const shown = (query: Partial<CardQuery>, sort?: CardSort) =>
+  results(query, sort).map(
+    ({ card, edition }) => `${card.name} ${edition?.set.prefix}#${edition?.collectorNumber}`,
+  );
+const editionOf = (name: string, query: Partial<CardQuery>) =>
+  results(query).find((r) => r.card.name === name)?.edition ?? null;
+
+describe('searchCatalog: edição exibida', () => {
+  it('filtro SP2: Aesan Protector aparece com a edição SP2 #001 (arte própria), não a DOA Alter', () => {
+    const edition = editionOf('Aesan Protector', { setPrefix: 'SP2' });
+    expect(edition?.id).toBe('41t70u4bzz');
+    expect(edition?.imagePath).toBe('/cards/images/41t70u4bzz.jpg');
+  });
+
+  it('sem filtro: edição padrão (comportamento anterior)', () => {
+    expect(editionOf('Aesan Protector', {})?.id).toBe('437wrwhqq1');
+    for (const { card, edition } of results({})) expect(edition).toBe(getDefaultEdition(card));
+  });
+
+  it('coleção e raridade valem para a MESMA edição', () => {
+    // Aesan Protector: SP2 só em raridade 3; raridade 2 só fora do SP2.
+    expect(editionOf('Aesan Protector', { setPrefix: 'SP2', rarities: [2] })).toBeNull();
+    expect(shown({ setPrefix: 'SP2', rarities: [2] })).toEqual(['Cell Assembler SP2#003']);
+    expect(editionOf('Aesan Protector', { setPrefix: 'SP2', rarities: [3] })?.id).toBe(
+      '41t70u4bzz',
+    );
+  });
+
+  it('só raridade: edição padrão se casar; senão a que casa', () => {
+    // Raridade 2: padrão (DOA Alter, r2) casa.
+    expect(editionOf('Aesan Protector', { rarities: [2] })?.id).toBe('437wrwhqq1');
+    // Raridade 3: só a SP2.
+    expect(editionOf('Aesan Protector', { rarities: [3] })?.set.prefix).toBe('SP2');
+  });
+
+  it('desempate: padrão fora da coleção → menor número de colecionador (018 antes de 041)', () => {
+    const halt = editionOf('Dissuading Halt', { setPrefix: 'P25' });
+    expect(halt?.collectorNumber).toBe('018');
+    expect(halt).toBe(
+      resolveDisplayEdition(
+        editionCards.find((c) => c.name === 'Dissuading Halt')!,
+        (e) => e.set.prefix === 'P25',
+      ),
+    );
+  });
+
+  it('padrão dentro da coleção vence o menor número', () => {
+    // Carter: padrão ALC #203; ALC Alter também #203.
+    expect(editionOf('Carter, Synthetic Reaper', { setPrefix: 'ALC' })?.id).toBe(
+      getDefaultEdition(editionCards.find((c) => c.name === 'Carter, Synthetic Reaper')!)?.id,
+    );
+  });
+
+  it('ordenação por coleção usa o número da edição exibida', () => {
+    expect(shown({ setPrefix: 'SP2' }, { key: 'set', direction: 'asc' })).toEqual([
+      'Aesan Protector SP2#001',
+      'Carter, Synthetic Reaper SP2#002',
+      'Cell Assembler SP2#003',
+      'Corhazi Arsonist SP2#006',
+    ]);
+    expect(shown({ setPrefix: 'SP2' }, { key: 'set', direction: 'desc' })[0]).toBe(
+      'Corhazi Arsonist SP2#006',
+    );
+  });
+
+  it('ordenação por raridade usa a raridade da edição exibida', () => {
+    // No SP2: Carter r7, Aesan r3, Corhazi r3, Cell r2 (padrões seriam r5, r2, r2, r1).
+    expect(shown({ setPrefix: 'SP2' }, { key: 'rarity', direction: 'desc' })).toEqual([
+      'Carter, Synthetic Reaper SP2#002',
+      'Aesan Protector SP2#001',
+      'Corhazi Arsonist SP2#006',
+      'Cell Assembler SP2#003',
+    ]);
+  });
+
+  it('dupla-face: a edição exibida da coleção traz a própria face de trás', () => {
+    const fatestone = editionOf('Companion Fatestone', { setPrefix: 'P25' });
+    expect(fatestone?.configuration).toBe('flip');
+    expect(fatestone?.orientation).toBe('front');
+    expect(fatestone?.set.prefix).toBe('P25');
+    expect(fatestone?.otherFaces[0]?.imagePath).toBeTruthy();
+    const standard = editionOf('Companion Fatestone', {});
+    expect(fatestone?.otherFaces[0]?.imagePath).not.toBe(standard?.otherFaces[0]?.imagePath);
+  });
+
+  it('searchCards devolve as mesmas cartas, na mesma ordem', () => {
+    const query = { ...EMPTY_QUERY, setPrefix: 'SP2', rarities: [3] };
+    expect(searchCards(editionIndex, query).map((c) => c.id)).toEqual(
+      searchCatalog(editionIndex, query).map((r) => r.card.id),
+    );
   });
 });

@@ -111,9 +111,33 @@ web: loadCatalog ◄────────────────────
    servidor, segue com o cache ("modo offline"); sem cache e sem servidor, mostra erro com
    opção de tentar novamente.
 3. Busca e filtros rodam **em memória** sobre o snapshot (2.535 cartas): `buildCardIndex`
-   pré-calcula texto normalizado, raridades e sets; `searchCards` filtra e ordena; `buildFacets`
-   monta as opções de filtro a partir das listas oficiais. A UI usa `useDeferredValue` para
-   manter a digitação fluida e renderiza a grade em lotes de 60.
+   pré-calcula texto normalizado, raridades, sets e a edição padrão; `searchCatalog` filtra,
+   ordena e devolve cada carta com a **edição exibida** (§3.1); `buildFacets` monta as opções de
+   filtro a partir das listas oficiais. A UI usa `useDeferredValue` para manter a digitação
+   fluida e renderiza a grade em lotes de 60.
+
+### 3.1 Edição exibida (2026-11-19)
+
+Uma carta tem várias edições (coleções, raridades e artes diferentes). Coleção e raridade são
+**filtros de edição** e valem para a mesma edição: "SP2 + raridade 2" só traz cartas com uma
+edição SP2 de raridade 2 (antes, cada filtro era testado contra todas as edições, e Aesan
+Protector entrava sem ter essa edição).
+
+- **Regra única** (`resolveDisplayEdition`, `core/domain/card.ts`): entre as edições que atendem
+  ao critério, a edição padrão (`getDefaultEdition`) se ela atender; senão, a de menor número de
+  colecionador pela parte numérica (`018` antes de `041`), depois o número completo (`048A`
+  antes de `048B`) e, em empate, o `id`. Usada pelo catálogo (`displayEditionFor`, critério =
+  todos os filtros de edição) e pelo filtro de coleção da wantlist (`editionInSet`).
+- **Sem filtro de edição:** a edição padrão, como antes.
+- **Onde vale:** arte e brilho foil da grade (`CardGrid`, também no painel de busca dos editores),
+  edição inicial do detalhe aberto pelo catálogo, e a ordenação por coleção/número e por
+  raridade. O detalhe aberto por uma entrada do deck continua na edição do deck; adicionar pelo
+  "+" ou arrastando não fixa a edição exibida.
+- **Dupla-face:** a face de trás vem da própria edição exibida (`otherFaces`), então o verso
+  acompanha a coleção.
+- **Custo:** o índice guarda a edição padrão; a edição exibida só é resolvida para as cartas que
+  passam nos outros filtros, e só quando há filtro de edição (busca < 0,25 ms no catálogo
+  inteiro).
 
 ## 4. Módulos e responsabilidades
 

@@ -1,6 +1,5 @@
 import {
   facetLabel,
-  getDefaultEdition,
   resolveImageUrl,
   type CardCost,
   type CardEdition,
@@ -40,10 +39,6 @@ export function rarityLabel(facets: CatalogFacets, rarity: number): string {
 
 export function editionImageUrl(baseUrl: string, edition: CardEdition | null): string | null {
   return edition ? resolveImageUrl(baseUrl, edition.imagePath) : null;
-}
-
-export function defaultImageUrl(baseUrl: string, card: CatalogCard): string | null {
-  return editionImageUrl(baseUrl, getDefaultEdition(card));
 }
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
