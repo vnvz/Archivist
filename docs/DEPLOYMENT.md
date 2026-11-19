@@ -82,7 +82,8 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
 1. Em vercel.com, entrar com o GitHub → *Add New… → Project* → importar
    `vnvz/Archivist`.
 2. *Framework Preset*: **Other**; *Root Directory*: a raiz do repositório. Os comandos vêm do
-   `vercel.json` — não é preciso preencher nada. Nenhuma variável de ambiente é necessária.
+   `vercel.json` — não é preciso preencher nada. O catálogo não precisa de variáveis de ambiente; as
+   das contas e do formulário de contato estão em `ACCOUNTS.md` §3 e na seção 2.1.
 3. *Deploy*. O endereço fica em `https://<nome-do-projeto>.vercel.app`.
 4. *Settings → Git → Deploy Hooks*: criar um hook (ex.: nome `catalog`, branch `main`) e copiar a
    URL.
@@ -106,6 +107,30 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
 `https://archivist-ga.vercel.app/og.png` (URL absoluta, exigida pelas redes sociais). Se o
 endereço do site mudar, atualize `og:url` e `og:image`. As imagens são geradas por
 `bun run brand:assets`.
+
+## 2.1 Formulário de contato na Vercel (2026-11-19)
+
+O formulário de contato (`docs/ARCHITECTURE.md` §5.11) é a única função serverless do projeto:
+`api/feedback.ts`, no runtime Bun da Vercel (`"bunVersion": "1.x"` no `vercel.json`). O resto
+continua estático.
+
+**Configuração (uma vez):**
+
+1. No Supabase, *SQL Editor*: rodar `supabase/migrations/20261119000000_feedback.sql`.
+2. *Project Settings → API Keys*: copiar uma **secret key** (`sb_secret_…`). Ela ignora o RLS:
+   fica só nas variáveis da Vercel, nunca no código nem com prefixo `VITE_`.
+3. Gerar o sal: `bun -e "console.log(crypto.randomUUID() + crypto.randomUUID())"`.
+4. Para o e-mail de segurança: criar conta em resend.com **com o e-mail que vai receber os
+   relatos** e gerar uma API key (*API Keys → Create*, permissão *Sending access*).
+5. Na Vercel, *Settings → Environment Variables* (Production e Preview): `SUPABASE_URL`,
+   `SUPABASE_SECRET_KEY`, `FEEDBACK_ORIGIN_SALT`, `RESEND_API_KEY`, `FEEDBACK_SECURITY_EMAIL`.
+   Fazer um novo deploy.
+6. Conferir num deploy de **preview** antes de ir para a `main`: enviar um relato de cada tipo
+   pelo site e ver as linhas em *Table Editor → feedback* e o e-mail do relato de segurança. Os
+   logs da função ficam em *Vercel → Deployments → Functions*.
+
+**Ler os relatos:** Supabase → *Table Editor → feedback* (coluna `status` para marcar `read`/
+`done`). Os contadores do limite (`feedback_rate`) se apagam sozinhos após 2 dias.
 
 ## 3. Opção A — um único serviço (com servidor Bun)
 
@@ -167,6 +192,15 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `VITE_SERVER_URL` (build do web) | vazio | URL da API quando ela está em outro domínio (opção B) |
 | `VITE_SUPABASE_URL` (build do web) | vazio | Projeto Supabase das contas; vazio = sem contas ([`ACCOUNTS.md`](ACCOUNTS.md)) |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` (build do web) | vazio | Chave pública do projeto Supabase |
+| `SUPABASE_URL` (servidor/função) | vazio | Projeto Supabase onde os relatos do formulário de contato são gravados (§2.1) |
+| `SUPABASE_SECRET_KEY` (servidor/função) | vazio | Chave **secreta** do Supabase. Nunca com prefixo `VITE_` |
+| `FEEDBACK_ORIGIN_SALT` (servidor/função) | vazio | Segredo (≥ 16 caracteres) do HMAC que identifica a origem sem guardar o IP |
+| `RESEND_API_KEY` (servidor/função) | vazio | Opcional: e-mail dos relatos de segurança |
+| `FEEDBACK_SECURITY_EMAIL` (servidor/função) | vazio | Destinatário desses e-mails (o da conta do Resend, sem domínio próprio) |
+| `FEEDBACK_EMAIL_FROM` (servidor/função) | `Archivist <onboarding@resend.dev>` | Remetente |
+
+Sem as três primeiras do formulário, `/api/feedback` responde 503 e o app avisa que o formulário
+está indisponível (o resto funciona normalmente).
 
 ## 7. Checklist antes de publicar
 

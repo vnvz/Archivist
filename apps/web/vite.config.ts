@@ -49,6 +49,10 @@ function archivistServiceWorker(): Plugin {
 
 export default defineConfig({
   plugins: [react(), archivistServiceWorker()],
+  // Versão mostrada no contexto técnico do formulário de contato (a Vercel informa o commit).
+  define: {
+    __APP_VERSION__: JSON.stringify((process.env['VERCEL_GIT_COMMIT_SHA'] ?? 'dev').slice(0, 7)),
+  },
   server: {
     // Em desenvolvimento, `/api` é encaminhado ao servidor Elysia local (apps/server).
     // Ajuste a porta se mudar `PORT` em apps/server/.env.

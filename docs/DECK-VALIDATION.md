@@ -87,3 +87,47 @@ Pantheon) que a aceita (`sideboardHomeZone`).
 `POST /omnidex/decklist-validator` com `{ raw, format }` devolve `{ valid, errors[] }`. Usado como
 oráculo para gerar a fixture (procedimento no README das fixtures). Não é chamado pelo app a
 cada edição (sem limites de taxa documentados).
+
+## 8. Nomes (filtro de palavrões, 2026-11-19)
+
+Não é regra do jogo: é moderação dos nomes escolhidos pelo usuário. Pedido e decisões do usuário
+em 2026-11-19 (bloquear ao salvar, lista própria, sem checagem no Supabase).
+
+- **Onde:** `core/moderation/name-check.ts` (`checkName(texto)` → `{ ok }` ou
+  `{ ok: false, reason: 'offensive' }`; `assertNameAllowed(texto, campo)` lança
+  `NameNotAllowedError`, sem o termo). Sem idioma: cobre sempre inglês e português; a frase fica
+  nos dicionários (`names.notAllowed.*`).
+- **Campos:** nome do deck (criar, renomear, importar, "Salvar uma cópia"), nome da wantlist
+  (criar, renomear, nova lista no seletor), pasta, tags novas e nome de versão. Aviso ao digitar
+  (`ui/NameProblem.tsx`, região `aria-live`) e gravação barrada nas ações (`deck-actions.ts`,
+  `wantlist-actions.ts`, editores, versões). **Notas não são filtradas** (privadas, nunca saem do
+  app), nem a descrição do formulário de contato.
+- **Dados existentes:** nada é checado ao carregar, sincronizar, restaurar ou duplicar. Um nome
+  antigo só é checado quando a pessoa o muda ou o torna público.
+- **Público:** exportar (imagem, texto, código, link) exige um nome aceito — com nome antigo
+  recusado, o diálogo pede para renomear (`ShareBlocked`). Um link `#/share/…` montado à mão
+  com nome recusado é exibido (e salvo) como "Deck compartilhado". Na importação, um nome
+  recusado vindo do código é sinalizado na prévia e trocado pelo nome padrão, a menos que a
+  pessoa digite outro; as cartas nunca são descartadas.
+- **Sem checagem no servidor/Supabase** (decisão do usuário): os registros na nuvem são privados
+  de cada conta e o compartilhamento não passa pelo servidor. Recusar nomes no banco travaria a
+  sincronização de dados antigos. Se um dia houver decks públicos guardados no servidor, o filtro
+  precisa ir para lá também.
+- **Lista** (`core/moderation/terms.ts`): ~140 termos selecionados da LDNOOBW (CC-BY-4.0, pacote
+  `naughty-words` 1.2.0, listas `en` e `pt`) com acréscimos (abreviações e insultos comuns no
+  Brasil). Fora da lista, de propósito: termos de identidade (gay, lésbica, trans…) e palavras
+  com sentido comum (burro, inferno, piranha, veado, pinto…). Nenhuma dependência nova.
+- **Evasão coberta:** maiúsculas, acentos, NFKC (largura total), letras parecidas em cirílico e
+  grego, leetspeak (`0 1 3 4 5 7 8 9 @ $ ! € + |`, com `1`/`|` lidos como i e como l), letras
+  repetidas, letras separadas por espaço/ponto/hífen e, para os termos de `STEMS`, o termo
+  dentro de outra palavra ou partido por separadores.
+- **Falsos positivos:** `WORDS` só bloqueia palavras inteiras ("Scunthorpe", "Assassin",
+  "Cocktail" passam); `STEMS` (procurados dentro de palavras) são poucos e inequívocos;
+  `ALLOWED_WORDS` é a allowlist. `name-check.test.ts` percorre os nomes de **todas as cartas e
+  sets** (snapshot local ou a fixture `card-names.json`) e nomes de deck por Champion
+  ("Silvie Aggro"…): nenhum pode ser bloqueado.
+- **Limitações (nenhum filtro é perfeito):** não entende contexto nem frases ofensivas feitas de
+  palavras comuns; grafias criativas fora das regras acima passam (ex.: "fu ck" é pego, mas
+  "f_ck" não); outras línguas não são cobertas; quem quiser contornar consegue. A interface é
+  local-first, então um usuário técnico pode alterar o próprio armazenamento — o que só afeta os
+  próprios dados (o link de outra pessoa é checado na abertura).

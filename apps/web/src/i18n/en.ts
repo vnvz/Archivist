@@ -28,6 +28,7 @@ export const en = {
     footerFan: 'Fan project, not official.',
     privacy: 'Privacy',
     terms: 'Terms',
+    feedback: 'Report a problem or suggest something',
     language: 'Language',
     themeToLight: 'Use light theme',
     themeToDark: 'Use dark theme',
@@ -817,6 +818,79 @@ export const en = {
     skipped: (n: number) =>
       `${plural(n, 'card from this deck isn’t', 'cards from this deck aren’t')} in the catalog and ${n === 1 ? 'was' : 'were'} left out.`,
     format: (label: string) => `Format: ${label}`,
+  },
+
+  names: {
+    notAllowed: {
+      deck: 'This deck name contains a word that isn’t allowed. Please choose another name.',
+      wantlist:
+        'This wantlist name contains a word that isn’t allowed. Please choose another name.',
+      folder: 'This folder name contains a word that isn’t allowed. Please choose another name.',
+      tag: 'A tag contains a word that isn’t allowed. Please remove or change it.',
+      version: 'This version name contains a word that isn’t allowed. Please choose another name.',
+    },
+    importReplaced: (fallback: string) =>
+      `The name in this list contains a word that isn’t allowed. The deck will be saved as “${fallback}” unless you type another name.`,
+    shareBlocked:
+      'This name contains a word that isn’t allowed, so it can’t be shared or exported. Rename it first; the cards are kept.',
+    rename: 'Rename',
+  },
+
+  feedback: {
+    title: 'Contact',
+    intro: 'Found a bug or have an idea? Tell us. Only the maintainer reads these messages.',
+    reportProblem: 'Report this problem',
+    kindLabel: 'Type',
+    kinds: {
+      bug: 'Bug',
+      suggestion: 'Suggestion',
+      other: 'Other',
+      security: 'Security',
+    },
+    securityNote:
+      'Security reports go privately to the maintainer by email. Describe the steps to reproduce; never include passwords.',
+    messageLabel: 'Description',
+    messagePlaceholder: 'What happened, or what would you like to see?',
+    counter: (n: string, max: string) => `${n} / ${max}`,
+    emailLabel: 'Your email (optional)',
+    emailHint: 'Only used to reply to this message. Never added to any list.',
+    contextLabel: 'Include technical details',
+    contextShow: 'See what will be sent',
+    contextFields: {
+      appVersion: 'App version',
+      route: 'Page',
+      locale: 'Language',
+      userAgent: 'Browser',
+      viewport: 'Screen size',
+    },
+    deckLabel: 'Attach the open deck (its name and cards)',
+    trapLabel: 'Leave this field empty',
+    privacy:
+      'We send the type, the description, your email (if given) and the details you leave checked above. Nothing else.',
+    send: 'Send',
+    sending: 'Sending…',
+    sentTitle: 'Thanks! Your message was sent.',
+    sentText: 'If you left an email, you may get a reply there.',
+    sendAnother: 'Send another',
+    errors: {
+      message: {
+        required: 'Describe the problem or suggestion.',
+        'too-short': (min: number) => `Write at least ${min} characters.`,
+        'too-long': (max: number) => `Use at most ${max} characters.`,
+        invalid: 'Describe the problem or suggestion.',
+      },
+      email: {
+        invalid: 'This doesn’t look like an email address (e.g. name@example.com).',
+        'too-long': 'This email address is too long.',
+      },
+      other:
+        'Something in the form couldn’t be sent. Uncheck the details or the deck and try again.',
+      rateLimited:
+        'Too many messages were sent from here recently. Your text is kept; try again in an hour.',
+      unavailable:
+        'The contact form is unavailable right now. Your text is kept; try again in a few minutes.',
+      network: 'No connection. Your text is kept; check your connection and try again.',
+    },
   },
 
   wantExport: {

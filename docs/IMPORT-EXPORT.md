@@ -174,6 +174,9 @@ navegador oferece (celular), "Compartilhar…" (folha de compartilhamento do sis
 - Cartas que não estão no catálogo de quem abre ficam de fora, com aviso (nunca somem em
   silêncio). Link corrompido (cortado ao copiar): mensagem e atalho para Importar.
 - As notas do deck não entram (como no código).
+- Nome recusado pelo filtro de nomes (`DECK-VALIDATION.md` §8) é exibido e salvo como "Deck
+  compartilhado"; na importação do código, a prévia avisa e usa o nome padrão. Exportar exige um
+  nome aceito.
 
 ## 4. Imagem (`web/features/export/deck-image.ts`)
 
