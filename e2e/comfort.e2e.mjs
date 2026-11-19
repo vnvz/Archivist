@@ -183,7 +183,8 @@ for (const width of [360, 390]) {
         (await page.locator('.catalog-status__short').getAttribute('title')) ?? '',
       ),
   );
-  // Navegação: barra de abas fixa no rodapé (cápsula), com os três links lado a lado e à vista.
+  // Navegação: barra de abas fixa no rodapé (cápsula), com os quatro links lado a lado e à vista
+  // (decks, catálogo, wantlist e o contador de dano, que só aparece no celular).
   const tabBar = await page.locator('.app-nav').evaluate((nav) => {
     const r = nav.getBoundingClientRect();
     const links = [...nav.querySelectorAll('.app-nav__link')].map((a) => a.getBoundingClientRect());
@@ -202,9 +203,9 @@ for (const width of [360, 390]) {
       tabBar.gapToBottom >= 0 &&
       tabBar.gapToBottom <= 32 &&
       tabBar.inside &&
-      tabBar.links === 3 &&
+      tabBar.links === 4 &&
       tabBar.sideBySide &&
-      tabBar.icons === 3,
+      tabBar.icons === 4,
     JSON.stringify(tabBar),
   );
   ok(
