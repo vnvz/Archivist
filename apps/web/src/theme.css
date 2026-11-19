@@ -4931,15 +4931,15 @@ html.counter-open body {
   transform: translate(-50%, -50%);
 }
 
-.counter__center-dot {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--accent);
+.counter__center svg {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+  transition: transform 0.12s;
 }
 
-.counter__center:active .counter__center-dot {
-  transform: scale(0.8);
+.counter__center:active svg {
+  transform: scale(0.85);
 }
 
 .counter__undo {
