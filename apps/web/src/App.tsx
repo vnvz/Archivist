@@ -119,6 +119,11 @@ export function App() {
       <footer className="app-footer muted small">
         <p>{m.app.footerData}</p>
         <p>{m.app.footerFan}</p>
+        <p className="app-footer__links">
+          <a href="/privacy.html">{m.app.privacy}</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/terms.html">{m.app.terms}</a>
+        </p>
       </footer>
     </CatalogProvider>
   );

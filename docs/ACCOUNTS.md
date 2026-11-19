@@ -170,9 +170,17 @@ Crie `apps/web/.env.local` (ignorado pelo git) com as mesmas duas variáveis e r
   regra de versão). Cobre: sem configuração não há botão; sem conta o cliente não é carregado;
   primeiro login envia os decks; outro dispositivo recebe; "Sincronizar agora"; sair mantém os
   dados; celular. **Não cobre** o redirecionamento real para Google/Discord (conferir à mão,
-  seção 3.8). Pulado quando `E2E_BASE_URL` aponta para outro servidor.
+  seção 3, passo 8). Pulado quando `E2E_BASE_URL` aponta para outro servidor.
 
-## 5. Pendências e limites
+## 5. Privacidade e termos
+
+Páginas estáticas, em inglês e português, sem scripts: `apps/web/public/privacy.html` e
+`terms.html` (publicadas em `/privacy.html` e `/terms.html`, com links no rodapé do app e no
+painel de login). Exigidas pelo Google para publicar o login. Descrevem exatamente o que a seção
+2.1 lista; **atualize-as junto** se os dados guardados ou os serviços usados mudarem. Contato para
+pedidos (inclusive exclusão de conta): issues do repositório.
+
+## 6. Pendências e limites
 
 - **Excluir conta e dados da nuvem** pelo próprio app ainda não existe. Por enquanto: Supabase →
   Authentication → Users → excluir o usuário (as linhas dele saem junto, `on delete cascade`).
