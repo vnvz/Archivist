@@ -150,6 +150,26 @@
         width: 100%;
         height: 100%;
       }
+      /* Ícones do app instalável (manifest.webmanifest). */
+      .icon--192 {
+        width: 192px;
+        height: 192px;
+      }
+      .icon--512 {
+        width: 512px;
+        height: 512px;
+      }
+      /*
+       * "Maskable": o sistema recorta em círculo/squircle; o desenho fica na zona
+       * segura (círculo central de 80%), sobre fundo cheio até as bordas.
+       */
+      .maskable {
+        display: grid;
+        place-items: center;
+        width: 512px;
+        height: 512px;
+        background: linear-gradient(135deg, #232a3c, #0e1118);
+      }
     </style>
   </head>
   <body>
@@ -183,5 +203,29 @@
       </div>
     </div>
     <div class="icon" id="icon"><img src="FAVICON_URL" alt="" /></div>
+    <div class="icon icon--192" id="icon192"><img src="FAVICON_URL" alt="" /></div>
+    <div class="icon icon--512" id="icon512"><img src="FAVICON_URL" alt="" /></div>
+    <div class="maskable" id="maskable">
+      <!-- Só a carta dourada do favicon: o sistema já recorta o fundo em círculo/squircle. -->
+      <svg viewBox="8 4 16 24" width="196" height="294">
+        <defs>
+          <linearGradient id="mgold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0d488" />
+            <stop offset="1" stop-color="#c9a24c" />
+          </linearGradient>
+        </defs>
+        <rect
+          x="9"
+          y="5.5"
+          width="14"
+          height="21"
+          rx="2.5"
+          fill="none"
+          stroke="url(#mgold)"
+          stroke-width="2"
+        />
+        <path d="M16 10.2l3.3 5.8-3.3 5.8-3.3-5.8z" fill="url(#mgold)" />
+      </svg>
+    </div>
   </body>
 </html>

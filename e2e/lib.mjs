@@ -87,10 +87,10 @@ export function collectErrors(page, label) {
  * elas ficam no menu "Mais", aberto aqui antes do clique.
  */
 export async function editorAction(page, name, role = 'button') {
-  const more = page.locator('.more-menu__toggle');
+  const more = page.locator('main .more-menu__toggle');
   if ((await more.count()) && (await more.isVisible())) {
     if ((await more.getAttribute('aria-expanded')) !== 'true') await more.click();
-    await page.locator('.more-menu__panel').getByRole(role, { name }).click();
+    await page.locator('main .more-menu__panel').getByRole(role, { name }).click();
     return;
   }
   await page.getByRole(role, { name }).click();

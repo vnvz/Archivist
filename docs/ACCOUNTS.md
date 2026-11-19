@@ -105,6 +105,22 @@ pessoa marcar "Entendo que isso não pode ser desfeito".
   Outros dispositivos saem da conta quando a sessão deles expira (até cerca de 1 hora); até lá,
   as tentativas de envio falham sem efeito.
 
+### 2.6 Perfil: provedor e foto (2026-11-19)
+
+- **"Conectado com …"** mostra o provedor do **último login** (`account/user.ts`): uma conta pode
+  ter Google e Discord ligados (mesmo e-mail verificado) e o Supabase guarda em
+  `app_metadata.provider` só o primeiro; vale a identidade com o `last_sign_in_at` mais novo.
+- **Foto de perfil** (opcional; menu da conta → Adicionar/Trocar/Remover foto). Preparada no
+  navegador (`account/avatar-image.ts`): recorte quadrado central, 256×256, orientação correta,
+  sem metadados do arquivo original (como localização); WebP (JPEG onde não houver), ~4–20 KB.
+  Guardada na tabela privada `user_profiles`
+  (`supabase/migrations/20261118000300_user_profiles.sql`) como `data:` URL: só a própria conta lê
+  e altera (RLS), formato e tamanho conferidos pelo banco, sai junto com a conta. Sem serviço de
+  arquivos novo e sem liberar outros domínios na CSP (`img-src` já aceita `data:`).
+- Cópia local da foto (`localStorage`) para aparecer na hora; apagada ao sair e ao excluir a conta.
+- Sem foto, o avatar é a inicial do nome. A foto do Google/Discord não é usada (exigiria liberar
+  os domínios deles na CSP).
+
 ## 3. Configuração (passo a passo)
 
 Precisa ser feito uma vez, por quem administra o site. Anote o **Project URL** do Supabase do
@@ -125,7 +141,7 @@ passo 1: ele aparece nos passos 4 e 5 como `https://SEU-PROJETO.supabase.co`.
 3. Repita (nova query) com `supabase/migrations/20261118000100_delete_my_account.sql`, que
    permite a cada pessoa excluir a própria conta pelo site (§2.5), e depois com
    `supabase/migrations/20261118000200_write_rate_limit.sql` (limite de gravações por minuto,
-   §2.1).
+   §2.1) e `supabase/migrations/20261118000300_user_profiles.sql` (foto de perfil, §2.6).
 4. Em **Table Editor**, confira a tabela `user_records` com o selo **RLS enabled**; em
    **Database → Functions**, a função `delete_my_account`.
 

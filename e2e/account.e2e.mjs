@@ -83,6 +83,8 @@ async function waitForServer(url, timeout = 30000) {
 // ---------------------------------------------------------- Supabase falso
 /** Tabela `user_records` (só da conta de teste), com a regra de versão do banco. */
 const rows = new Map();
+/** Tabela `user_profiles` da conta de teste (foto de perfil); `null` = sem linha. */
+let profile = null;
 /** Função `delete_my_account`: `missing` simula a migração ainda não aplicada no banco. */
 let rpcMode = 'ok';
 /** Simula o banco recusando gravações por excesso (limite por minuto). */
@@ -141,6 +143,27 @@ async function fakeSupabase(route) {
   }
   requests.push(`${method} ${url.pathname}`);
   if (url.pathname === '/auth/v1/logout') return json(204);
+  if (url.pathname === '/rest/v1/user_profiles') {
+    if (method === 'GET') {
+      const one = (request.headers()['accept'] ?? '').includes('vnd.pgrst.object');
+      if (!one) return json(200, profile ? [profile] : []);
+      return profile
+        ? json(200, profile)
+        : json(406, {
+            code: 'PGRST116',
+            message: 'JSON object requested, multiple (or no) rows returned',
+          });
+    }
+    if (method === 'POST') {
+      const body = request.postDataJSON();
+      const avatar = body.avatar ?? null;
+      if (avatar !== null && !/^data:image\/(webp|jpeg|png);base64,/.test(avatar)) {
+        return json(400, { code: '23514', message: 'violates check constraint' });
+      }
+      profile = { user_id: USER.id, avatar };
+      return json(201);
+    }
+  }
   if (url.pathname === '/rest/v1/rpc/delete_my_account') {
     if (rpcMode === 'missing') {
       return json(404, {
@@ -149,6 +172,7 @@ async function fakeSupabase(route) {
       });
     }
     rows.clear();
+    profile = null;
     return json(204);
   }
   if (url.pathname !== '/rest/v1/user_records') {
@@ -335,6 +359,35 @@ try {
   );
   await a.page.waitForTimeout(300); // fim da animação de abertura
   await a.page.screenshot({ path: `${SHOTS}account-menu.png` });
+
+  // Foto de perfil: arquivo que não é imagem é recusado; imagem vira 256×256 privada.
+  const photoInput = a.page.locator('.account__photo input[type=file]');
+  await photoInput.setInputFiles({
+    name: 'notas.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('oi'),
+  });
+  ok(
+    'foto: arquivo que não é imagem é recusado',
+    (await a.page.locator('.account__photo [role=alert]').textContent()) ===
+      'Escolha um arquivo de imagem.',
+  );
+  await photoInput.setInputFiles(join(webDir, 'public', 'apple-touch-icon.png'));
+  await a.page.locator('.account__toggle img.account__avatar--photo').waitFor({ timeout: 10000 });
+  const photoSize = await a.page
+    .locator('.account__toggle img.account__avatar--photo')
+    .evaluate((img) => [img.naturalWidth, img.naturalHeight]);
+  ok(
+    'foto: enviada reduzida (256×256, data: URL pequena)',
+    photoSize.join() === '256,256' &&
+      /^data:image\/(webp|jpeg);base64,/.test(profile?.avatar ?? '') &&
+      profile.avatar.length < 150000,
+    `${photoSize.join('×')} ${profile?.avatar?.slice(0, 22)} ${profile?.avatar?.length}`,
+  );
+  ok(
+    'foto: painel continua aberto depois de escolher',
+    await a.page.locator('.account__panel').isVisible(),
+  );
   await a.page.keyboard.press('Escape');
 
   // Dispositivo B (outro navegador, mesma conta): baixa os decks.
@@ -351,6 +404,25 @@ try {
     (await deckNames(b.page)).includes('Deck de antes da conta'),
     (await deckNames(b.page)).join(),
   );
+  await b.page
+    .locator('.account__toggle img.account__avatar--photo')
+    .waitFor({ timeout: 10000 })
+    .catch(() => undefined);
+  ok(
+    'foto: aparece no outro dispositivo',
+    (await b.page.locator('.account__toggle img.account__avatar--photo').getAttribute('src')) ===
+      profile?.avatar,
+  );
+
+  // Remover a foto (A): volta a inicial do nome.
+  await toggle.click();
+  await a.page.getByRole('button', { name: 'Remover foto' }).click();
+  await a.page.locator('.account__toggle .account__avatar:not(img)').waitFor({ timeout: 10000 });
+  ok(
+    'foto: removida, volta a inicial',
+    profile?.avatar === null && (await toggle.textContent()) === 'A',
+  );
+  await a.page.keyboard.press('Escape');
 
   // Deck novo em B chega em A ("Sincronizar agora").
   await createDeck(b.page, 'Feito no celular');

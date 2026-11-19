@@ -94,6 +94,22 @@ async function closeDialog(page) {
     (await entries(page)).join(';') === '2 Slime Eruption | qualquer',
     (await entries(page)).join(';'),
   );
+
+  // ---------- Desfazer/refazer (botões e Ctrl+Z / Ctrl+Shift+Z) ----------
+  await page.getByRole('button', { name: 'Desfazer' }).click();
+  ok('desfazer volta uma cópia', (await entries(page)).join(';') === '1 Slime Eruption | qualquer');
+  await page.locator('body').click({ position: { x: 5, y: 5 } }); // foco fora de campos de texto
+  await page.keyboard.press('Control+Z');
+  await page.locator('.want-entry').first().waitFor({ state: 'detached' });
+  ok('Ctrl+Z desfaz até a wantlist vazia', (await entries(page)).length === 0);
+  await page.keyboard.press('Control+Shift+Z');
+  await page.getByRole('button', { name: 'Refazer' }).click();
+  ok(
+    'refazer (atalho e botão) restaura as duas cópias',
+    (await entries(page)).join(';') === '2 Slime Eruption | qualquer',
+    (await entries(page)).join(';'),
+  );
+  ok('nada mais a refazer', await page.getByRole('button', { name: 'Refazer' }).isDisabled());
   const gridCount = await gridItem(page, 'Slime Eruption')
     .locator('.card-tile__count')
     .textContent();

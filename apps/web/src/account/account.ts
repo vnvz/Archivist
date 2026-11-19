@@ -14,6 +14,7 @@ import { publishWantlistEvent, subscribeWantlistEvents } from '../persistence/wa
 import { deckRepository, newDeckId, openUserDb, wantlistRepository } from '../services';
 import { AUTH_STORAGE_KEY, RETURN_HASH_KEY, accountConfig, type Provider } from './config';
 import { SupabaseSyncRemote } from './supabase-remote';
+import { accountUserFrom, type AccountUser } from './user';
 
 /**
  * Conta opcional (login com Google ou Discord pelo Supabase) e sincronização
@@ -23,12 +24,7 @@ import { SupabaseSyncRemote } from './supabase-remote';
  * salva, retorno de login na URL ou quando a pessoa clica em "Entrar".
  */
 
-export interface AccountUser {
-  readonly id: string;
-  readonly name: string;
-  readonly email: string;
-  readonly provider: string;
-}
+export type { AccountUser } from './user';
 
 export type SyncPhase = 'idle' | 'syncing' | 'ok' | 'offline' | 'error';
 /** `rate`: limite de gravações por minuto da conta (o banco recusa o excesso). */
@@ -50,6 +46,8 @@ export interface AccountState {
    * pode ter sido montado por terceiros e nunca é exibido (vai para o console).
    */
   readonly signInError: 'cancelled' | 'failed' | null;
+  /** Foto de perfil enviada pela pessoa (`data:` URL); `null` = inicial do nome. */
+  readonly avatar: string | null;
 }
 
 const INITIAL_SYNC: AccountState['sync'] = {
@@ -64,6 +62,7 @@ let state: AccountState = {
   user: null,
   sync: INITIAL_SYNC,
   signInError: null,
+  avatar: null,
 };
 const listeners = new Set<() => void>();
 
@@ -177,29 +176,14 @@ export function initAccount(): void {
 }
 
 function userFrom(session: Session): AccountUser {
-  const { user } = session;
-  const meta = user.user_metadata as Record<string, unknown>;
-  const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
-  const email = user.email ?? '';
-  const name =
-    text(meta['full_name']) ||
-    text(meta['name']) ||
-    text(
-      meta['custom_claims'] && (meta['custom_claims'] as Record<string, unknown>)['global_name'],
-    ) ||
-    text(meta['user_name']) ||
-    email.split('@')[0] ||
-    '?';
-  const provider =
-    typeof user.app_metadata['provider'] === 'string' ? user.app_metadata['provider'] : '';
-  return { id: user.id, name, email, provider };
+  return accountUserFrom(session.user);
 }
 
 function applySession(session: Session | null): void {
   if (!session) {
     stopSync();
     if (state.status !== 'signed-out' || state.user) {
-      setState({ status: 'signed-out', user: null, sync: INITIAL_SYNC });
+      setState({ status: 'signed-out', user: null, sync: INITIAL_SYNC, avatar: null });
     }
     return;
   }
@@ -209,9 +193,70 @@ function applySession(session: Session | null): void {
     status: 'signed-in',
     user,
     signInError: null,
-    ...(changedUser ? { sync: INITIAL_SYNC } : {}),
+    ...(changedUser ? { sync: INITIAL_SYNC, avatar: cachedAvatar(user.id) } : {}),
   });
-  if (changedUser) startSync(user.id);
+  if (changedUser) {
+    startSync(user.id);
+    void loadAvatar(user.id);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Foto de perfil (tabela privada `user_profiles`)
+// ---------------------------------------------------------------------------
+
+/** Cópia local da foto, para ela aparecer na hora ao abrir o app. */
+const AVATAR_CACHE_KEY = 'archivist-avatar';
+
+function cachedAvatar(userId: string): string | null {
+  try {
+    const raw = localStorage.getItem(AVATAR_CACHE_KEY);
+    const cached = raw ? (JSON.parse(raw) as { userId?: string; avatar?: string }) : null;
+    return cached?.userId === userId && typeof cached.avatar === 'string' ? cached.avatar : null;
+  } catch {
+    return null;
+  }
+}
+
+function cacheAvatar(userId: string, avatar: string | null): void {
+  try {
+    if (avatar) localStorage.setItem(AVATAR_CACHE_KEY, JSON.stringify({ userId, avatar }));
+    else localStorage.removeItem(AVATAR_CACHE_KEY);
+  } catch {
+    // Sem armazenamento: a foto vem do servidor a cada visita.
+  }
+}
+
+async function loadAvatar(userId: string): Promise<void> {
+  try {
+    const client = await loadClient();
+    const { data, error } = await client
+      .from('user_profiles')
+      .select('avatar')
+      .eq('user_id', userId)
+      .maybeSingle();
+    // Tabela ainda não criada no banco, ou sem conexão: mantém o que houver.
+    if (error) return;
+    if (state.user?.id !== userId) return;
+    const avatar = (data as { avatar: string | null } | null)?.avatar ?? null;
+    cacheAvatar(userId, avatar);
+    setState({ avatar });
+  } catch {
+    // Idem.
+  }
+}
+
+/** Grava a foto de perfil (já preparada por `avatarFromFile`) ou remove (`null`). */
+export async function saveAvatar(avatar: string | null): Promise<void> {
+  const user = state.user;
+  if (!user) return;
+  const client = await loadClient();
+  const { error } = await client
+    .from('user_profiles')
+    .upsert({ user_id: user.id, avatar }, { onConflict: 'user_id' });
+  if (error) throw new Error(error.message);
+  cacheAvatar(user.id, avatar);
+  setState({ avatar });
 }
 
 export async function signIn(provider: Provider): Promise<void> {
@@ -240,6 +285,8 @@ export async function signOut(): Promise<void> {
   const client = await loadClient();
   stopSync();
   await client.auth.signOut({ scope: 'local' });
+  // A foto não fica neste navegador depois de sair (computador compartilhado).
+  if (state.user) cacheAvatar(state.user.id, null);
   applySession(null);
 }
 
@@ -284,6 +331,7 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
     throw error;
   }
   await bases.clear(user.id);
+  cacheAvatar(user.id, null);
   if (wipeLocal) await wipeLocalData();
   try {
     await client.auth.signOut({ scope: 'local' });

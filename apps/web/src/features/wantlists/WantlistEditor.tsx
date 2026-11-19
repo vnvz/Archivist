@@ -24,6 +24,7 @@ import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContex
 import { useI18n } from '../../i18n/store';
 import { routeHref } from '../../routing';
 import { CardImage } from '../../ui/CardImage';
+import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
@@ -84,7 +85,7 @@ function EditorView({
   readonly editor: Editor;
 }) {
   const { data } = useCatalogContext();
-  const { apply, saveStatus } = editor;
+  const { apply, saveStatus, undo, redo } = editor;
   const [pane, setPane] = useState<'search' | 'list'>('search');
   const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
@@ -93,9 +94,15 @@ function EditorView({
   const { m, locale } = useI18n();
   const t = m.wantlistEditor;
 
+  useUndoShortcuts(undo, redo);
+
   // Com o catálogo disponível, atualiza nomes salvos de cartas renomeadas.
   useEffect(() => {
-    if (data) apply((w) => refreshWantNameSnapshots(w, (cardId) => data.byId.get(cardId)?.name));
+    if (data) {
+      apply((w) => refreshWantNameSnapshots(w, (cardId) => data.byId.get(cardId)?.name), {
+        record: false,
+      });
+    }
   }, [data, apply]);
 
   const lines = useMemo(
@@ -134,6 +141,14 @@ function EditorView({
           disabled={readOnly}
           onCommit={(name) => apply((w) => renameWantlist(w, name))}
         />
+        {!readOnly && (
+          <HistoryButtons
+            canUndo={editor.canUndo}
+            canRedo={editor.canRedo}
+            onUndo={undo}
+            onRedo={redo}
+          />
+        )}
         <button
           type="button"
           className="button button--secondary"

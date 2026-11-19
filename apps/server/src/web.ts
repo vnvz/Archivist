@@ -33,7 +33,8 @@ export function contentSecurityPolicy(apiOrigin: string | null): string {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${CARD_IMAGE_ORIGIN}`,
-    `connect-src 'self' ${ACCOUNT_ORIGIN}${apiOrigin ? ` ${apiOrigin}` : ''}`,
+    // A API oficial também em connect-src: o service worker guarda as imagens das cartas.
+    `connect-src 'self' ${CARD_IMAGE_ORIGIN} ${ACCOUNT_ORIGIN}${apiOrigin ? ` ${apiOrigin}` : ''}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",

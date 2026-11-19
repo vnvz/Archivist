@@ -5,6 +5,7 @@ import { routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { CatalogIcon, WantlistIcon } from '../../ui/icons';
 import { useDeckList } from '../decks/useDeckList';
+import { installApp, usePwa } from '../../pwa/register';
 
 /** Quantos decks recentes mostrar no atalho "Continue de onde parou". */
 const RECENT = 3;
@@ -18,6 +19,7 @@ export function Home() {
   const { m, dateTime } = useI18n();
   const t = m.home;
   const { records } = useDeckList();
+  const { canInstall } = usePwa();
   const recent = records
     .flatMap((record): Deck[] => (record.kind === 'deck' ? [record.deck] : []))
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))
@@ -39,6 +41,15 @@ export function Home() {
           <a className="button button--secondary home__cta" href={routeHref({ name: 'catalog' })}>
             {t.browseCatalog}
           </a>
+          {canInstall && (
+            <button
+              type="button"
+              className="button button--secondary home__cta"
+              onClick={() => void installApp()}
+            >
+              {m.pwa.install}
+            </button>
+          )}
         </div>
       </section>
 

@@ -391,10 +391,10 @@ não misturam categorias indevidamente.
     confirmação; até 50 por deck.)*
 -   [x] Permitir comparar duas versões de uma lista. *(Versão × deck
     atual ou versão × versão, por zona e carta.)*
--   [ ] Implementar compartilhamento por URL, se houver infraestrutura
-    adequada. *(Adiado pelo usuário até a publicação, feita em
-    2026-11-18: https://archivist-ga.vercel.app/. Pronto para
-    começar.)*
+-   [x] Implementar compartilhamento por URL (2026-11-19): o deck
+    vai inteiro no link (`#/share/<código>`), sem servidor nem conta;
+    quem abre vê o deck só para leitura e pode salvar uma cópia.
+    `docs/IMPORT-EXPORT.md` §3.1.
 -   [x] ~~Avaliar coleção pessoal de cartas.~~ *(Descartado pelo
     usuário em 2026-11-14: o produto é só um deckbuilder.)*
 -   [x] ~~Avaliar indicação de cartas faltantes para completar um
@@ -436,7 +436,8 @@ básico nem a performance do deckbuilder.
     um serviço ou frontend + API; provedor ainda não escolhido.)*
 -   [x] Validar o fluxo completo com decks reais de teste. *(Decklist
     Silvie em todos os fluxos.)*
--   [ ] Testar em Firefox e Safari. *(Sem os navegadores no ambiente.)*
+-   [x] Testar em Firefox e Safari. *(Conferido à mão pelo usuário em
+    2026-11-19, sem problemas aparentes.)*
 -   [x] Publicar em uma URL própria. *(Publicado em 2026-11-18 em
     https://archivist-ga.vercel.app/ — Vercel, plano gratuito; o
     endereço inicial, ga-deckbuilder.vercel.app, redireciona para ele.
@@ -607,8 +608,9 @@ cartas de um deck; **sem** estatísticas (são do deckbuilder).
     raridade): cópias por raridade da versão pedida ou, em "qualquer
     versão", da edição padrão, como nas estatísticas do deck.
     `docs/IMPORT-EXPORT.md` §5.2.
--   [ ] Sem desfazer/refazer no editor da wantlist (o editor de deck
-    tem). Avaliar se faz falta.
+-   [x] Desfazer/refazer no editor da wantlist (2026-11-19, pedido do
+    usuário): botões e Ctrl+Z / Ctrl+Shift+Z, com o mesmo motor do
+    editor de deck (`lib/edit-history.ts`).
 
 ------------------------------------------------------------------------
 
@@ -653,6 +655,10 @@ Funcionamento e configuração: `docs/ACCOUNTS.md`.
 -   [x] Limite de gravações por conta (300 e 10 MB por minuto) no
     banco, com aviso e retomada automática no app. Requer rodar a
     migração `20261118000200_write_rate_limit.sql` no Supabase.
+-   [x] Perfil (2026-11-19): "Conectado com" mostra o provedor do
+    último login; foto de perfil opcional, privada (tabela
+    `user_profiles`). Requer rodar a migração
+    `20261118000300_user_profiles.sql` no Supabase.
 -   [x] Política de privacidade e termos de serviço
     (`/privacy.html`, `/terms.html`), exigidos pelo Google.
 
@@ -671,7 +677,8 @@ priorizadas após a conclusão das funcionalidades fundamentais.
     feito na Fase 7.)*
 -   ~~Histórico de alterações.~~ *(Feito na Fase 7: versões manuais.)*
 -   ~~Pastas, tags e favoritos.~~ *(Feito na Fase 7.)*
--   Compartilhamento público de decklists.
+-   ~~Compartilhamento público de decklists.~~ *(Por link, Fase 7,
+    2026-11-19.)*
 -   Estatísticas adicionais.
 -   Suporte a novos formatos de torneio.
 -   ~~Sincronização entre dispositivos.~~ *(Fase 13, 2026-11-18.)*
@@ -815,8 +822,9 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 8 quase concluída** (2026-11-14): acessibilidade,
     responsividade, carregamento, segurança e estratégia de
     publicação. **Publicado em 2026-11-18** em
-    https://archivist-ga.vercel.app/ (Vercel). Pendente: testar em
-    Firefox/Safari; em seguida, o compartilhamento por link.
+    https://archivist-ga.vercel.app/ (Vercel). Firefox e Safari
+    conferidos pelo usuário (2026-11-19); compartilhamento por link
+    feito (2026-11-19).
 -   **Fase 9 concluída** (2026-11-14): tema "Arquivo noturno", botão
     claro/escuro, lista de decks com arte do Champion, fonte Cinzel nos
     títulos e polimento geral da interface.
@@ -834,3 +842,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Página inicial** (2026-11-18): `#/` apresenta o Archivist
     (recursos, atalhos, decks recentes); a marca do cabeçalho leva a
     ela.
+-   **App instalável e offline, CI e licença** (2026-11-19): PWA com
+    service worker (abre sem internet, imagens de cartas guardadas,
+    aviso de versão nova); `bun run check` no GitHub Actions a cada
+    push; licença MIT e `SECURITY.md`.

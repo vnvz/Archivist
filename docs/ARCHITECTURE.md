@@ -146,6 +146,10 @@ web: loadCatalog ◄────────────────────
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
 | `web/features/decks`, `deck-editor` | Lista de decks (favoritos, pastas, tags, filtros) e editor (diálogo de versões) | 3/7 |
 | `web/features/home` | Página inicial (`#/`): apresentação, atalhos e decks recentes | 13 |
+| `web/features/share` | Deck aberto por link (`#/share/<código>`), só leitura, "Salvar uma cópia" (`IMPORT-EXPORT.md` §3.1) | 7 |
+| `web/lib/edit-history.ts` | Desfazer/refazer genérico (editor de deck e de wantlist); `ui/HistoryButtons.tsx` com botões e atalhos | 11/12 |
+| `web/pwa`, `apps/web/pwa/sw.js` | App instalável: registro do service worker, aviso de versão nova, "Instalar app"; modelo do service worker gerado no build (`DEPLOYMENT.md` §1.1) | 8 |
+| `web/account/user.ts`, `avatar-image.ts` | Provedor do último login; foto de perfil preparada no navegador (`ACCOUNTS.md` §2.6) | 13 |
 | `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
 | `server/web.ts` | Entrega opcional do frontend compilado (CSP, cache, gzip) e CORS para frontend em outro domínio | 8 |
 | `core/domain/wantlist.ts`, `wantlist-repository.ts` | Wantlists: modelo, operações (versão, observação, deck → wantlist), leitura segura e contrato de persistência | 12 |

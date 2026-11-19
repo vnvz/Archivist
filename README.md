@@ -35,7 +35,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run start` | Build de produção + servidor entregando o site e a API num só serviço (http://localhost:3000) — ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
 | `bun run build:static` | Build para hospedagem estática (Vercel): frontend + catálogo sincronizado em `apps/web/dist/catalog/` |
 | `bun run preview:static` | Serve `apps/web/dist` com as reescritas e cabeçalhos do `vercel.json` (http://localhost:3000) |
-| `bun run brand:assets` | Regera `og.png` (prévia do link) e `apple-touch-icon.png` em `apps/web/public/` a partir de `apps/web/scripts/brand-assets.html` (usa o Edge/Chrome dos e2e) |
+| `bun run brand:assets` | Regera `og.png` (prévia do link), `apple-touch-icon.png` e os ícones do app instalável (`icon-*.png`) em `apps/web/public/` a partir de `apps/web/scripts/brand-assets.html` (usa o Edge/Chrome dos e2e) |
 | `bun run start:server` | Inicia só a API, sem recarga automática |
 | `bun run build` | Type-check + build de produção do frontend (`apps/web/dist`) |
 | `bun run preview` | Serve o build de produção localmente |
@@ -44,7 +44,8 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso e wantlist). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso, wantlist, conta e app instalável). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e:pwa` | App instalável e offline; só contra um build de produção (ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §1.1) |
 | `bun run e2e:responsive` | Sem rolagem horizontal em celular, tablet e desktop |
 | `bun run perf` | Mede o carregamento (primeira visita e retorno, desktop e celular) |
 
@@ -74,3 +75,9 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 - [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
 - [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação
 - [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md) — formatos (Omnidex, texto, JSON, imagem; wantlists em §5)
+
+## Licença
+
+Código sob a licença [MIT](LICENSE). Nomes, textos e imagens das cartas de Grand Archive TCG
+pertencem aos seus donos e não fazem parte da licença. Para reportar uma falha de segurança, veja
+[`SECURITY.md`](SECURITY.md).

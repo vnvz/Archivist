@@ -33,6 +33,13 @@ export const en = {
     themeToDark: 'Use dark theme',
   },
 
+  pwa: {
+    updateReady: 'A new version of Archivist is available.',
+    update: 'Update',
+    later: 'Later',
+    install: 'Install app',
+  },
+
   home: {
     title: 'Archivist',
     tagline: 'Deckbuilder & wantlists for Grand Archive TCG',
@@ -95,6 +102,16 @@ export const en = {
     syncNow: 'Sync now',
     signOut: 'Sign out',
     signOutNote: 'Signing out keeps your decks and wantlists in this browser.',
+    photoAdd: 'Add photo',
+    photoChange: 'Change photo',
+    photoRemove: 'Remove photo',
+    photoSaving: 'Saving photo…',
+    photoSaveFailed: 'Couldn’t save the photo. Please try again.',
+    photoErrors: {
+      type: 'Choose an image file.',
+      'too-large': 'This image is too large (max. 15 MB).',
+      unreadable: 'Couldn’t read this image. Try another one.',
+    } as Record<string, string>,
     deleteAccount: 'Delete account…',
     deleteTitle: 'Delete your account?',
     deleteText:
@@ -599,7 +616,12 @@ export const en = {
     tabsLabel: 'Export format',
     tabImage: 'Image',
     tabOmnidex: 'Omnidex',
-    tabCode: 'Deck code',
+    tabCode: 'Link & code',
+    linkTitle: 'Share link',
+    linkIntro:
+      'Anyone with this link can see the deck and save a copy, no account needed. The deck travels inside the link itself; notes aren’t included.',
+    copyLink: 'Copy link',
+    shareLink: 'Share…',
     copied: 'Copied!',
     copyFailed: 'Could not copy',
     zones: 'Zones',
@@ -776,6 +798,22 @@ export const en = {
     removeOne: (name: string) => `Remove one copy of ${name}`,
     addOne: (name: string) => `Add one copy of ${name}`,
     remove: (name: string) => `Remove ${name} from the wantlist`,
+  },
+
+  share: {
+    label: 'Shared deck',
+    loading: 'Loading the card catalog…',
+    invalidTitle: 'This link doesn’t contain a valid deck',
+    invalidText:
+      'It may have been cut off when it was copied. Ask for the link again, or paste the deck code in Import.',
+    goImport: 'Open Import',
+    save: 'Save a copy to my decks',
+    saving: 'Saving…',
+    copyLink: 'Copy link',
+    notesNote: 'Shared links don’t include the deck’s notes.',
+    skipped: (n: number) =>
+      `${plural(n, 'card from this deck isn’t', 'cards from this deck aren’t')} in the catalog and ${n === 1 ? 'was' : 'were'} left out.`,
+    format: (label: string) => `Format: ${label}`,
   },
 
   wantExport: {

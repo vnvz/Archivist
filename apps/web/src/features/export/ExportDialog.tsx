@@ -23,6 +23,7 @@ import { Modal } from '../../ui/Modal';
 import { editionImageUrl, formatList } from '../catalog-browser/format';
 import { displayZones } from '../deck-editor/zone-targeting';
 import type { DeckImageInput, ImageTile } from './deck-image';
+import { shareUrl } from '../share/share-link';
 import { CopyButton, ImageExportView, download, fileBase } from './export-ui';
 
 type Tab = 'image' | 'omnidex' | 'code';
@@ -167,9 +168,32 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
 
 function CodeExport({ deck }: { readonly deck: Deck }) {
   const code = encodeDeckCode(deck);
+  const link = shareUrl(deck);
   const t = useI18n().m.exporter;
+  const canShare = typeof navigator.share === 'function';
   return (
     <div className="export-panel">
+      <p className="muted small">{t.linkIntro}</p>
+      <label className="field">
+        <span className="field__label">{t.linkTitle}</span>
+        <textarea className="export-text export-link" readOnly value={link} rows={3} />
+      </label>
+      <div className="export-actions">
+        <CopyButton text={link} label={t.copyLink} />
+        {canShare && (
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => {
+              // Cancelar a folha de compartilhamento rejeita a promessa: não é erro.
+              navigator.share({ title: deck.name, url: link }).catch(() => undefined);
+            }}
+          >
+            {t.shareLink}
+          </button>
+        )}
+      </div>
+      <hr className="export-divider" />
       <p className="muted small">
         {t.codeIntro}
         <strong>{t.codeWhere}</strong>

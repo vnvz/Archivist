@@ -25,9 +25,8 @@ import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validatio
 import { StatsPanel } from './stats';
 import { VersionsDialog } from './VersionsDialog';
 import { EditNoticeToast } from './EditNoticeToast';
-import { UndoIcon, RedoIcon } from '../../ui/icons';
 import { MoreMenu } from '../../ui/MoreMenu';
-import { IS_APPLE, isDialogOpen, isTextTarget } from '../../ui/keyboard';
+import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
@@ -55,10 +54,6 @@ function saveViewMode(mode: DeckViewMode): void {
     // Armazenamento indisponível (ex.: navegação privada): só não lembra a escolha.
   }
 }
-
-/** Atalhos de desfazer/refazer como o sistema os escreve. */
-const UNDO_KEYS = IS_APPLE ? '⌘Z' : 'Ctrl+Z';
-const REDO_KEYS = IS_APPLE ? '⇧⌘Z' : 'Ctrl+Shift+Z';
 
 /** Tela de edição: catálogo à esquerda, deck (imagens por zona) à direita. */
 export function DeckEditor({ id }: { readonly id: DeckId }) {
@@ -123,22 +118,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       });
   }, [data, apply]);
 
-  // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y (⌘ no Mac), fora de campos de texto e de diálogos.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
-      const key = event.key.toLowerCase();
-      const isUndo = key === 'z' && !event.shiftKey;
-      const isRedo = (key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey);
-      if (!isUndo && !isRedo) return;
-      if (isTextTarget(event.target) || isDialogOpen()) return;
-      event.preventDefault();
-      if (isUndo) undo();
-      else redo();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [undo, redo]);
+  useUndoShortcuts(undo, redo);
 
   const deckAdd: DeckAddOptions | undefined = readOnly
     ? undefined
@@ -233,30 +213,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           </select>
         </label>
         {!readOnly && (
-          <div className="history-buttons">
-            <button
-              type="button"
-              className="button button--secondary button--icon"
-              aria-label={t.undo}
-              title={t.undoTitle(UNDO_KEYS)}
-              aria-keyshortcuts={IS_APPLE ? 'Meta+Z' : 'Control+Z'}
-              disabled={!editor.canUndo}
-              onClick={undo}
-            >
-              <UndoIcon />
-            </button>
-            <button
-              type="button"
-              className="button button--secondary button--icon"
-              aria-label={t.redo}
-              title={t.redoTitle(REDO_KEYS)}
-              aria-keyshortcuts={IS_APPLE ? 'Shift+Meta+Z' : 'Control+Shift+Z'}
-              disabled={!editor.canRedo}
-              onClick={redo}
-            >
-              <RedoIcon />
-            </button>
-          </div>
+          <HistoryButtons
+            canUndo={editor.canUndo}
+            canRedo={editor.canRedo}
+            onUndo={undo}
+            onRedo={redo}
+          />
         )}
         {phone ? (
           <MoreMenu label={t.moreLabel} text={t.more}>
