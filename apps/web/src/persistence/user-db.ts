@@ -11,15 +11,23 @@ import { createDatabaseOpener, promisifyRequest, transactionDone } from '../lib/
  * Versões do banco:
  * - 1: `decks`.
  * - 2: `wantlists` (2026-11-16).
+ * - 3: `syncBases` (2026-11-18): estado da última sincronização de cada registro
+ *   com a conta na nuvem (ver `sync-base-store.ts`). Não guarda dados do usuário.
  */
 export const USER_DB_NAME = 'ga-deckbuilder-user';
-export const USER_DB_VERSION = 2;
+export const USER_DB_VERSION = 3;
 
 export type UserStore = 'decks' | 'wantlists';
+
+export const SYNC_BASES_STORE = 'syncBases';
 
 export function upgradeUserDb(db: IDBDatabase, oldVersion: number): void {
   if (oldVersion < 1) db.createObjectStore('decks', { keyPath: 'id' });
   if (oldVersion < 2) db.createObjectStore('wantlists', { keyPath: 'id' });
+  if (oldVersion < 3) {
+    const bases = db.createObjectStore(SYNC_BASES_STORE, { keyPath: ['userId', 'kind', 'id'] });
+    bases.createIndex('userId', 'userId');
+  }
 }
 
 export interface UserDbOptions {

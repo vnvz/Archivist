@@ -7,6 +7,7 @@ import {
   type Wantlist,
   type WantlistId,
 } from '@ga-deckbuilder/core';
+import { useAccount } from '../../account/account';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { navigate, routeHref } from '../../routing';
@@ -35,6 +36,7 @@ export function WantlistList() {
   const [actionError, setActionError] = useState<string | null>(null);
   const { m } = useI18n();
   const t = m.wantlists;
+  const signedIn = useAccount().status === 'signed-in';
   const close = () => setDialog({ kind: 'none' });
 
   const run = async (action: () => Promise<unknown>) => {
@@ -57,7 +59,7 @@ export function WantlistList() {
           </button>
         </div>
       </div>
-      <p className="muted small">{t.intro}</p>
+      <p className="muted small">{signedIn ? t.introSynced : t.intro}</p>
 
       {actionError && (
         <p className="alert alert--error" role="alert">

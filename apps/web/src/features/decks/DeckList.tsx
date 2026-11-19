@@ -30,6 +30,7 @@ import {
   renameExistingDeck,
   toggleFavorite,
 } from './deck-actions';
+import { useAccount } from '../../account/account';
 import { useFormatOptions } from './formats';
 import { useDeckList } from './useDeckList';
 
@@ -52,6 +53,7 @@ export function DeckList() {
   const [tagFilter, setTagFilter] = useState<readonly string[]>([]);
   const { m } = useI18n();
   const t = m.deckList;
+  const signedIn = useAccount().status === 'signed-in';
   const close = () => setDialog({ kind: 'none' });
   const decks = records.flatMap((r) => (r.kind === 'deck' ? [r.deck] : []));
   const organization = collectOrganization(decks);
@@ -94,7 +96,7 @@ export function DeckList() {
           </button>
         </div>
       </div>
-      <p className="muted small">{t.intro}</p>
+      <p className="muted small">{signedIn ? t.introSynced : t.intro}</p>
 
       {actionError && (
         <p className="alert alert--error" role="alert">

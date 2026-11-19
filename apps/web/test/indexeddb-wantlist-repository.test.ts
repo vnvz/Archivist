@@ -63,7 +63,7 @@ describe('IndexedDbWantlistRepository', () => {
   });
 });
 
-describe('atualização do banco do usuário (v1 → v2)', () => {
+describe('atualização do banco do usuário (v1 → atual)', () => {
   it('cria o store de wantlists e preserva os decks gravados pela versão anterior', async () => {
     const factory = new IDBFactory();
     // Banco como a versão anterior do app o deixava: só o store `decks`, versão 1.
@@ -95,7 +95,7 @@ describe('atualização do banco do usuário (v1 → v2)', () => {
     expect(await wants.list()).toEqual([]);
     const db = await open();
     expect(db.version).toBe(USER_DB_VERSION);
-    expect([...db.objectStoreNames].sort()).toEqual(['decks', 'wantlists']);
+    expect([...db.objectStoreNames].sort()).toEqual(['decks', 'syncBases', 'wantlists']);
   });
 });
 

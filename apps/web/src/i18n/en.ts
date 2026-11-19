@@ -31,6 +31,33 @@ export const en = {
     themeToDark: 'Use dark theme',
   },
 
+  account: {
+    signIn: 'Sign in',
+    loading: 'Loading account…',
+    signInTitle: 'Sign in to sync',
+    signInText: 'Save your decks and wantlists to an account and open them on your other devices.',
+    localNote: 'Without an account, everything stays saved in this browser only.',
+    continueWith: (provider: string) => `Continue with ${provider}`,
+    providers: { google: 'Google', discord: 'Discord' } as Record<string, string>,
+    privacy: 'No password is stored here: the provider only shares your name and email.',
+    signInFailed: (detail: string) => `Could not sign in: ${detail}`,
+    menuLabel: (name: string) => `Account: ${name}`,
+    signedInWith: (provider: string) => `Signed in with ${provider}`,
+    syncNow: 'Sync now',
+    signOut: 'Sign out',
+    signOutNote: 'Signing out keeps your decks and wantlists in this browser.',
+    syncIdle: 'Waiting to sync…',
+    syncing: 'Syncing…',
+    synced: (time: string) => `Synced at ${time}`,
+    offline: 'Offline: changes sync when you reconnect.',
+    errorAuth: 'Your session expired. Sign out and sign in again.',
+    errorServer: 'Sync failed. Trying again automatically.',
+    errorStorage: 'Could not read this browser’s data to sync.',
+    conflicts: (n: number) =>
+      `${plural(n, 'item was', 'items were')} edited on two devices: both versions were kept (look for “(other device)”).`,
+    conflictCopy: (name: string) => `${name} (other device)`,
+  },
+
   catalogStatus: {
     loading: 'Loading catalog…',
     unavailable: 'Catalog unavailable',
@@ -141,6 +168,8 @@ export const en = {
     importButton: 'Import decklist',
     newDeck: 'New deck',
     intro: 'Decks are saved in this browser and changes are saved automatically.',
+    introSynced:
+      'Decks are saved in this browser and synced to your account; changes are saved automatically.',
     loading: 'Loading decks…',
     loadError: 'Error reading the decks.',
     welcomeTitle: 'No decks yet — let’s build your first one',
@@ -584,6 +613,8 @@ export const en = {
     newWantlist: 'New wantlist',
     intro:
       'Lists of cards you are looking for, saved in this browser. Share them as an image or text.',
+    introSynced:
+      'Lists of cards you are looking for, synced to your account. Share them as an image or text.',
     loading: 'Loading wantlists…',
     loadError: 'Error reading the wantlists.',
     emptyTitle: 'No wantlists yet',

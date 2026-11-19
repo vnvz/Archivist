@@ -6,6 +6,10 @@ interface ImportMetaEnv {
    * Vazio = mesma origem; em desenvolvimento o Vite encaminha `/api` ao servidor local.
    */
   readonly VITE_SERVER_URL?: string;
+  /** URL do projeto Supabase (contas). Sem ela, o app funciona só com dados locais. */
+  readonly VITE_SUPABASE_URL?: string;
+  /** Chave pública (publishable/anon) do projeto Supabase. Ver docs/ACCOUNTS.md. */
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
 interface ImportMeta {

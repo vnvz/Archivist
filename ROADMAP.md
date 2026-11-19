@@ -612,6 +612,39 @@ cartas de um deck; **sem** estatísticas (são do deckbuilder).
 
 ------------------------------------------------------------------------
 
+## Fase 13 --- Contas e sincronização
+
+**Objetivo:** salvar decks e wantlists numa conta e abri-los em outros
+dispositivos, sem o projeto guardar senhas. *(Pedido do usuário em
+2026-11-18.)*
+
+Decisões do usuário (2026-11-18): login só por provedores (Google e
+Discord); Supabase como backend (Auth + Postgres com RLS; site segue
+estático na Vercel); conta **opcional** e local-first; no primeiro
+login, os dados do navegador sobem para a conta automaticamente.
+Funcionamento e configuração: `docs/ACCOUNTS.md`.
+
+-   [x] Motor de sincronização puro em `core/sync` (envio, download,
+    exclusão propagada, conflito guardando as duas versões, edição
+    vence exclusão, registros ilegíveis intocados, bases por conta),
+    com testes.
+-   [x] Banco do navegador versão 3 (`syncBases`), decks e wantlists
+    preservados na atualização.
+-   [x] Tabela `user_records` com RLS, versão controlada pelo banco e
+    limites contra abuso (`supabase/migrations/`).
+-   [x] Botão de conta no cabeçalho (Entrar → Google/Discord; avatar
+    com estado da sincronização; Sincronizar agora; Sair mantendo os
+    dados). Cliente do Supabase carregado sob demanda. CSP liberando
+    `https://*.supabase.co`.
+-   [x] Verificado: `bun run check` e `e2e:account` (19 verificações,
+    Supabase simulado na rede do navegador).
+-   [ ] Configurar o projeto Supabase, Google, Discord e as variáveis
+    na Vercel (passo a passo em `docs/ACCOUNTS.md` §3) e conferir o
+    login real com os dois provedores.
+-   [ ] Excluir a conta e os dados da nuvem pelo próprio app.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -628,7 +661,7 @@ priorizadas após a conclusão das funcionalidades fundamentais.
 -   Compartilhamento público de decklists.
 -   Estatísticas adicionais.
 -   Suporte a novos formatos de torneio.
--   Sincronização entre dispositivos.
+-   ~~Sincronização entre dispositivos.~~ *(Fase 13, 2026-11-18.)*
 -   Integrações externas adicionais.
 
 ## Registro de decisões e bloqueios
@@ -722,6 +755,14 @@ Use esta seção para registrar decisões que afetem o roadmap.
                                       fake-indexeddb
                                       para testes do
                                       IndexedDB
+
+  2026-11-18        Contas opcionais  Banco remoto      Decidido pelo
+                    com login Google/ (Supabase) só     usuário;
+                    Discord pelo      para quem entrar; implementado;
+                    Supabase; local-  revê "sem banco   aguarda
+                    first, dados      remoto" de        configuração
+                    locais sobem no   2026-11-13        do projeto
+                    primeiro login
   -----------------------------------------------------------------------
 
 ## Status atual
@@ -773,3 +814,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 12 concluída** (2026-11-16): seção Wantlist (várias listas,
     versão e observação por carta, adicionar pelo catálogo e pelo
     editor de deck, imagem e texto).
+-   **Fase 13 implementada** (2026-11-18): conta opcional (Google e
+    Discord pelo Supabase) e sincronização de decks e wantlists.
+    Pendente: configurar o projeto Supabase e os provedores
+    (`docs/ACCOUNTS.md` §3) e conferir o login real.

@@ -40,6 +40,7 @@ Dependências só de desenvolvimento com justificativa específica:
 │   │   │   ├── main.tsx, App.tsx, theme.css
 │   │   │   ├── routing.ts       # navegação por hash (#/decks, #/decks/:id, #/catalog, #/wants, #/wants/:id)
 │   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositórios de decks e wantlists)
+│   │   │   ├── account/         # conta opcional (Supabase): login, menu, sincronização em segundo plano
 │   │   │   ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
 │   │   │   ├── persistence/     # banco do usuário (decks e wantlists), salvamento automático, avisos entre abas
 │   │   │   ├── features/
@@ -63,7 +64,8 @@ Dependências só de desenvolvimento com justificativa específica:
 │   │   ├── src/
 │   │   │   ├── domain/          # Card, Deck, zonas, funções puras
 │   │   │   ├── catalog/         # snapshot, carregamento (cache/servidor), busca, facetas, imagens
-│   │   │   └── interchange/     # contratos de importadores/exportadores
+│   │   │   ├── interchange/     # contratos de importadores/exportadores
+│   │   │   └── sync/            # sincronização com a conta (motor puro; ver ACCOUNTS.md)
 │   │   └── test/fixtures/       # decklists de exemplo (Omnidex)
 │   └── gatcg-api/               # @ga-deckbuilder/gatcg-api — integração com api.gatcg.com
 │       ├── src/                 # config, http, errors, dto, parse, mappers, client
@@ -149,6 +151,9 @@ web: loadCatalog ◄────────────────────
 | `core/interchange/wantlist-text.ts` | Wantlist em texto simples (formato próprio, `IMPORT-EXPORT.md` §5) | 12 |
 | `web/persistence/user-db.ts` | Banco do usuário (versão e object stores) e operações comuns de registros com revisão | 12 |
 | `web/features/wantlists` | Seção Wantlist (lista, editor, exportação) e "Adicionar à wantlist" no catálogo e no editor de deck | 12 |
+| `core/sync` | Motor de sincronização local ⇄ nuvem (plano puro, conflito sem perda, bases por conta) | 13 |
+| `web/account` | Conta opcional (Supabase, carregado sob demanda), menu no cabeçalho, quando sincronizar | 13 |
+| `web/persistence/sync-base-store.ts` | Bases da sincronização no banco do usuário (versão 3) | 13 |
 
 ## 5. Decisões principais
 
@@ -224,8 +229,9 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
   abas, salvamento automático no editor). Ações fora do editor (catálogo, envio de um deck) leem
   a versão atual e gravam exigindo essa revisão: nunca sobrescrevem uma alteração feita em outro
   lugar.
-- Decks permanecem locais; `DeckRepository` é uma interface para permitir sincronização remota
-  futura.
+- O navegador continua sendo a fonte de verdade da interface. Com conta (opcional), a
+  sincronização (§5.10) copia decks e wantlists de/para a nuvem pelos mesmos repositórios.
+  Banco do usuário versão 3 (2026-11-18): object store `syncBases`.
 
 ### 5.4 Validação (Fase 4)
 Baseada no **ruleset oficial em JSON** (`GET /omnidex/decklist-validator?format=`), já incluído no
@@ -335,6 +341,19 @@ são do deckbuilder).
   diálogo ficam em `web/features/export/export-ui.tsx`.
 - **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
   (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
+
+### 5.10 Contas e sincronização (Fase 13, 2026-11-18)
+
+Conta opcional com login pelo Google ou Discord (Supabase Auth, OAuth com PKCE) e sincronização
+local-first de decks e wantlists com a tabela `user_records` (RLS por conta). Detalhes,
+configuração e limites em [`ACCOUNTS.md`](ACCOUNTS.md).
+
+- **Motor puro em `core/sync`:** compara a revisão local e a versão da nuvem com a "base" da
+  última sincronização; envia, baixa, propaga exclusões e, em conflito, guarda as duas versões
+  (a da nuvem vira cópia). Nunca envia nem substitui registros ilegíveis.
+- **Sem configuração** (`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` vazias) o botão de
+  conta não aparece e nada muda. O cliente do Supabase só é baixado quando a conta é usada.
+- **CSP:** `connect-src` libera `https://*.supabase.co` (`server/web.ts` e `vercel.json`).
 
 ## 6. Execução e implantação
 

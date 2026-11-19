@@ -16,6 +16,13 @@ import { resolve, sep } from 'node:path';
 export const CARD_IMAGE_ORIGIN = 'https://api.gatcg.com';
 
 /**
+ * Contas e sincronização (Supabase; docs/ACCOUNTS.md). O projeto é escolhido por
+ * variável de ambiente no build, então a política aceita os subdomínios do
+ * Supabase (só HTTPS; o login em si é uma navegação, não passa por `connect-src`).
+ */
+export const ACCOUNT_ORIGIN = 'https://*.supabase.co';
+
+/**
  * Política de segurança do conteúdo. `style-src 'unsafe-inline'` é necessário
  * porque o React aplica estilos via atributo `style` (barras das estatísticas,
  * proporção do canvas); scripts continuam restritos à própria origem.
@@ -26,7 +33,7 @@ export function contentSecurityPolicy(apiOrigin: string | null): string {
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob: ${CARD_IMAGE_ORIGIN}`,
-    `connect-src 'self'${apiOrigin ? ` ${apiOrigin}` : ''}`,
+    `connect-src 'self' ${ACCOUNT_ORIGIN}${apiOrigin ? ` ${apiOrigin}` : ''}`,
     "font-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
