@@ -58,7 +58,13 @@ export function CardGrid({
           const inDeck = deck?.countFor(card) ?? 0;
           const destination = deck?.destination(card);
           return (
-            <li key={card.id} className="card-grid__item">
+            <li
+              key={card.id}
+              className="card-grid__item"
+              draggable={deck?.drag ? true : undefined}
+              onDragStart={deck?.drag ? (event) => deck.drag?.start(event, card) : undefined}
+              onDragEnd={deck?.drag?.end}
+            >
               <button type="button" className="card-tile" onClick={() => onSelect(card)}>
                 {/* Brilho foil ao passar o mouse, mais forte nas raridades altas. */}
                 <span className="foil" data-foil={cardFoilTier(card)}>

@@ -69,7 +69,7 @@ export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
     <section className="import-page" aria-labelledby="import-title">
       <div className="page-header">
         <h2 id="import-title">{t.title}</h2>
-        <a className="link-button" href={routeHref({ name: 'decks' })}>
+        <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
           {t.myDecks}
         </a>
       </div>
@@ -225,7 +225,7 @@ function Importer({
             />
           </label>
           {text && (
-            <button type="button" className="link-button" onClick={() => setText('')}>
+            <button type="button" className="button button--ghost" onClick={() => setText('')}>
               {m.common.clear}
             </button>
           )}

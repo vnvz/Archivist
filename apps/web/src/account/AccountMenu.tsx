@@ -307,7 +307,7 @@ function PhotoControls(props: {
       />
       <button
         type="button"
-        className="link-button small"
+        className="button button--ghost button--compact"
         aria-disabled={busy}
         onClick={() => {
           if (busy) return;
@@ -320,7 +320,7 @@ function PhotoControls(props: {
       {props.hasPhoto && !busy && (
         <button
           type="button"
-          className="link-button small"
+          className="button button--ghost button--compact"
           onClick={() => run(() => saveAvatar(null))}
         >
           {t.photoRemove}

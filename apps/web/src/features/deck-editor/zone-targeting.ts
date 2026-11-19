@@ -3,6 +3,7 @@ import {
   ZONES,
   autoZoneForCard,
   cardZoneEligibility,
+  checkZoneMove,
   zonesForFormat,
   type CatalogCard,
   type Deck,
@@ -51,7 +52,17 @@ export interface ZoneTargeting {
   readonly moveTargets: (card: CatalogCard | null, from: ZoneId) => readonly ZoneId[];
   /** `true` se o ruleset não aceita a carta na zona em que ela está. */
   readonly isMisplaced: (card: CatalogCard | null, zone: ZoneId) => boolean;
+  /**
+   * Pode soltar (arrastar e soltar) a carta em `to`? `from` nulo = vinda do
+   * catálogo. Mesmas regras do "Mover" e do botão de adicionar.
+   */
+  readonly dropCheck: (card: CatalogCard | null, from: ZoneId | null, to: ZoneId) => DropCheck;
 }
+
+/** `same` = a carta já está na zona: soltar ali não faz nada (sem aviso). */
+export type DropCheck =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly same: boolean; readonly reason: string | null };
 
 export function useZoneTargeting(deck: Deck): ZoneTargeting {
   const { snapshot } = useCatalogContext();
@@ -84,11 +95,30 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
     const allowed = (card: CatalogCard | null, zone: ZoneId) =>
       !card || !ruleset || cardZoneEligibility(card, zone, ruleset) !== 'not-allowed';
 
+    const dropCheck = (card: CatalogCard | null, from: ZoneId | null, to: ZoneId): DropCheck => {
+      const label = ZONES[to].label;
+      switch (checkZoneMove(card, from, to, ruleset)) {
+        case 'allowed':
+          return { ok: true };
+        case 'same-zone':
+          return { ok: false, same: true, reason: null };
+        case 'main-material':
+          return { ok: false, same: false, reason: t.mainMaterialSwap };
+        case 'not-allowed':
+          return {
+            ok: false,
+            same: false,
+            reason: to === 'sideboard' ? t.sideboardOnly(label) : t.notAllowedIn(label),
+          };
+      }
+    };
+
     return {
       ruleset,
       resolve,
-      moveTargets: (card, from) => zones.filter((zone) => zone !== from && allowed(card, zone)),
+      moveTargets: (card, from) => zones.filter((zone) => dropCheck(card, from, zone).ok),
       isMisplaced: (card, zone) => !allowed(card, zone),
+      dropCheck,
     };
   }, [ruleset, format, t]);
 }

@@ -40,11 +40,9 @@ export const ptBR: Messages = {
     title: 'Archivist',
     tagline: 'Deckbuilder e wantlists para Grand Archive TCG',
     lead: 'Monte, valide e compartilhe seus decks com o catálogo oficial de cartas. Gratuito, rápido e direto no navegador, sem instalar nada.',
-    startDeck: 'Montar um deck',
     browseCatalog: 'Explorar o catálogo',
     yourDecks: 'Seus decks',
     recentTitle: 'Continue de onde parou',
-    allDecks: 'Ver todos os decks',
     updated: (when: string) => `Alterado em ${when}`,
     featuresTitle: 'O que dá para fazer',
     features: [
@@ -404,6 +402,7 @@ export const ptBR: Messages = {
     moreLabel: 'Mais ações do deck',
     added: (name, zone) => `${name} adicionada em ${zone}`,
     removed: (name, zone) => `${name} removida de ${zone}`,
+    moved: (n, name, zone) => `${n}× ${name} movida(s) para ${zone}`,
     dismiss: 'Fechar aviso',
     toWantlist: 'Para a wantlist',
     toWantlistTitle: 'Enviar as cartas deste deck para uma wantlist',
@@ -415,6 +414,10 @@ export const ptBR: Messages = {
       `Pelas regras oficiais, só cartas de Main Deck ou Material Deck podem ir para o ${zone}. Use Maybeboard para guardá-la.`,
     noRules: 'Regras do formato indisponíveis (catálogo não carregado).',
     noZoneForCard: 'Esta carta não entra em nenhuma zona do deck. Use Maybeboard para guardá-la.',
+    mainMaterialSwap:
+      'Cartas de Main Deck e Material Deck nunca são intercambiáveis: mova-a para o Sideboard ou o Maybeboard.',
+    notAllowedIn: (zone) =>
+      `Pelas regras oficiais do formato, esta carta não pode ir para ${zone}.`,
   },
 
   deckView: {
@@ -440,6 +443,8 @@ export const ptBR: Messages = {
     removeTitle: 'Remover',
     badgeBanned: 'banida',
     badgeOverLimit: 'cópias acima do limite',
+    dragHint:
+      'Dica: arraste cartas da busca para qualquer zona, ou entre zonas (segure Shift para mover só uma cópia).',
   },
 
   save: {
@@ -450,8 +455,7 @@ export const ptBR: Messages = {
     retryNow: 'Tentar agora',
     conflictPaused: 'O salvamento foi pausado.',
     loadSaved: 'Carregar a versão salva (descarta as alterações desta aba)',
-    or: 'ou',
-    keepMine: 'manter as alterações desta aba',
+    keepMine: 'Manter as alterações desta aba',
     readOnly: (message) => `Somente leitura: ${message}`,
   },
 
@@ -824,7 +828,14 @@ export const ptBR: Messages = {
     badge: 'Wantlist',
     section: 'Procurando',
     imageNote:
-      'Sob cada carta: a versão pedida (quando específica) e a observação. A raridade conta a versão pedida ou, em "qualquer versão", a edição padrão (a da imagem).',
+      'Sob cada carta: a versão pedida (quando específica) e a observação. A raridade conta a versão pedida ou, em "qualquer versão", a edição cuja arte aparece (a padrão ou, com uma coleção escolhida, uma dessa coleção).',
+    setLabel: 'Coleção',
+    setAll: 'Todas as coleções',
+    setOption: (name, prefix) => `${name} (${prefix})`,
+    setHint:
+      'Só as cartas que esta coleção atende: versões pedidas dela e cartas em "qualquer versão" impressas nela. Nada é salvo.',
+    setEmpty: (name) => `Nenhuma carta desta wantlist pode ser atendida com ${name}.`,
+    setSubtitle: (name, prefix) => `Coleção: ${name} (${prefix})`,
     rarityTitle: 'Raridade',
     rarityHidden: (n) => `+${n} raridade(s)`,
     rarityUnknown: 'fora do catálogo',

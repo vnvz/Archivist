@@ -140,12 +140,19 @@ async function countBecomes(page, zone, expected) {
   await ctx.close();
 }
 
-// ---------- Desktop: ações à vista, sem menu "Mais" ----------
+// ---------- Desktop: ações à vista; o menu "Mais" só guarda Duplicar e Excluir ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
   await importDeck(page, DECK, 'Desktop sem menu');
-  ok('desktop: sem menu "Mais"', (await page.locator('main .more-menu').count()) === 0);
+  const desktopMenu = await page
+    .locator('main .more-menu__panel button') // painel fechado: getByRole ignoraria
+    .evaluateAll((els) => els.map((e) => e.textContent));
+  ok(
+    'desktop: menu "Mais" só com Duplicar e Excluir',
+    desktopMenu.join('|') === 'Duplicar|Excluir',
+    desktopMenu.join('|'),
+  );
   ok('desktop: Versões à vista', await page.getByRole('button', { name: 'Versões' }).isVisible());
   ok(
     'desktop: status do catálogo completo à vista',
@@ -237,10 +244,12 @@ for (const width of [360, 390]) {
     );
   ok(`${width}: menu abre`, (await toggle.getAttribute('aria-expanded')) === 'true');
   ok(
-    `${width}: menu tem Importar, Versões e Exportar`,
+    `${width}: menu tem Importar, Versões, Exportar, Duplicar e Excluir`,
     (await panel.getByRole('link', { name: 'Importar' }).isVisible()) &&
       (await panel.getByRole('button', { name: 'Versões' }).isVisible()) &&
-      (await panel.getByRole('button', { name: 'Exportar' }).isVisible()),
+      (await panel.getByRole('button', { name: 'Exportar' }).isVisible()) &&
+      (await panel.getByRole('button', { name: 'Duplicar' }).isVisible()) &&
+      (await panel.getByRole('button', { name: 'Excluir' }).isVisible()),
   );
   await page.screenshot({ path: `${SHOTS}comfort-${width}-menu.png` });
   const o3 = await horizontalOverflow(page);

@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import {
-  countWants,
+  countWantLines,
   exportWantlistText,
-  getDefaultEdition,
+  wantDisplayEntries,
   wantLines,
+  wantlistSets,
   zoneStats,
+  type CardSet,
   type Locale,
+  type WantLine,
   type Wantlist,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
@@ -24,9 +27,13 @@ interface WantlistExportDialogProps {
   readonly wantlist: Wantlist;
 }
 
-/** Exportação da wantlist: imagem (mesmo visual da do deck) e texto para copiar. */
+/**
+ * Exportação da wantlist: imagem (mesmo visual da do deck) e texto para copiar.
+ * O filtro de coleção vale para as duas abas e não altera a wantlist salva.
+ */
 export function WantlistExportDialog({ open, onClose, wantlist }: WantlistExportDialogProps) {
   const [tab, setTab] = useState<Tab>('image');
+  const [set, setSet] = useState<CardSet | null>(null);
   const { m } = useI18n();
   const t = m.exporter;
   return (
@@ -46,8 +53,7 @@ export function WantlistExportDialog({ open, onClose, wantlist }: WantlistExport
         ))}
       </div>
       {/* Só monta com o diálogo aberto: a prévia da imagem não é gerada à toa. */}
-      {open && tab === 'image' && <WantlistImage wantlist={wantlist} />}
-      {open && tab === 'text' && <WantlistText wantlist={wantlist} />}
+      {open && <ExportBody wantlist={wantlist} tab={tab} set={set} onSetChange={setSet} />}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={onClose}>
           {m.common.close}
@@ -57,11 +63,93 @@ export function WantlistExportDialog({ open, onClose, wantlist }: WantlistExport
   );
 }
 
-function WantlistText({ wantlist }: { readonly wantlist: Wantlist }) {
+function ExportBody(props: {
+  readonly wantlist: Wantlist;
+  readonly tab: Tab;
+  readonly set: CardSet | null;
+  readonly onSetChange: (set: CardSet | null) => void;
+}) {
+  const { wantlist, tab, set } = props;
+  const { data } = useCatalogContext();
+  const { m, locale } = useI18n();
+  const lines = useMemo(
+    () => wantLines(wantlist, (id) => data?.byId.get(id), locale, set),
+    [wantlist, data, locale, set],
+  );
+  return (
+    <>
+      <SetFilter {...props} data={data} />
+      {set && lines.length === 0 ? (
+        <p className="empty-state" role="status">
+          {m.wantExport.setEmpty(m.wantExport.setOption(set.name, set.prefix))}
+        </p>
+      ) : tab === 'image' ? (
+        <WantlistImage wantlist={wantlist} lines={lines} set={set} />
+      ) : (
+        <WantlistText wantlist={wantlist} set={set} />
+      )}
+    </>
+  );
+}
+
+/** Dropdown "Coleção": todas, ou só as coleções que atendem alguma carta da lista. */
+function SetFilter({
+  wantlist,
+  set,
+  onSetChange,
+  data,
+}: {
+  readonly wantlist: Wantlist;
+  readonly set: CardSet | null;
+  readonly onSetChange: (set: CardSet | null) => void;
+  readonly data: CatalogData | null;
+}) {
+  const t = useI18n().m.wantExport;
+  const hintId = useId();
+  const available = useMemo(
+    () => wantlistSets(wantlist, (id) => data?.byId.get(id)),
+    [wantlist, data],
+  );
+  // A coleção escolhida continua na lista mesmo se a wantlist mudou e ela não atende
+  // mais nada: o estado vazio explica, em vez de trocar o filtro sem avisar.
+  const options = set && !available.some((s) => s.id === set.id) ? [set, ...available] : available;
+  return (
+    <div className="want-set-filter">
+      <label className="field">
+        <span className="field__label">{t.setLabel}</span>
+        <select
+          value={set?.id ?? ''}
+          aria-describedby={hintId}
+          onChange={(event) =>
+            onSetChange(options.find((s) => s.id === event.target.value) ?? null)
+          }
+        >
+          <option value="">{t.setAll}</option>
+          {options.map((s) => (
+            <option key={s.id} value={s.id}>
+              {t.setOption(s.name, s.prefix)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p id={hintId} className="muted small">
+        {t.setHint}
+      </p>
+    </div>
+  );
+}
+
+function WantlistText({
+  wantlist,
+  set,
+}: {
+  readonly wantlist: Wantlist;
+  readonly set: CardSet | null;
+}) {
   const { data } = useCatalogContext();
   const { m, locale } = useI18n();
   const t = m.wantExport;
-  const text = exportWantlistText(wantlist, (id) => data?.byId.get(id), locale);
+  const text = exportWantlistText(wantlist, (id) => data?.byId.get(id), locale, set);
   return (
     <div className="export-panel">
       <p className="muted small">{t.textIntro}</p>
@@ -79,7 +167,7 @@ function WantlistText({ wantlist }: { readonly wantlist: Wantlist }) {
           onClick={() =>
             download(
               new Blob([text], { type: 'text/plain;charset=utf-8' }),
-              `${fileBase(wantlist.name, 'wantlist')}.txt`,
+              `${fileBase(set ? `${wantlist.name} ${set.prefix}` : wantlist.name, 'wantlist')}.txt`,
             )
           }
         >
@@ -90,33 +178,34 @@ function WantlistText({ wantlist }: { readonly wantlist: Wantlist }) {
   );
 }
 
-/** Conteúdo da imagem: uma seção com as cartas (versão pedida e observação sob o nome). */
+/**
+ * Conteúdo da imagem: uma seção com as cartas (versão pedida e observação sob
+ * o nome). Com `set`, só as cartas que a coleção atende, com a arte de uma
+ * edição dela (ver `wantDisplayEdition` no core), e a coleção no subtítulo.
+ */
 export function buildWantlistImageInput(
   wantlist: Wantlist,
   data: CatalogData | null,
   locale: Locale,
   m: Messages,
+  set: CardSet | null = null,
+  lines: readonly WantLine[] = wantLines(wantlist, (id) => data?.byId.get(id), locale, set),
 ): DeckImageInput {
   const t = m.wantExport;
   const f = formattersFor(locale);
-  const tiles = wantLines(wantlist, (id) => data?.byId.get(id), locale).map(
-    ({ entry, card, name, versionLabel }) => {
-      const edition = card
-        ? (card.editions.find((e) => e.id === entry.editionId) ?? getDefaultEdition(card))
-        : null;
-      const detail = [versionLabel, entry.note].filter(Boolean).join(' · ');
-      return {
-        name,
-        quantity: entry.quantity,
-        imageUrl: data ? editionImageUrl(data.imageBaseUrl, edition) : null,
-        detail: detail || null,
-      };
-    },
-  );
-  const total = countWants(wantlist);
+  const tiles = lines.map(({ entry, name, versionLabel, displayEdition }) => {
+    const detail = [versionLabel, entry.note].filter(Boolean).join(' · ');
+    return {
+      name,
+      quantity: entry.quantity,
+      imageUrl: data ? editionImageUrl(data.imageBaseUrl, displayEdition) : null,
+      detail: detail || null,
+    };
+  });
+  const total = countWantLines(lines);
   return {
     title: wantlist.name,
-    subtitle: null,
+    subtitle: set ? t.setSubtitle(set.name, set.prefix) : null,
     cardCount: tiles.length === 0 ? t.empty : t.counts(total, tiles.length),
     badge: t.badge,
     valid: false,
@@ -124,25 +213,26 @@ export function buildWantlistImageInput(
     hero: null,
     sections: tiles.length > 0 ? [{ label: t.section, count: total, detail: null, tiles }] : [],
     stats: null,
-    summary: tiles.length > 0 ? raritySummary(wantlist, data, m) : null,
+    summary: tiles.length > 0 ? raritySummary(lines, data, m) : null,
     footer: m.image.footer,
     canvasUnavailable: m.image.canvasUnavailable,
   };
 }
 
 /**
- * Raridade das cartas pedidas, por cópia: a da versão pedida ou, em "qualquer
- * versão", a da edição padrão (a mesma regra das estatísticas do deck e a arte
- * que aparece na imagem). Cartas fora do catálogo ficam num bloco à parte.
+ * Raridade das cartas pedidas, por cópia: a da edição exibida (versão pedida
+ * ou, em "qualquer versão", a edição cuja arte aparece), pelas mesmas regras
+ * das estatísticas do deck (`zoneStats`). Cartas fora do catálogo ficam num
+ * bloco à parte.
  */
 function raritySummary(
-  wantlist: Wantlist,
+  lines: readonly WantLine[],
   data: CatalogData | null,
   m: Messages,
 ): ImageSummary | null {
   if (!data) return null;
   const t = m.wantExport;
-  const stats = zoneStats(wantlist.entries, (id) => data.byId.get(id));
+  const stats = zoneStats(wantDisplayEntries(lines), (id) => data.byId.get(id));
   const items = stats.rarities.map(({ value, count }) => ({
     label:
       data.facets.rarities.find((r) => String(r.value) === value)?.label ??
@@ -156,18 +246,27 @@ function raritySummary(
   return { title: t.rarityTitle.toUpperCase(), items, hidden: t.rarityHidden };
 }
 
-function WantlistImage({ wantlist }: { readonly wantlist: Wantlist }) {
+function WantlistImage({
+  wantlist,
+  lines,
+  set,
+}: {
+  readonly wantlist: Wantlist;
+  readonly lines: readonly WantLine[];
+  readonly set: CardSet | null;
+}) {
   const { data } = useCatalogContext();
   const { m, locale } = useI18n();
   const input = useMemo(
-    () => buildWantlistImageInput(wantlist, data, locale, m),
-    [wantlist, data, locale, m],
+    () => buildWantlistImageInput(wantlist, data, locale, m, set, lines),
+    [wantlist, data, locale, m, set, lines],
   );
+  const name = set ? `${wantlist.name} ${set.prefix}` : wantlist.name;
   return (
     <ImageExportView
       input={input}
-      name={wantlist.name}
-      fileName={fileBase(wantlist.name, 'wantlist')}
+      name={name}
+      fileName={fileBase(name, 'wantlist')}
       catalogLoaded={data !== null}
       tooSmallText={m.wantExport.tooSmall}
       footnote={<p className="muted small">{m.wantExport.imageNote}</p>}

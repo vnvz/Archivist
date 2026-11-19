@@ -17,6 +17,7 @@ import { ValidationPanel, cardIssueBadges, useDeckValidation } from '../deck-edi
 import { useZoneTargeting } from '../deck-editor/zone-targeting';
 import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
 import { useFormatOptions } from '../decks/formats';
+import { ExportDialog } from '../export/ExportDialog';
 import { CopyButton } from '../export/export-ui';
 import { shareUrl } from './share-link';
 
@@ -94,6 +95,7 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
   const targeting = useZoneTargeting(deck);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const save = async () => {
     setSaving(true);
@@ -120,9 +122,24 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
           <button type="button" className="button" disabled={saving} onClick={() => void save()}>
             {saving ? t.saving : t.save}
           </button>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={() => setExporting(true)}
+          >
+            {m.editor.export}
+          </button>
           <CopyButton text={shareUrl(deck)} label={t.copyLink} secondary />
         </div>
       </header>
+      {/* Quem recebe o link pode levar a lista ao Omnidex ou gerar a imagem sem salvar o deck. */}
+      <ExportDialog
+        open={exporting}
+        onClose={() => setExporting(false)}
+        deck={deck}
+        formatLabel={labelOf(deck.format)}
+        validation={validation}
+      />
       {error && (
         <p className="alert alert--error" role="alert">
           {error}

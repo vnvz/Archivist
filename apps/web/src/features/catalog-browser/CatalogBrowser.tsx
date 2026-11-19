@@ -1,4 +1,12 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+} from 'react';
 import {
   DEFAULT_SORT,
   EMPTY_QUERY,
@@ -33,6 +41,11 @@ export interface DeckAddOptions {
   readonly destination: (card: CatalogCard) => AddDestination;
   /** Cópias da carta já presentes na zona de destino. */
   readonly countFor: (card: CatalogCard) => number;
+  /** Arrastar a carta para uma zona do deck (atalho de mouse; opcional). */
+  readonly drag?: {
+    readonly start: (event: DragEvent, card: CatalogCard) => void;
+    readonly end: () => void;
+  };
 }
 
 interface CatalogBrowserProps {
@@ -223,7 +236,11 @@ function Browser({
               {t.results(number(results.length), results.length)}
             </h2>
             {(activeFilters > 0 || query.text !== '') && (
-              <button type="button" className="link-button" onClick={clearAll}>
+              <button
+                type="button"
+                className="button button--ghost button--compact"
+                onClick={clearAll}
+              >
                 {t.clearAll}
               </button>
             )}

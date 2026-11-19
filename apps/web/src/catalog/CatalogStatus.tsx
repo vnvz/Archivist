@@ -44,7 +44,7 @@ export function CatalogStatus() {
         </span>
       )}
       {offline && (
-        <button type="button" className="link-button" onClick={reload}>
+        <button type="button" className="button button--ghost button--compact" onClick={reload}>
           {m.common.retry}
         </button>
       )}

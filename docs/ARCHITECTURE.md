@@ -198,7 +198,15 @@ web: loadCatalog ◄────────────────────
   ordem; ver `GAME-RULES.md` §4.4) e, por fim, TOKEN/MASTERY/STATUS em Tokens. Sideboard e
   Maybeboard são escolhidos explicitamente. "Mover" oferece apenas zonas que aceitam a carta;
   decks antigos com carta em zona proibida mostram "zona incorreta". Sem catálogo (sem ruleset),
-  nada é restringido.
+  nada é restringido — exceto a troca direta **Main ↔ Material**, sempre bloqueada
+  (`checkZoneMove` em `core/rules/zone-eligibility.ts`; pedido do usuário em 2026-11-19).
+- **Arrastar e soltar** (2026-11-19, `deck-editor/card-drag.ts`): com mouse, cartas do catálogo
+  podem ser arrastadas para qualquer zona (adiciona 1 cópia) e cartas do deck entre zonas (move
+  todas as cópias; com Shift, uma). Usa a API nativa do navegador (sem dependência) e as mesmas
+  regras do "Mover" (`ZoneTargeting.dropCheck`): durante o arraste as zonas que aceitam a carta
+  ficam destacadas, as demais esmaecidas, e ao passar sobre uma zona bloqueada aparece o motivo.
+  É um atalho: os botões "+" e o seletor "Mover…" continuam sendo o caminho por teclado e toque
+  (no celular, catálogo e deck ficam em abas separadas). Cada soltura entra no desfazer.
 - **Editor:** catálogo à esquerda e deck à direita (mais largo), separado por zona (Material,
   Main, Pantheon, Sideboard, Tokens, Maybeboard), com imagens oficiais, cópias empilhadas e quantidade;
   alternativa em lista compacta (preferência guardada no navegador).
@@ -266,6 +274,12 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
   edição escolhida no deck.
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos dois temas, inclusive com o tema
   trocado pelo botão.
+- **Botões** (revisão de 2026-11-19): ação ou navegação de interface usa `.button` (principal),
+  `.button--secondary` ou `.button--ghost` (discreta: ações em cartões, listas e diálogos;
+  `.button--danger-text` para excluir); `.button--compact` reduz a altura para ações dentro de
+  avisos, textos e cabeçalhos ("Voltar", "Tentar agora", "Abrir", "Limpar filtros"). Texto
+  sublinhado (`.link-button`) fica só para links no meio de uma frase (rodapé, termos, "explore o
+  catálogo" das boas-vindas). Nomes de carta clicáveis em listas usam `.text-button`.
 
 ### 5.7 Idiomas da interface (2026-11-14)
 - **Inglês por padrão** (decisão do usuário), com português (pt-BR) no seletor do cabeçalho, ao
@@ -306,8 +320,13 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
   (marca + tema; navegação + status curto "2.535 cartas" + idioma só com o globo; o texto
   completo do status segue para o leitor de tela). No editor, Importar/Versões/Exportar ficam no
   menu "Mais" (`ui/MoreMenu.tsx`, padrão de divulgação: botões comuns, Esc/clique fora fecham) e
-  o formato mostra só o nome. Nos testes, `editorAction()` (`e2e/lib.mjs`) abre o menu quando ele
-  existe.
+  o formato mostra só o nome. **Duplicar e Excluir** (2026-11-19) ficam sempre no menu "Mais",
+  também no desktop (ações raras e, no caso de Excluir, destrutivas). Antes de duplicar o editor
+  grava o pendente (`saveNow`); antes de excluir, grava e desliga o salvamento automático
+  (`stopSaving`), para que uma gravação atrasada não recrie o deck. Nos testes, `editorAction()`
+  (`e2e/lib.mjs`) clica na ação à vista ou abre o menu.
+- **Página inicial:** sem nenhum deck, o botão principal é "Novo deck" (mesmo diálogo da lista,
+  `CreateDeckDialog`); com decks, "Seus decks".
 - **Atalhos e título da aba** (`ui/keyboard.ts`, `ui/useDocumentTitle.ts`): "/" foca a busca de
   cartas (catálogo e editor; com dica visível só em telas com mouse) e Esc a limpa; atalhos
   globais ficam desligados em campos de texto e com diálogo aberto. O título da aba mostra a tela
@@ -343,7 +362,11 @@ são do deckbuilder).
   deck não dobra). Opcional: pedir as versões escolhidas no deck.
 - **Exportação:** imagem com o mesmo motor e visual da do deck (`renderDeckImage`, selo
   "Wantlist", versão e observação sob cada carta) e texto para copiar. As partes comuns do
-  diálogo ficam em `web/features/export/export-ui.tsx`.
+  diálogo ficam em `web/features/export/export-ui.tsx`. **Filtro de coleção** (2026-11-19): o
+  diálogo guarda a coleção escolhida e repassa a `wantLines`/`exportWantlistText` e
+  `buildWantlistImageInput`; as regras ficam em `core/domain/wantlist-sets.ts` (sem React, sem
+  catálogo além do `getCard`), prontas para um filtro futuro no editor. Ver
+  `docs/IMPORT-EXPORT.md` §5.3.
 - **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
   (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
 

@@ -268,3 +268,47 @@ aparece na imagem) — a mesma regra das estatísticas do deck (`zoneStats`). Ca
 ficam num bloco "fora do catálogo". No 16:9 o painel fica na coluna da esquerda; nos outros
 formatos, acima do rodapé. Imagens que não carregam aparecem com o nome e são listadas num aviso,
 como no deck.
+
+### 5.3 Filtro de coleção (2026-11-19)
+
+Pedido de usuários: quem abriu boosters de uma coleção quer mandar só a parte da wantlist que
+essa coleção atende, sem manter uma wantlist por coleção. No diálogo **Exportar**, o campo
+**Coleção** vale para as duas abas (Imagem e Texto). Não grava nada: a wantlist salva e o esquema
+(`WANTLIST_SCHEMA_VERSION` 1) não mudam. Lógica pura em `core/domain/wantlist-sets.ts`.
+
+**Coleção = `set` de uma edição oficial**, comparada sempre pelo `set.id` (identificador estável
+da API); `name` e `prefix` só aparecem na tela. Verificado no snapshot de 2026-11-18 (64
+coleções): cada `id` tem um prefixo único, e promos, kits, 1st Edition, Alter, Starter Decks,
+Armaments etc. são **coleções próprias**, com `id` e prefixo próprios (ex.: `DTR`, `DTR 1st`,
+`DTRSD` e `DTR Alter` são quatro opções). O app não agrupa coleções por "família": a API não
+informa essa relação. *Em aberto:* se os usuários esperarem "DTR" incluir DTR 1st/Alter, será
+preciso uma regra confirmada antes de agrupar.
+
+Opções: **Todas as coleções** (padrão; comportamento anterior) e só as coleções que atendem ao
+menos uma carta da lista, **da mais recente para a mais antiga** pelo `releaseDate` da API
+(empate: nome, depois `id`; sem data: no fim). As datas não são corrigidas: P26, PRDEVP e SP4 vêm
+com `1970-01-01` e por isso ficam no fim da lista.
+
+Uma entrada é atendida pela coleção X se:
+1. pede uma **versão específica** e essa versão é de X (quem fixou a versão pede aquela versão);
+2. pede **qualquer versão** e a carta tem ao menos uma edição em X;
+3. nunca, se a carta está fora do catálogo ou a versão pedida não existe mais nele (essas
+   entradas continuam aparecendo em "Todas as coleções").
+
+Exemplo real: Horn of Beastcalling tem edições em DOA Alter (padrão), DOA 1st e RDOA (Radiant
+Origins: Armaments). Em "qualquer versão" aparece nos três filtros; fixada em DOA Alter, só em DOA
+Alter.
+
+**Arte e raridade** com o filtro: versão específica usa ela mesma; "qualquer versão" usa uma
+edição de X — a padrão, se for de X; senão, a de menor número de colecionador pela parte numérica
+(`018` antes de `041`), depois pelo número completo (`048A` antes de `048B`) e, em empate total
+(ex.: duas edições `120` de Academy Guide em P24, de raridades diferentes), pelo `id` da edição.
+A raridade do painel vem da mesma edição da arte: as linhas trazem a edição exibida
+(`WantLine.displayEdition`) e `wantDisplayEntries` monta entradas derivadas, só para o
+`zoneStats`. Contagem ("N cartas · M itens") e raridade consideram só as cartas filtradas.
+
+**Saída:** na imagem, o subtítulo mostra a coleção ("Coleção: Promotional 2024 (P24)") e o
+arquivo leva o prefixo (`trocas-p24-4x5.png`). No texto, só o cabeçalho muda (`Trocas · P24`); as
+linhas seguem o formato da §5.1 — `[…]` continua significando a versão fixada pelo usuário.
+Filtro sem nenhuma carta (ex.: a coleção escolhida deixou de atender a lista depois de uma
+edição) mostra um aviso no lugar da imagem e do texto, sem gerar imagem em branco.
