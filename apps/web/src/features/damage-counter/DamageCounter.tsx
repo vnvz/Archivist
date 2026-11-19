@@ -9,6 +9,7 @@ import {
 import { useI18n } from '../../i18n/store';
 import { goBack } from '../../routing';
 import { Modal } from '../../ui/Modal';
+import { MenuIcon } from '../../ui/icons';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { useWakeLock } from '../../ui/useWakeLock';
@@ -307,15 +308,21 @@ function DamageButton(props: {
   );
 }
 
-/** Botão do meio. Toque (ou teclado): menu. Segurar `HOLD_DELAY_MS`: zera direto. */
+/**
+ * Botão do meio. Toque (ou teclado): menu. Segurar `HOLD_DELAY_MS`: zera direto.
+ *
+ * O menu abre no `click`, não no `pointerup`: no celular o navegador dispara o
+ * `click` logo depois que o dedo sobe, e ele cairia no menu recém-aberto — bem no
+ * centro, em "Zerar partida" (bug de 2026-11-19: um toque zerava a partida).
+ */
 function CenterButton(props: {
   readonly label: string;
   readonly onTap: () => void;
   readonly onHold: () => void;
 }) {
   const timer = useRef<number | undefined>(undefined);
+  /** O toque atual já virou "segurar" (zerou): o `click` que vem ao soltar é ignorado. */
   const held = useRef(false);
-  const pressing = useRef(false);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
@@ -326,27 +333,24 @@ function CenterButton(props: {
       onPointerDown={(event) => {
         if (event.button !== 0) return;
         event.currentTarget.setPointerCapture?.(event.pointerId);
-        pressing.current = true;
         held.current = false;
+        window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => {
           held.current = true;
           props.onHold();
         }, HOLD_DELAY_MS);
       }}
-      onPointerUp={() => {
-        window.clearTimeout(timer.current);
-        if (pressing.current && !held.current) props.onTap();
-        pressing.current = false;
-      }}
-      onPointerCancel={() => {
-        window.clearTimeout(timer.current);
-        pressing.current = false;
-      }}
-      onClick={(event) => {
-        if (event.detail === 0) props.onTap();
+      onPointerUp={() => window.clearTimeout(timer.current)}
+      onPointerCancel={() => window.clearTimeout(timer.current)}
+      onClick={() => {
+        if (held.current) {
+          held.current = false;
+          return;
+        }
+        props.onTap();
       }}
     >
-      <span className="counter__center-dot" aria-hidden="true" />
+      <MenuIcon />
     </button>
   );
 }

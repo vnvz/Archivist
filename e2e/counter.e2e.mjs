@@ -197,6 +197,84 @@ ok(
   errors.slice(0, 5).join(' | '),
 );
 
+// ---------- Toque de verdade (eventos de toque, como num celular) ----------
+// Com toque, o navegador dispara um `click` depois que o dedo sobe. Antes da correção de
+// 2026-11-19, o menu abria no `pointerup` e esse `click` caía em "Zerar partida" (no centro
+// do menu): um toque zerava a partida. Os testes acima usam o mouse e não pegavam isso.
+const touchCtx = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
+const touch = await touchCtx.newPage();
+const touchErrors = collectErrors(touch, 'counter-touch');
+await touch.goto(`${BASE}#/counter`);
+await touch.locator('.counter').waitFor({ timeout: 30000 });
+await touch.evaluate(() =>
+  localStorage.setItem(
+    'ga-damage-counter-v1',
+    JSON.stringify({ version: 1, damage: [7, 3], names: ['', ''] }),
+  ),
+);
+await touch.reload();
+await touch.locator('.counter').waitFor();
+await touch.waitForTimeout(300);
+const touchValues = () => touch.locator('.counter__value').allInnerTexts();
+const centerBox = await touch
+  .getByRole('button', { name: 'Menu da partida (segure para zerar)' })
+  .boundingBox();
+const cx = centerBox.x + centerBox.width / 2;
+const cy = centerBox.y + centerBox.height / 2;
+
+await touch.touchscreen.tap(cx, cy);
+await touch.waitForTimeout(300);
+ok(
+  'toque no centro (touch): abre o menu e NÃO zera',
+  (await touch.locator('dialog.modal[open]').count()) === 1 &&
+    (await touchValues()).join() === '3,7' &&
+    (await touch.locator('.counter__undo').count()) === 0,
+  `menu=${await touch.locator('dialog.modal[open]').count()} valores=${await touchValues()}`,
+);
+await touch.keyboard.press('Escape');
+await touch.waitForTimeout(200);
+
+await touch.touchscreen.tap(390 - 40, 844 * 0.75);
+await touch.waitForTimeout(150);
+ok('toque na direita de baixo (touch): +1 uma vez só', (await touchValues()).join() === '3,8');
+await touch.touchscreen.tap(40, 844 * 0.25);
+await touch.waitForTimeout(150);
+ok(
+  'toque na esquerda de cima (touch): +1 para o jogador 2',
+  (await touchValues()).join() === '4,8',
+);
+
+// Segurar com o dedo (eventos de toque crus via CDP): zera e não abre o menu.
+const cdp = await touchCtx.newCDPSession(touch);
+const point = [{ x: cx, y: cy }];
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point });
+await touch.waitForTimeout(700);
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+await touch.waitForTimeout(300);
+ok(
+  'segurar o centro (touch): zera, mostra Desfazer e não abre o menu',
+  (await touchValues()).join() === '0,0' &&
+    (await touch.locator('.counter__undo').count()) === 1 &&
+    (await touch.locator('dialog.modal[open]').count()) === 0,
+  `valores=${await touchValues()} menu=${await touch.locator('dialog.modal[open]').count()}`,
+);
+await touch.touchscreen.tap(cx, cy);
+await touch.waitForTimeout(300);
+ok(
+  'depois de segurar, o próximo toque no centro abre o menu',
+  (await touch.locator('dialog.modal[open]').count()) === 1,
+);
+ok(
+  'botão do meio mostra o ícone de menu (três linhas)',
+  (await touch.locator('.counter__center svg path').getAttribute('d'))?.startsWith('M4.5 7h15'),
+);
+ok('sem erros de console ou de rede (touch)', touchErrors.length === 0, touchErrors.join(' | '));
+await touchCtx.close();
+
 // ---------- Desktop ----------
 const desk = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const deskErrors = collectErrors(desk, 'counter-desktop');

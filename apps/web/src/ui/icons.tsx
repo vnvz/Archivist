@@ -134,6 +134,21 @@ export function WantlistIcon() {
   );
 }
 
+/** Menu clássico (três linhas): botão do meio do contador de dano. */
+export function MenuIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M4.5 7h15M4.5 12h15M4.5 17h15"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /** Contador de dano: duas metades (uma de cada jogador) com − e +. */
 export function CounterIcon() {
   return (
