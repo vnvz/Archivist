@@ -162,6 +162,13 @@ export function AccountMenu() {
             )}
             <p className="account__note muted small">{m.account.privacy}</p>
             <p className="account__note muted small">{m.account.localNote}</p>
+            <p className="account__note muted small">
+              {m.account.agreeBefore}
+              <a href="/terms.html">{m.account.agreeTerms}</a>
+              {m.account.agreeAnd}
+              <a href="/privacy.html">{m.account.agreePrivacy}</a>
+              {m.account.agreeAfter}
+            </p>
           </>
         )}
       </div>
