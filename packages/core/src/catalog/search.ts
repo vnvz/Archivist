@@ -1,4 +1,11 @@
-import { getDefaultEdition, getFormatLimit, type CatalogCard, type FormatId } from '../domain/card';
+import {
+  getDefaultEdition,
+  getFormatLimit,
+  resolveDisplayEdition,
+  type CardEdition,
+  type CatalogCard,
+  type FormatId,
+} from '../domain/card';
 
 /**
  * Busca, filtros e ordenação do catálogo, executados em memória sobre o
@@ -7,6 +14,11 @@ import { getDefaultEdition, getFormatLimit, type CatalogCard, type FormatId } fr
  * Semântica dos filtros: dentro de um mesmo grupo os valores são combinados
  * com OU (ex.: elemento FIRE ou WATER); grupos diferentes, com E. É a mesma
  * lógica padrão (`*_logic=OR`) da API oficial.
+ *
+ * Filtros de edição (coleção e raridade) valem para a MESMA edição: "SP2 +
+ * raridade 2" só casa com uma carta que tenha uma edição SP2 de raridade 2.
+ * A edição que representa a carta no resultado (arte, ordenação) é a padrão
+ * * se ela casar; senão, `resolveDisplayEdition` (docs/ARCHITECTURE.md §3.1).
  */
 
 /** Faixas de custo usadas no filtro. `7+` agrupa custos numéricos ≥ 7. */
@@ -24,9 +36,12 @@ export interface CardQuery {
   readonly classes: readonly string[];
   readonly costKind: CostKindFilter;
   readonly costs: readonly CostBucket[];
-  /** Raridades numéricas oficiais; casa se alguma edição tiver a raridade. */
+  /** Raridades numéricas oficiais (filtro de edição: ver `setPrefix`). */
   readonly rarities: readonly number[];
-  /** Prefixo do set; casa se alguma edição for desse set. */
+  /**
+   * Prefixo do set. Com raridades, casa só se UMA MESMA edição for do set e
+   * de uma das raridades.
+   */
   readonly setPrefix: string | null;
   /** Oculta cartas com `legality[formato].limit === 0` (banidas) nesse formato. */
   readonly hideBannedIn: FormatId | null;
@@ -88,13 +103,18 @@ export interface IndexedCard {
   readonly card: CatalogCard;
   readonly name: string;
   readonly effect: string;
+  /** Raridades e sets de todas as edições: descartam rápido quem não tem nenhuma edição pedida. */
   readonly rarities: ReadonlySet<number>;
   readonly setPrefixes: ReadonlySet<string>;
   readonly costBucket: CostBucket | null;
-  /** Data de lançamento do set da edição padrão (ISO) ou `null`. */
-  readonly releaseDate: string | null;
-  readonly collectorNumber: string;
-  readonly defaultRarity: number | null;
+  /** Edição padrão (`getDefaultEdition`), exibida quando não há filtro de edição. */
+  readonly defaultEdition: CardEdition | null;
+}
+
+/** Carta encontrada e a edição que a representa (arte, ordenação por coleção e raridade). */
+export interface CardSearchResult {
+  readonly card: CatalogCard;
+  readonly edition: CardEdition | null;
 }
 
 export type CardIndex = readonly IndexedCard[];
@@ -106,20 +126,15 @@ export function costBucketOf(card: CatalogCard): CostBucket | null {
 }
 
 export function buildCardIndex(cards: readonly CatalogCard[]): CardIndex {
-  return cards.map((card) => {
-    const edition = getDefaultEdition(card);
-    return {
-      card,
-      name: normalizeText(card.name),
-      effect: normalizeText(card.effectText ?? ''),
-      rarities: new Set(card.editions.map((e) => e.rarity)),
-      setPrefixes: new Set(card.editions.map((e) => e.set.prefix)),
-      costBucket: costBucketOf(card),
-      releaseDate: edition?.set.releaseDate ?? null,
-      collectorNumber: edition?.collectorNumber ?? '',
-      defaultRarity: edition?.rarity ?? null,
-    };
-  });
+  return cards.map((card) => ({
+    card,
+    name: normalizeText(card.name),
+    effect: normalizeText(card.effectText ?? ''),
+    rarities: new Set(card.editions.map((e) => e.rarity)),
+    setPrefixes: new Set(card.editions.map((e) => e.set.prefix)),
+    costBucket: costBucketOf(card),
+    defaultEdition: getDefaultEdition(card),
+  }));
 }
 
 /** Verdadeiro se nenhum valor foi pedido ou se algum valor pedido está presente. */
@@ -127,6 +142,30 @@ function anyOf<T>(wanted: readonly T[], has: (value: T) => boolean): boolean {
   return wanted.length === 0 || wanted.some(has);
 }
 
+/** Há filtro que depende da edição (coleção ou raridade)? */
+export function hasEditionFilter(query: CardQuery): boolean {
+  return query.setPrefix !== null || query.rarities.length > 0;
+}
+
+/** A edição atende, ao mesmo tempo, a todos os filtros de edição da busca? */
+export function editionMatchesQuery(edition: CardEdition, query: CardQuery): boolean {
+  return (
+    (query.setPrefix === null || edition.set.prefix === query.setPrefix) &&
+    (query.rarities.length === 0 || query.rarities.includes(edition.rarity))
+  );
+}
+
+/**
+ * Edição que representa a carta nesta busca, ou `null` se nenhuma edição
+ * atende aos filtros de edição (então a carta fica fora). Sem filtro de
+ * edição, a edição padrão.
+ */
+export function displayEditionFor(entry: IndexedCard, query: CardQuery): CardEdition | null {
+  if (!hasEditionFilter(query)) return entry.defaultEdition;
+  return resolveDisplayEdition(entry.card, (edition) => editionMatchesQuery(edition, query));
+}
+
+/** Filtros que não dependem da combinação na mesma edição (texto, tipo, custo…). */
 export function matchesQuery(
   entry: IndexedCard,
   query: CardQuery,
@@ -142,6 +181,7 @@ export function matchesQuery(
   if (!anyOf(query.classes, (c) => card.classes.includes(c))) return false;
   if (query.costKind !== 'any' && card.cost?.kind !== query.costKind) return false;
   if (!anyOf(query.costs, (c) => entry.costBucket === c)) return false;
+  // Descarte rápido; a combinação na mesma edição é conferida em `displayEditionFor`.
   if (!anyOf(query.rarities, (r) => entry.rarities.has(r))) return false;
   if (query.setPrefix !== null && !entry.setPrefixes.has(query.setPrefix)) return false;
   if (query.hideBannedIn !== null && getFormatLimit(card, query.hideBannedIn) === 0) return false;
@@ -150,7 +190,8 @@ export function matchesQuery(
 
 type SortValue = number | string | null;
 
-function sortValue(entry: IndexedCard, key: SortKey): SortValue {
+/** Valor de ordenação; coleção, número e raridade vêm da edição exibida. */
+function sortValue(entry: IndexedCard, edition: CardEdition | null, key: SortKey): SortValue {
   const { card } = entry;
   switch (key) {
     case 'name':
@@ -166,9 +207,11 @@ function sortValue(entry: IndexedCard, key: SortKey): SortValue {
     case 'life':
       return card.life;
     case 'rarity':
-      return entry.defaultRarity;
-    case 'set':
-      return entry.releaseDate === null ? null : `${entry.releaseDate}|${entry.collectorNumber}`;
+      return edition?.rarity ?? null;
+    case 'set': {
+      const date = edition?.set.releaseDate ?? null;
+      return date === null ? null : `${date}|${edition?.collectorNumber ?? ''}`;
+    }
   }
 }
 
@@ -178,21 +221,29 @@ function compareValues(a: SortValue, b: SortValue): number {
 }
 
 /**
- * Filtra e ordena. Valores ausentes (ex.: carta sem nível) ficam sempre no
- * fim, em qualquer direção; empates são desfeitos por nome e depois por ID.
+ * Filtra e ordena, com a edição que representa cada carta. Valores ausentes
+ * (ex.: carta sem nível) ficam sempre no fim, em qualquer direção; empates são
+ * desfeitos por nome e depois por ID.
  */
-export function searchCards(
+export function searchCatalog(
   index: CardIndex,
   query: CardQuery,
   sort: CardSort = DEFAULT_SORT,
-): CatalogCard[] {
+): CardSearchResult[] {
   const text = normalizeText(query.text);
   const tokens = text === '' ? [] : text.split(' ');
   const direction = sort.direction === 'asc' ? 1 : -1;
+  const editionFilter = hasEditionFilter(query);
 
-  return index
-    .filter((entry) => matchesQuery(entry, query, tokens))
-    .map((entry) => ({ entry, value: sortValue(entry, sort.key) }))
+  const found: { entry: IndexedCard; edition: CardEdition | null; value: SortValue }[] = [];
+  for (const entry of index) {
+    if (!matchesQuery(entry, query, tokens)) continue;
+    const edition = displayEditionFor(entry, query);
+    if (editionFilter && edition === null) continue;
+    found.push({ entry, edition, value: sortValue(entry, edition, sort.key) });
+  }
+
+  return found
     .sort((a, b) => {
       if (a.value === null || b.value === null) {
         if (a.value !== b.value) return a.value === null ? 1 : -1;
@@ -203,5 +254,14 @@ export function searchCards(
       const byName = a.entry.name.localeCompare(b.entry.name, 'en');
       return byName || a.entry.card.id.localeCompare(b.entry.card.id);
     })
-    .map(({ entry }) => entry.card);
+    .map(({ entry, edition }) => ({ card: entry.card, edition }));
+}
+
+/** Como `searchCatalog`, só com as cartas. */
+export function searchCards(
+  index: CardIndex,
+  query: CardQuery,
+  sort: CardSort = DEFAULT_SORT,
+): CatalogCard[] {
+  return searchCatalog(index, query, sort).map((result) => result.card);
 }
