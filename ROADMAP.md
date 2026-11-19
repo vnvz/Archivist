@@ -641,7 +641,20 @@ Funcionamento e configuração: `docs/ACCOUNTS.md`.
 -   [ ] Configurar o projeto Supabase, Google, Discord e as variáveis
     na Vercel (passo a passo em `docs/ACCOUNTS.md` §3) e conferir o
     login real com os dois provedores.
--   [ ] Excluir a conta e os dados da nuvem pelo próprio app.
+-   [x] Excluir a conta e os dados da nuvem pelo próprio app
+    (2026-11-18, pedido do usuário): função `delete_my_account` no
+    banco, confirmação explícita, opção de apagar também os dados do
+    navegador; política de privacidade atualizada. Requer rodar a
+    migração `20261118000100_delete_my_account.sql` no Supabase.
+-   [x] Revisão de segurança do repositório público (2026-11-18,
+    `docs/QUALITY.md` §4.1): nenhum segredo no código ou histórico;
+    erro do login passou a mostrar só mensagens próprias. Pendente
+    (painel do Supabase): desativar o login por e-mail e senha.
+-   [x] Limite de gravações por conta (300 e 10 MB por minuto) no
+    banco, com aviso e retomada automática no app. Requer rodar a
+    migração `20261118000200_write_rate_limit.sql` no Supabase.
+-   [x] Política de privacidade e termos de serviço
+    (`/privacy.html`, `/terms.html`), exigidos pelo Google.
 
 ------------------------------------------------------------------------
 
@@ -818,3 +831,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     Discord pelo Supabase) e sincronização de decks e wantlists.
     Pendente: configurar o projeto Supabase e os provedores
     (`docs/ACCOUNTS.md` §3) e conferir o login real.
+-   **Página inicial** (2026-11-18): `#/` apresenta o Archivist
+    (recursos, atalhos, decks recentes); a marca do cabeçalho leva a
+    ela.

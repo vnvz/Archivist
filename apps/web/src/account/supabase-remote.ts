@@ -21,15 +21,17 @@ const UNIQUE_VIOLATION = '23505';
 interface PostgrestLikeError {
   readonly message: string;
   readonly code?: string;
+  readonly hint?: string | null;
 }
 
 function toError(error: PostgrestLikeError): SyncRemoteError {
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   const network = offline || /fetch|network/i.test(error.message);
   const auth = /jwt|token|auth/i.test(error.message) || error.code === 'PGRST301';
-  return new SyncRemoteError(error.message, network ? 'network' : auth ? 'auth' : 'server', {
-    cause: error,
-  });
+  // Limite de gravações por minuto do banco (supabase/migrations/…_write_rate_limit.sql).
+  const rate = error.hint === 'rate_limited';
+  const kind = rate ? 'rate' : network ? 'network' : auth ? 'auth' : 'server';
+  return new SyncRemoteError(error.message, kind, { cause: error });
 }
 
 export class SupabaseSyncRemote implements SyncRemote {

@@ -38,7 +38,7 @@ Dependências só de desenvolvimento com justificativa específica:
 │   ├── web/                     # @ga-deckbuilder/web — React + Vite (somente UI)
 │   │   ├── src/
 │   │   │   ├── main.tsx, App.tsx, theme.css
-│   │   │   ├── routing.ts       # navegação por hash (#/decks, #/decks/:id, #/catalog, #/wants, #/wants/:id)
+│   │   │   ├── routing.ts       # navegação por hash (#/ início, #/decks, #/decks/:id, #/catalog, #/wants, #/wants/:id)
 │   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositórios de decks e wantlists)
 │   │   │   ├── account/         # conta opcional (Supabase): login, menu, sincronização em segundo plano
 │   │   │   ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
@@ -145,6 +145,7 @@ web: loadCatalog ◄────────────────────
 | `web/features/stats/element-colors.ts` | Cores por elemento (só visual), usadas no painel e na imagem | 5/6 |
 | `web/persistence` | Repositório IndexedDB, `DeckSaver` (salvamento automático), avisos entre abas | 3 |
 | `web/features/decks`, `deck-editor` | Lista de decks (favoritos, pastas, tags, filtros) e editor (diálogo de versões) | 3/7 |
+| `web/features/home` | Página inicial (`#/`): apresentação, atalhos e decks recentes | 13 |
 | `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
 | `server/web.ts` | Entrega opcional do frontend compilado (CSP, cache, gzip) e CORS para frontend em outro domínio | 8 |
 | `core/domain/wantlist.ts`, `wantlist-repository.ts` | Wantlists: modelo, operações (versão, observação, deck → wantlist), leitura segura e contrato de persistência | 12 |

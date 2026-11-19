@@ -5,7 +5,8 @@ import { flushSync } from 'react-dom';
  * Navegação por hash (sem biblioteca de roteamento): funciona em hospedagem
  * estática, preserva o botão Voltar e restaura a tela ao recarregar.
  *
- *   #/decks       lista de decks (padrão)
+ *   #/            página inicial (apresentação do Archivist; padrão)
+ *   #/decks       lista de decks
  *   #/decks/:id   editor de deck
  *   #/catalog     catálogo
  *   #/import      importar decklist
@@ -14,6 +15,7 @@ import { flushSync } from 'react-dom';
  *   #/wants/:id   editor de wantlist
  */
 export type Route =
+  | { readonly name: 'home' }
   | { readonly name: 'decks' }
   | { readonly name: 'import'; readonly into?: string }
   | { readonly name: 'deck'; readonly id: string }
@@ -29,12 +31,16 @@ export function parseRoute(hash: string): Route {
     return second ? { name: 'wantlist', id: decodeURIComponent(second) } : { name: 'wantlists' };
   if (first === 'import')
     return second ? { name: 'import', into: decodeURIComponent(second) } : { name: 'import' };
-  if (first === 'decks' && second) return { name: 'deck', id: decodeURIComponent(second) };
-  return { name: 'decks' };
+  if (first === 'decks') {
+    return second ? { name: 'deck', id: decodeURIComponent(second) } : { name: 'decks' };
+  }
+  return { name: 'home' };
 }
 
 export function routeHref(route: Route): string {
   switch (route.name) {
+    case 'home':
+      return '#/';
     case 'catalog':
       return '#/catalog';
     case 'import':

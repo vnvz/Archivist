@@ -83,6 +83,10 @@ async function waitForServer(url, timeout = 30000) {
 // ---------------------------------------------------------- Supabase falso
 /** Tabela `user_records` (só da conta de teste), com a regra de versão do banco. */
 const rows = new Map();
+/** Função `delete_my_account`: `missing` simula a migração ainda não aplicada no banco. */
+let rpcMode = 'ok';
+/** Simula o banco recusando gravações por excesso (limite por minuto). */
+let rateLimited = false;
 const requests = [];
 const unexpected = [];
 const key = (kind, id) => `${kind}\u0000${id}`;
@@ -137,6 +141,16 @@ async function fakeSupabase(route) {
   }
   requests.push(`${method} ${url.pathname}`);
   if (url.pathname === '/auth/v1/logout') return json(204);
+  if (url.pathname === '/rest/v1/rpc/delete_my_account') {
+    if (rpcMode === 'missing') {
+      return json(404, {
+        code: 'PGRST202',
+        message: 'Could not find the function public.delete_my_account',
+      });
+    }
+    rows.clear();
+    return json(204);
+  }
   if (url.pathname !== '/rest/v1/user_records') {
     unexpected.push(`${method} ${url.pathname}`);
     return json(404, { message: 'not found' });
@@ -154,6 +168,14 @@ async function fakeSupabase(route) {
       200,
       result.map((row) => pick(row, url)),
     );
+  }
+  // Limite de gravações por minuto (gatilho `user_records_rate_limit` do banco).
+  if (rateLimited && (method === 'POST' || method === 'PATCH')) {
+    return json(400, {
+      code: 'P0001',
+      hint: 'rate_limited',
+      message: 'Too many changes in a short time; try again in a minute',
+    });
   }
   if (method === 'POST') {
     const body = request.postDataJSON();
@@ -359,6 +381,38 @@ try {
     [...rows.values()].every((r) => r.version === 1),
   );
 
+  // Limite de gravações: o banco recusa, o app avisa, guarda no navegador e retoma depois.
+  await a.page.keyboard.press('Escape'); // fecha o painel da conta, que cobre "Novo deck"
+  rateLimited = true;
+  await createDeck(a.page, 'Durante o limite');
+  await waitFor(
+    a.page,
+    () => document.querySelector('.account__toggle')?.dataset.sync === 'error',
+    null,
+    {
+      timeout: 15000,
+    },
+  );
+  await toggle.click();
+  const limited = await a.page.locator('.account__sync [role=status]').textContent();
+  ok(
+    'limite: aviso de muitas alterações',
+    /Muitas alterações em pouco tempo/.test(limited ?? ''),
+    limited,
+  );
+  ok(
+    'limite: nada perdido (deck no navegador, fora da nuvem)',
+    (await deckNames(a.page)).includes('Durante o limite') &&
+      ![...rows.values()].some((r) => r.data?.name === 'Durante o limite'),
+  );
+  rateLimited = false;
+  await a.page.getByRole('button', { name: 'Sincronizar agora' }).click();
+  await waitSynced(a.page);
+  ok(
+    'limite: retoma e envia depois',
+    [...rows.values()].some((r) => r.data?.name === 'Durante o limite'),
+  );
+
   // Sair: os dados ficam no navegador.
   await a.page.getByRole('button', { name: 'Sair' }).click();
   await waitFor(
@@ -368,7 +422,7 @@ try {
   ok('sair: volta ao botão "Entrar"', true);
   ok(
     'sair: decks continuam neste navegador',
-    (await deckNames(a.page)).length === 2,
+    (await deckNames(a.page)).length === 3,
     (await deckNames(a.page)).join(),
   );
   ok(
@@ -390,8 +444,53 @@ try {
   await b.page.waitForTimeout(300); // fim da animação de abertura
   await b.page.screenshot({ path: `${SHOTS}account-mobile.png` });
 
+  // Excluir a conta (B, no celular), apagando também os dados deste navegador.
+  await b.page.getByRole('button', { name: 'Excluir conta…' }).click();
+  const dialog = b.page.locator('dialog.modal[open]');
+  await dialog.waitFor();
+  const confirm = dialog.getByRole('button', { name: 'Excluir conta para sempre' });
+  ok('excluir: botão bloqueado até confirmar', await confirm.isDisabled());
+  await dialog.getByLabel('Entendo que isso não pode ser desfeito').check();
+  const o2 = await horizontalOverflow(b.page);
+  ok('excluir: diálogo sem rolagem horizontal no celular', o2.scrollWidth <= o2.width);
+  await b.page.waitForTimeout(300); // fim da animação de abertura
+  await b.page.screenshot({ path: `${SHOTS}account-delete.png` });
+
+  rpcMode = 'missing';
+  await confirm.click();
+  await dialog.getByRole('alert').waitFor();
+  ok(
+    'excluir: falha explicada e nada apagado',
+    /não foi configurada/.test((await dialog.getByRole('alert').textContent()) ?? '') &&
+      rows.size === 3 &&
+      (await b.page.locator('.account__toggle').getAttribute('aria-label')) === 'Conta: Ana Teste',
+  );
+
+  rpcMode = 'ok';
+  await dialog.getByLabel('Apagar também os decks e wantlists salvos neste navegador').check();
+  await confirm.click();
+  await dialog.getByRole('heading', { name: 'Conta excluída' }).waitFor();
+  ok('excluir: dados da nuvem apagados', rows.size === 0);
+  ok(
+    'excluir: saiu da conta e esqueceu a sessão',
+    (await b.page.locator('.account__toggle').getAttribute('aria-label')) === 'Entrar' &&
+      (await b.page.evaluate(() => localStorage.getItem('archivist-auth'))) === null,
+  );
+  await dialog.getByRole('button', { name: 'Fechar' }).click();
+  await b.page
+    .locator('.deck-card__name')
+    .first()
+    .waitFor({ state: 'detached', timeout: 5000 })
+    .catch(() => undefined);
+  ok(
+    'excluir: decks deste navegador apagados (opção marcada)',
+    (await deckNames(b.page)).length === 0,
+    (await deckNames(b.page)).join(),
+  );
+
   ok('só chamadas esperadas ao Supabase', unexpected.length === 0, unexpected.join(' | '));
-  const errors = [...errorsA, ...errorsB];
+  // O 404 da função ausente e o 400 do limite (simulados de propósito) aparecem no console.
+  const errors = [...errorsA, ...errorsB].filter((e) => !/status of (404|400)/.test(e));
   ok('sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
   await a.context.close();
   await b.context.close();

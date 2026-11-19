@@ -29,6 +29,47 @@ export const ptBR: Messages = {
     themeToDark: 'Usar tema escuro',
   },
 
+  home: {
+    title: 'Archivist',
+    tagline: 'Deckbuilder e wantlists para Grand Archive TCG',
+    lead: 'Monte, valide e compartilhe seus decks com o catálogo oficial de cartas. Gratuito, rápido e direto no navegador, sem instalar nada.',
+    startDeck: 'Montar um deck',
+    browseCatalog: 'Explorar o catálogo',
+    yourDecks: 'Seus decks',
+    recentTitle: 'Continue de onde parou',
+    allDecks: 'Ver todos os decks',
+    updated: (when: string) => `Alterado em ${when}`,
+    featuresTitle: 'O que dá para fazer',
+    features: [
+      {
+        title: 'Catálogo oficial',
+        text: 'Busque qualquer carta com filtros por tipo, elemento, custo, raridade e coleção. Dados e imagens vêm da API oficial de Grand Archive, atualizados todo dia.',
+      },
+      {
+        title: 'Montagem e validação',
+        text: 'Main Deck, Material Deck, Sideboard e um Maybeboard pessoal, conferidos pelas regras oficiais de cada formato enquanto você monta.',
+      },
+      {
+        title: 'Importar e exportar',
+        text: 'Traga listas do Omnidex, compartilhe um código do deck ou exporte uma imagem pronta para redes sociais e grupos.',
+      },
+      {
+        title: 'Estatísticas do deck',
+        text: 'Curva de custo, elementos, tipos e raridade, atualizados a cada alteração.',
+      },
+      {
+        title: 'Wantlists',
+        text: 'Guarde listas das cartas que você procura, com edição e observações, e compartilhe como imagem ou texto.',
+      },
+      {
+        title: 'Seus dados, do seu jeito',
+        text: 'Funciona sem conta e offline. Entre com Google ou Discord para sincronizar decks e wantlists entre dispositivos.',
+      },
+    ],
+    fanNote:
+      'O Archivist é um projeto de fã gratuito, sem vínculo com Grand Archive. Dados e imagens das cartas pertencem aos seus donos.',
+  },
+
   account: {
     signIn: 'Entrar',
     loading: 'Carregando conta…',
@@ -43,18 +84,42 @@ export const ptBR: Messages = {
     continueWith: (provider: string) => `Continuar com ${provider}`,
     providers: { google: 'Google', discord: 'Discord' } as Record<string, string>,
     privacy: 'Nenhuma senha é guardada aqui: o provedor só compartilha seu nome e e-mail.',
-    signInFailed: (detail: string) => `Não foi possível entrar: ${detail}`,
+    signInFailed: 'Não foi possível entrar. Tente de novo.',
+    signInCancelled: 'O login foi cancelado.',
     menuLabel: (name: string) => `Conta: ${name}`,
     signedInWith: (provider: string) => `Conectado com ${provider}`,
     syncNow: 'Sincronizar agora',
     signOut: 'Sair',
     signOutNote: 'Ao sair, seus decks e wantlists continuam neste navegador.',
+    deleteAccount: 'Excluir conta…',
+    deleteTitle: 'Excluir sua conta?',
+    deleteText:
+      'Isso apaga para sempre sua conta e todos os decks e wantlists guardados nela. Não dá para desfazer.',
+    deleteOtherDevices:
+      'Outros dispositivos conectados a esta conta param de sincronizar e saem dela.',
+    deleteWipeLocal: 'Apagar também os decks e wantlists salvos neste navegador',
+    deleteKeepLocal: 'Desmarcado, eles continuam neste navegador e funcionam sem conta.',
+    deleteUnderstand: 'Entendo que isso não pode ser desfeito',
+    deleteConfirm: 'Excluir conta para sempre',
+    deleting: 'Excluindo…',
+    deleteFailed: {
+      network: 'Sem conexão. Nada foi excluído; tente de novo quando estiver online.',
+      'not-set-up':
+        'A exclusão de contas ainda não foi configurada no servidor. Nada foi excluído.',
+      server: 'Não foi possível excluir a conta. Nada foi excluído; tente de novo.',
+    } as Record<string, string>,
+    deletedTitle: 'Conta excluída',
+    deletedText: 'Sua conta e os decks e wantlists guardados nela foram excluídos.',
+    deletedLocalKept: 'Os decks e wantlists deste navegador continuam aqui.',
+    deletedLocalWiped: 'Os decks e wantlists deste navegador também foram apagados.',
     syncIdle: 'Aguardando sincronização…',
     syncing: 'Sincronizando…',
     synced: (time: string) => `Sincronizado às ${time}`,
     offline: 'Sem conexão: as alterações sincronizam quando a internet voltar.',
     errorAuth: 'Sua sessão expirou. Saia e entre de novo.',
     errorServer: 'Falha ao sincronizar. Tentando de novo automaticamente.',
+    errorRate:
+      'Muitas alterações em pouco tempo: a sincronização volta em cerca de 1 minuto. Nada se perde; suas alterações estão salvas neste navegador.',
     errorStorage: 'Não foi possível ler os dados deste navegador para sincronizar.',
     conflicts: (n: number) =>
       `${plural(n, 'item foi editado', 'itens foram editados')} em dois dispositivos: as duas versões foram mantidas (procure “(outro dispositivo)”).`,

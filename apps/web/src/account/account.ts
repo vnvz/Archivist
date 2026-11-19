@@ -31,7 +31,8 @@ export interface AccountUser {
 }
 
 export type SyncPhase = 'idle' | 'syncing' | 'ok' | 'offline' | 'error';
-export type SyncErrorKind = 'auth' | 'server' | 'storage';
+/** `rate`: limite de gravações por minuto da conta (o banco recusa o excesso). */
+export type SyncErrorKind = 'auth' | 'server' | 'storage' | 'rate';
 
 export interface AccountState {
   /** `disabled` = contas não configuradas neste site. */
@@ -44,8 +45,11 @@ export interface AccountState {
     /** Conflitos resolvidos nesta visita (cópias criadas). */
     readonly conflicts: number;
   };
-  /** Falha no login (mensagem do provedor ou da rede). */
-  readonly signInError: string | null;
+  /**
+   * Falha no login. Só um código: o texto de erro que chega na URL do retorno
+   * pode ter sido montado por terceiros e nunca é exibido (vai para o console).
+   */
+  readonly signInError: 'cancelled' | 'failed' | null;
 }
 
 const INITIAL_SYNC: AccountState['sync'] = {
@@ -157,18 +161,18 @@ export function initAccount(): void {
     .then(async (client) => {
       const { data, error } = await client.auth.getSession();
       if (callback) {
-        const failure =
-          callback.get('error_description') ?? callback.get('error') ?? error?.message;
-        if (failure && !data.session) setState({ signInError: failure });
+        const code = callback.get('error');
+        if ((code || error) && !data.session) {
+          console.warn('Sign-in failed', code, callback.get('error_description') ?? error?.message);
+          setState({ signInError: code === 'access_denied' ? 'cancelled' : 'failed' });
+        }
         cleanCallbackUrl();
       }
       applySession(data.session);
     })
     .catch((error: unknown) => {
-      setState({
-        status: 'signed-out',
-        signInError: error instanceof Error ? error.message : String(error),
-      });
+      console.warn('Account client failed', error);
+      setState({ status: 'signed-out', signInError: 'failed' });
     });
 }
 
@@ -226,7 +230,8 @@ export async function signIn(provider: Provider): Promise<void> {
     if (error) throw error;
     // Sucesso: o navegador segue para o provedor.
   } catch (error) {
-    setState({ signInError: error instanceof Error ? error.message : String(error) });
+    console.warn('Sign-in failed', error);
+    setState({ signInError: 'failed' });
   }
 }
 
@@ -236,6 +241,75 @@ export async function signOut(): Promise<void> {
   stopSync();
   await client.auth.signOut({ scope: 'local' });
   applySession(null);
+}
+
+/** Por que a exclusão da conta falhou (a interface traduz). */
+export type DeleteAccountFailure = 'network' | 'not-set-up' | 'server';
+
+export class DeleteAccountError extends Error {
+  override readonly name = 'DeleteAccountError';
+  constructor(
+    readonly reason: DeleteAccountFailure,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Exclui a conta e todos os decks e wantlists guardados nela (função
+ * `delete_my_account` do banco; supabase/migrations/). Com `wipeLocal`, apaga
+ * também os decks e wantlists deste navegador; sem, eles continuam aqui.
+ * Outros dispositivos saem da conta quando a sessão deles expirar.
+ */
+export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Promise<void> {
+  const user = state.user;
+  if (!user) return;
+  const client = await loadClient();
+  stopSync();
+  const remove = async () => {
+    const { error } = await client.rpc('delete_my_account');
+    if (!error) return;
+    const offline = navigator.onLine === false || /fetch|network/i.test(error.message);
+    // PGRST202: a função não existe no banco (migração não aplicada).
+    const reason = offline ? 'network' : error.code === 'PGRST202' ? 'not-set-up' : 'server';
+    throw new DeleteAccountError(reason, error.message);
+  };
+  try {
+    // Mesma trava da sincronização: nenhuma aba está enviando dados durante a exclusão.
+    if (navigator.locks) await navigator.locks.request('archivist-sync', remove);
+    else await remove();
+  } catch (error) {
+    startSync(user.id); // nada foi excluído: a conta continua funcionando
+    throw error;
+  }
+  await bases.clear(user.id);
+  if (wipeLocal) await wipeLocalData();
+  try {
+    await client.auth.signOut({ scope: 'local' });
+  } catch {
+    // A sessão já não vale no servidor; basta esquecê-la aqui.
+  }
+  try {
+    localStorage.removeItem(AUTH_STORAGE_KEY);
+  } catch {
+    // Sem armazenamento: nada a remover.
+  }
+  applySession(null);
+}
+
+/** Apaga todos os decks e wantlists deste navegador (inclusive os ilegíveis). */
+async function wipeLocalData(): Promise<void> {
+  for (const record of await deckRepository.list()) {
+    const id = record.kind === 'deck' ? record.deck.id : record.id;
+    await deckRepository.delete(id);
+    publishDeckEvent({ type: 'deleted', id });
+  }
+  for (const record of await wantlistRepository.list()) {
+    const id = record.kind === 'wantlist' ? record.wantlist.id : record.id;
+    await wantlistRepository.delete(id);
+    publishWantlistEvent({ type: 'deleted', id });
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -248,6 +322,8 @@ const CHANGE_DELAY_MS = 2000;
 const POLL_MS = 5 * 60 * 1000;
 /** Novas tentativas depois de uma falha. */
 const RETRY_MS = [15_000, 60_000, 5 * 60_000];
+/** Depois de bater no limite de gravações (janela de 1 minuto no banco). */
+const RATE_LIMIT_RETRY_MS = 65_000;
 
 interface SyncSession {
   readonly userId: string;
@@ -373,10 +449,14 @@ async function runSync(current: SyncSession): Promise<void> {
       setSync({ phase: 'offline', error: null });
     } else {
       setSync({ phase: 'error', error: kind });
-      if (kind === 'auth') console.warn('Sync: session rejected', error);
+      if (kind === 'auth' || kind === 'rate') console.warn('Sync paused:', kind, error);
       else console.error('Sync failed', error);
     }
-    const delay = RETRY_MS[Math.min(current.failures, RETRY_MS.length - 1)]!;
+    // Limite por minuto: esperar a janela virar; tentar antes só gastaria requisições.
+    const delay =
+      kind === 'rate'
+        ? RATE_LIMIT_RETRY_MS
+        : RETRY_MS[Math.min(current.failures, RETRY_MS.length - 1)]!;
     current.failures++;
     current.running = false;
     requestSync(delay);

@@ -123,6 +123,11 @@ for (const scheme of ['dark', 'light']) {
   await page.locator('.deck-filters').waitFor();
   check(`${tag} lista de decks (filtros, pasta, tags)`, await audit(page));
 
+  // Página inicial (com "Continue de onde parou", já que há decks).
+  await page.goto(`${BASE}#/`);
+  await page.locator('.home__recent-item').first().waitFor();
+  check(`${tag} página inicial`, await audit(page));
+
   // Catálogo com filtros abertos.
   await page.goto(`${BASE}#/catalog`);
   await page.locator('.card-grid > li').first().waitFor({ timeout: 30000 });

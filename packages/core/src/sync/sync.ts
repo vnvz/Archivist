@@ -222,7 +222,7 @@ export class SyncRemoteError extends Error {
   override readonly name = 'SyncRemoteError';
   constructor(
     message: string,
-    readonly kind: 'network' | 'auth' | 'server' = 'server',
+    readonly kind: 'network' | 'auth' | 'server' | 'rate' = 'server',
     options?: { cause?: unknown },
   ) {
     super(message, options);

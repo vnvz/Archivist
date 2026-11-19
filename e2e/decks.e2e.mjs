@@ -81,12 +81,20 @@ const addButton = (page, card, zoneLabel) =>
   const page = await ctx.newPage();
   const errors = collectErrors(page, 'desktop');
 
+  // Tela inicial: apresentação do Archivist, com o caminho para os decks.
   await page.goto(BASE);
-  await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
+  await page.getByRole('heading', { name: 'Archivist', level: 2 }).waitFor();
   ok(
-    'lista de decks é a tela inicial',
-    page.url().endsWith('#/decks') || !new URL(page.url()).hash,
+    'página inicial apresenta o site',
+    (await page.locator('.home__feature').count()) === 6 && (await page.title()) === 'Archivist',
   );
+  ok(
+    'sem decks: sem "Continue de onde parou"',
+    (await page.locator('.home__recent').count()) === 0,
+  );
+  await page.getByRole('link', { name: 'Montar um deck' }).click();
+  await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
+  ok('"Montar um deck" leva à lista de decks', page.url().endsWith('#/decks'));
   // O título aparece antes de a lista ser lida do IndexedDB: espera o resultado.
   ok(
     'estado vazio da lista',

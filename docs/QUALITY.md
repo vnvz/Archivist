@@ -56,7 +56,8 @@ bloqueado pela CSP.
 ## 4. Segurança
 
 - Sem segredos: a API oficial não exige chave; `.env` fora do git.
-- Dados do usuário só no navegador (IndexedDB); o servidor só lê a API oficial e serve o catálogo.
+- Dados do usuário no navegador (IndexedDB); com conta (opcional), também no Supabase, com RLS
+  por conta (`ACCOUNTS.md`). O servidor só lê a API oficial e serve o catálogo.
 - Sem `innerHTML`/`dangerouslySetInnerHTML`/`eval`; o React escapa todo texto (nomes e textos de
   cartas, notas, tags).
 - Cabeçalhos de segurança e CSP no servidor (ver `DEPLOYMENT.md` §4); entrega de arquivos
@@ -65,6 +66,35 @@ bloqueado pela CSP.
 - `bun audit` (2026-11-14): 1 vulnerabilidade moderada no `minimatch`, só na cadeia do ESLint
   (ferramenta de desenvolvimento, padrões de arquivo nossos). A correção depende de uma nova versão
   do `typescript-eslint`; risco aceito até lá.
+
+### 4.1 Revisão do repositório público (2026-11-18)
+
+Feita ao publicar as contas. Resultado:
+
+- **Segredos:** nenhum no código nem no histórico do git (busca por chaves secretas do Supabase,
+  `service_role`, segredos OAuth do Google, tokens do GitHub/Slack/AWS, chaves privadas e URL do
+  Deploy Hook). Só `apps/server/.env.example`, sem valores sensíveis. Commits com o e-mail
+  anônimo do GitHub (`noreply`).
+- **Chave pública do Supabase** (`sb_publishable_…`): vai no JavaScript do site por natureza; não
+  está no repositório (vem das variáveis da Vercel). A proteção é o RLS.
+- **Banco (conferido pela API pública):** visitante sem login não lê `user_records` (42501), não
+  chama `delete_my_account` (42501) e não vê o esquema (OpenAPI exige chave secreta).
+- **Workflow do GitHub Actions:** `permissions: {}`, Deploy Hook só via secret, sem gatilhos de
+  pull request.
+- **Site no ar:** CSP, HSTS (Vercel), `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` e
+  `Permissions-Policy` presentes.
+- **Código:** nenhum `innerHTML`/`eval`/`target=_blank`. Corrigido: o texto de erro que chega na
+  URL do retorno do login era exibido como veio (alguém poderia montar um link com uma mensagem
+  enganosa); agora o app mostra só mensagens próprias ("cancelado" ou "falhou") e registra o
+  detalhe no console.
+- **Configuração do Supabase (ação do administrador):** o login por e-mail e senha vinha ativo
+  por padrão, com cadastro aberto, embora o site não o use. Isso permitia criar contas e disparar
+  e-mails de confirmação pela API pública. Desativar em Authentication → Sign In / Providers →
+  Email (ver `ACCOUNTS.md` §3).
+- **Limite de gravações por conta:** 300 gravações e 10 MB por minuto, aplicado no banco por
+  gatilho (vale também para quem chamar a API direto, sem o site); o app espera e retoma sem
+  perder dados (`ACCOUNTS.md` §2.1). A autenticação já tem limite de taxa do próprio Supabase.
+  Leituras não têm limite próprio além dos do plano do Supabase.
 
 ## 5. Navegadores
 

@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/store';
 import { PROVIDERS, type Provider } from './config';
+import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { requestSync, signIn, signOut, useAccount, type AccountState } from './account';
 
 /**
@@ -15,6 +16,7 @@ export function AccountMenu() {
   const { m } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<Provider | 'signout' | null>(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -135,6 +137,16 @@ export function AccountMenu() {
               {m.account.signOut}
             </button>
             <p className="account__note muted small">{m.account.signOutNote}</p>
+            <button
+              type="button"
+              className="more-menu__item account__delete"
+              onClick={() => {
+                setOpen(false);
+                setDeleteOpen(true);
+              }}
+            >
+              {m.account.deleteAccount}
+            </button>
           </>
         ) : (
           <>
@@ -157,7 +169,9 @@ export function AccountMenu() {
             ))}
             {account.signInError && (
               <p className="account__error small" role="alert">
-                {m.account.signInFailed(account.signInError)}
+                {account.signInError === 'cancelled'
+                  ? m.account.signInCancelled
+                  : m.account.signInFailed}
               </p>
             )}
             <p className="account__note muted small">{m.account.privacy}</p>
@@ -172,6 +186,13 @@ export function AccountMenu() {
           </>
         )}
       </div>
+      <DeleteAccountDialog
+        open={deleteOpen}
+        onClose={() => {
+          setDeleteOpen(false);
+          toggle.current?.focus();
+        }}
+      />
     </div>
   );
 }
@@ -188,7 +209,9 @@ function SyncStatus({ account }: { account: AccountState }) {
         ? m.account.errorAuth
         : error === 'storage'
           ? m.account.errorStorage
-          : m.account.errorServer;
+          : error === 'rate'
+            ? m.account.errorRate
+            : m.account.errorServer;
   } else if (lastSyncAt) {
     const time = new Date(lastSyncAt).toLocaleTimeString(locale, {
       hour: '2-digit',
