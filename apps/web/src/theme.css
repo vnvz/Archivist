@@ -4851,14 +4851,19 @@ html.counter-open body {
 }
 
 /* Jogador de cima (oponente): girado para quem está do outro lado da mesa. */
+/*
+ * Cada jogador tem um tom próprio, misturado das cores do tema (vale nos três temas,
+ * inclusive no Midnight, onde --bg e --surface são quase iguais): jogador 1 azulado
+ * (--focus), jogador 2 dourado (--accent). Contraste do texto conferido pelo axe.
+ */
 .counter__half--p2 {
   transform: rotate(180deg);
-  background: var(--surface);
+  background: color-mix(in srgb, var(--accent) 28%, var(--surface));
 }
 
 .counter__half--p1 {
-  background: var(--bg);
-  border-top: 1px solid var(--border-strong);
+  background: color-mix(in srgb, var(--focus) 24%, var(--bg));
+  border-top: 2px solid var(--border-strong);
 }
 
 .counter__side {
@@ -4910,7 +4915,8 @@ html.counter-open body {
   overflow: hidden;
   font-family: var(--font-display);
   font-size: clamp(1rem, 4.6vw, 1.375rem);
-  color: var(--text-muted);
+  /* Texto principal: o secundário não chega a 4,5:1 sobre o tom dourado do jogador 2. */
+  color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
