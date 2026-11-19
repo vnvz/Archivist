@@ -24,6 +24,7 @@ export const en = {
     navDecks: 'Decks',
     navCatalog: 'Catalog',
     navWantlists: 'Wantlist',
+    navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive API (api.gatcg.com).',
     footerFan: 'Fan project, not official.',
     privacy: 'Privacy',
@@ -820,6 +821,28 @@ export const en = {
     format: (label: string) => `Format: ${label}`,
   },
 
+  counter: {
+    title: 'Damage counter',
+    help: 'Tap the right side of your half to add 1 damage and the left side to remove 1. Hold to change by 5. The button in the middle opens the menu; hold it to reset the match.',
+    defaultName: (n: number) => `Player ${n}`,
+    half: (name: string) => `${name}’s side`,
+    damage: (name: string, value: number) => `${name}: ${value} damage`,
+    decrease: (name: string) => `${name}: decrease damage`,
+    increase: (name: string) => `${name}: increase damage`,
+    center: 'Match menu (hold to reset)',
+    menuTitle: 'Match',
+    reset: 'Reset match',
+    editNames: 'Edit names',
+    exit: 'Exit',
+    resetDone: 'Match reset.',
+    undo: 'Undo',
+    undone: 'Damage restored.',
+    namesTitle: 'Player names',
+    nameLabel: (n: number) => `Player ${n}`,
+    nameHintTop: 'Sits across the table (top half of the screen).',
+    nameHintBottom: 'Holds the phone (bottom half of the screen).',
+  },
+
   names: {
     notAllowed: {
       deck: 'This deck name contains a word that isn’t allowed. Please choose another name.',
@@ -828,6 +851,7 @@ export const en = {
       folder: 'This folder name contains a word that isn’t allowed. Please choose another name.',
       tag: 'A tag contains a word that isn’t allowed. Please remove or change it.',
       version: 'This version name contains a word that isn’t allowed. Please choose another name.',
+      player: 'This player name contains a word that isn’t allowed. Please choose another name.',
     },
     importReplaced: (fallback: string) =>
       `The name in this list contains a word that isn’t allowed. The deck will be saved as “${fallback}” unless you type another name.`,
