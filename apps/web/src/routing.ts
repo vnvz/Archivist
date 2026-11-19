@@ -14,6 +14,7 @@ import { flushSync } from 'react-dom';
  *   #/wants       lista de wantlists
  *   #/wants/:id   editor de wantlist
  *   #/share/:code deck compartilhado por link (código do deck; ver features/share)
+ *   #/counter     contador de dano de dois jogadores, em tela cheia (features/damage-counter)
  *   #/feedback    abre o formulário de contato sobre a página inicial (link das
  *                 páginas estáticas de privacidade e termos; ver features/feedback)
  */
@@ -26,13 +27,15 @@ export type Route =
   | { readonly name: 'wantlists' }
   | { readonly name: 'wantlist'; readonly id: string }
   | { readonly name: 'share'; readonly code: string }
-  | { readonly name: 'feedback' };
+  | { readonly name: 'feedback' }
+  | { readonly name: 'counter' };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
   if (first === 'feedback') return { name: 'feedback' };
+  if (first === 'counter') return { name: 'counter' };
   if (first === 'share') {
     // O código pode conter "/" codificado: junta o resto do caminho.
     const raw = path.slice('share/'.length);
@@ -70,9 +73,28 @@ export function routeHref(route: Route): string {
       return `#/wants/${encodeURIComponent(route.id)}`;
     case 'feedback':
       return '#/feedback';
+    case 'counter':
+      return '#/counter';
     default:
       return '#/decks';
   }
+}
+
+/** Endereço (hash) da tela anterior dentro do app, ou `null` se a página abriu direto nesta. */
+let previousHash: string | null = null;
+if (typeof window !== 'undefined') {
+  window.addEventListener('hashchange', (event) => {
+    previousHash = new URL(event.oldURL).hash;
+  });
+}
+
+/**
+ * Volta para a tela anterior do app (como o botão Voltar). Se a página abriu
+ * direto nesta tela (link ou favorito), vai para `fallback` em vez de sair do site.
+ */
+export function goBack(fallback: Route = { name: 'home' }): void {
+  if (previousHash !== null) window.history.back();
+  else window.location.replace(routeHref(fallback));
 }
 
 export function navigate(route: Route): void {
