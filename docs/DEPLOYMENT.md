@@ -120,13 +120,13 @@ continua estático.
 2. *Project Settings → API Keys*: copiar uma **secret key** (`sb_secret_…`). Ela ignora o RLS:
    fica só nas variáveis da Vercel, nunca no código nem com prefixo `VITE_`.
 3. Gerar o sal: `bun -e "console.log(crypto.randomUUID() + crypto.randomUUID())"`.
-4. Para o e-mail de segurança: criar conta em resend.com **com o e-mail que vai receber os
+4. Para receber os relatos por e-mail: criar conta em resend.com **com o e-mail que vai receber os
    relatos** e gerar uma API key (*API Keys → Create*, permissão *Sending access*).
 5. Na Vercel, *Settings → Environment Variables* (Production e Preview): `SUPABASE_URL`,
-   `SUPABASE_SECRET_KEY`, `FEEDBACK_ORIGIN_SALT`, `RESEND_API_KEY`, `FEEDBACK_SECURITY_EMAIL`.
-   Fazer um novo deploy.
+   `SUPABASE_SECRET_KEY`, `FEEDBACK_ORIGIN_SALT`, `RESEND_API_KEY`, `FEEDBACK_EMAIL` (o nome antigo
+   `FEEDBACK_SECURITY_EMAIL` continua aceito). Fazer um novo deploy.
 6. Conferir num deploy de **preview** antes de ir para a `main`: enviar um relato de cada tipo
-   pelo site e ver as linhas em *Table Editor → feedback* e o e-mail do relato de segurança. Os
+   pelo site e ver as linhas em *Table Editor → feedback* e um e-mail por relato. Os
    logs da função ficam em *Vercel → Deployments → Functions*.
 
 **Ler os relatos:** Supabase → *Table Editor → feedback* (coluna `status` para marcar `read`/
@@ -195,8 +195,8 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `SUPABASE_URL` (servidor/função) | vazio | Projeto Supabase onde os relatos do formulário de contato são gravados (§2.1) |
 | `SUPABASE_SECRET_KEY` (servidor/função) | vazio | Chave **secreta** do Supabase. Nunca com prefixo `VITE_` |
 | `FEEDBACK_ORIGIN_SALT` (servidor/função) | vazio | Segredo (≥ 16 caracteres) do HMAC que identifica a origem sem guardar o IP |
-| `RESEND_API_KEY` (servidor/função) | vazio | Opcional: e-mail dos relatos de segurança |
-| `FEEDBACK_SECURITY_EMAIL` (servidor/função) | vazio | Destinatário desses e-mails (o da conta do Resend, sem domínio próprio) |
+| `RESEND_API_KEY` (servidor/função) | vazio | Opcional: cada relato também vai por e-mail |
+| `FEEDBACK_EMAIL` (servidor/função) | vazio | Destinatário desses e-mails (o da conta do Resend, sem domínio próprio). Aceita também o nome antigo `FEEDBACK_SECURITY_EMAIL` |
 | `FEEDBACK_EMAIL_FROM` (servidor/função) | `Archivist <onboarding@resend.dev>` | Remetente |
 
 Sem as três primeiras do formulário, `/api/feedback` responde 503 e o app avisa que o formulário

@@ -27,7 +27,7 @@ export interface FeedbackStore {
   submit(report: FeedbackReport, origin: string): Promise<SubmitOutcome>;
 }
 
-/** Aviso por e-mail (só relatos de segurança). Lança erro se não conseguir enviar. */
+/** Aviso por e-mail ao mantenedor (todos os relatos). Lança erro se não conseguir enviar. */
 export interface FeedbackNotifier {
   notify(report: FeedbackReport): Promise<void>;
 }
@@ -122,11 +122,11 @@ export async function handleFeedback(
   }
 
   // O relato já está gravado: uma falha no e-mail não deve fazer a pessoa reenviar.
-  if (result.report.kind === 'security' && deps.notifier) {
+  if (deps.notifier) {
     try {
       await deps.notifier.notify(result.report);
     } catch (error) {
-      deps.logger?.warn(`[feedback] relato de segurança gravado, e-mail falhou: ${String(error)}`);
+      deps.logger?.warn(`[feedback] relato gravado, e-mail falhou: ${String(error)}`);
     }
   }
   return json(201, { ok: true });

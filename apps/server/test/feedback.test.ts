@@ -159,14 +159,29 @@ describe('handleFeedback', () => {
     expect((await handleFeedback(post(VALID), deps({ store: null }))).status).toBe(503);
   });
 
-  it('segurança: grava e avisa por e-mail; os outros tipos só gravam', async () => {
+  it('todos os tipos: grava e avisa por e-mail', async () => {
+    const { store, saved } = memoryStore(10);
     const { notifier, sent } = memoryNotifier();
-    const d = deps({ notifier });
-    await handleFeedback(post(VALID), d);
+    const d = deps({ store, notifier });
+    for (const kind of ['bug', 'suggestion', 'other', 'security']) {
+      expect((await handleFeedback(post({ ...VALID, kind }), d)).status).toBe(201);
+    }
+    expect(saved.map((r) => r.report.kind)).toEqual(['bug', 'suggestion', 'other', 'security']);
+    expect(sent.map((r) => r.kind)).toEqual(['bug', 'suggestion', 'other', 'security']);
+  });
+
+  it('sem e-mail configurado: só grava', async () => {
+    const { store, saved } = memoryStore();
+    expect((await handleFeedback(post(VALID), deps({ store, notifier: null }))).status).toBe(201);
+    expect(saved).toHaveLength(1);
+  });
+
+  it('nada é enviado por e-mail quando a gravação falha ou o limite barra', async () => {
+    const { notifier, sent } = memoryNotifier();
+    const failing: FeedbackStore = { submit: () => Promise.reject(new Error('x')) };
+    await handleFeedback(post(VALID), deps({ store: failing, notifier }));
+    await handleFeedback(post(VALID), deps({ store: memoryStore(0).store, notifier }));
     expect(sent).toHaveLength(0);
-    const res = await handleFeedback(post({ ...VALID, kind: 'security' }), d);
-    expect(res.status).toBe(201);
-    expect(sent.map((r) => r.kind)).toEqual(['security']);
   });
 
   it('segurança com e-mail fora do ar: o relato já gravado responde 201', async () => {
@@ -316,7 +331,36 @@ describe('createResendNotifier', () => {
     expect(calls[0]?.body['to']).toEqual(['dono@exemplo.com']);
     expect(calls[0]?.body['reply_to']).toBe('pessoa@exemplo.com');
     expect(calls[0]?.body['html']).toBeUndefined();
-    expect(String(calls[0]?.body['subject'])).toContain('Consigo ler <b>decks</b>');
+    expect(String(calls[0]?.body['subject'])).toBe(
+      '[Archivist] Segurança: Consigo ler <b>decks</b> de outra conta',
+    );
+  });
+
+  it('o assunto diz o tipo do relato', async () => {
+    const subjects: string[] = [];
+    const notifier = createResendNotifier({
+      apiKey: 're_test',
+      to: 'dono@exemplo.com',
+      from: 'x@y.com',
+      fetch: async (_url, init) => {
+        subjects.push(String((JSON.parse(String(init.body)) as { subject: string }).subject));
+        return Response.json({ id: '1' });
+      },
+    });
+    for (const kind of ['bug', 'suggestion', 'other'] as const) {
+      await notifier.notify({
+        kind,
+        message: 'Texto do relato',
+        email: null,
+        context: null,
+        deckCode: null,
+      });
+    }
+    expect(subjects).toEqual([
+      '[Archivist] Erro: Texto do relato',
+      '[Archivist] Sugestão: Texto do relato',
+      '[Archivist] Outro: Texto do relato',
+    ]);
   });
 
   it('erro HTTP vira exceção', async () => {
@@ -364,9 +408,17 @@ describe('loadFeedbackDeps', () => {
       SUPABASE_SECRET_KEY: 'sb_secret_x',
       FEEDBACK_ORIGIN_SALT: SALT,
       RESEND_API_KEY: 're_x',
-      FEEDBACK_SECURITY_EMAIL: 'dono@exemplo.com',
+      FEEDBACK_EMAIL: 'dono@exemplo.com',
     });
     expect(d.store).not.toBeNull();
+    expect(d.notifier).not.toBeNull();
+  });
+
+  it('aceita o nome antigo FEEDBACK_SECURITY_EMAIL', () => {
+    const d = loadFeedbackDeps({
+      RESEND_API_KEY: 're_x',
+      FEEDBACK_SECURITY_EMAIL: 'dono@exemplo.com',
+    });
     expect(d.notifier).not.toBeNull();
   });
 

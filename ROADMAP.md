@@ -715,7 +715,8 @@ usuário em 2026-11-19.)*
     Segurança, por e-mail).
 -   [x] Formulário de contato (2026-11-19, `docs/ARCHITECTURE.md`
     §5.11): função da Vercel `/api/feedback` → Supabase (painel);
-    relatos de segurança também por e-mail (Resend). Limite de envios
+    todos os relatos também por e-mail ao mantenedor (Resend; no início
+    só os de Segurança, ampliado a pedido do usuário). Limite de envios
     por origem sem guardar o IP, campo-armadilha, contexto técnico
     visível e desmarcável, deck anexado só por opção. Atalhos no
     rodapé, nas telas de erro e em `#/feedback`. Verificado:

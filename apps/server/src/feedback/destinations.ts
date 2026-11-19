@@ -55,6 +55,14 @@ export function createSupabaseFeedbackStore(options: {
   };
 }
 
+/** Tipo no assunto do e-mail (o mantenedor lê em português). */
+const KIND_LABEL: Record<FeedbackReport['kind'], string> = {
+  bug: 'Erro',
+  suggestion: 'Sugestão',
+  other: 'Outro',
+  security: 'Segurança',
+};
+
 /** Texto do e-mail de um relato (texto puro: nada do relato é interpretado como HTML). */
 export function feedbackEmailText(report: FeedbackReport): string {
   const lines = [
@@ -98,7 +106,7 @@ export function createResendNotifier(options: {
         body: JSON.stringify({
           from: options.from,
           to: [options.to],
-          subject: `[Archivist] Relato de segurança: ${firstLine.slice(0, 60)}`,
+          subject: `[Archivist] ${KIND_LABEL[report.kind]}: ${firstLine.slice(0, 60)}`,
           text: feedbackEmailText(report),
           ...(report.email ? { reply_to: report.email } : {}),
         }),
