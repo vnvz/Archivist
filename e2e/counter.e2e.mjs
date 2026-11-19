@@ -275,6 +275,48 @@ ok(
 ok('sem erros de console ou de rede (touch)', touchErrors.length === 0, touchErrors.join(' | '));
 await touchCtx.close();
 
+// ---------- Cores dos jogadores nos três temas ----------
+// Cada metade tem um tom próprio (azulado e dourado); precisa diferenciar bem os jogadores
+// também no Midnight, onde o fundo e as superfícies são quase iguais, e manter o contraste.
+{
+  const themed = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  for (const theme of ['light', 'dark', 'midnight']) {
+    await themed.goto(`${BASE}#/decks`);
+    await themed.evaluate((t) => localStorage.setItem('ga-theme', t), theme);
+    await themed.goto(`${BASE}#/counter`);
+    await themed.reload();
+    await themed.locator('.counter').waitFor({ timeout: 30000 });
+    await themed.waitForTimeout(300);
+    const [p1, p2] = await themed.evaluate(() =>
+      ['p1', 'p2'].map((p) => {
+        const c = getComputedStyle(document.querySelector(`.counter__half--${p}`)).backgroundColor;
+        // `color-mix` volta como `color(srgb r g b)` (0–1); cores comuns, como `rgb(r, g, b)`.
+        const values = (c.match(/[\d.]+/g) ?? []).map(Number);
+        return c.startsWith('color(') ? values.slice(0, 3).map((v) => v * 255) : values.slice(0, 3);
+      }),
+    );
+    const distance = Math.hypot(p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]);
+    ok(
+      `${theme}: metades dos jogadores com cores bem diferentes`,
+      distance >= 40,
+      `distância RGB ${Math.round(distance)}`,
+    );
+    if (!(await themed.evaluate('typeof window.axe !== "undefined"'))) await themed.evaluate(AXE);
+    const violations = await themed.evaluate(async () => {
+      const result = await window.axe.run(document.querySelector('.counter'), {
+        runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      });
+      return result.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.help}`);
+    });
+    ok(
+      `${theme}: contador sem violações WCAG A/AA`,
+      violations.length === 0,
+      violations.join(' | '),
+    );
+  }
+  await themed.close();
+}
+
 // ---------- Desktop ----------
 const desk = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const deskErrors = collectErrors(desk, 'counter-desktop');
