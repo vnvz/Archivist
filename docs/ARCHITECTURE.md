@@ -494,6 +494,13 @@ Champion ou validação. Especificação do usuário (2026-11-19).
   inicial e campos inválidos são corrigidos. Nome vazio = nome padrão no idioma atual.
 - **Tela acesa:** `useWakeLock` (Screen Wake Lock API) pede o bloqueio ao abrir, de novo quando a
   aba volta a ficar visível, e solta ao sair. Sem a API ou se o pedido falhar, nada muda.
+- **Visual** (2026-11-19, pedido do usuário): cada jogador tem uma cor (`--player`: jogador 1
+  `--focus`, azulado; jogador 2 `--accent`, dourado) que aparece como uma "fumaça" atrás do
+  número — nuvens de `radial-gradient` desfocadas, como o brilho ambiente do site —, sobre o fundo
+  do tema (no Midnight, o resto da tela continua preto puro). Vidro na linguagem do site: o número
+  numa placa de vidro, − e + em lentes, botão do meio e "Desfazer" em vidro, com blur real onde há
+  suporte; com "reduzir transparência", placas e lentes ficam opacas e a fumaça continua (é ela
+  que identifica o jogador). Vale nos três temas; contraste conferido pelo axe em cada um.
 - **Toque:** `touch-action: none`, sem seleção de texto nem menu do toque longo, sem rolagem da
   página atrás. **Acessibilidade:** botões com rótulo ("Jogador 1: aumentar dano"), Enter/Espaço,
   foco visível, valor anunciado em `aria-live`, instruções para leitores de tela; menu e nomes em
