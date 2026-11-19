@@ -20,6 +20,7 @@ export const ptBR: Messages = {
     navDecks: 'Decks',
     navCatalog: 'Catálogo',
     navWantlists: 'Wantlist',
+    navCounter: 'Contador',
     footerData: 'Dados de cartas e imagens: API oficial de Grand Archive (api.gatcg.com).',
     footerFan: 'Projeto de fã, não oficial.',
     privacy: 'Privacidade',
@@ -816,6 +817,28 @@ export const ptBR: Messages = {
     format: (label: string) => `Formato: ${label}`,
   },
 
+  counter: {
+    title: 'Contador de dano',
+    help: 'Toque no lado direito da sua metade para somar 1 de dano e no lado esquerdo para tirar 1. Segure para mudar de 5 em 5. O botão do meio abre o menu; segure-o para zerar a partida.',
+    defaultName: (n: number) => `Jogador ${n}`,
+    half: (name: string) => `Lado de ${name}`,
+    damage: (name: string, value: number) => `${name}: ${value} de dano`,
+    decrease: (name: string) => `${name}: diminuir dano`,
+    increase: (name: string) => `${name}: aumentar dano`,
+    center: 'Menu da partida (segure para zerar)',
+    menuTitle: 'Partida',
+    reset: 'Zerar partida',
+    editNames: 'Editar nomes',
+    exit: 'Sair',
+    resetDone: 'Partida zerada.',
+    undo: 'Desfazer',
+    undone: 'Dano restaurado.',
+    namesTitle: 'Nomes dos jogadores',
+    nameLabel: (n: number) => `Jogador ${n}`,
+    nameHintTop: 'Senta do outro lado da mesa (metade de cima da tela).',
+    nameHintBottom: 'Segura o celular (metade de baixo da tela).',
+  },
+
   names: {
     notAllowed: {
       deck: 'O nome do deck contém uma palavra que não é permitida. Escolha outro nome.',
@@ -823,6 +846,7 @@ export const ptBR: Messages = {
       folder: 'O nome da pasta contém uma palavra que não é permitida. Escolha outro nome.',
       tag: 'Uma tag contém uma palavra que não é permitida. Remova ou troque a tag.',
       version: 'O nome da versão contém uma palavra que não é permitida. Escolha outro nome.',
+      player: 'O nome do jogador contém uma palavra que não é permitida. Escolha outro nome.',
     },
     importReplaced: (fallback: string) =>
       `O nome desta lista contém uma palavra que não é permitida. O deck será salvo como “${fallback}”, a menos que você digite outro nome.`,

@@ -1,0 +1,236 @@
+// Contador de dano (#/counter): item só no rodapé do celular, toques nos dois lados das duas
+// metades (a de cima girada), segurar (+5 repetido), indicador flutuante, anúncio aria-live,
+// teclado, menu central, nomes (com filtro), zerar segurando + desfazer, persistência após
+// recarregar, saída e acessibilidade (axe). Requer o app em execução. Uso: bun run e2e:counter
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { BASE, SHOTS, collectErrors, createReport, launchBrowser } from './lib.mjs';
+
+const require = createRequire(import.meta.url);
+const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+
+const report = createReport();
+const { ok } = report;
+const browser = await launchBrowser();
+
+// ---------- Celular ----------
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+const page = await ctx.newPage();
+const errors = collectErrors(page, 'counter');
+
+const value = (player) => page.locator(`.counter__half--p${player} .counter__value`).innerText();
+const btn = (player, action) =>
+  page.getByRole('button', { name: `Jogador ${player}: ${action} dano` });
+const center = page.getByRole('button', { name: 'Menu da partida (segure para zerar)' });
+const live = page.locator('.counter p[aria-live="polite"]');
+
+/** A troca de tela usa View Transitions; durante a animação (~160 ms) a página não recebe toques. */
+const settle = () =>
+  page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+
+async function hold(locator, ms) {
+  const box = await locator.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+}
+
+await page.goto(`${BASE}#/decks`);
+await page.locator('.deck-list').waitFor({ timeout: 30000 });
+await page.evaluate(() => localStorage.removeItem('ga-damage-counter-v1'));
+const navItem = page.locator('.app-nav').getByRole('link', { name: 'Contador' });
+ok('celular: item "Contador" no rodapé', await navItem.isVisible());
+await navItem.click();
+await page.locator('.counter').waitFor();
+await settle();
+ok('abre #/counter em tela cheia', new URL(page.url()).hash === '#/counter');
+ok('começa em 0 × 0', (await value(1)) === '0' && (await value(2)) === '0');
+ok(
+  'nomes padrão nas duas metades',
+  (await page.locator('.counter__half--p1 .counter__name').innerText()) === 'Jogador 1' &&
+    (await page.locator('.counter__half--p2 .counter__name').innerText()) === 'Jogador 2',
+);
+
+// Orientação: "aumentar" fica à direita de quem joga; na metade girada, à esquerda da tela.
+const mid = 390 / 2;
+const xCenter = async (locator) => {
+  const box = await locator.boundingBox();
+  return box.x + box.width / 2;
+};
+ok(
+  'jogador 1 (baixo): aumentar à direita, diminuir à esquerda da tela',
+  (await xCenter(btn(1, 'aumentar'))) > mid && (await xCenter(btn(1, 'diminuir'))) < mid,
+);
+ok(
+  'jogador 2 (cima, girado): aumentar à esquerda, diminuir à direita da tela',
+  (await xCenter(btn(2, 'aumentar'))) < mid && (await xCenter(btn(2, 'diminuir'))) > mid,
+);
+const rotation = await page
+  .locator('.counter__half--p2')
+  .evaluate((el) => getComputedStyle(el).transform);
+ok('metade de cima girada 180°', /matrix\(-1, .*-1, 0, 0\)/.test(rotation), rotation);
+
+// Toques (pela posição na tela, como um dedo).
+const tapAt = async (x, y) => {
+  await page.mouse.click(x, y);
+  await page.waitForTimeout(60);
+};
+await tapAt(390 - 40, 844 * 0.75); // baixo, direita da tela
+ok('toque na direita da metade de baixo: +1', (await value(1)) === '1');
+ok(
+  'indicador flutuante "+1"',
+  (await page.locator('.counter__half--p1 .counter__float').first().innerText()) === '+1',
+);
+ok('valor anunciado (aria-live)', (await live.innerText()) === 'Jogador 1: 1 de dano');
+await tapAt(40, 844 * 0.25); // cima, esquerda da tela = direita do oponente
+ok('toque na esquerda da tela na metade de cima: +1 para o jogador 2', (await value(2)) === '1');
+await tapAt(390 - 40, 844 * 0.25); // cima, direita da tela = esquerda do oponente
+ok('toque na direita da tela na metade de cima: −1 para o jogador 2', (await value(2)) === '0');
+await tapAt(390 - 40, 844 * 0.25);
+ok('não passa de 0', (await value(2)) === '0');
+await tapAt(40, 844 * 0.75);
+ok('toque na esquerda da metade de baixo: −1', (await value(1)) === '0');
+
+// Segurar: +5 em 0,5 s e a cada 0,4 s (1,4 s → 3 repetições), sem o +1 do toque.
+await hold(btn(1, 'aumentar'), 1400);
+ok('segurar 1,4 s em aumentar: +15 (3 × 5)', (await value(1)) === '15', await value(1));
+await hold(btn(1, 'diminuir'), 600);
+ok('segurar 0,6 s em diminuir: −5', (await value(1)) === '10', await value(1));
+ok(
+  'indicador flutuante "−5"',
+  (await page.locator('.counter__half--p1 .counter__float').allInnerTexts()).includes('−5'),
+);
+
+// Teclado.
+await btn(1, 'aumentar').focus();
+await page.keyboard.press('Enter');
+await page.keyboard.press('Space');
+ok('teclado: Enter e Espaço somam 1', (await value(1)) === '12', await value(1));
+
+// Menu central (toque) e nomes.
+await center.click();
+const dialog = page.locator('dialog.modal[open]');
+await dialog.getByRole('heading', { name: 'Partida' }).waitFor();
+ok(
+  'toque no centro: menu com Zerar, Editar nomes e Sair',
+  (await dialog.getByRole('button', { name: 'Zerar partida' }).isVisible()) &&
+    (await dialog.getByRole('button', { name: 'Editar nomes' }).isVisible()) &&
+    (await dialog.getByRole('button', { name: 'Sair' }).isVisible()),
+);
+const menuViolations = await audit('dialog.modal[open]');
+ok('menu sem violações WCAG A/AA', menuViolations.length === 0, menuViolations.join(' | '));
+await dialog.getByRole('button', { name: 'Editar nomes' }).click();
+await dialog.getByLabel('Jogador 1').fill('porra');
+ok(
+  'nome recusado pelo filtro: aviso e não salva',
+  await dialog.getByText('O nome do jogador contém uma palavra').isVisible(),
+);
+await dialog.getByRole('button', { name: 'Salvar' }).click();
+ok('…e o diálogo continua aberto', await dialog.isVisible());
+await dialog.getByLabel('Jogador 1').fill('Ana');
+await dialog.getByLabel('Jogador 2').fill('Bia');
+await dialog.getByRole('button', { name: 'Salvar' }).click();
+await page.waitForTimeout(150);
+ok(
+  'nomes editados nas duas metades',
+  (await page.locator('.counter__half--p1 .counter__name').innerText()) === 'Ana' &&
+    (await page.locator('.counter__half--p2 .counter__name').innerText()) === 'Bia',
+);
+ok(
+  'rótulos acessíveis usam o nome',
+  await page.getByRole('button', { name: 'Ana: aumentar dano' }).isVisible(),
+);
+
+// Segurar o centro: zera direto e oferece Desfazer.
+await tapAt(40, 844 * 0.25); // Bia = 1
+await hold(center, 700);
+ok('segurar o centro: zera os dois', (await value(1)) === '0' && (await value(2)) === '0');
+const undoButton = page.locator('.counter__undo').getByRole('button', { name: 'Desfazer' });
+ok('…e mostra Desfazer', await undoButton.isVisible());
+ok('o menu não abre ao segurar', (await page.locator('dialog.modal[open]').count()) === 0);
+await undoButton.click();
+ok('Desfazer restaura 12 × 1', (await value(1)) === '12' && (await value(2)) === '1');
+
+const counterViolations = await audit('.counter');
+ok(
+  'contador sem violações WCAG A/AA',
+  counterViolations.length === 0,
+  counterViolations.join(' | '),
+);
+await page.screenshot({ path: `${SHOTS}counter-mobile.png` });
+
+// Persistência.
+await page.reload();
+await page.locator('.counter').waitFor();
+await settle();
+ok(
+  'recarregar mantém valores e nomes',
+  (await value(1)) === '12' &&
+    (await value(2)) === '1' &&
+    (await page.locator('.counter__half--p1 .counter__name').innerText()) === 'Ana',
+);
+
+// Zerar pelo menu (com Desfazer) e Sair (volta para a tela anterior).
+await page.goto(`${BASE}#/decks`);
+await page.locator('.deck-list').waitFor();
+await navItem.click();
+await page.locator('.counter').waitFor();
+await settle();
+await center.click();
+await dialog.getByRole('button', { name: 'Zerar partida' }).click();
+ok(
+  'Zerar partida pelo menu: zera e oferece Desfazer',
+  (await value(1)) === '0' && (await undoButton.isVisible()),
+);
+await center.click();
+await dialog.getByRole('button', { name: 'Sair' }).click();
+await page.locator('.deck-list').waitFor();
+ok('Sair volta para a tela anterior (#/decks)', new URL(page.url()).hash === '#/decks');
+ok(
+  'fora do contador, a página rola normalmente',
+  !(await page.evaluate(() => document.documentElement.classList.contains('counter-open'))),
+);
+ok(
+  'sem erros de console ou de rede (celular)',
+  errors.length === 0,
+  errors.slice(0, 5).join(' | '),
+);
+
+// ---------- Desktop ----------
+const desk = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const deskErrors = collectErrors(desk, 'counter-desktop');
+await desk.goto(`${BASE}#/decks`);
+await desk.locator('.deck-list').waitFor({ timeout: 30000 });
+ok(
+  'desktop: item "Contador" não aparece na navegação',
+  !(await desk.locator('.app-nav').getByRole('link', { name: 'Contador' }).isVisible()),
+);
+// Aberto direto pela URL (link ou favorito), numa aba nova: sem tela anterior no app.
+const direct = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+const directErrors = collectErrors(direct, 'counter-direct');
+await direct.goto(`${BASE}#/counter`);
+await direct.locator('.counter').waitFor({ timeout: 30000 });
+ok('desktop: a rota abre pela URL', await direct.locator('.counter__value').first().isVisible());
+await direct.getByRole('button', { name: 'Menu da partida (segure para zerar)' }).click();
+await direct.locator('dialog.modal[open]').getByRole('button', { name: 'Sair' }).click();
+await direct.waitForFunction(() => location.hash === '#/');
+ok('Sair sem tela anterior no app: vai para a página inicial (não sai do site)', true);
+ok(
+  'sem erros de console ou de rede (desktop)',
+  deskErrors.length === 0 && directErrors.length === 0,
+  [...deskErrors, ...directErrors].join(' | '),
+);
+
+await browser.close();
+process.exit(report.finish());
+
+async function audit(selector) {
+  if (!(await page.evaluate('typeof window.axe !== "undefined"'))) await page.evaluate(AXE);
+  return page.evaluate(async (sel) => {
+    const result = await window.axe.run(document.querySelector(sel), {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+    });
+    return result.violations.map((v) => `${v.id} (${v.nodes.length}): ${v.help}`);
+  }, selector);
+}

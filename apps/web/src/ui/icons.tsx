@@ -134,6 +134,31 @@ export function WantlistIcon() {
   );
 }
 
+/** Contador de dano: duas metades (uma de cada jogador) com − e +. */
+export function CounterIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <rect
+        x="5"
+        y="2.5"
+        width="14"
+        height="19"
+        rx="2.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <path
+        d="M5 12h14M9.5 7.25h5M9.5 16.75h5M12 14.5v4.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 /** "+" de traço fino (botão de adicionar carta). */
 export function PlusIcon() {
   return (
