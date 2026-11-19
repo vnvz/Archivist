@@ -12,6 +12,9 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
+/** Versão do build (commit curto na Vercel; 'dev' localmente). Definida em vite.config.ts. */
+declare const __APP_VERSION__: string;
+
 interface ImportMeta {
   readonly env: ImportMetaEnv;
 }

@@ -14,6 +14,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { useFormatOptions } from '../decks/formats';
@@ -92,6 +93,7 @@ export function DeckEditor({ id }: { readonly id: DeckId }) {
           {m.common.retry}
         </button>
       )}
+      {(state.phase === 'error' || state.phase === 'unreadable') && <ReportProblemButton />}
       {state.phase !== 'loading' && back}
     </section>
   );

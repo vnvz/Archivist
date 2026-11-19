@@ -8,7 +8,7 @@ import { createUserDbOpener } from './persistence/user-db';
  * Instâncias compartilhadas de serviços. Componentes importam daqui e nunca
  * criam clientes próprios — facilita substituir por dublês em testes.
  */
-const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').replace(/\/+$/, '');
+export const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').replace(/\/+$/, '');
 
 export const catalogRemote = new ServerCatalogRemote(serverUrl);
 export const catalogCache = new IndexedDbCatalogCache();

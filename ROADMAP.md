@@ -702,6 +702,33 @@ Funcionamento e configuração: `docs/ACCOUNTS.md`.
 
 ------------------------------------------------------------------------
 
+## Fase 14 --- Repositório privado, contato e nomes
+
+**Objetivo:** com o repositório do GitHub privado, dar a qualquer
+visitante um jeito de reportar problemas e mandar sugestões, e
+filtrar palavrões nos nomes escolhidos pelo usuário. *(Pedido do
+usuário em 2026-11-19.)*
+
+-   [x] Site sem referências ao repositório (2026-11-19): links das
+    páginas de privacidade e termos apontam para o formulário de
+    contato; `SECURITY.md` passa a usar o formulário (tipo
+    Segurança, por e-mail).
+-   [x] Formulário de contato (2026-11-19, `docs/ARCHITECTURE.md`
+    §5.11): função da Vercel `/api/feedback` → Supabase (painel);
+    relatos de segurança também por e-mail (Resend). Limite de envios
+    por origem sem guardar o IP, campo-armadilha, contexto técnico
+    visível e desmarcável, deck anexado só por opção. Atalhos no
+    rodapé, nas telas de erro e em `#/feedback`. Verificado:
+    `bun run check` e `e2e:feedback` (23 verificações, destino
+    simulado).
+-   [ ] Configurar na Vercel e no Supabase (`docs/DEPLOYMENT.md`
+    §2.1: migração `20261119000000_feedback.sql`, chave secreta, sal,
+    Resend) e conferir um envio real num deploy de preview (o runtime
+    Bun da Vercel não pôde ser testado localmente).
+-   [ ] Filtro de palavrões nos nomes.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -884,3 +911,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     service worker (abre sem internet, imagens de cartas guardadas,
     aviso de versão nova); `bun run check` no GitHub Actions a cada
     push; licença MIT e `SECURITY.md`.
+-   **Fase 14 em andamento** (2026-11-19): repositório privado sem
+    referências no site; formulário de contato implementado (falta
+    configurar na Vercel/Supabase e conferir em produção).
