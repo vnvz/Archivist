@@ -1,5 +1,6 @@
 import {
   DECK_NAME_MAX_LENGTH,
+  assertNameAllowed,
   createDeck,
   duplicateDeck,
   normalizeDeckName,
@@ -28,7 +29,13 @@ async function save(deck: Deck, expectedRevision: number | null): Promise<Deck> 
   return saved;
 }
 
+/*
+ * Filtro de nomes (core/moderation): roda só quando a pessoa escolhe ou muda um nome.
+ * Nomes já salvos nunca são checados ao carregar, sincronizar ou duplicar.
+ */
+
 export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
+  assertNameAllowed(name, 'deck');
   const deck = createDeck({
     id: newDeckId(),
     name: normalizeDeckName(name),
@@ -40,6 +47,7 @@ export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
 
 /** Grava um deck novo já montado (ex.: importado). */
 export function saveNewDeck(deck: Deck): Promise<Deck> {
+  assertNameAllowed(deck.name, 'deck');
   return save(deck, null);
 }
 
@@ -49,6 +57,8 @@ export function saveNewDeck(deck: Deck): Promise<Deck> {
  * nesse meio-tempo, a gravação falha com conflito em vez de sobrescrever.
  */
 export function replaceDeckWithImport(target: Deck, imported: Deck, name: string): Promise<Deck> {
+  // Manter o nome atual do deck substituído não passa pelo filtro (nome já salvo).
+  if (normalizeDeckName(name) !== target.name) assertNameAllowed(name, 'deck');
   const replaced = renameDeck(replaceDeckContents(target, imported), name);
   return save(touchDeck(replaced, nowIso()), target.revision);
 }
@@ -65,6 +75,10 @@ export function organizeDeck(
   tags: readonly string[],
 ): Promise<Deck> {
   const organized = setTags(setFolder(deck, folder), tags);
+  // Só o que mudou: uma pasta ou tag antiga continua valendo.
+  if (organized.folder !== deck.folder && organized.folder)
+    assertNameAllowed(organized.folder, 'folder');
+  for (const tag of organized.tags) if (!deck.tags.includes(tag)) assertNameAllowed(tag, 'tag');
   if (organized === deck) return Promise.resolve(deck);
   return save(organized, deck.revision);
 }
@@ -72,6 +86,7 @@ export function organizeDeck(
 export function renameExistingDeck(deck: Deck, name: string): Promise<Deck> {
   const renamed = renameDeck(deck, name);
   if (renamed === deck) return Promise.resolve(deck);
+  assertNameAllowed(renamed.name, 'deck');
   return save(touchDeck(renamed, nowIso()), deck.revision);
 }
 

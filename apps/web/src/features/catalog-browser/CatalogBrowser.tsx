@@ -19,6 +19,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { CardDetailDialog } from './CardDetailDialog';
 import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
@@ -71,6 +72,7 @@ export function CatalogBrowser({ deck, want, compact = false }: CatalogBrowserPr
             {m.common.retry}
           </button>
         )}
+        {phase === 'error' && <ReportProblemButton />}
       </section>
     );
   }

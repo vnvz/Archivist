@@ -1,5 +1,6 @@
 import {
   DeckRepositoryError,
+  NameNotAllowedError,
   WANT_NOTE_MAX_LENGTH,
   WANT_QUANTITY_MAX,
   WANTLIST_NAME_MAX_LENGTH,
@@ -13,6 +14,7 @@ import { messages } from './store';
  */
 export function describeWantlistError(error: unknown): string {
   const t = messages().wantlistErrors;
+  if (error instanceof NameNotAllowedError) return messages().names.notAllowed[error.field];
   if (error instanceof WantlistOperationError) {
     switch (error.code) {
       case 'invalid-name':

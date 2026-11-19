@@ -14,6 +14,8 @@ import { flushSync } from 'react-dom';
  *   #/wants       lista de wantlists
  *   #/wants/:id   editor de wantlist
  *   #/share/:code deck compartilhado por link (código do deck; ver features/share)
+ *   #/feedback    abre o formulário de contato sobre a página inicial (link das
+ *                 páginas estáticas de privacidade e termos; ver features/feedback)
  */
 export type Route =
   | { readonly name: 'home' }
@@ -23,12 +25,14 @@ export type Route =
   | { readonly name: 'catalog' }
   | { readonly name: 'wantlists' }
   | { readonly name: 'wantlist'; readonly id: string }
-  | { readonly name: 'share'; readonly code: string };
+  | { readonly name: 'share'; readonly code: string }
+  | { readonly name: 'feedback' };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
+  if (first === 'feedback') return { name: 'feedback' };
   if (first === 'share') {
     // O código pode conter "/" codificado: junta o resto do caminho.
     const raw = path.slice('share/'.length);
@@ -64,6 +68,8 @@ export function routeHref(route: Route): string {
       return `#/share/${encodeURIComponent(route.code)}`;
     case 'wantlist':
       return `#/wants/${encodeURIComponent(route.id)}`;
+    case 'feedback':
+      return '#/feedback';
     default:
       return '#/decks';
   }

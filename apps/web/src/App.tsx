@@ -8,6 +8,8 @@ import { DeckEditor } from './features/deck-editor/DeckEditor';
 import { DeckList } from './features/decks/DeckList';
 import { Home } from './features/home/Home';
 import { SharedDeck } from './features/share/SharedDeck';
+import { FeedbackDialog } from './features/feedback/FeedbackDialog';
+import { openFeedback } from './features/feedback/feedback-store';
 import { UpdateToast } from './pwa/UpdateToast';
 import { ImportDeck } from './features/import/ImportDeck';
 import type { WantAddMode } from './features/wantlists/AddToWantlist';
@@ -41,11 +43,21 @@ export function App() {
     wantlists: m.wantlists.title,
     wantlist: undefined,
     share: undefined, // a tela usa o nome do deck
+    feedback: null,
   };
   useDocumentTitle(titles[route.name]);
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  // `#/feedback` (link das páginas de privacidade e termos): abre o formulário sobre a
+  // página inicial. `replace` não deixa a rota no histórico (Voltar não reabre o diálogo).
+  const feedbackRoute = route.name === 'feedback';
+  useEffect(() => {
+    if (!feedbackRoute) return;
+    openFeedback();
+    window.location.replace('#/');
+  }, [feedbackRoute]);
 
   // Altura do cabeçalho (fixo no topo no desktop) em `--header-h`, para os painéis
   // que também ficam fixos ao rolar começarem logo abaixo dele.
@@ -120,7 +132,7 @@ export function App() {
         </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
-        {route.name === 'home' && <Home />}
+        {(route.name === 'home' || route.name === 'feedback') && <Home />}
         {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
         {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
         {route.name === 'decks' && <DeckList />}
@@ -130,6 +142,7 @@ export function App() {
         {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
       </main>
       <UpdateToast />
+      <FeedbackDialog route={route} />
       <footer className="app-footer muted small">
         <p>{m.app.footerData}</p>
         <p>{m.app.footerFan}</p>
@@ -137,6 +150,10 @@ export function App() {
           <a href="/privacy.html">{m.app.privacy}</a>
           <span aria-hidden="true"> · </span>
           <a href="/terms.html">{m.app.terms}</a>
+          <span aria-hidden="true"> · </span>
+          <button type="button" className="link-button" onClick={() => openFeedback()}>
+            {m.app.feedback}
+          </button>
         </p>
       </footer>
     </CatalogProvider>

@@ -1,5 +1,6 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import {
+  assertNameAllowed,
   MAX_VERSIONS,
   VERSION_LABEL_MAX_LENGTH,
   ZONES,
@@ -14,6 +15,7 @@ import {
 import { useI18n } from '../../i18n/store';
 import { newDeckId, nowIso } from '../../services';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 
 /**
  * Versões salvas manualmente (Fase 7): salvar o conteúdo atual com um nome,
@@ -56,9 +58,16 @@ export function VersionsDialog({
   const full = versions.length >= MAX_VERSIONS;
   const newest = [...versions].reverse();
 
+  const labelProblemId = useId();
+  const labelProblem = useNameProblem(label, 'version');
+
   const save = (event: FormEvent) => {
     event.preventDefault();
-    apply((d) => saveVersion(d, { id: newDeckId(), label, now: nowIso() }));
+    if (labelProblem) return; // o aviso já está ao lado do campo
+    apply((d) => {
+      assertNameAllowed(label, 'version');
+      return saveVersion(d, { id: newDeckId(), label, now: nowIso() });
+    });
     setLabel('');
   };
 
@@ -84,7 +93,10 @@ export function VersionsDialog({
               placeholder={t.namePlaceholder}
               onChange={(e) => setLabel(e.target.value)}
               disabled={full}
+              aria-invalid={labelProblem ? true : undefined}
+              aria-describedby={labelProblemId}
             />
+            <NameProblem id={labelProblemId} message={labelProblem} />
           </label>
           <button type="submit" className="button" disabled={full}>
             {t.saveCurrent}

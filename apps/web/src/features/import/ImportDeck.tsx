@@ -1,9 +1,10 @@
-import { useDeferredValue, useMemo, useState, type ChangeEvent } from 'react';
+import { useDeferredValue, useId, useMemo, useState, type ChangeEvent } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   ZONES,
   buildImportedDeck,
   canChangeFormat,
+  checkName,
   cardZoneEligibility,
   countZone,
   createCardLookup,
@@ -26,6 +27,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import type { Messages } from '../../i18n/en';
 import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
@@ -34,6 +36,7 @@ import { describeDeckError, replaceDeckWithImport, saveNewDeck } from '../decks/
 import { useFormatOptions } from '../decks/formats';
 import { useDeckList } from '../decks/useDeckList';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 
 const DISPLAY_ORDER: readonly ZoneId[] = [
   'material',
@@ -84,6 +87,7 @@ export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
               {m.common.retry}
             </button>
           )}
+          {phase === 'error' && <ReportProblemButton />}
         </div>
       )}
     </section>
@@ -158,6 +162,13 @@ function Importer({
     !saving &&
     (!replacing || (target !== null && !formatBlocked));
   const finalName = (fallback: string) => name.trim() || fallback;
+  // Nome trazido pela lista (código do deck): se o filtro recusar, o deck não é descartado;
+  // o nome padrão entra no lugar e a pessoa pode digitar outro.
+  const importedNameBlocked = !target && !!preview?.deckName && !checkName(preview.deckName).ok;
+  const suggestedName =
+    target?.name ?? (preview?.deckName && !importedNameBlocked ? preview.deckName : t.defaultName);
+  const nameProblemId = useId();
+  const nameProblem = useNameProblem(name, 'deck', target?.name);
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -186,7 +197,7 @@ function Importer({
         preview,
         choices,
         id: target?.id ?? newDeckId(),
-        name: finalName(target?.name ?? (preview.deckName || t.defaultName)),
+        name: finalName(suggestedName),
         format,
         now: nowIso(),
       });
@@ -323,8 +334,19 @@ function Importer({
                   type="text"
                   value={name}
                   maxLength={DECK_NAME_MAX_LENGTH}
-                  placeholder={target?.name ?? (preview.deckName || t.defaultName)}
+                  placeholder={suggestedName}
+                  aria-invalid={nameProblem ? true : undefined}
+                  aria-describedby={nameProblemId}
                   onChange={(e) => setName(e.target.value)}
+                />
+                <NameProblem
+                  id={nameProblemId}
+                  message={
+                    nameProblem ??
+                    (importedNameBlocked && !name.trim()
+                      ? m.names.importReplaced(t.defaultName)
+                      : null)
+                  }
                 />
               </label>
               <fieldset className="radio-group">

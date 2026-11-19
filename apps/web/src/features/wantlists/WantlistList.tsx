@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import {
   WANTLIST_NAME_MAX_LENGTH,
   countWants,
@@ -10,9 +10,11 @@ import {
 import { useAccount } from '../../account/account';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { editionImageUrl } from '../catalog-browser/format';
 import {
   createNewWantlist,
@@ -73,6 +75,7 @@ export function WantlistList() {
           <button type="button" className="button button--secondary" onClick={refresh}>
             {m.common.retry}
           </button>
+          <ReportProblemButton />
         </div>
       )}
       {phase === 'ready' && records.length === 0 && (
@@ -280,6 +283,8 @@ function NameForm(props: {
 }) {
   const [name, setName] = useState(props.initial);
   const [error, setError] = useState<string | null>(null);
+  const problemId = useId();
+  const problem = useNameProblem(name, 'wantlist', props.initial);
   const [busy, setBusy] = useState(false);
   const { m } = useI18n();
   const submit = async (event: FormEvent) => {
@@ -304,8 +309,11 @@ function NameForm(props: {
           maxLength={WANTLIST_NAME_MAX_LENGTH}
           placeholder={props.placeholder}
           required={props.placeholder === undefined}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problemId}
           autoFocus
         />
+        <NameProblem id={problemId} message={problem} />
       </label>
       {error && (
         <p className="alert alert--error" role="alert">

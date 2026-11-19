@@ -6,6 +6,7 @@ import {
   FOLDER_MAX_LENGTH,
   MAX_TAGS,
   MAX_VERSIONS,
+  NameNotAllowedError,
   TAG_MAX_LENGTH,
 } from '@ga-deckbuilder/core';
 import { messages } from './store';
@@ -18,6 +19,7 @@ import { messages } from './store';
  */
 export function describeDeckError(error: unknown): string {
   const t = messages().deckErrors;
+  if (error instanceof NameNotAllowedError) return messages().names.notAllowed[error.field];
   if (error instanceof DeckOperationError) {
     switch (error.code) {
       case 'invalid-name':

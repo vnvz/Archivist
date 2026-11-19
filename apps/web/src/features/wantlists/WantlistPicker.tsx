@@ -1,6 +1,7 @@
 import { useEffect, useId } from 'react';
 import { WANTLIST_NAME_MAX_LENGTH, countWants, type Wantlist } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import type { WantTarget } from './wantlist-actions';
 import { useWantlistList } from './useWantlistList';
 
@@ -75,6 +76,8 @@ export function WantlistPicker({
   const t = useI18n().m.wantAdd;
   const selectId = useId();
   const nameId = useId();
+  const newNameProblemId = useId();
+  const newNameProblem = useNameProblem(value.newName, 'wantlist');
   const listed = value.id !== null && wantlists.some((w) => w.id === value.id);
   // Escolhida mas ainda fora da lista (acabou de ser criada): mostrada pelo nome.
   const pending = !listed && value.id ? (value.label ?? null) : null;
@@ -128,8 +131,11 @@ export function WantlistPicker({
             value={value.newName}
             maxLength={WANTLIST_NAME_MAX_LENGTH}
             placeholder={newNamePlaceholder}
+            aria-invalid={newNameProblem ? true : undefined}
+            aria-describedby={newNameProblemId}
             onChange={(e) => onChange({ ...value, newName: e.target.value })}
           />
+          <NameProblem id={newNameProblemId} message={newNameProblem} />
         </div>
       )}
     </div>

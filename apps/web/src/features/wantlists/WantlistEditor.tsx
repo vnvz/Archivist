@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   WANT_NOTE_MAX_LENGTH,
   WANTLIST_NAME_MAX_LENGTH,
@@ -9,6 +9,7 @@ import {
   getDefaultEdition,
   refreshWantNameSnapshots,
   removeWant,
+  assertNameAllowed,
   renameWantlist,
   setWantEdition,
   setWantNote,
@@ -22,8 +23,10 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { routeHref } from '../../routing';
 import { CardImage } from '../../ui/CardImage';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
@@ -68,6 +71,7 @@ export function WantlistEditor({ id }: { readonly id: WantlistId }) {
           {m.common.retry}
         </button>
       )}
+      {(state.phase === 'error' || state.phase === 'unreadable') && <ReportProblemButton />}
       {state.phase !== 'loading' && (
         <a className="button button--secondary" href={routeHref({ name: 'wantlists' })}>
           {t.back}
@@ -139,7 +143,12 @@ function EditorView({
           key={wantlist.name}
           name={wantlist.name}
           disabled={readOnly}
-          onCommit={(name) => apply((w) => renameWantlist(w, name))}
+          onCommit={(name) =>
+            apply((w) => {
+              assertNameAllowed(name, 'wantlist');
+              return renameWantlist(w, name);
+            })
+          }
         />
         {!readOnly && (
           <HistoryButtons
@@ -428,9 +437,12 @@ function NameInput(props: {
 }) {
   const [value, setValue] = useState(props.name);
   const t = useI18n().m.wantlistEditor;
+  const problemId = useId();
+  const problem = useNameProblem(value, 'wantlist', props.name);
   const commit = () => {
     if (value.trim() === '') setValue(props.name);
-    else if (value !== props.name) props.onCommit(value);
+    // Nome recusado pelo filtro: fica no campo com o aviso, sem gravar.
+    else if (value !== props.name && !problem) props.onCommit(value);
   };
   return (
     <label className="field field--grow">
@@ -441,6 +453,8 @@ function NameInput(props: {
         value={value}
         maxLength={WANTLIST_NAME_MAX_LENGTH}
         disabled={props.disabled}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problemId}
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -451,6 +465,7 @@ function NameInput(props: {
           }
         }}
       />
+      <NameProblem id={problemId} message={problem} />
     </label>
   );
 }
