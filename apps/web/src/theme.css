@@ -1,7 +1,9 @@
 /*
  * Tokens de design — tema "Arquivo noturno".
  * Escuro por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
- * (`<html data-theme="light|dark">`, definido antes da pintura por `public/theme-init.js`).
+ * (`<html data-theme="light|dark|midnight">`, definido antes da pintura por
+ * `public/prefs-init.js`). Midnight: fundo #000000 para telas OLED/AMOLED; é o escuro
+ * padrão no celular (ver "Tema Midnight" abaixo e `src/ui/theme.ts`).
  * Mantenha cores apenas aqui para facilitar ajustes de identidade visual.
  * Contraste conferido (≥ 4,5:1, WCAG AA) com `bun run e2e:a11y` nos dois temas.
  */
@@ -105,7 +107,7 @@
 }
 
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) {
+  :root:not([data-theme]) {
     --bg: #f3efe6;
     --bg-glow: rgba(120, 91, 14, 0.06);
     --surface: #fffdf8;
@@ -143,6 +145,61 @@
     --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
     --card-shadow: 0 4px 12px rgba(40, 30, 10, 0.25);
     color-scheme: light;
+  }
+}
+
+/*
+ * Tema Midnight: fundo preto puro (#000000) para telas OLED/AMOLED, onde pixel preto fica
+ * apagado e gasta menos bateria. Superfícies quase pretas, sem os brilhos ambientes; texto,
+ * destaque e estados iguais ao escuro (contraste conferido pelo `e2e:a11y`).
+ * Escolhido no botão, OU padrão no celular com o sistema escuro e sem escolha salva
+ * (toque como ponteiro principal e o menor lado da tela < 600 px: vale em pé e deitado,
+ * tablets ficam no escuro). Os dois blocos têm os mesmos valores (um teste confere).
+ */
+:root[data-theme='midnight'] {
+  --bg: #000000;
+  --bg-glow: transparent;
+  --surface: #0c0c0f;
+  --surface-2: #141418;
+  --surface-3: #1c1c22;
+  --border: #26262e;
+  --border-strong: #383842;
+  --backdrop: rgba(0, 0, 0, 0.8);
+  --header-bg: rgba(0, 0, 0, 0.88);
+  --glass-bg: rgba(12, 12, 15, 0.78);
+  --glass-bg-strong: rgba(12, 12, 15, 0.92);
+  --glass-rim: rgba(255, 255, 255, 0.09);
+  --glass-shine: rgba(255, 255, 255, 0.06);
+  --backdrop-glass: rgba(0, 0, 0, 0.6);
+  --glass-header: rgba(0, 0, 0, 0.7);
+  --surface-glass: rgba(12, 12, 15, 0.84);
+  --ambient-a: transparent;
+  --ambient-b: transparent;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) and (pointer: coarse) and (max-width: 599px),
+  (prefers-color-scheme: dark) and (pointer: coarse) and (max-height: 599px) {
+  :root:not([data-theme]) {
+    --bg: #000000;
+    --bg-glow: transparent;
+    --surface: #0c0c0f;
+    --surface-2: #141418;
+    --surface-3: #1c1c22;
+    --border: #26262e;
+    --border-strong: #383842;
+    --backdrop: rgba(0, 0, 0, 0.8);
+    --header-bg: rgba(0, 0, 0, 0.88);
+    --glass-bg: rgba(12, 12, 15, 0.78);
+    --glass-bg-strong: rgba(12, 12, 15, 0.92);
+    --glass-rim: rgba(255, 255, 255, 0.09);
+    --glass-shine: rgba(255, 255, 255, 0.06);
+    --backdrop-glass: rgba(0, 0, 0, 0.6);
+    --glass-header: rgba(0, 0, 0, 0.7);
+    --surface-glass: rgba(12, 12, 15, 0.84);
+    --ambient-a: transparent;
+    --ambient-b: transparent;
+    color-scheme: dark;
   }
 }
 

@@ -202,7 +202,7 @@ for (const scheme of ['dark', 'light']) {
   await ctx.close();
 }
 
-// ---------- Botão de tema (claro/escuro) ----------
+// ---------- Botão de tema: claro → escuro → Midnight (preto puro) ----------
 {
   const ctx = await browser.newContext({
     viewport: { width: 1366, height: 900 },
@@ -210,34 +210,110 @@ for (const scheme of ['dark', 'light']) {
   });
   const page = await ctx.newPage();
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const dataTheme = () => page.evaluate(() => document.documentElement.dataset.theme);
+  const barColor = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content),
+    );
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   const darkBg = await background();
   ok(
-    'tema: sem escolha salva segue o sistema (escuro)',
-    (await page.evaluate(() => document.documentElement.dataset.theme)) === undefined,
+    'tema: sem escolha salva segue o sistema (escuro; desktop não usa o Midnight)',
+    (await dataTheme()) === undefined && darkBg === 'rgb(16, 19, 27)',
+    darkBg,
+  );
+  await page.getByRole('button', { name: /^Usar tema Midnight/ }).click();
+  // Espera as transições de cor (0,15 s) terminarem antes de medir contraste.
+  await page.waitForTimeout(400);
+  ok(
+    'tema: do escuro, o botão vai para o Midnight (fundo #000000, barra do navegador preta)',
+    (await dataTheme()) === 'midnight' &&
+      (await background()) === 'rgb(0, 0, 0)' &&
+      (await barColor()).every((c) => c === '#000000'),
+    `${await background()} ${await barColor()}`,
+  );
+  check('[Midnight pelo botão] lista de decks', await audit(page));
+  await page.goto(`${BASE}#/catalog`);
+  await page.locator('.card-grid').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(300);
+  check('[Midnight pelo botão] catálogo', await audit(page));
+  await page.reload();
+  await page.locator('.card-grid').waitFor({ timeout: 30000 });
+  ok(
+    'tema: Midnight mantido ao recarregar (aplicado antes do app, barra preta)',
+    (await dataTheme()) === 'midnight' &&
+      (await background()) === 'rgb(0, 0, 0)' &&
+      (await barColor()).every((c) => c === '#000000'),
   );
   await page.getByRole('button', { name: 'Usar tema claro' }).click();
-  // Espera as transições de cor (0,15 s) terminarem antes de medir contraste.
   await page.waitForTimeout(400);
   const lightBg = await background();
   ok(
-    'tema: botão troca para o claro',
-    (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light' &&
-      lightBg !== darkBg,
-    `${darkBg} → ${lightBg}`,
+    'tema: do Midnight, o botão vai para o claro',
+    (await dataTheme()) === 'light' && lightBg !== darkBg && lightBg !== 'rgb(0, 0, 0)',
+    lightBg,
   );
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-list').waitFor({ timeout: 30000 });
+  await page.waitForTimeout(300);
   check('[claro pelo botão, sistema escuro] lista de decks', await audit(page));
   await page.reload();
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   ok(
     'tema: escolha mantida ao recarregar (aplicada antes do app)',
-    (await page.evaluate(() => document.documentElement.dataset.theme)) === 'light' &&
+    (await dataTheme()) === 'light' &&
       (await background()) === lightBg &&
       (await page.getByRole('button', { name: 'Usar tema escuro' }).count()) === 1,
   );
   await page.getByRole('button', { name: 'Usar tema escuro' }).click();
-  ok('tema: volta para o escuro', (await background()) === darkBg);
+  await page.waitForTimeout(400);
+  ok('tema: do claro, volta para o escuro', (await background()) === darkBg);
+  await ctx.close();
+}
+
+// ---------- Midnight como escuro padrão no celular ----------
+for (const device of [
+  { name: 'celular em pé', viewport: { width: 390, height: 844 }, touch: true, midnight: true },
+  { name: 'celular deitado', viewport: { width: 844, height: 390 }, touch: true, midnight: true },
+  { name: 'tablet', viewport: { width: 820, height: 1180 }, touch: true, midnight: false },
+  {
+    name: 'janela estreita no desktop',
+    viewport: { width: 390, height: 844 },
+    touch: false,
+    midnight: false,
+  },
+]) {
+  const ctx = await browser.newContext({
+    viewport: device.viewport,
+    colorScheme: 'dark',
+    hasTouch: device.touch,
+    isMobile: device.touch,
+  });
+  const page = await ctx.newPage();
+  await page.goto(`${BASE}#/decks`);
+  await page.locator('.deck-list').waitFor({ timeout: 30000 });
+  const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const label = await page.locator('.theme-toggle').getAttribute('aria-label');
+  ok(
+    `tema padrão (sistema escuro), ${device.name}: ${device.midnight ? 'Midnight' : 'escuro'}`,
+    device.midnight
+      ? bg === 'rgb(0, 0, 0)' && label === 'Usar tema claro'
+      : bg === 'rgb(16, 19, 27)' && /^Usar tema Midnight/.test(label),
+    `${bg} | botão: ${label}`,
+  );
+  if (device.name === 'celular em pé') {
+    check('[Midnight padrão, celular] lista de decks', await audit(page));
+    // Sistema claro no celular: tema claro (o Midnight só substitui o escuro).
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.waitForTimeout(400);
+    ok(
+      'celular com o sistema claro: tema claro',
+      (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) !==
+        'rgb(0, 0, 0)' &&
+        (await page.locator('.theme-toggle').getAttribute('aria-label')) === 'Usar tema escuro',
+    );
+  }
   await ctx.close();
 }
 

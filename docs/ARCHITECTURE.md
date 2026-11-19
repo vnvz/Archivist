@@ -289,12 +289,25 @@ Visual do tema do site (redesenho de 2026-11-15): as cores são uma cópia dos t
 as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atualize as duas.
 
 ### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
-- Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Escuro
-  por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
-  (`src/ui/ThemeToggle.tsx`), que grava `ga-theme` no `localStorage` e define
-  `<html data-theme="light|dark">`. Sem escolha salva, o app segue o sistema.
-- `public/prefs-init.js` aplica a escolha antes da primeira pintura (sem "piscar"). É um arquivo
-  externo, não inline, porque a CSP só permite scripts da própria origem.
+- Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Três
+  temas: **claro**, **escuro** e **Midnight** (2026-11-19). O botão do cabeçalho
+  (`src/ui/ThemeToggle.tsx`) percorre claro → escuro → Midnight, grava `ga-theme` no
+  `localStorage` e define `<html data-theme="light|dark|midnight">`. Regras em
+  `src/ui/theme.ts` (`resolveTheme`, `nextTheme`, `chooseTheme`).
+- **Sem escolha salva**, o app segue o sistema: claro com o sistema claro; escuro com o sistema
+  escuro — **no celular, o escuro padrão é o Midnight**. "Celular" = toque como ponteiro
+  principal e o menor lado da tela < 600 px (`PHONE_DEVICE_QUERY`): vale em pé e deitado, e
+  tablets e janelas estreitas no desktop ficam no escuro.
+- **Midnight:** `--bg: #000000` (pixels apagados em OLED/AMOLED economizam bateria),
+  superfícies quase pretas (`#0c0c0f`…), sem os brilhos ambientes; texto, destaque e estados
+  iguais aos do escuro. A imagem exportada usa a variante escura. O bloco escolhido e o padrão
+  do celular repetem os mesmos valores (CSS não une seletor e media query); `test/theme.test.ts`
+  confere que são iguais e que CSS, `index.html` e `prefs-init.js` usam a mesma media query e
+  as mesmas cores.
+- `public/prefs-init.js` aplica a escolha antes da primeira pintura (sem "piscar"), inclusive a
+  cor da barra do navegador (`<meta name="theme-color">`; o Midnight padrão do celular tem uma
+  meta própria). É um arquivo externo, não inline, porque a CSP só permite scripts da própria
+  origem.
 - Fonte dos títulos: **Cinzel** (OFL-1.1) via `@fontsource-variable/cinzel`, empacotada pelo
   Vite e servida pelo próprio site (sem Google Fonts: nada de requisição a terceiros nem
   mudança na CSP). Só o subconjunto latino é baixado (~26 KB, `font-display: swap`); o texto
@@ -302,8 +315,8 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
 - Lista de decks: a faixa de cada cartão mostra a arte do Champion de maior nível do Material
   Deck (`features/decks/deck-champion.ts`, mesmo critério da exportação em imagem), usando a
   edição escolhida no deck.
-- Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos dois temas, inclusive com o tema
-  trocado pelo botão.
+- Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos três temas, inclusive com o tema
+  trocado pelo botão e com o Midnight padrão do celular.
 - **Botões** (revisão de 2026-11-19): ação ou navegação de interface usa `.button` (principal),
   `.button--secondary` ou `.button--ghost` (discreta: ações em cartões, listas e diálogos;
   `.button--danger-text` para excluir); `.button--compact` reduz a altura para ações dentro de
