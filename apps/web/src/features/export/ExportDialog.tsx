@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ZONES,
+  checkName,
   compareCardsInZone,
   createCardLookup,
   encodeDeckCode,
@@ -20,6 +21,7 @@ import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContex
 import type { Messages } from '../../i18n/en';
 import { formattersFor, useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
+import { ShareBlocked } from '../../ui/NameProblem';
 import { editionImageUrl, formatList } from '../catalog-browser/format';
 import { displayZones } from '../deck-editor/zone-targeting';
 import type { DeckImageInput, ImageTile } from './deck-image';
@@ -42,6 +44,29 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ open, onClose, deck, formatLabel, validation }: ExportDialogProps) {
+  const { m } = useI18n();
+  const t = m.exporter;
+  return (
+    <Modal open={open} title={t.title} onClose={onClose} className="modal--wide">
+      {checkName(deck.name).ok ? (
+        <ExportTabs deck={deck} formatLabel={formatLabel} validation={validation} />
+      ) : (
+        <ShareBlocked onClose={onClose} />
+      )}
+      <div className="form-actions">
+        <button type="button" className="button button--secondary" onClick={onClose}>
+          {m.common.close}
+        </button>
+      </div>
+    </Modal>
+  );
+}
+
+function ExportTabs({
+  deck,
+  formatLabel,
+  validation,
+}: Pick<ExportDialogProps, 'deck' | 'formatLabel' | 'validation'>) {
   const [tab, setTab] = useState<Tab>('image');
   const { m } = useI18n();
   const t = m.exporter;
@@ -51,7 +76,7 @@ export function ExportDialog({ open, onClose, deck, formatLabel, validation }: E
     code: t.tabCode,
   };
   return (
-    <Modal open={open} title={t.title} onClose={onClose} className="modal--wide">
+    <>
       <div className="segmented export-tabs" role="tablist" aria-label={t.tabsLabel}>
         {TABS.map((value) => (
           <button
@@ -71,12 +96,7 @@ export function ExportDialog({ open, onClose, deck, formatLabel, validation }: E
       )}
       {tab === 'omnidex' && <OmnidexExport deck={deck} />}
       {tab === 'code' && <CodeExport deck={deck} />}
-      <div className="form-actions">
-        <button type="button" className="button button--secondary" onClick={onClose}>
-          {m.common.close}
-        </button>
-      </div>
-    </Modal>
+    </>
   );
 }
 

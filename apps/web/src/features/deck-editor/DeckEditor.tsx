@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
@@ -7,6 +7,7 @@ import {
   canChangeFormat,
   countZone,
   refreshNameSnapshots,
+  assertNameAllowed,
   renameDeck,
   setFormat,
   type Deck,
@@ -20,6 +21,7 @@ import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogB
 import { useFormatOptions } from '../decks/formats';
 import { deleteDeck, describeDeckError, duplicateExistingDeck } from '../decks/deck-actions';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
@@ -258,7 +260,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           key={deck.name}
           name={deck.name}
           disabled={readOnly}
-          onCommit={(name) => apply((d) => renameDeck(d, name))}
+          onCommit={(name) =>
+            apply((d) => {
+              assertNameAllowed(name, 'deck');
+              return renameDeck(d, name);
+            })
+          }
         />
         <label className="field">
           <span className="visually-hidden">{t.format}</span>
@@ -494,9 +501,12 @@ function DeckNameInput(props: {
 }) {
   const [value, setValue] = useState(props.name);
   const { m } = useI18n();
+  const problemId = useId();
+  const problem = useNameProblem(value, 'deck', props.name);
   const commit = () => {
     if (value.trim() === '') setValue(props.name);
-    else if (value !== props.name) props.onCommit(value);
+    // Nome recusado pelo filtro: fica no campo com o aviso, sem gravar.
+    else if (value !== props.name && !problem) props.onCommit(value);
   };
   return (
     <label className="field field--grow">
@@ -507,6 +517,8 @@ function DeckNameInput(props: {
         value={value}
         maxLength={DECK_NAME_MAX_LENGTH}
         disabled={props.disabled}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problemId}
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
@@ -517,6 +529,7 @@ function DeckNameInput(props: {
           }
         }}
       />
+      <NameProblem id={problemId} message={problem} />
     </label>
   );
 }

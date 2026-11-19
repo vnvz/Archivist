@@ -820,6 +820,22 @@ export const en = {
     format: (label: string) => `Format: ${label}`,
   },
 
+  names: {
+    notAllowed: {
+      deck: 'This deck name contains a word that isn’t allowed. Please choose another name.',
+      wantlist:
+        'This wantlist name contains a word that isn’t allowed. Please choose another name.',
+      folder: 'This folder name contains a word that isn’t allowed. Please choose another name.',
+      tag: 'A tag contains a word that isn’t allowed. Please remove or change it.',
+      version: 'This version name contains a word that isn’t allowed. Please choose another name.',
+    },
+    importReplaced: (fallback: string) =>
+      `The name in this list contains a word that isn’t allowed. The deck will be saved as “${fallback}” unless you type another name.`,
+    shareBlocked:
+      'This name contains a word that isn’t allowed, so it can’t be shared or exported. Rename it first; the cards are kept.',
+    rename: 'Rename',
+  },
+
   feedback: {
     title: 'Contact',
     intro: 'Found a bug or have an idea? Tell us. Only the maintainer reads these messages.',

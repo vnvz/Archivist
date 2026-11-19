@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import {
+  checkName,
   countWantLines,
   exportWantlistText,
   wantDisplayEntries,
@@ -15,6 +16,7 @@ import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContex
 import type { Messages } from '../../i18n/en';
 import { formattersFor, useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
+import { ShareBlocked } from '../../ui/NameProblem';
 import { editionImageUrl } from '../catalog-browser/format';
 import type { DeckImageInput, ImageSummary } from '../export/deck-image';
 import { CopyButton, ImageExportView, download, fileBase } from '../export/export-ui';
@@ -38,22 +40,28 @@ export function WantlistExportDialog({ open, onClose, wantlist }: WantlistExport
   const t = m.exporter;
   return (
     <Modal open={open} title={m.wantExport.title} onClose={onClose} className="modal--wide">
-      <div className="segmented export-tabs" role="tablist" aria-label={t.tabsLabel}>
-        {(['image', 'text'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            className="segmented__item"
-            onClick={() => setTab(value)}
-          >
-            {value === 'image' ? t.tabImage : m.wantExport.tabText}
-          </button>
-        ))}
-      </div>
-      {/* Só monta com o diálogo aberto: a prévia da imagem não é gerada à toa. */}
-      {open && <ExportBody wantlist={wantlist} tab={tab} set={set} onSetChange={setSet} />}
+      {!checkName(wantlist.name).ok ? (
+        <ShareBlocked onClose={onClose} />
+      ) : (
+        <>
+          <div className="segmented export-tabs" role="tablist" aria-label={t.tabsLabel}>
+            {(['image', 'text'] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={tab === value}
+                className="segmented__item"
+                onClick={() => setTab(value)}
+              >
+                {value === 'image' ? t.tabImage : m.wantExport.tabText}
+              </button>
+            ))}
+          </div>
+          {/* Só monta com o diálogo aberto: a prévia da imagem não é gerada à toa. */}
+          {open && <ExportBody wantlist={wantlist} tab={tab} set={set} onSetChange={setSet} />}
+        </>
+      )}
       <div className="form-actions">
         <button type="button" className="button button--secondary" onClick={onClose}>
           {m.common.close}

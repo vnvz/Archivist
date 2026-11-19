@@ -1,9 +1,10 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
   FOLDER_MAX_LENGTH,
   ZONES,
+  checkName,
   collectOrganization,
   countZone,
   matchesOrganization,
@@ -22,6 +23,7 @@ import { elementAccent } from '../stats/element-colors';
 import { useDeckValidation } from '../deck-editor/validation';
 import { ChipGroup } from '../../ui/ChipGroup';
 import { Modal } from '../../ui/Modal';
+import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import {
   createNewDeck,
   deleteDeck,
@@ -408,6 +410,15 @@ function OrganizeForm(props: {
   const { m } = useI18n();
   const t = m.organize;
   const current = splitTags(tagText).map((t) => t.trim().toLowerCase());
+  const folderProblemId = useId();
+  const tagProblemId = useId();
+  const folderProblem = useNameProblem(folder, 'folder', props.deck.folder ?? '');
+  // Só tags novas: as já salvas continuam valendo. Cada tag é checada sozinha.
+  const blockedTag = splitTags(tagText)
+    .map((tag) => tag.trim())
+    .filter((tag) => tag && !props.deck.tags.some((old) => old.toLowerCase() === tag.toLowerCase()))
+    .find((tag) => !checkName(tag).ok);
+  const tagProblem = useNameProblem(blockedTag ?? '', 'tag');
   const suggestions = props.tags.filter((t) => !current.includes(t.toLowerCase()));
 
   const submit = async (event: FormEvent) => {
@@ -432,8 +443,11 @@ function OrganizeForm(props: {
           value={folder}
           maxLength={FOLDER_MAX_LENGTH}
           placeholder={t.folderPlaceholder}
+          aria-invalid={folderProblem ? true : undefined}
+          aria-describedby={folderProblemId}
           onChange={(e) => setFolder(e.target.value)}
         />
+        <NameProblem id={folderProblemId} message={folderProblem} />
         <datalist id="deck-folders">
           {props.folders.map((f) => (
             <option key={f} value={f} />
@@ -447,8 +461,11 @@ function OrganizeForm(props: {
           type="text"
           value={tagText}
           placeholder={t.tagsPlaceholder}
+          aria-invalid={tagProblem ? true : undefined}
+          aria-describedby={tagProblemId}
           onChange={(e) => setTagText(e.target.value)}
         />
+        <NameProblem id={tagProblemId} message={tagProblem} />
         <span className="muted small">{t.tagsHelp}</span>
       </label>
       {suggestions.length > 0 && (
@@ -520,13 +537,18 @@ function NameField({
   value,
   onChange,
   placeholder,
+  initial,
 }: {
   value: string;
   onChange: (v: string) => void;
   /** Com placeholder, o campo pode ficar vazio (o placeholder vira o nome). */
   placeholder?: string;
+  /** Nome já salvo (renomear): sem mudança, o filtro de nomes não avisa. */
+  initial?: string;
 }) {
   const { m } = useI18n();
+  const problemId = useId();
+  const problem = useNameProblem(value, 'deck', initial);
   return (
     <label className="field">
       <span className="field__label">{m.deckList.nameLabel}</span>
@@ -537,8 +559,11 @@ function NameField({
         maxLength={DECK_NAME_MAX_LENGTH}
         placeholder={placeholder}
         required={placeholder === undefined}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problemId}
         autoFocus
       />
+      <NameProblem id={problemId} message={problem} />
     </label>
   );
 }
@@ -560,7 +585,7 @@ function NameForm(props: {
         void submit(name);
       }}
     >
-      <NameField value={name} onChange={setName} />
+      <NameField value={name} onChange={setName} initial={props.initial} />
       {error && (
         <p className="alert alert--error" role="alert">
           {error}

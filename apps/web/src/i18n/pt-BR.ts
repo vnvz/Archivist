@@ -816,6 +816,21 @@ export const ptBR: Messages = {
     format: (label: string) => `Formato: ${label}`,
   },
 
+  names: {
+    notAllowed: {
+      deck: 'O nome do deck contém uma palavra que não é permitida. Escolha outro nome.',
+      wantlist: 'O nome da wantlist contém uma palavra que não é permitida. Escolha outro nome.',
+      folder: 'O nome da pasta contém uma palavra que não é permitida. Escolha outro nome.',
+      tag: 'Uma tag contém uma palavra que não é permitida. Remova ou troque a tag.',
+      version: 'O nome da versão contém uma palavra que não é permitida. Escolha outro nome.',
+    },
+    importReplaced: (fallback: string) =>
+      `O nome desta lista contém uma palavra que não é permitida. O deck será salvo como “${fallback}”, a menos que você digite outro nome.`,
+    shareBlocked:
+      'Este nome contém uma palavra que não é permitida, por isso não pode ser compartilhado nem exportado. Renomeie primeiro; as cartas são mantidas.',
+    rename: 'Renomear',
+  },
+
   feedback: {
     title: 'Contato',
     intro: 'Achou um erro ou tem uma ideia? Conte para nós. Só o mantenedor lê estas mensagens.',

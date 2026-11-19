@@ -161,6 +161,8 @@ web: loadCatalog ◄────────────────────
 | `web/persistence/sync-base-store.ts` | Bases da sincronização no banco do usuário (versão 3) | 13 |
 | `core/feedback` | Esquema, limites e saneamento dos relatos do formulário de contato (§5.11) | — |
 | `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail de segurança (§5.11) | — |
+| `core/moderation` | Filtro de palavrões nos nomes (`checkName`, lista de termos, allowlist; `DECK-VALIDATION.md` §8) | — |
+| `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
 | `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
 
 ## 5. Decisões principais

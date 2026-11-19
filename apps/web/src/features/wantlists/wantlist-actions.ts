@@ -2,6 +2,7 @@ import {
   WANTLIST_NAME_MAX_LENGTH,
   addDeckToWantlist,
   addWant,
+  assertNameAllowed,
   createWantlist,
   duplicateWantlist,
   renameWantlist,
@@ -30,12 +31,14 @@ async function save(wantlist: Wantlist, expectedRevision: number | null): Promis
 }
 
 export function createNewWantlist(name: string): Promise<Wantlist> {
+  assertNameAllowed(name, 'wantlist');
   return save(createWantlist({ id: newDeckId(), name, now: nowIso() }), null);
 }
 
 export function renameExistingWantlist(wantlist: Wantlist, name: string): Promise<Wantlist> {
   const renamed = renameWantlist(wantlist, name);
   if (renamed === wantlist) return Promise.resolve(wantlist);
+  assertNameAllowed(renamed.name, 'wantlist');
   return save(touchWantlist(renamed, nowIso()), wantlist.revision);
 }
 
@@ -70,6 +73,7 @@ async function update(
   change: (wantlist: Wantlist) => Wantlist,
 ): Promise<Wantlist> {
   if ('newName' in target) {
+    assertNameAllowed(target.newName, 'wantlist');
     const created = createWantlist({ id: newDeckId(), name: target.newName, now: nowIso() });
     return save(touchWantlist(change(created), nowIso()), null);
   }
