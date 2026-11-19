@@ -98,7 +98,8 @@ em 2026-11-19 (bloquear ao salvar, lista própria, sem checagem no Supabase).
   `NameNotAllowedError`, sem o termo). Sem idioma: cobre sempre inglês e português; a frase fica
   nos dicionários (`names.notAllowed.*`).
 - **Campos:** nome do deck (criar, renomear, importar, "Salvar uma cópia"), nome da wantlist
-  (criar, renomear, nova lista no seletor), pasta, tags novas e nome de versão. Aviso ao digitar
+  (criar, renomear, nova lista no seletor), pasta, tags novas, nome de versão e nomes dos
+  jogadores do contador de dano (`ARCHITECTURE.md` §5.12). Aviso ao digitar
   (`ui/NameProblem.tsx`, região `aria-live`) e gravação barrada nas ações (`deck-actions.ts`,
   `wantlist-actions.ts`, editores, versões). **Notas não são filtradas** (privadas, nunca saem do
   app), nem a descrição do formulário de contato.
