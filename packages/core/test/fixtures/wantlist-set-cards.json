@@ -1,0 +1,605 @@
+[
+  {
+    "id": "6e7lRnczfL",
+    "slug": "horn-of-beastcalling",
+    "name": "Horn of Beastcalling",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "INSTRUMENT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Banish Horn of Beastcalling: The next Beast ally card you activate this turn costs 3 less to activate. Class Bonus: Draw a card. (Apply the additional effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "**Banish CARDNAME:** The next Beast ally card you activate this turn costs 3 less to activate. **Class Bonus:** Draw a card. *(Apply the additional effect only if your champion's class matches this card's class.)*",
+    "flavor": "Few beasts can resist Gaia's call.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "9pcx7uycha",
+    "editions": [
+      {
+        "id": "9pcx7uycha",
+        "slug": "horn-of-beastcalling-doa-alter",
+        "collectorNumber": "068",
+        "rarity": 3,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/9pcx7uycha.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "RCV3t2Qmvg",
+        "slug": "horn-of-beastcalling-doa1e",
+        "collectorNumber": "068",
+        "rarity": 3,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/RCV3t2Qmvg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "W8TEGvmIO3",
+        "slug": "horn-of-beastcalling-rdoa",
+        "collectorNumber": "006",
+        "rarity": 4,
+        "set": {
+          "id": "09586547ee",
+          "name": "Radiant Origins: Armaments",
+          "prefix": "RDOA",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/W8TEGvmIO3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-18T20:47:58.804Z"
+  },
+  {
+    "id": "YPaL2BxDSN",
+    "slug": "allen-beast-beckoner",
+    "name": "Allen, Beast Beckoner",
+    "types": ["CHAMPION"],
+    "subtypes": ["TAMER", "HUMAN"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": 2,
+    "power": null,
+    "life": 22,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 3, then reveal the top card of your deck. If that card is a Harmony or Melody card, put it into your hand.\n\nAs long as you control two or more Animal and/or Beast allies, Allen gets +2 level.",
+    "effectMarkup": "**On Enter: Glimpse 3**, then reveal the top card of your deck. If that card is a Harmony or Melody card, put it into your hand.\n\nAs long as you control two or more Animal and/or Beast allies, CARDNAME gets +2 level.",
+    "flavor": "\"I'm working on a tune. Care to listen?\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "c18c9htu9a",
+    "editions": [
+      {
+        "id": "c18c9htu9a",
+        "slug": "allen-beast-beckoner-doa-alter",
+        "collectorNumber": "016",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/c18c9htu9a.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "RII9Fa5K3C",
+        "slug": "allen-beast-beckoner-doa1e",
+        "collectorNumber": "016",
+        "rarity": 1,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/RII9Fa5K3C.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "gd5jc6gnbb",
+        "slug": "allen-beast-beckoner-doa-alter-csr",
+        "collectorNumber": "016",
+        "rarity": 7,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/gd5jc6gnbb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:45:25.905Z"
+  },
+  {
+    "id": "y7wbtbasch",
+    "slug": "dissuading-halt",
+    "name": "Dissuading Halt",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "REACTION"],
+    "classes": ["CLERIC"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target unit's attacks get -3 POWER until end of turn.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "Target unit's attacks get -3 [POWER] until end of turn.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "q0w7px8xn1",
+    "editions": [
+      {
+        "id": "q0w7px8xn1",
+        "slug": "dissuading-halt-rec-idy",
+        "collectorNumber": "019",
+        "rarity": 2,
+        "set": {
+          "id": "f1bxvdbqfu",
+          "name": "Re:Collection Idyll Corsage",
+          "prefix": "ReC-IDY",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/q0w7px8xn1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "yXL7KsXtob",
+        "slug": "dissuading-halt-rdoevp",
+        "collectorNumber": "004",
+        "rarity": 2,
+        "set": {
+          "id": "aff6e1eb29",
+          "name": "Radiant Origins Event Pack",
+          "prefix": "RDOEVP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/yXL7KsXtob.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "tAWiDTqw9N",
+        "slug": "dissuading-halt-p25",
+        "collectorNumber": "041",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/tAWiDTqw9N.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "G5AaW2kvvi",
+        "slug": "dissuading-halt-p25-omnidex",
+        "collectorNumber": "018",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/G5AaW2kvvi.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Dragonart",
+        "effectText": "Target unit's attacks get -3POWER until end of turn. \n\n[Class Bonus] Floating Memory",
+        "flavor": "\"I would say ice is a pretty persuasive argument.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "4ns2jbt4hq",
+    "slug": "break-apart",
+    "name": "Break Apart",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+    "effectMarkup": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1nis8uaztx",
+    "editions": [
+      {
+        "id": "1nis8uaztx",
+        "slug": "break-apart-hvn",
+        "collectorNumber": "035",
+        "rarity": 1,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/1nis8uaztx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me help you tidy up!\"",
+        "otherFaces": []
+      },
+      {
+        "id": "45DMG2qkpx",
+        "slug": "break-apart-rdopd-b",
+        "collectorNumber": "048B",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/45DMG2qkpx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "Destruction is the first step to creation.",
+        "otherFaces": []
+      },
+      {
+        "id": "yd79dlDot4",
+        "slug": "break-apart-rdopd-a",
+        "collectorNumber": "048A",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/yd79dlDot4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me lighten your load.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "8agie38DnA",
+        "slug": "break-apart-rdopd-c",
+        "collectorNumber": "048C",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8agie38DnA.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me help you tidy up!\"",
+        "otherFaces": []
+      },
+      {
+        "id": "pJJckOK8Cr",
+        "slug": "break-apart-p26",
+        "collectorNumber": "014",
+        "rarity": 6,
+        "set": {
+          "id": "8a5a6c2b25",
+          "name": "Promotional 2026",
+          "prefix": "P26",
+          "language": "EN",
+          "releaseDate": "1970-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/pJJckOK8Cr.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Sineia",
+        "effectText": null,
+        "flavor": "\"I can't wait to open it up and see what's inside!\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-10-29T11:40:18.278Z"
+  },
+  {
+    "id": "kk39i1f0ht",
+    "slug": "academy-guide",
+    "name": "Academy Guide",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "ANIMAL", "HUMAN"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Champion cards you materialize cost 1 less to materialize.",
+    "effectMarkup": "Champion cards you materialize cost 1 less to materialize.",
+    "flavor": "\"Contained within each exquisite tome is knowledge of the past and limitless potential for our future.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "2l8lbewemh",
+    "editions": [
+      {
+        "id": "2l8lbewemh",
+        "slug": "academy-guide-alc",
+        "collectorNumber": "042",
+        "rarity": 4,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/2l8lbewemh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Leviathan",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "x99w8eraxx",
+        "slug": "academy-guide-p24",
+        "collectorNumber": "120",
+        "rarity": 6,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/x99w8eraxx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "tTFFH1OnSO",
+        "slug": "academy-guide-p24-cpr",
+        "collectorNumber": "120",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/tTFFH1OnSO.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": "\"Class is in session.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:22:20.411Z"
+  },
+  {
+    "id": "Akf4kIBApN",
+    "slug": "another-beginning",
+    "name": "Another Beginning",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "Materialize a regalia card with memory cost 0 from your material deck.",
+    "effectMarkup": "Materialize a regalia card with memory cost 0 from your material deck.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": null,
+    "editions": [
+      {
+        "id": "Rp7nBeE1JW",
+        "slug": "another-beginning-rec-brv",
+        "collectorNumber": "013",
+        "rarity": 3,
+        "set": {
+          "id": "d0f796adc5",
+          "name": "Re:Collection Brilliant Vestige",
+          "prefix": "ReC-BRV",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/Rp7nBeE1JW.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": "She returned to the Homeworld with nothing left to fight for. Her sister was gone—and though the guilt lingered, her shoulders felt just a little lighter.",
+        "otherFaces": []
+      },
+      {
+        "id": "65FKnpxW33",
+        "slug": "another-beginning-p25",
+        "collectorNumber": "151",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/65FKnpxW33.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "yQk3TU56Db",
+        "slug": "another-beginning-p25-cpr",
+        "collectorNumber": "149",
+        "rarity": 9,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/yQk3TU56Db.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": "\"Lost lamb, won't you join my flock?\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  }
+]

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, type DragEvent } from 'react';
 import {
   ZONES,
+  addCard,
   changeQuantity,
   compareCardsInZone,
   countZone,
@@ -24,10 +25,15 @@ import { editionImageUrl } from '../catalog-browser/format';
 import type { ApplyOptions } from './useDeckEditor';
 import { displayZones, type ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
+import { useMediaQuery } from '../../ui/useMediaQuery';
+import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
 
 export type DeckViewMode = 'images' | 'list';
 
 const WANT_PICK: WantAddMode = { kind: 'pick' };
+
+/** Arrastar e soltar só faz sentido com mouse/trackpad. */
+const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
 interface DeckViewProps {
   readonly deck: Deck;
@@ -39,6 +45,9 @@ interface DeckViewProps {
   readonly deckAdd: DeckAddOptions | undefined;
   readonly apply: (operation: (deck: Deck) => Deck, options?: ApplyOptions) => boolean;
   readonly readOnly: boolean;
+  /** Carta sendo arrastada (do catálogo ou de uma zona), se houver. */
+  readonly drag?: CardDrag | null;
+  readonly onDragChange?: (drag: CardDrag | null) => void;
 }
 
 /** Dados de exibição de uma entrada do deck, comuns às duas visualizações. */
@@ -63,9 +72,16 @@ export function DeckView({
   deckAdd,
   apply,
   readOnly,
+  drag = null,
+  onDragChange,
 }: DeckViewProps) {
   const [selected, setSelected] = useState<{ card: CatalogCard; zone: ZoneId } | null>(null);
-  const t = useI18n().m.deckView;
+  const [over, setOver] = useState<ZoneId | null>(null);
+  const { m } = useI18n();
+  const t = m.deckView;
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
+  const activeDrag = readOnly ? null : drag;
+  const hovered = activeDrag ? over : null;
   // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
   const selectedEntry = selected
     ? deck.zones[selected.zone].find((e) => e.cardId === selected.card.id)
@@ -88,19 +104,93 @@ export function DeckView({
     };
   };
 
+  const startDrag = (event: DragEvent, entry: EntryView) => {
+    const next: CardDrag = {
+      cardId: entry.entry.cardId,
+      name: entry.name,
+      card: entry.card,
+      from: entry.zone,
+    };
+    beginCardDrag(event, next);
+    onDragChange?.(next);
+  };
+  const endDrag = () => {
+    setOver(null);
+    onDragChange?.(null);
+  };
+
+  /** Do catálogo: adiciona uma cópia. Entre zonas: move todas (Shift: uma). */
+  const drop = (current: CardDrag, to: ZoneId, oneCopy: boolean) => {
+    const label = ZONES[to].label;
+    const { from, cardId, name } = current;
+    if (from === null) {
+      apply((d) => addCard(d, to, { cardId, name }), { notice: m.editor.added(name, label) });
+      return;
+    }
+    const quantity = deck.zones[from].find((e) => e.cardId === cardId)?.quantity ?? 0;
+    if (quantity === 0) return;
+    const moved = oneCopy ? 1 : quantity;
+    apply((d) => moveCard(d, from, to, cardId, moved), {
+      notice: m.editor.moved(moved, name, label),
+    });
+  };
+
+  /** Estado e eventos de uma zona como alvo do arraste em andamento. */
+  const dropTarget = (zone: ZoneId) => {
+    if (!activeDrag) return null;
+    const check = targeting.dropCheck(activeDrag.card, activeDrag.from, zone);
+    return {
+      check,
+      props: {
+        'data-drop': check.ok ? 'allowed' : check.same ? 'same' : 'blocked',
+        'data-over': hovered === zone ? true : undefined,
+        onDragOver: (event: DragEvent) => {
+          if (!isCardDrag(event)) return;
+          if (check.ok) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = dragEffect(activeDrag);
+          } else {
+            event.dataTransfer.dropEffect = 'none';
+          }
+          if (over !== zone) setOver(zone);
+        },
+        onDragLeave: (event: DragEvent) => {
+          const next = event.relatedTarget;
+          if (next instanceof Node && event.currentTarget.contains(next)) return;
+          setOver((current) => (current === zone ? null : current));
+        },
+        onDrop: (event: DragEvent) => {
+          if (!isCardDrag(event)) return;
+          event.preventDefault();
+          endDrag();
+          if (check.ok) drop(activeDrag, zone, event.shiftKey);
+        },
+      },
+    };
+  };
+
   return (
     <div className="deck-view">
+      {!readOnly && finePointer && <p className="muted small deck-drag-hint">{t.dragHint}</p>}
       {displayZones(deck.format).map((zone) => {
         const entries = deck.zones[zone]
           .map((entry) => view(entry, zone))
           .sort(compareCardsInZone(zone));
         const titleId = `zone-${zone}`;
+        const target = dropTarget(zone);
+        const blockedReason =
+          target && hovered === zone && !target.check.ok ? target.check.reason : null;
         return (
-          <section key={zone} className="deck-zone" aria-labelledby={titleId}>
+          <section key={zone} className="deck-zone" aria-labelledby={titleId} {...target?.props}>
             <h3 id={titleId} className="deck-zone__title">
               {ZONES[zone].label}
               <span className="deck-zone__count">{countZone(deck, zone)}</span>
             </h3>
+            {blockedReason && (
+              <p className="deck-zone__drop-note" role="status">
+                {blockedReason}
+              </p>
+            )}
             {zone === 'maybeboard' && <p className="muted small">{t.maybeNote}</p>}
             {zone === 'tokens' && <p className="muted small">{t.tokensNote}</p>}
             {entries.length === 0 ? (
@@ -113,6 +203,8 @@ export function DeckView({
                     view={e}
                     apply={apply}
                     readOnly={readOnly}
+                    onDragStart={startDrag}
+                    onDragEnd={endDrag}
                     onOpen={(card) => setSelected({ card, zone })}
                   />
                 ))}
@@ -126,6 +218,8 @@ export function DeckView({
                     catalogLoaded={data !== null}
                     apply={apply}
                     readOnly={readOnly}
+                    onDragStart={startDrag}
+                    onDragEnd={endDrag}
                     onOpen={(card) => setSelected({ card, zone })}
                   />
                 ))}
@@ -178,6 +272,20 @@ interface EntryProps {
   readonly apply: DeckViewProps['apply'];
   readonly readOnly: boolean;
   readonly onOpen: (card: CatalogCard) => void;
+  readonly onDragStart: (event: DragEvent, view: EntryView) => void;
+  readonly onDragEnd: () => void;
+}
+
+type ControlProps = Pick<EntryProps, 'view' | 'apply' | 'readOnly'>;
+
+/** Atributos que tornam um item do deck arrastável (exceto em somente leitura). */
+function dragSource({ view, readOnly, onDragStart, onDragEnd }: EntryProps) {
+  if (readOnly) return {};
+  return {
+    draggable: true,
+    onDragStart: (event: DragEvent) => onDragStart(event, view),
+    onDragEnd,
+  };
 }
 
 function EntryBadges({ view }: { readonly view: EntryView }) {
@@ -202,7 +310,7 @@ function ZoneBadge({ view }: { readonly view: EntryView }) {
   );
 }
 
-function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
+function QuantityControls({ view, apply, readOnly }: ControlProps) {
   const { zone, name, entry } = view;
   const zoneLabel = ZONES[zone].label;
   const { m } = useI18n();
@@ -241,7 +349,7 @@ function QuantityControls({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>)
 }
 
 /** Mover para outra zona: só zonas que o ruleset aceita para a carta. */
-function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
+function MoveSelect({ view, apply, readOnly }: ControlProps) {
   const { zone, name, entry, moveTargets } = view;
   const t = useI18n().m.deckView;
   if (moveTargets.length === 0) return null;
@@ -274,7 +382,8 @@ function MoveSelect({ view, apply, readOnly }: Omit<EntryProps, 'onOpen'>) {
   );
 }
 
-function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
+function ImageTile(props: EntryProps) {
+  const { view, apply, readOnly, onOpen } = props;
   const { card, name, imageUrl, entry } = view;
   // Brilho foil ao passar o mouse, pela raridade da edição usada no deck.
   const image = (
@@ -284,7 +393,7 @@ function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
   );
   const t = useI18n().m.deckView;
   return (
-    <li className="deck-tile" data-copies={Math.min(entry.quantity, 4)}>
+    <li className="deck-tile" data-copies={Math.min(entry.quantity, 4)} {...dragSource(props)}>
       <div className="deck-tile__media">
         {card ? (
           <button
@@ -312,18 +421,13 @@ function ImageTile({ view, apply, readOnly, onOpen }: EntryProps) {
   );
 }
 
-function ListRow({
-  view,
-  catalogLoaded,
-  apply,
-  readOnly,
-  onOpen,
-}: EntryProps & { readonly catalogLoaded: boolean }) {
+function ListRow(props: EntryProps & { readonly catalogLoaded: boolean }) {
+  const { view, catalogLoaded, apply, readOnly, onOpen } = props;
   const { card, name, zone, entry } = view;
   const { m } = useI18n();
   const t = m.deckView;
   return (
-    <li className="deck-entry">
+    <li className="deck-entry" {...dragSource(props)}>
       <span className="deck-entry__name">
         {card ? (
           <button type="button" className="text-button" onClick={() => onOpen(card)}>

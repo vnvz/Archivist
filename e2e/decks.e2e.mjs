@@ -92,9 +92,20 @@ const addButton = (page, card, zoneLabel) =>
     'sem decks: sem "Continue de onde parou"',
     (await page.locator('.home__recent').count()) === 0,
   );
-  await page.getByRole('link', { name: 'Montar um deck' }).click();
+  ok(
+    'sem decks: o topo oferece "Novo deck" no lugar de "Seus decks"',
+    (await page.getByRole('link', { name: 'Seus decks' }).count()) === 0,
+  );
+  await page.locator('.home__actions').getByRole('button', { name: 'Novo deck' }).click();
+  const homeDialog = page.locator('dialog.modal[open]');
+  ok(
+    '"Novo deck" na página inicial abre o diálogo de criação',
+    (await homeDialog.locator('input[type=radio]').count()) > 0,
+  );
+  await page.keyboard.press('Escape');
+  await page.getByRole('link', { name: 'Decks', exact: true }).click();
   await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
-  ok('"Montar um deck" leva à lista de decks', page.url().endsWith('#/decks'));
+  ok('aba Decks leva à lista de decks', page.url().endsWith('#/decks'));
   // O título aparece antes de a lista ser lida do IndexedDB: espera o resultado.
   ok(
     'estado vazio da lista',
@@ -399,6 +410,40 @@ const addButton = (page, card, zoneLabel) =>
     entryNames.includes('Slime Eruption') && entryNames.includes('Spirit of Fire'),
     entryNames.join(' | '),
   );
+
+  // Editor: duplicar e excluir pelo menu "Mais".
+  {
+    const originalId = deckIdOf(page);
+    const more = () => page.getByRole('button', { name: 'Mais ações do deck' }).click();
+    await more();
+    await page.locator('.more-menu__panel').getByRole('button', { name: 'Duplicar' }).click();
+    await waitFor(page, (id) => !location.hash.includes(encodeURIComponent(id)), originalId);
+    await page.locator('.deck-tiles').first().waitFor();
+    const copyId = deckIdOf(page);
+    ok(
+      'editor: "Duplicar" abre a cópia com as mesmas cartas',
+      copyId !== originalId &&
+        (await page.getByLabel('Nome do deck').inputValue()) === 'Silvie Slime v2 (cópia)' &&
+        (await zoneCount(page, 'main')) === 3 &&
+        (await zoneCount(page, 'material')) === 1,
+    );
+    // Alteração ainda não gravada logo antes de excluir: não pode recriar o deck.
+    await page
+      .getByRole('button', { name: 'Adicionar uma cópia de Slime Eruption em Main Deck' })
+      .first()
+      .click({ force: true });
+    await more();
+    await page.locator('.more-menu__panel').getByRole('button', { name: 'Excluir' }).click();
+    await page.locator('dialog.modal[open]').getByRole('button', { name: 'Excluir' }).click();
+    await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
+    await page.waitForTimeout(1500); // mais que o atraso do salvamento automático
+    ok(
+      'editor: "Excluir" apaga o deck e volta à lista',
+      (await storedDeck(page, copyId)) === null &&
+        (await page.locator('.deck-card').count()) === 1 &&
+        (await storedDeck(page, originalId)) !== null,
+    );
+  }
 
   // Lista: duplicar, renomear, excluir
   await page.getByRole('link', { name: 'Decks', exact: true }).click();

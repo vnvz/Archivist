@@ -44,7 +44,7 @@ em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
 | `bun run lint` | ESLint |
 | `bun run format` / `format:check` | Prettier (aplicar / verificar) |
 | `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso, wantlist, conta e app instalável). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
+| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso, wantlist, arrastar e soltar, conta e app instalável). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
 | `bun run e2e:pwa` | App instalável e offline; só contra um build de produção (ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §1.1) |
 | `bun run e2e:responsive` | Sem rolagem horizontal em celular, tablet e desktop |
 | `bun run perf` | Mede o carregamento (primeira visita e retorno, desktop e celular) |

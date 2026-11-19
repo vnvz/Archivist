@@ -121,7 +121,10 @@ function SendForm({ deck, onClose }: { readonly deck: Deck; readonly onClose: ()
       {done && (
         <p className="alert small" role="status">
           {done.text}{' '}
-          <a className="link-button" href={routeHref({ name: 'wantlist', id: done.id })}>
+          <a
+            className="button button--ghost button--compact"
+            href={routeHref({ name: 'wantlist', id: done.id })}
+          >
             {t.open}
           </a>
         </p>

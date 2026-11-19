@@ -182,6 +182,14 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
           '✓Deck válido para Standard' &&
         (await viewer.title()) === 'Silvie export · Archivist',
     );
+    await viewer.getByRole('button', { name: 'Exportar' }).click();
+    const sharedExport = viewer.locator('dialog.modal[open]');
+    await sharedExport.getByRole('tab', { name: 'Omnidex' }).click();
+    ok(
+      'link: "Exportar" abre a exportação sem salvar o deck',
+      (await sharedExport.locator('.export-text').first().inputValue()).includes('# Main Deck'),
+    );
+    await sharedExport.getByRole('button', { name: 'Fechar' }).click();
     await viewer.getByRole('button', { name: 'Salvar uma cópia nos meus decks' }).click();
     await viewer.locator('.deck-editor').waitFor();
     ok(

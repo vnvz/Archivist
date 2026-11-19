@@ -84,7 +84,9 @@ Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
    (tokens, Masteries, Status); (b) o usuário confirmou que Champions, Spirits e cartas de custo de
    memória são exclusivas do Material Deck. Usada para direcionar cartas ao adicionar e restringir
    movimentações (`core/rules/zone-eligibility.ts`); chaves desconhecidas ⇒ "indeterminado", nunca
-   palpite.
+   palpite. Como os conjuntos são disjuntos, **mover uma carta diretamente entre Main e Material é
+   sempre bloqueado** (`checkZoneMove`, pedido do usuário em 2026-11-19), mesmo sem ruleset ou com
+   a carta fora do catálogo; Sideboard e Maybeboard seguem aceitando cartas de ambos.
 5. Formatos "Team Standard" e "3v3" mencionados no TRG não foram analisados.
 6. **Condições "[Class Bonus]" e "[Nome Bonus]"** (ex.: "[Class Bonus] Floating Memory",
    "[Merlin Bonus] Floating Memory"): a definição oficial não foi localizada nas fontes acessíveis

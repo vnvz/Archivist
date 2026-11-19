@@ -1388,10 +1388,6 @@ button:disabled {
   filter: brightness(1.1);
 }
 
-.link-button--danger {
-  color: var(--error);
-}
-
 .text-button {
   font: inherit;
   color: inherit;
@@ -1813,7 +1809,7 @@ a.deck-card__name:focus-visible {
   gap: var(--space-1);
 }
 
-/* Menu "Mais" (celular): Importar, Versões, Exportar. */
+/* Menu "Mais": no celular, todas as ações do deck; no desktop, Duplicar e Excluir. */
 .more-menu {
   position: relative;
 }
@@ -4380,21 +4376,14 @@ button.card-tile__add:focus-visible {
   text-decoration: none;
 }
 
-.home__section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-3);
-}
-
-.home__section-head h3,
+.home__recent-title,
 .home__features-title {
   margin: 0;
   font-family: var(--font-display);
   font-size: 1.2rem;
 }
 
+.home__recent-title,
 .home__features-title {
   margin-bottom: var(--space-3);
 }
@@ -4581,4 +4570,94 @@ button.card-tile__add:focus-visible {
   margin: var(--space-2) 0;
   border: none;
   border-top: 1px solid var(--border);
+}
+
+/* ---------- Arrastar e soltar no editor (card-drag.ts) ---------- */
+.deck-drag-hint {
+  margin: 0 0 var(--space-2);
+}
+
+.deck-zone[data-drop] {
+  border-radius: var(--radius);
+  outline: 2px dashed transparent;
+  outline-offset: 4px;
+  transition: outline-color 0.12s ease;
+}
+
+.deck-zone[data-drop='allowed'] {
+  outline-color: var(--border);
+}
+
+.deck-zone[data-drop='allowed'][data-over] {
+  outline-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.deck-zone[data-drop='blocked'] {
+  opacity: 0.55;
+}
+
+.deck-zone[data-drop='blocked'][data-over] {
+  opacity: 1;
+  outline-color: var(--error);
+}
+
+.deck-zone__drop-note {
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 0.875rem;
+}
+
+.deck-tile[draggable='true'],
+.deck-entry[draggable='true'],
+.card-grid__item[draggable='true'] {
+  cursor: grab;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-zone[data-drop] {
+    transition: none;
+  }
+}
+
+/* Botão compacto: ações dentro de textos, avisos e cabeçalhos (antes eram links sublinhados). */
+.button--compact {
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+}
+
+a.button--ghost {
+  color: var(--text-muted);
+}
+
+a.button--ghost:hover {
+  color: var(--text);
+}
+
+.more-menu__item--danger {
+  color: var(--error);
+}
+
+.more-menu__item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.more-menu__item:disabled:hover {
+  background: none;
+}
+
+/* Filtro de coleção na exportação de wantlist. */
+.want-set-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.want-set-filter .field {
+  max-width: 28rem;
 }

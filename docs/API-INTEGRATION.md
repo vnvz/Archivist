@@ -74,6 +74,19 @@ adicionados quando houver uso).
    distinção prática de "restrita".
 4. `/option/search` → `set[].value` é o prefixo do set (ex.: `"PRD 1st"`, `"DOA Alter"`), não um ID.
 
+### Coleções (`editions[].set`), verificado no snapshot de 2026-11-18
+- 64 coleções. O `id` é o identificador estável; o `prefix` é único por `id` (nenhum prefixo
+  compartilhado) e é o que vem impresso no rodapé da carta.
+- Promos (`P22`…`P26`), kits e demos, 1st Edition, Alter, Starter Decks, Armaments, Event Packs,
+  Re:Collection etc. são coleções próprias, com `id` e prefixo próprios. A API não informa a qual
+  coleção "principal" cada uma pertence.
+- `release_date` existe em todas, mas três (`P26`, `PRDEVP`, `SP4`) vêm com `1970-01-01T00:00:00`
+  (valor de preenchimento; o app não corrige).
+- Uma carta pode ter mais de uma edição na mesma coleção (172 pares carta/coleção), às vezes com
+  o mesmo número de colecionador e raridades diferentes. Números de colecionador nem sempre são
+  só dígitos (`044A`, `069KS`).
+- Uso no app: filtro de coleção da exportação de wantlist (`docs/IMPORT-EXPORT.md` §5.3).
+
 ## 4. Validação de respostas e tratamento de erros
 
 - `HttpClient` (`src/http.ts`): timeout (15 s, cobre corpo), cancelamento via `AbortSignal`,

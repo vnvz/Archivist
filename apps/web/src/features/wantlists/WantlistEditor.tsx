@@ -132,7 +132,7 @@ function EditorView({
   return (
     <div className="deck-editor">
       <div className="editor-header">
-        <a className="link-button small" href={routeHref({ name: 'wantlists' })}>
+        <a className="button button--ghost button--compact" href={routeHref({ name: 'wantlists' })}>
           {t.myWantlists}
         </a>
         <NameInput

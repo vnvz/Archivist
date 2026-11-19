@@ -572,6 +572,33 @@ capturas de tela no desktop e no celular.)*
     `bun run dev` e no build de produção com CSP, incluindo a nova
     `e2e:comfort` (88 verificações) e o axe no celular.
 
+-   [x] Arrastar e soltar no editor (pedido do usuário em
+    2026-11-19): do catálogo para qualquer zona (1 cópia) e entre zonas
+    (todas as cópias; Shift = uma), com destaque das zonas que aceitam
+    a carta e motivo nas bloqueadas. Main ↔ Material é sempre
+    bloqueado (também no "Mover…"). API nativa, sem dependência; só
+    mouse (teclado e toque seguem pelos botões). Verificado:
+    `bun run check` (335 testes) e `e2e:dragdrop` (22 verificações),
+    além de `e2e:decks`, `a11y`, `i18n`, `comfort` e `organize` no
+    `bun run dev`.
+
+-   [x] Revisão dos botões (pedido do usuário em 2026-11-19): removido
+    o "Ver todos os decks" da página inicial (repetia "Seus decks" do
+    topo); ações que apareciam como link sublinhado viraram botões
+    (voltar nos editores e na importação, limpar busca/filtros,
+    limpar texto da importação, tentar de novo o catálogo, comparar/
+    restaurar/excluir versões, foto do perfil, abrir wantlist, ações
+    do aviso de salvamento); botão "Exportar" adicionado ao deck
+    compartilhado por link. Convenção em `docs/ARCHITECTURE.md` §5.6.
+    Verificado: `bun run check` e todos os e2e exceto `e2e:pwa` no
+    `bun run dev`.
+-   [x] Botões novos (pedido do usuário em 2026-11-19): "Novo deck" na
+    página inicial quando não há nenhum deck (abre o diálogo de
+    criação; com decks continua "Seus decks"); "Duplicar" (abre a
+    cópia) e "Excluir" (com confirmação, volta à lista) no menu "Mais"
+    do editor. Verificado: `bun run check` e todos os e2e exceto
+    `e2e:pwa` no `bun run dev`.
+
 ## Fase 12 --- Wantlist
 
 **Objetivo:** guardar e compartilhar listas de cartas procuradas.
@@ -611,6 +638,17 @@ cartas de um deck; **sem** estatísticas (são do deckbuilder).
 -   [x] Desfazer/refazer no editor da wantlist (2026-11-19, pedido do
     usuário): botões e Ctrl+Z / Ctrl+Shift+Z, com o mesmo motor do
     editor de deck (`lib/edit-history.ts`).
+-   [x] Filtro de coleção na exportação da wantlist (2026-11-19,
+    feedback de usuários): campo "Coleção" no diálogo, para imagem e
+    texto, sem gravar nada. Regras, ordem e escolha da arte em
+    `docs/IMPORT-EXPORT.md` §5.3; lógica em
+    `core/domain/wantlist-sets.ts`. Verificado: `bun run check` e
+    `e2e:wantlist` (41 verificações).
+-   [ ] Próximo passo: filtro ou agrupamento por coleção no editor de
+    wantlist, reaproveitando as funções de `core/domain/wantlist-sets.ts`.
+-   [ ] Em aberto: agrupar coleções da mesma "família" (ex.: DTR com DTR
+    1st, DTRSD e DTR Alter) no filtro? A API não informa essa relação;
+    exige regra confirmada pelo usuário.
 
 ------------------------------------------------------------------------
 
