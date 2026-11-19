@@ -22,6 +22,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { routeHref } from '../../routing';
 import { CardImage } from '../../ui/CardImage';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
@@ -68,6 +69,7 @@ export function WantlistEditor({ id }: { readonly id: WantlistId }) {
           {m.common.retry}
         </button>
       )}
+      {(state.phase === 'error' || state.phase === 'unreadable') && <ReportProblemButton />}
       {state.phase !== 'loading' && (
         <a className="button button--secondary" href={routeHref({ name: 'wantlists' })}>
           {t.back}

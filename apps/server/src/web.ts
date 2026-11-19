@@ -148,15 +148,15 @@ export function createRootHandler(
     const { pathname } = new URL(request.url);
     if (pathname === '/api' || pathname.startsWith('/api/') || !web) {
       const cors = corsFor(request);
-      // Pré-voo do navegador: o cliente envia `If-None-Match` (cache do catálogo).
+      // Pré-voo do navegador: `If-None-Match` (cache do catálogo) e o POST JSON do formulário de contato.
       if (request.method === 'OPTIONS' && cors['access-control-allow-origin']) {
         return new Response(null, {
           status: 204,
           headers: {
             ...SECURITY_HEADERS,
             ...cors,
-            'access-control-allow-methods': 'GET, HEAD',
-            'access-control-allow-headers': 'if-none-match',
+            'access-control-allow-methods': 'GET, HEAD, POST',
+            'access-control-allow-headers': 'if-none-match, content-type',
             'access-control-max-age': '86400',
           },
         });

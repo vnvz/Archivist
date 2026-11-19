@@ -159,6 +159,9 @@ web: loadCatalog ◄────────────────────
 | `core/sync` | Motor de sincronização local ⇄ nuvem (plano puro, conflito sem perda, bases por conta) | 13 |
 | `web/account` | Conta opcional (Supabase, carregado sob demanda), menu no cabeçalho, quando sincronizar | 13 |
 | `web/persistence/sync-base-store.ts` | Bases da sincronização no banco do usuário (versão 3) | 13 |
+| `core/feedback` | Esquema, limites e saneamento dos relatos do formulário de contato (§5.11) | — |
+| `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail de segurança (§5.11) | — |
+| `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
 
 ## 5. Decisões principais
 
@@ -382,6 +385,48 @@ configuração e limites em [`ACCOUNTS.md`](ACCOUNTS.md).
 - **Sem configuração** (`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` vazias) o botão de
   conta não aparece e nada muda. O cliente do Supabase só é baixado quando a conta é usada.
 - **CSP:** `connect-src` libera `https://*.supabase.co` (`server/web.ts` e `vercel.json`).
+
+### 5.11 Formulário de contato (2026-11-19)
+
+Canal para qualquer visitante (com ou sem conta) reportar bugs, mandar sugestões, pedidos e
+relatos de segurança, já que o repositório passou a ser privado. Decisões do usuário
+(2026-11-19): relatos gravados no Supabase e lidos pelo painel; só os do tipo **Segurança**
+também vão por e-mail ao mantenedor.
+
+```
+navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)   ──rpc submit_feedback──▶ Supabase
+ (FeedbackDialog)                  = handler de apps/server/src/feedback      (chave secreta)      tabela feedback
+                                   (Elysia no dev/opções A e B)          ──(só Segurança)──▶ Resend → e-mail
+```
+
+- **Camadas:** esquema, limites e saneamento em `core/feedback` (puro, usado pelo formulário e
+  pelo servidor); endpoint em `server/feedback` (`handler.ts` sobre `Request`/`Response`,
+  destinos em `destinations.ts`, variáveis em `config.ts`); interface em `web/features/feedback`.
+- **Produção:** a única função serverless do projeto (`api/feedback.ts`, runtime Bun,
+  `vercel.json` → `bunVersion` e `functions`). O resto do site continua estático. A função
+  importa o `core` por caminho relativo (sem o link simbólico do workspace) e o `includeFiles`
+  garante esses arquivos no pacote.
+- **Dados:** tipo, descrição (10–3000 caracteres), e-mail opcional, contexto técnico visível e
+  desmarcável (versão do build, rota reduzida ao padrão — ids viram `:id` e `#/share/…` vira
+  `#/share` —, idioma, navegador, tamanho da tela) e, só se a pessoa marcar no editor, o código
+  do deck aberto. Nada mais. A política de privacidade descreve isso.
+- **Abuso:** campo-armadilha (robô recebe 201 e nada é gravado), corpo até 32 KB, só
+  `application/json`, validação pelo esquema, texto saneado (NFC, sem controles nem invisíveis) e
+  tratado sempre como texto (e-mail em texto puro). Limite no banco: 5 por hora e 20 por dia por
+  origem, 200 por dia no total; a origem é um HMAC-SHA-256 do IP com sal secreto
+  (`FEEDBACK_ORIGIN_SALT`), e os contadores ficam numa tabela separada dos relatos. Sem captcha.
+- **Banco** (`supabase/migrations/20261119000000_feedback.sql`): `feedback` e `feedback_rate`
+  com RLS ligado e sem políticas; `submit_feedback` executável só por `service_role`. Visitantes
+  e contas não têm acesso nenhum.
+- **Interface:** um diálogo só (`<dialog>` nativo: foco preso, Esc, foco devolvido), aberto pelo
+  rodapé, pelas telas de erro (`ReportProblemButton`) e por `#/feedback` (links das páginas de
+  privacidade e termos). O rascunho sobrevive a fechar e a falhas; só some após o envio.
+- **Testes:** `core/feedback/feedback.test.ts`, `server/test/feedback.test.ts` (sucesso,
+  validação, limite, falha no destino, e-mail), `web/test/feedback.test.ts` e
+  `e2e/feedback.e2e.mjs` (destino simulado no navegador).
+- **Limitações:** no servidor Bun das opções A/B atrás de um proxy reverso, todos os envios
+  aparecem com o IP do proxy e dividem o limite por origem. Sem domínio verificado no Resend, o
+  e-mail de segurança só pode ir para o e-mail da conta do Resend.
 
 ## 6. Execução e implantação
 

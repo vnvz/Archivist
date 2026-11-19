@@ -8,6 +8,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
@@ -80,6 +81,7 @@ export function SharedDeck({ code }: { readonly code: string }) {
         <a className="button" href={routeHref({ name: 'import' })}>
           {t.goImport}
         </a>
+        <ReportProblemButton />
       </div>
     );
   }

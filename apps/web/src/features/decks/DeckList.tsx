@@ -14,6 +14,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { deckChampion } from './deck-champion';
@@ -111,6 +112,7 @@ export function DeckList() {
           <button type="button" className="button button--secondary" onClick={refresh}>
             {m.common.retry}
           </button>
+          <ReportProblemButton />
         </div>
       )}
       {phase === 'ready' && records.length === 0 && (

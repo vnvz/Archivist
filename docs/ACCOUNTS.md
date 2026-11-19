@@ -238,7 +238,7 @@ Páginas estáticas, em inglês e português, sem scripts: `apps/web/public/priv
 painel de login). Exigidas pelo Google para publicar o login. Descrevem exatamente o que a seção
 2.1 lista; **atualize-as junto** se os dados guardados ou os serviços usados mudarem. A exclusão
 da conta é feita pelo próprio app (§2.5); o formulário de contato do app (`/#/feedback`,
-`docs/ARCHITECTURE.md` §5.12) fica como canal para os demais pedidos e para quem não consegue
+`docs/ARCHITECTURE.md` §5.11) fica como canal para os demais pedidos e para quem não consegue
 mais entrar (nesse caso: Supabase → Authentication → Users → excluir o usuário; as linhas dele
 saem junto, `on delete cascade`). O repositório é privado desde 2026-11-19, então as páginas não
 apontam mais para ele.

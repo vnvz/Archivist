@@ -115,12 +115,13 @@ describe('CORS (frontend em outro domínio)', () => {
     expect(other.headers.get('access-control-allow-origin')).toBeNull();
   });
 
-  it('responde ao pré-voo com If-None-Match permitido', async () => {
+  it('responde ao pré-voo com If-None-Match e o POST JSON do formulário permitidos', async () => {
     const res = await root(
       new Request('http://api/api/catalog', { method: 'OPTIONS', headers: { origin: ORIGIN } }),
     );
     expect(res.status).toBe(204);
-    expect(res.headers.get('access-control-allow-headers')).toBe('if-none-match');
+    expect(res.headers.get('access-control-allow-headers')).toBe('if-none-match, content-type');
+    expect(res.headers.get('access-control-allow-methods')).toBe('GET, HEAD, POST');
   });
 
   it('sem CORS configurado, nenhum cabeçalho de CORS', async () => {

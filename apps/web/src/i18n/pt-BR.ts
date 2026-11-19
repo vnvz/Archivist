@@ -24,6 +24,7 @@ export const ptBR: Messages = {
     footerFan: 'Projeto de fã, não oficial.',
     privacy: 'Privacidade',
     terms: 'Termos',
+    feedback: 'Reportar um problema ou sugerir algo',
     language: 'Idioma',
     themeToLight: 'Usar tema claro',
     themeToDark: 'Usar tema escuro',
@@ -813,6 +814,63 @@ export const ptBR: Messages = {
     skipped: (n: number) =>
       `${plural(n, 'carta deste deck não está', 'cartas deste deck não estão')} no catálogo e ${n === 1 ? 'ficou' : 'ficaram'} de fora.`,
     format: (label: string) => `Formato: ${label}`,
+  },
+
+  feedback: {
+    title: 'Contato',
+    intro: 'Achou um erro ou tem uma ideia? Conte para nós. Só o mantenedor lê estas mensagens.',
+    reportProblem: 'Reportar este problema',
+    kindLabel: 'Tipo',
+    kinds: {
+      bug: 'Erro',
+      suggestion: 'Sugestão',
+      other: 'Outro',
+      security: 'Segurança',
+    },
+    securityNote:
+      'Relatos de segurança vão em particular para o e-mail do mantenedor. Descreva os passos para reproduzir; nunca inclua senhas.',
+    messageLabel: 'Descrição',
+    messagePlaceholder: 'O que aconteceu, ou o que você gostaria de ver?',
+    counter: (n: string, max: string) => `${n} / ${max}`,
+    emailLabel: 'Seu e-mail (opcional)',
+    emailHint: 'Usado só para responder a esta mensagem. Nunca entra em listas.',
+    contextLabel: 'Incluir detalhes técnicos',
+    contextShow: 'Ver o que será enviado',
+    contextFields: {
+      appVersion: 'Versão do app',
+      route: 'Página',
+      locale: 'Idioma',
+      userAgent: 'Navegador',
+      viewport: 'Tamanho da tela',
+    },
+    deckLabel: 'Anexar o deck aberto (nome e cartas)',
+    trapLabel: 'Deixe este campo vazio',
+    privacy:
+      'Enviamos o tipo, a descrição, seu e-mail (se informado) e os detalhes que ficarem marcados acima. Nada além disso.',
+    send: 'Enviar',
+    sending: 'Enviando…',
+    sentTitle: 'Obrigado! Sua mensagem foi enviada.',
+    sentText: 'Se você deixou um e-mail, a resposta pode chegar por lá.',
+    sendAnother: 'Enviar outra',
+    errors: {
+      message: {
+        required: 'Descreva o problema ou a sugestão.',
+        'too-short': (min: number) => `Escreva pelo menos ${min} caracteres.`,
+        'too-long': (max: number) => `Use no máximo ${max} caracteres.`,
+        invalid: 'Descreva o problema ou a sugestão.',
+      },
+      email: {
+        invalid: 'Isto não parece um endereço de e-mail (ex.: nome@exemplo.com).',
+        'too-long': 'Este endereço de e-mail é longo demais.',
+      },
+      other:
+        'Algo no formulário não pôde ser enviado. Desmarque os detalhes ou o deck e tente de novo.',
+      rateLimited:
+        'Muitas mensagens foram enviadas daqui há pouco. Seu texto foi mantido; tente de novo em uma hora.',
+      unavailable:
+        'O formulário de contato está indisponível agora. Seu texto foi mantido; tente de novo em alguns minutos.',
+      network: 'Sem conexão. Seu texto foi mantido; confira a conexão e tente de novo.',
+    },
   },
 
   wantExport: {

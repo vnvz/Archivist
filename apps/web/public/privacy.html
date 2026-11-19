@@ -74,11 +74,29 @@
           data, show ads, or use analytics or tracking cookies.
         </p>
 
+        <h2>Contact form</h2>
+        <p>
+          Anyone can write to us through the contact form, with or without an account. We receive
+          only what the form shows before sending: the type of message, your description, your email
+          if you choose to give it (used only to reply), and, unless you uncheck it, technical
+          details (app version, which page you were on without any deck or wantlist identifiers,
+          language, browser and screen size). If you check the option in the deck editor, the open
+          deck (its name and cards) is attached too. To limit abuse, we keep a scrambled code
+          derived from your IP address (not the address itself) for up to 2 days, separate from your
+          message. Messages are read only by the maintainer and kept until they are dealt with; you
+          can ask for yours to be deleted through the form.
+        </p>
+
         <h2>Services we rely on</h2>
         <ul>
           <li>
             <strong>Supabase</strong> stores accounts, decks and wantlists (database and sign-in).
-            Access rules in the database restrict each account to its own data.
+            Access rules in the database restrict each account to its own data. It also stores the
+            messages sent through the contact form.
+          </li>
+          <li>
+            <strong>Resend</strong> delivers security reports from the contact form to the
+            maintainer by email.
           </li>
           <li>
             <strong>Google</strong> and <strong>Discord</strong> handle sign-in, if you choose them,
@@ -185,11 +203,29 @@
           rastreamento.
         </p>
 
+        <h2>Formulário de contato</h2>
+        <p>
+          Qualquer pessoa pode falar conosco pelo formulário de contato, com ou sem conta. Recebemos
+          só o que o formulário mostra antes do envio: o tipo de mensagem, sua descrição, seu e-mail
+          se você quiser informar (usado só para responder) e, se você não desmarcar, detalhes
+          técnicos (versão do app, página em que você estava sem identificadores de decks ou
+          wantlists, idioma, navegador e tamanho da tela). Se você marcar a opção no editor de deck,
+          o deck aberto (nome e cartas) também vai junto. Para limitar abusos, guardamos por até 2
+          dias um código embaralhado derivado do seu endereço IP (não o endereço em si), separado da
+          sua mensagem. As mensagens são lidas só pelo mantenedor e guardadas até serem tratadas;
+          você pode pedir a exclusão da sua pelo próprio formulário.
+        </p>
+
         <h2>Serviços que usamos</h2>
         <ul>
           <li>
             <strong>Supabase</strong> guarda as contas, decks e wantlists (banco de dados e login).
-            Regras de acesso no banco limitam cada conta aos próprios dados.
+            Regras de acesso no banco limitam cada conta aos próprios dados. Também guarda as
+            mensagens enviadas pelo formulário de contato.
+          </li>
+          <li>
+            <strong>Resend</strong> entrega por e-mail ao mantenedor os relatos de segurança do
+            formulário de contato.
           </li>
           <li>
             <strong>Google</strong> e <strong>Discord</strong> fazem o login, se você escolher um

@@ -26,6 +26,7 @@ import {
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
+import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import type { Messages } from '../../i18n/en';
 import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
@@ -84,6 +85,7 @@ export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
               {m.common.retry}
             </button>
           )}
+          {phase === 'error' && <ReportProblemButton />}
         </div>
       )}
     </section>
