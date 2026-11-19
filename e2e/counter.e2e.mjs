@@ -275,9 +275,10 @@ ok(
 ok('sem erros de console ou de rede (touch)', touchErrors.length === 0, touchErrors.join(' | '));
 await touchCtx.close();
 
-// ---------- Cores dos jogadores nos três temas ----------
-// Cada metade tem um tom próprio (azulado e dourado); precisa diferenciar bem os jogadores
-// também no Midnight, onde o fundo e as superfícies são quase iguais, e manter o contraste.
+// ---------- Cores dos jogadores e vidro nos três temas ----------
+// Cada jogador tem uma cor (azulada e dourada) que aparece como "fumaça" atrás do número,
+// sobre o fundo do tema (no Midnight, o resto continua preto puro). Número numa placa de
+// vidro (blur real), botão do meio em lente de vidro. Contraste conferido pelo axe.
 {
   const themed = await browser.newPage({ viewport: { width: 390, height: 844 } });
   for (const theme of ['light', 'dark', 'midnight']) {
@@ -287,19 +288,41 @@ await touchCtx.close();
     await themed.reload();
     await themed.locator('.counter').waitFor({ timeout: 30000 });
     await themed.waitForTimeout(300);
-    const [p1, p2] = await themed.evaluate(() =>
-      ['p1', 'p2'].map((p) => {
-        const c = getComputedStyle(document.querySelector(`.counter__half--${p}`)).backgroundColor;
-        // `color-mix` volta como `color(srgb r g b)` (0–1); cores comuns, como `rgb(r, g, b)`.
-        const values = (c.match(/[\d.]+/g) ?? []).map(Number);
-        return c.startsWith('color(') ? values.slice(0, 3).map((v) => v * 255) : values.slice(0, 3);
-      }),
-    );
-    const distance = Math.hypot(p1[0] - p2[0], p1[1] - p2[1], p1[2] - p2[2]);
+    const look = await themed.evaluate(() => {
+      const half = (p) => document.querySelector(`.counter__half--${p}`);
+      // Cor do jogador (--player) resolvida para rgb por um elemento de teste.
+      const rgb = (p) => {
+        const probe = document.createElement('span');
+        probe.style.color = getComputedStyle(half(p)).getPropertyValue('--player');
+        document.body.append(probe);
+        const value = (getComputedStyle(probe).color.match(/[\d.]+/g) ?? []).map(Number);
+        probe.remove();
+        return value.slice(0, 3);
+      };
+      return {
+        p1: rgb('p1'),
+        p2: rgb('p2'),
+        smoke: ['p1', 'p2'].map((p) => getComputedStyle(half(p), '::before').backgroundImage),
+        background: getComputedStyle(half('p1')).backgroundColor,
+        plateBlur: getComputedStyle(document.querySelector('.counter__plate')).backdropFilter,
+        centerBlur: getComputedStyle(document.querySelector('.counter__center')).backdropFilter,
+      };
+    });
+    const distance = Math.hypot(...look.p1.map((v, i) => v - look.p2[i]));
     ok(
-      `${theme}: metades dos jogadores com cores bem diferentes`,
-      distance >= 40,
+      `${theme}: fumaça com a cor de cada jogador, bem diferentes entre si`,
+      distance >= 100 &&
+        look.smoke.every((s) => s.includes('radial-gradient')) &&
+        look.smoke[0] !== look.smoke[1],
       `distância RGB ${Math.round(distance)}`,
+    );
+    if (theme === 'midnight') {
+      ok('midnight: fundo das metades continua preto puro', look.background === 'rgb(0, 0, 0)');
+    }
+    ok(
+      `${theme}: placa do número e botão do meio em vidro (blur real)`,
+      look.plateBlur.includes('blur') && look.centerBlur.includes('blur'),
+      `${look.plateBlur} | ${look.centerBlur}`,
     );
     if (!(await themed.evaluate('typeof window.axe !== "undefined"'))) await themed.evaluate(AXE);
     const violations = await themed.evaluate(async () => {

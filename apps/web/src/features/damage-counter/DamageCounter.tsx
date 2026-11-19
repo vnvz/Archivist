@@ -131,8 +131,11 @@ export function DamageCounter() {
           onStep={(delta, point) => change(player, delta, point)}
         />
         <div className="counter__face" aria-hidden="true">
-          <span className="counter__name">{name}</span>
-          <span className="counter__value">{state.damage[player]}</span>
+          {/* Placa de vidro sobre a "fumaça" da cor do jogador (theme.css). */}
+          <div className="counter__plate">
+            <span className="counter__name">{name}</span>
+            <span className="counter__value">{state.damage[player]}</span>
+          </div>
         </div>
         {floats
           .filter((f) => f.player === player)
