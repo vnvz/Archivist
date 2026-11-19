@@ -10,6 +10,8 @@ import { describeWantlistError } from '../../i18n/wantlist-errors';
 import { RecordSaver, type SaveStatus } from '../../persistence/deck-saver';
 import { publishWantlistEvent, subscribeWantlistEvents } from '../../persistence/wantlist-events';
 import { nowIso, wantlistRepository } from '../../services';
+import { EMPTY_HISTORY } from '../../lib/edit-history';
+import { wantlistHistory, type WantlistHistory } from './wantlist-history';
 
 export type WantlistEditorState =
   | { readonly phase: 'loading' }
@@ -26,8 +28,18 @@ export interface WantlistEditor {
   readonly state: WantlistEditorState;
   readonly saveStatus: SaveStatus;
   readonly operationError: string | null;
-  /** Aplica uma operação pura; agenda o salvamento automático. Devolve se mudou. */
-  readonly apply: (operation: (wantlist: Wantlist) => Wantlist) => boolean;
+  /**
+   * Aplica uma operação pura; agenda o salvamento automático. Devolve se mudou.
+   * `record: false` não entra no desfazer (ex.: atualizar nomes de cartas).
+   */
+  readonly apply: (
+    operation: (wantlist: Wantlist) => Wantlist,
+    options?: { readonly record?: boolean },
+  ) => boolean;
+  readonly canUndo: boolean;
+  readonly canRedo: boolean;
+  readonly undo: () => void;
+  readonly redo: () => void;
   readonly retrySave: () => void;
   readonly reload: () => void;
   readonly overwrite: () => void;
@@ -44,12 +56,21 @@ export function useWantlistEditor(id: WantlistId): WantlistEditor {
   const [operationError, setOperationError] = useState<string | null>(null);
   const [loadCount, setLoadCount] = useState(0);
   const current = useRef<Wantlist | null>(null);
+  const [history, setHistory] = useState<WantlistHistory>(EMPTY_HISTORY);
+  const historyRef = useRef<WantlistHistory>(EMPTY_HISTORY);
+
+  const updateHistory = useCallback((next: WantlistHistory) => {
+    historyRef.current = next;
+    setHistory(next);
+  }, []);
 
   useEffect(() => {
     let active = true;
     let opened: RecordSaver<Wantlist> | null = null;
     setState({ phase: 'loading' });
     current.current = null;
+    // Recarregar (outra aba, conflito) troca o conteúdo: o histórico antigo não vale mais.
+    updateHistory(EMPTY_HISTORY);
 
     wantlistRepository
       .get(id)
@@ -102,7 +123,7 @@ export function useWantlistEditor(id: WantlistId): WantlistEditor {
       if (leaving) void leaving.flush().finally(() => leaving.dispose());
       setSaver(null);
     };
-  }, [id, loadCount]);
+  }, [id, loadCount, updateHistory]);
 
   useEffect(() => {
     if (!saver) return;
@@ -129,8 +150,22 @@ export function useWantlistEditor(id: WantlistId): WantlistEditor {
     () => saver?.getStatus() ?? IDLE,
   );
 
+  /** Troca a wantlist exibida e agenda a gravação. */
+  const commit = useCallback(
+    (next: Wantlist) => {
+      const saved = touchWantlist(next, nowIso());
+      current.current = saved;
+      setState({ phase: 'ready', wantlist: saved });
+      saver?.update(saved);
+    },
+    [saver],
+  );
+
   const apply = useCallback(
-    (operation: (wantlist: Wantlist) => Wantlist): boolean => {
+    (
+      operation: (wantlist: Wantlist) => Wantlist,
+      options: { readonly record?: boolean } = {},
+    ): boolean => {
       const wantlist = current.current;
       if (!wantlist || !saver || saver.getStatus().state === 'read-only') return false;
       let next: Wantlist;
@@ -145,14 +180,29 @@ export function useWantlistEditor(id: WantlistId): WantlistEditor {
       }
       setOperationError(null);
       if (next === wantlist) return false;
-      const saved = touchWantlist(next, nowIso());
-      current.current = saved;
-      setState({ phase: 'ready', wantlist: saved });
-      saver.update(saved);
+      if (options.record !== false) {
+        updateHistory(wantlistHistory.record(historyRef.current, wantlist, next));
+      }
+      commit(next);
       return true;
     },
-    [saver],
+    [saver, commit, updateHistory],
   );
+
+  const step = useCallback(
+    (direction: 'undo' | 'redo') => {
+      const wantlist = current.current;
+      if (!wantlist || !saver || saver.getStatus().state === 'read-only') return;
+      const result = wantlistHistory[direction](historyRef.current, wantlist);
+      if (!result) return;
+      setOperationError(null);
+      updateHistory(result.history);
+      commit(result.value);
+    },
+    [saver, commit, updateHistory],
+  );
+  const undo = useCallback(() => step('undo'), [step]);
+  const redo = useCallback(() => step('redo'), [step]);
 
   const retrySave = useCallback(() => void saver?.flush(), [saver]);
   const reload = useCallback(() => setLoadCount((n) => n + 1), []);
@@ -160,5 +210,18 @@ export function useWantlistEditor(id: WantlistId): WantlistEditor {
     if (saver && current.current) void saver.overwrite(current.current);
   }, [saver]);
 
-  return { state, saveStatus, operationError, apply, retrySave, reload, overwrite };
+  const editable = saveStatus.state !== 'read-only';
+  return {
+    state,
+    saveStatus,
+    operationError,
+    apply,
+    canUndo: editable && history.past.length > 0,
+    canRedo: editable && history.future.length > 0,
+    undo,
+    redo,
+    retrySave,
+    reload,
+    overwrite,
+  };
 }

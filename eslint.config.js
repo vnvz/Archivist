@@ -48,6 +48,13 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // Modelo do service worker (o build troca __PRECACHE__ pela lista de arquivos).
+    files: ['apps/web/pwa/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.serviceworker, __PRECACHE__: 'readonly' },
+    },
+  },
+  {
     // Testes ponta a ponta: rodam no Node/Bun e avaliam código no navegador.
     // Também os scripts de apoio do app (ex.: gerar as imagens da marca).
     files: ['e2e/**/*.mjs', 'apps/web/scripts/**/*.mjs'],

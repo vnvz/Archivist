@@ -1,8 +1,54 @@
-import { defineConfig } from 'vite';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+/** Arquivos de `public/` que não entram na casca offline (só servem a outros sites). */
+const NOT_PRECACHED = new Set(['og.png']);
+
+/**
+ * Gera `dist/sw.js` a partir de `pwa/sw.js`, com a lista exata de arquivos do
+ * build (JS, CSS, fontes, `index.html` e o que está em `public/`) e uma versão
+ * derivada dela. Cada deploy publica um service worker novo, que guarda só os
+ * arquivos daquele deploy. Ver `pwa/sw.js`.
+ */
+function archivistServiceWorker(): Plugin {
+  const publicDir = join(import.meta.dirname, 'public');
+  const template = readFileSync(join(import.meta.dirname, 'pwa', 'sw.js'), 'utf8');
+  return {
+    name: 'archivist-service-worker',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      const built = Object.keys(bundle).filter((file) => !file.endsWith('.map'));
+      const pub = readdirSync(publicDir).filter(
+        (file) => statSync(join(publicDir, file)).isFile() && !NOT_PRECACHED.has(file),
+      );
+      // O index.html é emitido pelo Vite depois deste plugin: entra explicitamente.
+      const precache = [...new Set([...built, ...pub, 'index.html'])]
+        .sort()
+        .map((file) => `/${file}`);
+      const version = createHash('sha256')
+        .update(template)
+        .update(precache.join('\n'))
+        .digest('hex')
+        .slice(0, 12);
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sw.js',
+        source: template
+          .replace("const VERSION = '__VERSION__';", `const VERSION = '${version}';`)
+          .replace(
+            'const PRECACHE = __PRECACHE__;',
+            `const PRECACHE = ${JSON.stringify(precache)};`,
+          ),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), archivistServiceWorker()],
   server: {
     // Em desenvolvimento, `/api` é encaminhado ao servidor Elysia local (apps/server).
     // Ajuste a porta se mudar `PORT` em apps/server/.env.

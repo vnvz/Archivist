@@ -148,14 +148,57 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
   ok('baixar .txt', txt.suggestedFilename() === 'silvie-export.txt', txt.suggestedFilename());
 
   // ---------- Código do deck ----------
-  await dialog.getByRole('tab', { name: 'Código do deck' }).click();
+  await dialog.getByRole('tab', { name: 'Link e código' }).click();
   const code = await dialog.locator('.export-code').inputValue();
   ok(
     'código do deck gerado',
     code.startsWith('GADB1;Silvie%20export;STANDARD;'),
     code.slice(0, 40),
   );
+  const link = await dialog.locator('.export-link').inputValue();
+  ok(
+    'link de compartilhamento: deck inteiro no link, tamanho aceito por mensageiros',
+    link.startsWith(`${new URL(BASE).origin}/#/share/GADB1;Silvie%2520export;STANDARD;`) &&
+      link.length < 2000,
+    `${link.length} caracteres`,
+  );
   await dialog.getByRole('button', { name: 'Fechar' }).click();
+
+  // Abrir o link em outro navegador (sem os decks de quem compartilhou).
+  {
+    const other = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    const viewer = await other.newPage();
+    const viewerErrors = collectErrors(viewer, 'link');
+    await viewer.goto(link);
+    await viewer.getByRole('heading', { name: 'Silvie export' }).waitFor({ timeout: 30000 });
+    await viewer.locator('.validation__status').waitFor();
+    ok(
+      'link: mostra o deck (nome, zonas e validação) sem salvar nada',
+      (await viewer.locator('.shared-deck__label').textContent()) === 'Deck compartilhado' &&
+        (await zoneCount(viewer, 'material')) === 12 &&
+        (await zoneCount(viewer, 'main')) === 60 &&
+        (await zoneCount(viewer, 'sideboard')) === 9 &&
+        (await viewer.locator('.validation__status').textContent()) ===
+          '✓Deck válido para Standard' &&
+        (await viewer.title()) === 'Silvie export · Archivist',
+    );
+    await viewer.getByRole('button', { name: 'Salvar uma cópia nos meus decks' }).click();
+    await viewer.locator('.deck-editor').waitFor();
+    ok(
+      'link: "Salvar uma cópia" cria o deck e abre o editor',
+      (await zoneCount(viewer, 'main')) === 60 &&
+        (await viewer.getByLabel('Nome do deck').inputValue()) === 'Silvie export',
+    );
+    await viewer.goto(`${BASE}#/share/GADB1;quebrado`);
+    await viewer.getByRole('heading', { name: 'Este link não contém um deck válido' }).waitFor();
+    ok('link quebrado: explica e oferece Importar', true);
+    ok(
+      'link: sem erros de console',
+      viewerErrors.length === 0,
+      viewerErrors.slice(0, 3).join(' || '),
+    );
+    await other.close();
+  }
 
   // Ida e volta: texto do Omnidex e código geram o mesmo deck.
   await importDeck(page, text, 'Do texto exportado');

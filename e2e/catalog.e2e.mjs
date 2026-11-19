@@ -238,7 +238,7 @@ const resultsCount = async (page) => {
     (await dialog.locator('#card-detail-title').textContent()) === 'Spirit of Fire',
   );
   const focusInDialog = await page.evaluate(() =>
-    document.querySelector('dialog')?.contains(document.activeElement),
+    document.querySelector('dialog.card-dialog')?.contains(document.activeElement),
   );
   ok('foco movido para o diálogo', focusInDialog);
   // Desktop: só a coluna de informações rola; a carta (com moldura) fica parada e centralizada.
@@ -466,7 +466,7 @@ for (const vp of [
   await page.locator('.card-tile').first().click();
   await page.waitForTimeout(400);
   const dlg = await page.evaluate(() => {
-    const d = document.querySelector('dialog');
+    const d = document.querySelector('dialog.card-dialog');
     const r = d.getBoundingClientRect();
     return {
       open: d.open,

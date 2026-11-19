@@ -13,6 +13,7 @@ import { flushSync } from 'react-dom';
  *   #/import/:id  importar substituindo o conteúdo de um deck
  *   #/wants       lista de wantlists
  *   #/wants/:id   editor de wantlist
+ *   #/share/:code deck compartilhado por link (código do deck; ver features/share)
  */
 export type Route =
   | { readonly name: 'home' }
@@ -21,12 +22,22 @@ export type Route =
   | { readonly name: 'deck'; readonly id: string }
   | { readonly name: 'catalog' }
   | { readonly name: 'wantlists' }
-  | { readonly name: 'wantlist'; readonly id: string };
+  | { readonly name: 'wantlist'; readonly id: string }
+  | { readonly name: 'share'; readonly code: string };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
+  if (first === 'share') {
+    // O código pode conter "/" codificado: junta o resto do caminho.
+    const raw = path.slice('share/'.length);
+    try {
+      return { name: 'share', code: decodeURIComponent(raw) };
+    } catch {
+      return { name: 'share', code: '' }; // link corrompido: a tela explica
+    }
+  }
   if (first === 'wants')
     return second ? { name: 'wantlist', id: decodeURIComponent(second) } : { name: 'wantlists' };
   if (first === 'import')
@@ -49,6 +60,8 @@ export function routeHref(route: Route): string {
       return `#/decks/${encodeURIComponent(route.id)}`;
     case 'wantlists':
       return '#/wants';
+    case 'share':
+      return `#/share/${encodeURIComponent(route.code)}`;
     case 'wantlist':
       return `#/wants/${encodeURIComponent(route.id)}`;
     default:

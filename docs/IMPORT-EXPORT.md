@@ -159,6 +159,22 @@ entrada = uuid oficial da carta (10 caracteres) + quantidade [+ "*" + uuid da ed
   não reconhecidas (nunca somem) e o nome/formato do código são sugeridos.
 - Exemplo real (deck da fixture Silvie): menos de 500 caracteres.
 
+### 3.1 Link de compartilhamento (2026-11-19)
+
+Exportar → **Link e código**: `https://archivist-ga.vercel.app/#/share/<código do deck>`
+(`web/features/share/`). O deck vai **inteiro dentro do link** (o mesmo código acima): nada é
+guardado em servidor, funciona sem conta e o link não expira. Botões "Copiar link" e, onde o
+navegador oferece (celular), "Compartilhar…" (folha de compartilhamento do sistema).
+
+- O código é codificado uma vez para a URL; `;` e `,` ficam legíveis (válidos no fragmento).
+  Deck Silvie (81 cartas): 497 caracteres, abaixo do limite prático dos mensageiros.
+- Quem abre vê o deck como no editor, **só leitura**: validação pelo ruleset, estatísticas e as
+  cartas por zona. **Salvar uma cópia nos meus decks** cria um deck novo (id novo) e abre o
+  editor; nada é gravado antes do clique.
+- Cartas que não estão no catálogo de quem abre ficam de fora, com aviso (nunca somem em
+  silêncio). Link corrompido (cortado ao copiar): mensagem e atalho para Importar.
+- As notas do deck não entram (como no código).
+
 ## 4. Imagem (`web/features/export/deck-image.ts`)
 
 Editor → **Exportar → Imagem**. Gerada com o `<canvas>` nativo (sem dependências) e baixada como

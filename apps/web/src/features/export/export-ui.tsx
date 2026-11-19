@@ -16,7 +16,16 @@ import {
  */
 
 /** Copia o texto; mostra "Copiado" por alguns segundos. */
-export function CopyButton({ text, label }: { readonly text: string; readonly label: string }) {
+export function CopyButton({
+  text,
+  label,
+  secondary = false,
+}: {
+  readonly text: string;
+  readonly label: string;
+  /** Visual secundário, quando outra ação da tela é a principal. */
+  readonly secondary?: boolean;
+}) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const t = useI18n().m.exporter;
   useEffect(() => {
@@ -27,7 +36,7 @@ export function CopyButton({ text, label }: { readonly text: string; readonly la
   return (
     <button
       type="button"
-      className="button"
+      className={secondary ? 'button button--secondary' : 'button'}
       disabled={!text}
       onClick={() => {
         navigator.clipboard.writeText(text).then(

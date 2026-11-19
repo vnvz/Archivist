@@ -21,6 +21,32 @@
 Os decks do usuário ficam **só no navegador** (IndexedDB). O servidor não guarda dados de usuário,
 não tem login e não precisa de banco de dados. A API oficial não exige chave, então não há segredos.
 
+## 1.1 App instalável e offline (2026-11-19)
+
+O build gera `dist/sw.js` (service worker) a partir de `apps/web/pwa/sw.js`, com a lista exata
+de arquivos daquele build e uma versão derivada dela (plugin em `apps/web/vite.config.ts`), e
+publica `manifest.webmanifest` com os ícones (`icon-192.png`, `icon-512.png`,
+`icon-maskable-512.png`, gerados por `bun run brand:assets`).
+
+- **Offline:** a casca do app fica guardada na instalação; a navegação tenta a rede e, sem ela,
+  abre o `index.html` guardado. O catálogo continua no IndexedDB (como antes) e as imagens de
+  cartas já vistas ficam num cache próprio (até 400, ~50 MB). Por isso `connect-src` inclui
+  `https://api.gatcg.com`: o service worker baixa as imagens em modo CORS.
+- **Atualização:** cada deploy muda o `sw.js` (servido sem cache longo). A versão nova espera e o
+  app mostra "Uma nova versão do Archivist está disponível · Atualizar"; não recarrega sozinho
+  (a pessoa pode estar editando).
+- **Instalar:** Chrome/Edge/Android mostram o botão "Instalar app" na página inicial; no iOS, pelo
+  menu Compartilhar → "Adicionar à Tela de Início".
+- Sem service worker no `bun run dev`. Testes: `bun run e2e:pwa` contra um build de produção
+  (`bun run build:static`, `PORT=4173 bun run preview:static`,
+  `E2E_BASE_URL=http://localhost:4173/`).
+
+## 1.2 Verificação automática no GitHub (2026-11-19)
+
+`.github/workflows/ci.yml` roda `bun run check` (type-check, lint, formatação, testes e build) a
+cada push e pull request para a `main`, com ações fixadas por commit e permissão só de leitura.
+Os testes ponta a ponta continuam locais (precisam do catálogo completo e de um navegador).
+
 ## 2. Vercel — site estático com catálogo gerado no deploy (escolhida)
 
 A Vercel não mantém processos rodando nem disco persistente, então o catálogo é sincronizado **no

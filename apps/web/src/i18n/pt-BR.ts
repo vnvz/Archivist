@@ -29,6 +29,13 @@ export const ptBR: Messages = {
     themeToDark: 'Usar tema escuro',
   },
 
+  pwa: {
+    updateReady: 'Uma nova versão do Archivist está disponível.',
+    update: 'Atualizar',
+    later: 'Depois',
+    install: 'Instalar app',
+  },
+
   home: {
     title: 'Archivist',
     tagline: 'Deckbuilder e wantlists para Grand Archive TCG',
@@ -91,6 +98,16 @@ export const ptBR: Messages = {
     syncNow: 'Sincronizar agora',
     signOut: 'Sair',
     signOutNote: 'Ao sair, seus decks e wantlists continuam neste navegador.',
+    photoAdd: 'Adicionar foto',
+    photoChange: 'Trocar foto',
+    photoRemove: 'Remover foto',
+    photoSaving: 'Salvando foto…',
+    photoSaveFailed: 'Não foi possível salvar a foto. Tente de novo.',
+    photoErrors: {
+      type: 'Escolha um arquivo de imagem.',
+      'too-large': 'Imagem grande demais (máx. 15 MB).',
+      unreadable: 'Não foi possível ler essa imagem. Tente outra.',
+    } as Record<string, string>,
     deleteAccount: 'Excluir conta…',
     deleteTitle: 'Excluir sua conta?',
     deleteText:
@@ -595,7 +612,12 @@ export const ptBR: Messages = {
     tabsLabel: 'Formato de exportação',
     tabImage: 'Imagem',
     tabOmnidex: 'Omnidex',
-    tabCode: 'Código do deck',
+    tabCode: 'Link e código',
+    linkTitle: 'Link para compartilhar',
+    linkIntro:
+      'Qualquer pessoa com este link vê o deck e pode salvar uma cópia, sem precisar de conta. O deck vai dentro do próprio link; as notas não entram.',
+    copyLink: 'Copiar link',
+    shareLink: 'Compartilhar…',
     copied: 'Copiado!',
     copyFailed: 'Não foi possível copiar',
     zones: 'Zonas',
@@ -771,6 +793,22 @@ export const ptBR: Messages = {
     removeOne: (name) => `Remover uma cópia de ${name}`,
     addOne: (name) => `Adicionar uma cópia de ${name}`,
     remove: (name) => `Remover ${name} da wantlist`,
+  },
+
+  share: {
+    label: 'Deck compartilhado',
+    loading: 'Carregando o catálogo de cartas…',
+    invalidTitle: 'Este link não contém um deck válido',
+    invalidText:
+      'Ele pode ter sido cortado ao ser copiado. Peça o link de novo ou cole o código do deck em Importar.',
+    goImport: 'Abrir Importar',
+    save: 'Salvar uma cópia nos meus decks',
+    saving: 'Salvando…',
+    copyLink: 'Copiar link',
+    notesNote: 'Links compartilhados não incluem as notas do deck.',
+    skipped: (n: number) =>
+      `${plural(n, 'carta deste deck não está', 'cartas deste deck não estão')} no catálogo e ${n === 1 ? 'ficou' : 'ficaram'} de fora.`,
+    format: (label: string) => `Formato: ${label}`,
   },
 
   wantExport: {

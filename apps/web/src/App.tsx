@@ -7,6 +7,8 @@ import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
 import { DeckEditor } from './features/deck-editor/DeckEditor';
 import { DeckList } from './features/decks/DeckList';
 import { Home } from './features/home/Home';
+import { SharedDeck } from './features/share/SharedDeck';
+import { UpdateToast } from './pwa/UpdateToast';
 import { ImportDeck } from './features/import/ImportDeck';
 import type { WantAddMode } from './features/wantlists/AddToWantlist';
 import { WantlistEditor } from './features/wantlists/WantlistEditor';
@@ -38,6 +40,7 @@ export function App() {
     deck: undefined,
     wantlists: m.wantlists.title,
     wantlist: undefined,
+    share: undefined, // a tela usa o nome do deck
   };
   useDocumentTitle(titles[route.name]);
   useEffect(() => {
@@ -118,6 +121,7 @@ export function App() {
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
         {route.name === 'home' && <Home />}
+        {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
         {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
         {route.name === 'decks' && <DeckList />}
         {route.name === 'import' && <ImportDeck key={route.into ?? ''} into={route.into ?? null} />}
@@ -125,6 +129,7 @@ export function App() {
         {route.name === 'wantlists' && <WantlistList />}
         {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
       </main>
+      <UpdateToast />
       <footer className="app-footer muted small">
         <p>{m.app.footerData}</p>
         <p>{m.app.footerFan}</p>

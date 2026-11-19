@@ -2,7 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/store';
 import { PROVIDERS, type Provider } from './config';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
-import { requestSync, signIn, signOut, useAccount, type AccountState } from './account';
+import { requestSync, saveAvatar, signIn, signOut, useAccount, type AccountState } from './account';
+import { AvatarError, avatarFromFile } from './avatar-image';
 
 /**
  * Botão da conta no cabeçalho. Sem conta: "Entrar" abre as opções de login
@@ -19,6 +20,8 @@ export function AccountMenu() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
+  /** Seletor de arquivo do sistema aberto: a perda de foco não fecha o painel. */
+  const picking = useRef(false);
   const panelId = useId();
 
   useEffect(() => {
@@ -56,9 +59,10 @@ export function AccountMenu() {
 
   return (
     <div
-      className="account more-menu"
+      className="account"
       ref={root}
       onBlur={(event) => {
+        if (picking.current) return;
         if (open && !root.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
       }}
     >
@@ -76,9 +80,7 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
       >
         {signedIn ? (
-          <span className="account__avatar" aria-hidden="true">
-            {initial(account.user!.name)}
-          </span>
+          <Avatar name={account.user!.name} src={account.avatar} />
         ) : (
           <>
             <PersonIcon />
@@ -92,9 +94,7 @@ export function AccountMenu() {
         {signedIn ? (
           <>
             <div className="account__who">
-              <span className="account__avatar account__avatar--large" aria-hidden="true">
-                {initial(account.user!.name)}
-              </span>
+              <Avatar name={account.user!.name} src={account.avatar} large />
               <div className="account__who-text">
                 <strong>{account.user!.name}</strong>
                 {account.user!.email && <span className="muted small">{account.user!.email}</span>}
@@ -107,6 +107,15 @@ export function AccountMenu() {
                 )}
               </div>
             </div>
+            <PhotoControls
+              hasPhoto={account.avatar !== null}
+              onPickStart={() => {
+                picking.current = true;
+              }}
+              onPickEnd={() => {
+                picking.current = false;
+              }}
+            />
             <SyncStatus account={account} />
             <button
               type="button"
@@ -232,6 +241,98 @@ function SyncStatus({ account }: { account: AccountState }) {
 
 function initial(name: string): string {
   return (Array.from(name.trim())[0] ?? '?').toLocaleUpperCase();
+}
+
+/** Foto da pessoa, ou a inicial do nome quando ela não enviou uma. */
+function Avatar({ name, src, large }: { name: string; src: string | null; large?: boolean }) {
+  const className = `account__avatar${large ? ' account__avatar--large' : ''}`;
+  return src ? (
+    <img className={`${className} account__avatar--photo`} src={src} alt="" />
+  ) : (
+    <span className={className} aria-hidden="true">
+      {initial(name)}
+    </span>
+  );
+}
+
+/** Adicionar, trocar ou remover a foto de perfil (processada no navegador antes de enviar). */
+function PhotoControls(props: {
+  hasPhoto: boolean;
+  onPickStart: () => void;
+  onPickEnd: () => void;
+}) {
+  const { m } = useI18n();
+  const t = m.account;
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const { onPickEnd } = props;
+
+  // Seletor fechado sem escolher arquivo: evento `cancel` (ainda sem tipo no React).
+  useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    element.addEventListener('cancel', onPickEnd);
+    return () => element.removeEventListener('cancel', onPickEnd);
+  }, [onPickEnd]);
+
+  const run = (work: () => Promise<void>) => {
+    setBusy(true);
+    setMessage(null);
+    work()
+      .catch((error: unknown) => {
+        if (error instanceof AvatarError)
+          setMessage(t.photoErrors[error.problem] ?? t.photoSaveFailed);
+        else {
+          console.warn('Avatar not saved', error);
+          setMessage(t.photoSaveFailed);
+        }
+      })
+      .finally(() => setBusy(false));
+  };
+
+  return (
+    <div className="account__photo">
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        hidden
+        onChange={(event) => {
+          props.onPickEnd();
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) run(async () => saveAvatar(await avatarFromFile(file)));
+        }}
+      />
+      <button
+        type="button"
+        className="link-button small"
+        aria-disabled={busy}
+        onClick={() => {
+          if (busy) return;
+          props.onPickStart();
+          input.current?.click();
+        }}
+      >
+        {busy ? t.photoSaving : props.hasPhoto ? t.photoChange : t.photoAdd}
+      </button>
+      {props.hasPhoto && !busy && (
+        <button
+          type="button"
+          className="link-button small"
+          onClick={() => run(() => saveAvatar(null))}
+        >
+          {t.photoRemove}
+        </button>
+      )}
+      {message && (
+        <p className="account__error small" role="alert">
+          {message}
+        </p>
+      )}
+    </div>
+  );
 }
 
 function PersonIcon() {

@@ -1,0 +1,156 @@
+import { useMemo, useState } from 'react';
+import {
+  DeckOperationError,
+  buildImportedDeck,
+  createCardLookup,
+  parseDeckCode,
+  type Deck,
+} from '@ga-deckbuilder/core';
+import { useCatalogContext } from '../../catalog/CatalogContext';
+import { useI18n } from '../../i18n/store';
+import { navigate, routeHref } from '../../routing';
+import { newDeckId, nowIso } from '../../services';
+import { useDocumentTitle } from '../../ui/useDocumentTitle';
+import { DeckView } from '../deck-editor/DeckView';
+import { StatsPanel } from '../deck-editor/stats';
+import { ValidationPanel, cardIssueBadges, useDeckValidation } from '../deck-editor/validation';
+import { useZoneTargeting } from '../deck-editor/zone-targeting';
+import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
+import { useFormatOptions } from '../decks/formats';
+import { CopyButton } from '../export/export-ui';
+import { shareUrl } from './share-link';
+
+/** Sem escolhas manuais: no código, cada carta já vem pelo id oficial. */
+const NO_CHOICES = new Map<number, null>();
+const PREVIEW_ID = 'shared-deck-preview';
+const noApply = () => false;
+
+type Shared =
+  | { readonly kind: 'ok'; readonly deck: Deck; readonly skipped: number }
+  | { readonly kind: 'invalid' };
+
+/**
+ * Deck aberto por um link de compartilhamento (`#/share/<código>`): mostra o
+ * deck como no editor, só para leitura (validação, estatísticas, cartas), e
+ * oferece salvar uma cópia nos decks de quem abriu. Nada é gravado sem o clique.
+ */
+export function SharedDeck({ code }: { readonly code: string }) {
+  const { data } = useCatalogContext();
+  const { m, locale } = useI18n();
+  const t = m.share;
+
+  const shared = useMemo<Shared | null>(() => {
+    if (!data) return null;
+    if (!code) return { kind: 'invalid' };
+    const preview = parseDeckCode(code, createCardLookup([...data.byId.values()]), locale);
+    if (preview.issues.some((issue) => issue.severity === 'error') || !preview.deckFormat) {
+      return { kind: 'invalid' };
+    }
+    try {
+      const { deck, skipped } = buildImportedDeck({
+        preview,
+        choices: NO_CHOICES,
+        id: PREVIEW_ID,
+        name: preview.deckName || m.importer.defaultName,
+        format: preview.deckFormat,
+        now: nowIso(),
+      });
+      return { kind: 'ok', deck, skipped: skipped.length };
+    } catch (error) {
+      if (error instanceof DeckOperationError) return { kind: 'invalid' };
+      throw error;
+    }
+  }, [code, data, locale, m.importer.defaultName]);
+
+  useDocumentTitle(shared?.kind === 'ok' ? shared.deck.name : t.label);
+
+  if (!shared) {
+    return (
+      <p className="muted" role="status">
+        {t.loading}
+      </p>
+    );
+  }
+  if (shared.kind === 'invalid') {
+    return (
+      <div className="panel shared-deck__invalid" role="alert">
+        <h2>{t.invalidTitle}</h2>
+        <p className="muted">{t.invalidText}</p>
+        <a className="button" href={routeHref({ name: 'import' })}>
+          {t.goImport}
+        </a>
+      </div>
+    );
+  }
+  return <SharedDeckView deck={shared.deck} skipped={shared.skipped} />;
+}
+
+function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipped: number }) {
+  const { data } = useCatalogContext();
+  const { m } = useI18n();
+  const t = m.share;
+  const { labelOf } = useFormatOptions();
+  const validation = useDeckValidation(deck);
+  const targeting = useZoneTargeting(deck);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async () => {
+    setSaving(true);
+    setError(null);
+    try {
+      const now = nowIso();
+      const saved = await saveNewDeck({ ...deck, id: newDeckId(), createdAt: now, updatedAt: now });
+      navigate({ name: 'deck', id: saved.id });
+    } catch (failure) {
+      setError(describeDeckError(failure));
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="shared-deck">
+      <header className="page-header shared-deck__header">
+        <div>
+          <p className="shared-deck__label">{t.label}</p>
+          <h2>{deck.name}</h2>
+          <p className="muted small">{t.format(labelOf(deck.format))}</p>
+        </div>
+        <div className="shared-deck__actions">
+          <button type="button" className="button" disabled={saving} onClick={() => void save()}>
+            {saving ? t.saving : t.save}
+          </button>
+          <CopyButton text={shareUrl(deck)} label={t.copyLink} secondary />
+        </div>
+      </header>
+      {error && (
+        <p className="alert alert--error" role="alert">
+          {error}
+        </p>
+      )}
+      {skipped > 0 && (
+        <p className="alert alert--warning small" role="status">
+          {t.skipped(skipped)}
+        </p>
+      )}
+      <p className="muted small">{t.notesNote}</p>
+      <section className="editor-deck shared-deck__body" aria-label={deck.name}>
+        <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
+        <StatsPanel deck={deck} />
+        <DeckView
+          deck={deck}
+          data={data}
+          mode="images"
+          targeting={targeting}
+          issueBadges={cardIssueBadges(validation, {
+            banned: m.deckView.badgeBanned,
+            overLimit: m.deckView.badgeOverLimit,
+          })}
+          deckAdd={undefined}
+          apply={noApply}
+          readOnly
+        />
+      </section>
+    </div>
+  );
+}

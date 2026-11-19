@@ -61,7 +61,14 @@ bloqueado pela CSP.
 - Sem `innerHTML`/`dangerouslySetInnerHTML`/`eval`; o React escapa todo texto (nomes e textos de
   cartas, notas, tags).
 - Cabeçalhos de segurança e CSP no servidor (ver `DEPLOYMENT.md` §4); entrega de arquivos
-  protegida contra caminhos fora do build (testado).
+  protegida contra caminhos fora do build (testado). `connect-src` libera só a própria origem, a
+  API oficial (o service worker guarda as imagens das cartas, `DEPLOYMENT.md` §1.1) e o Supabase.
+- Link de compartilhamento (`#/share/…`): o código é lido pelo mesmo parser da importação
+  (validado, nunca executado); nomes vindos do link são texto escapado pelo React.
+- Foto de perfil: redesenhada no navegador (sem metadados), formato e tamanho conferidos também
+  pelo banco (`user_profiles`, RLS).
+- Repositório: licença MIT, `SECURITY.md` com relato privado de vulnerabilidades (ativado no
+  GitHub), *secret scanning* e Dependabot ativos, verificação automática (`ci.yml`) a cada push.
 - Entrada: decks salvos são validados ao ler (`deck-schema.ts`); importação limitada a 200 KB.
 - `bun audit` (2026-11-14): 1 vulnerabilidade moderada no `minimatch`, só na cadeia do ESLint
   (ferramenta de desenvolvimento, padrões de arquivo nossos). A correção depende de uma nova versão

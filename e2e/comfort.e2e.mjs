@@ -145,7 +145,7 @@ async function countBecomes(page, zone, expected) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
   await importDeck(page, DECK, 'Desktop sem menu');
-  ok('desktop: sem menu "Mais"', (await page.locator('.more-menu').count()) === 0);
+  ok('desktop: sem menu "Mais"', (await page.locator('main .more-menu').count()) === 0);
   ok('desktop: Versões à vista', await page.getByRole('button', { name: 'Versões' }).isVisible());
   ok(
     'desktop: status do catálogo completo à vista',
@@ -228,7 +228,7 @@ for (const width of [360, 390]) {
   );
 
   await toggle.click();
-  const panel = page.locator('.more-menu__panel');
+  const panel = page.locator('main .more-menu__panel');
   // O menu fecha com uma animação curta (80 ms): espera ele sumir, sem exigir que seja instantâneo.
   const closes = () =>
     panel.waitFor({ state: 'hidden', timeout: 1000 }).then(

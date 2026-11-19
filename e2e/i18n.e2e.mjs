@@ -146,7 +146,7 @@ await page.locator('dialog.modal[open] .export-image__options').waitFor();
 await page.waitForTimeout(1200);
 await noPortuguese('exportar (imagem)', 'dialog[open]');
 await page.screenshot({ path: `${SHOTS}i18n-export-en.png` });
-for (const tab of ['Omnidex', 'Deck code']) {
+for (const tab of ['Omnidex', 'Link & code']) {
   await page.locator('dialog.modal[open]').getByRole('tab', { name: tab }).click();
   await noPortuguese(`exportar (${tab})`, 'dialog[open]');
 }
