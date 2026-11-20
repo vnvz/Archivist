@@ -448,6 +448,12 @@ export const ptBR: Messages = {
     badgeOverLimit: 'cópias acima do limite',
     dragHint:
       'Dica: arraste cartas da busca para qualquer zona, ou entre zonas (segure Shift para mover só uma cópia).',
+    sideboardPoints: (points, limit) => `${points} / ${limit} pts`,
+    sideboardPointsLabel: (points, limit, cards) =>
+      `Sideboard: ${points} de ${limit} pontos, ${plural(cards, 'carta', 'cartas')}`,
+    sideboardCards: (cards) => plural(cards, 'carta', 'cartas'),
+    sideboardOver: (limit) => `acima do limite de ${limit} pontos`,
+    sideboardIncomplete: 'algumas cartas não puderam ser contadas',
   },
 
   save: {

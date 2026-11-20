@@ -159,6 +159,73 @@ interface Resolved {
 
 const copies = (items: readonly Resolved[]) => items.reduce((sum, i) => sum + i.entry.quantity, 0);
 
+/**
+ * Soma dos pontos de cartas do sideboard: cada carta vale os `sideboardPoints`
+ * da sua zona de origem (`sideboardHomeZone`: Main 1, Material 3 no Standard).
+ * Cartas fora do catálogo ou que nenhuma zona aceita (erro à parte) não somam;
+ * origem indeterminada ⇒ `unknown`. Usada pela validação e pela interface, para
+ * as duas nunca divergirem.
+ */
+function sumSideboardPoints(
+  items: readonly Resolved[],
+  ruleset: DeckRuleset,
+): { total: number; unknown: boolean } {
+  let total = 0;
+  let unknown = false;
+  for (const { entry, card } of items) {
+    if (!card) continue;
+    const home = sideboardHomeZone(card, ruleset);
+    if (home === 'none') continue;
+    const points = home === 'unknown' ? undefined : ruleset.decks[home]?.['sideboardPoints'];
+    if (typeof points !== 'number') unknown = true;
+    else total += points * entry.quantity;
+  }
+  return { total, unknown };
+}
+
+/** Pontos do sideboard para exibição (cabeçalho da zona). */
+export interface SideboardPointsSummary {
+  /** Soma pela mesma regra da validação (`POINTS_LIMIT`). */
+  readonly points: number;
+  /** Limite superior de pontos do ruleset (ex.: 15 no Standard). */
+  readonly limit: number;
+  /** Alguma carta com pontos indeterminados: `points` pode estar abaixo do real. */
+  readonly incomplete: boolean;
+  /** Cópias no sideboard. */
+  readonly cards: number;
+}
+
+/**
+ * Resumo de pontos do sideboard, ou `null` quando o formato não tem limite
+ * superior de pontos (ex.: Draft, `{">=": 0}`), não tem sideboard (Pantheon)
+ * ou o ruleset não está disponível: aí a interface mostra a contagem de cartas.
+ */
+export function sideboardPointsSummary(
+  deck: Deck,
+  getCard: (cardId: CardId) => CatalogCard | undefined,
+  ruleset: DeckRuleset | null | undefined,
+): SideboardPointsSummary | null {
+  const rule = ruleset?.decks['sideboard']?.['points'];
+  if (!ruleset || rule === undefined) return null;
+  const upper = (parseBounds(rule) ?? [])
+    .map((b) =>
+      b.op === '<=' ? b.value : b.op === '<' ? b.value - 1 : b.op === '=' ? b.value : null,
+    )
+    .filter((v): v is number => v !== null);
+  if (upper.length === 0) return null;
+  const items = deck.zones.sideboard.map((entry) => ({
+    entry,
+    card: getCard(entry.cardId) ?? null,
+  }));
+  const { total, unknown } = sumSideboardPoints(items, ruleset);
+  return {
+    points: total,
+    limit: Math.min(...upper),
+    incomplete: unknown || items.some((i) => !i.card),
+    cards: copies(items),
+  };
+}
+
 const refs = (items: readonly Resolved[]): ValidationCardRef[] =>
   items.map(({ entry, card }) => ({
     cardId: entry.cardId,
@@ -392,15 +459,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     // Pontos do sideboard: cada carta vale os `sideboardPoints` da zona de origem.
     if (rules['points'] !== undefined) {
       const bounds = parseBounds(rules['points']);
-      let total = 0;
-      let unknown = !bounds;
-      for (const item of items) {
-        const home = homeOf.get(item.entry.cardId);
-        if (!home || home === 'none') continue; // ausente do catálogo ou INCORRECT_DECK
-        const points = home === 'unknown' ? undefined : ruleset.decks[home]?.['sideboardPoints'];
-        if (typeof points !== 'number') unknown = true;
-        else total += points * item.entry.quantity;
-      }
+      const { total, unknown } = sumSideboardPoints(items, ruleset);
       if (unknown || !bounds) unknownRule(zone, { kind: 'points', zone: name });
       else {
         for (const bound of bounds.filter((b) => !satisfies(total, b))) {

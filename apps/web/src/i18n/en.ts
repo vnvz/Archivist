@@ -449,6 +449,12 @@ export const en = {
     badgeOverLimit: 'over the copy limit',
     dragHint:
       'Tip: drag cards from the search into any zone, or between zones (hold Shift to move a single copy).',
+    sideboardPoints: (points: number, limit: number) => `${points} / ${limit} pts`,
+    sideboardPointsLabel: (points: number, limit: number, cards: number) =>
+      `Sideboard: ${points} of ${limit} points, ${plural(cards, 'card', 'cards')}`,
+    sideboardCards: (cards: number) => plural(cards, 'card', 'cards'),
+    sideboardOver: (limit: number) => `over the ${limit}-point limit`,
+    sideboardIncomplete: 'some cards could not be counted',
   },
 
   save: {

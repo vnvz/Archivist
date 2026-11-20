@@ -10,6 +10,7 @@ import {
   removeCard,
   setEdition,
   setNotes,
+  sideboardPointsSummary,
   type CatalogCard,
   type Deck,
   type DeckEntry,
@@ -27,6 +28,7 @@ import { displayZones, type ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { useMediaQuery } from '../../ui/useMediaQuery';
 import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
+import { SideboardPoints } from './SideboardPoints';
 
 export type DeckViewMode = 'images' | 'list';
 
@@ -86,6 +88,10 @@ export function DeckView({
   const selectedEntry = selected
     ? deck.zones[selected.zone].find((e) => e.cardId === selected.card.id)
     : undefined;
+  // Pontos do Sideboard pela mesma soma da validação; sem limite de pontos, contagem de cartas.
+  const sideboardSummary = data
+    ? sideboardPointsSummary(deck, (id) => data.byId.get(id), targeting.ruleset)
+    : null;
 
   const view = (entry: DeckEntry, zone: ZoneId): EntryView => {
     const card = data?.byId.get(entry.cardId) ?? null;
@@ -184,7 +190,11 @@ export function DeckView({
           <section key={zone} className="deck-zone" aria-labelledby={titleId} {...target?.props}>
             <h3 id={titleId} className="deck-zone__title">
               {ZONES[zone].label}
-              <span className="deck-zone__count">{countZone(deck, zone)}</span>
+              {zone === 'sideboard' && sideboardSummary ? (
+                <SideboardPoints summary={sideboardSummary} />
+              ) : (
+                <span className="deck-zone__count">{countZone(deck, zone)}</span>
+              )}
             </h3>
             {blockedReason && (
               <p className="deck-zone__drop-note" role="status">

@@ -9,7 +9,12 @@ import { addCard } from '../domain/deck-ops';
 import type { Locale } from '../i18n';
 import { createCardLookup } from '../interchange/card-lookup';
 import { buildImportedDeck, omnidexSections, parseOmnidexText } from '../interchange/omnidex-text';
-import { validateDeck, type ValidationIssue, type ValidationReport } from './validate-deck';
+import {
+  sideboardPointsSummary,
+  validateDeck,
+  type ValidationIssue,
+  type ValidationReport,
+} from './validate-deck';
 
 const rulesets = rulesetsFixture as unknown as Record<string, DeckRuleset>;
 const cards = cardsFixture as unknown as CatalogCard[];
@@ -207,5 +212,51 @@ describe('validação incompleta nunca é declarada válida', () => {
       1,
     );
     expect(validate(deck).status).toBe('invalid');
+  });
+});
+
+describe('sideboardPointsSummary (F05: mesma soma da validação)', () => {
+  const getCard = (id: string) => byId.get(id);
+  const sideboardOnly = (raw: string, format = 'STANDARD') =>
+    deckFromText(`# Sideboard\n${raw}`, format);
+
+  it('carta de origem Main vale 1, de origem Material vale 3', () => {
+    const deck = sideboardOnly('1 Creative Tinder\n1 Tariff Ring\n');
+    expect(sideboardPointsSummary(deck, getCard, rulesets['STANDARD'])).toEqual({
+      points: 4,
+      limit: 15,
+      incomplete: false,
+      cards: 2,
+    });
+  });
+
+  it('o limite vem do ruleset e a soma é a mesma do POINTS_LIMIT oficial (20/15)', () => {
+    const c = oracle.cases.find((x) => x.id === 'standard-sideboard-16-pontos')!;
+    const deck = deckFromText(c.raw, c.format);
+    const summary = sideboardPointsSummary(deck, getCard, rulesets['STANDARD']);
+    expect(summary).toMatchObject({ points: 20, limit: 15, cards: 12 });
+    const official = c.official.errors.find((e) => e.code === 'POINTS_LIMIT') as {
+      message?: string;
+    };
+    expect(official.message).toBe('20/15');
+
+    const custom = structuredClone(rulesets['STANDARD']!) as {
+      decks: Record<string, Record<string, unknown>>;
+    };
+    custom.decks['sideboard']!['points'] = { '<=': 10 };
+    expect(sideboardPointsSummary(deck, getCard, custom as unknown as DeckRuleset)?.limit).toBe(10);
+  });
+
+  it('sem limite de pontos (Draft), sem sideboard (Pantheon) ou sem ruleset: null', () => {
+    const deck = sideboardOnly('1 Creative Tinder\n');
+    expect(sideboardPointsSummary(deck, getCard, rulesets['DRAFT'])).toBeNull();
+    expect(sideboardPointsSummary(deck, getCard, rulesets['PANTHEON'])).toBeNull();
+    expect(sideboardPointsSummary(deck, getCard, null)).toBeNull();
+  });
+
+  it('carta fora do catálogo deixa o resumo incompleto', () => {
+    const deck = sideboardOnly('1 Creative Tinder\n');
+    const summary = sideboardPointsSummary(deck, () => undefined, rulesets['STANDARD']);
+    expect(summary).toMatchObject({ points: 0, incomplete: true, cards: 1 });
   });
 });

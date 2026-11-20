@@ -789,6 +789,14 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     valores vêm da API em inglês, então em português também se busca
     por "ally" (não "aliado"). Verificado com cartas reais e medição
     (< 0,25 ms no catálogo inteiro).
+-   [x] **F05** --- Sideboard contado em pontos (2026-11-19;
+    `docs/DECK-VALIDATION.md` §5): no Standard o cabeçalho mostra
+    `X / 15 pts` (limite lido do ruleset, destaque acima dele), com a
+    contagem de cartas num balão que abre também com toque. A soma é a
+    mesma função da validação. Draft (sem limite de pontos), Pantheon e
+    sem ruleset: contagem de cartas. Regra de validação inalterada.
+    Verificado com o deck do validador oficial (20/15), testes do
+    `core` e `e2e:ajustes` (desktop e celular).
 
 ------------------------------------------------------------------------
 
