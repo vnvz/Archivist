@@ -173,7 +173,7 @@ export const ptBR: Messages = {
     unavailable: 'Catálogo indisponível',
     loading: 'Carregando catálogo…',
     searchLabel: 'Buscar cartas',
-    searchPlaceholder: 'Buscar por nome…',
+    searchPlaceholder: 'Nome, tipo, classe…',
     searchShortcut: 'Tecle / para buscar; Esc limpa',
     searchText: 'Buscar também no texto',
     sortBy: 'Ordenar por',

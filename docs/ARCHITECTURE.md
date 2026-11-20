@@ -111,10 +111,17 @@ web: loadCatalog ◄────────────────────
    servidor, segue com o cache ("modo offline"); sem cache e sem servidor, mostra erro com
    opção de tentar novamente.
 3. Busca e filtros rodam **em memória** sobre o snapshot (2.535 cartas): `buildCardIndex`
-   pré-calcula texto normalizado, raridades, sets e a edição padrão; `searchCatalog` filtra,
-   ordena e devolve cada carta com a **edição exibida** (§3.1); `buildFacets` monta as opções de
-   filtro a partir das listas oficiais. A UI usa `useDeferredValue` para manter a digitação
-   fluida e renderiza a grade em lotes de 60.
+   pré-calcula texto normalizado, palavras de tipos/classes/subtipos, raridades, sets e a
+   edição padrão; `searchCatalog` filtra, ordena e devolve cada carta com a **edição exibida**
+   (§3.1); `buildFacets` monta as opções de filtro a partir das listas oficiais. A UI usa
+   `useDeferredValue` para manter a digitação fluida e renderiza a grade em lotes de 60.
+   - **Texto livre** (F02, 2026-11-19): cada palavra precisa aparecer no nome (trecho de
+     palavra; no efeito também, se ativado) **ou** ser uma palavra inteira de um tipo, classe
+     ou subtipo (`ally`, `guardian`, `spell`; `GREATER BOON` vale como `greater` e `boon`).
+     Palavras combinam com E: `guardian ally` = Allies da classe Guardian. Na ordenação
+     padrão (nome ↑), quem casa só pelo nome vem antes de quem precisou de tipo/classe/
+     subtipo (`textMatch`); outra ordenação escolhida é aplicada sem essa regra. Os valores
+     vêm da API em inglês: em pt-BR também se digita "ally", não "aliado".
 
 ### 3.1 Edição exibida (2026-11-19)
 

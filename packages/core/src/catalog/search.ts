@@ -19,6 +19,11 @@ import {
  * raridade 2" só casa com uma carta que tenha uma edição SP2 de raridade 2.
  * A edição que representa a carta no resultado (arte, ordenação) é a padrão
  * * se ela casar; senão, `resolveDisplayEdition` (docs/ARCHITECTURE.md §3.1).
+ *
+ * Texto livre: cada palavra precisa aparecer no nome (trecho de palavra; no
+ * efeito também, se `searchEffect`) OU ser uma palavra inteira de um tipo,
+ * classe ou subtipo da carta (ex.: `ally`, `guardian`, `spell`). Os valores
+ * vêm da API em inglês, então a busca por tipo é em inglês em qualquer idioma.
  */
 
 /** Faixas de custo usadas no filtro. `7+` agrupa custos numéricos ≥ 7. */
@@ -28,7 +33,10 @@ export type CostBucket = (typeof COST_BUCKETS)[number];
 export type CostKindFilter = 'any' | 'memory' | 'reserve';
 
 export interface CardQuery {
-  /** Texto livre; todas as palavras precisam aparecer (no nome ou, se ativado, no efeito). */
+  /**
+   * Texto livre; cada palavra precisa aparecer no nome (ou, se ativado, no
+   * efeito) ou ser uma palavra inteira de tipo, classe ou subtipo.
+   */
   readonly text: string;
   readonly searchEffect: boolean;
   readonly types: readonly string[];
@@ -103,6 +111,8 @@ export interface IndexedCard {
   readonly card: CatalogCard;
   readonly name: string;
   readonly effect: string;
+  /** Palavras de tipos, classes e subtipos (`GREATER BOON` → `greater`, `boon`). */
+  readonly tags: ReadonlySet<string>;
   /** Raridades e sets de todas as edições: descartam rápido quem não tem nenhuma edição pedida. */
   readonly rarities: ReadonlySet<number>;
   readonly setPrefixes: ReadonlySet<string>;
@@ -130,6 +140,11 @@ export function buildCardIndex(cards: readonly CatalogCard[]): CardIndex {
     card,
     name: normalizeText(card.name),
     effect: normalizeText(card.effectText ?? ''),
+    tags: new Set(
+      [...card.types, ...card.classes, ...card.subtypes].flatMap((value) =>
+        normalizeText(value).split(' '),
+      ),
+    ),
     rarities: new Set(card.editions.map((e) => e.rarity)),
     setPrefixes: new Set(card.editions.map((e) => e.set.prefix)),
     costBucket: costBucketOf(card),
@@ -165,17 +180,38 @@ export function displayEditionFor(entry: IndexedCard, query: CardQuery): CardEdi
   return resolveDisplayEdition(entry.card, (edition) => editionMatchesQuery(edition, query));
 }
 
+/**
+ * Como o texto casa com a carta: `name` = todas as palavras no nome (ou no
+ * efeito, se ativado), inclusive sem texto; `tags` = alguma palavra só casou
+ * como tipo/classe/subtipo (palavra inteira); `null` = não casa.
+ */
+export function textMatch(
+  entry: IndexedCard,
+  query: CardQuery,
+  tokens: readonly string[],
+): 'name' | 'tags' | null {
+  const haystack = query.searchEffect ? `${entry.name}\n${entry.effect}` : entry.name;
+  let byTag = false;
+  for (const token of tokens) {
+    if (haystack.includes(token)) continue;
+    if (!entry.tags.has(token)) return null;
+    byTag = true;
+  }
+  return byTag ? 'tags' : 'name';
+}
+
 /** Filtros que não dependem da combinação na mesma edição (texto, tipo, custo…). */
 export function matchesQuery(
   entry: IndexedCard,
   query: CardQuery,
   tokens: readonly string[],
 ): boolean {
+  return textMatch(entry, query, tokens) !== null && matchesFilters(entry, query);
+}
+
+/** Filtros sem o texto livre. */
+function matchesFilters(entry: IndexedCard, query: CardQuery): boolean {
   const { card } = entry;
-  if (tokens.length > 0) {
-    const haystack = query.searchEffect ? `${entry.name}\n${entry.effect}` : entry.name;
-    if (!tokens.every((token) => haystack.includes(token))) return false;
-  }
   if (!anyOf(query.types, (t) => card.types.includes(t))) return false;
   if (!anyOf(query.elements, (e) => card.elements.includes(e))) return false;
   if (!anyOf(query.classes, (c) => card.classes.includes(c))) return false;
@@ -223,7 +259,9 @@ function compareValues(a: SortValue, b: SortValue): number {
 /**
  * Filtra e ordena, com a edição que representa cada carta. Valores ausentes
  * (ex.: carta sem nível) ficam sempre no fim, em qualquer direção; empates são
- * desfeitos por nome e depois por ID.
+ * desfeitos por nome e depois por ID. Na ordenação padrão (`DEFAULT_SORT`),
+ * cartas cujo nome casa com o texto vêm antes das que casam só por
+ * tipo/classe/subtipo; outra ordenação escolhida é respeitada como está.
  */
 export function searchCatalog(
   index: CardIndex,
@@ -235,16 +273,26 @@ export function searchCatalog(
   const direction = sort.direction === 'asc' ? 1 : -1;
   const editionFilter = hasEditionFilter(query);
 
-  const found: { entry: IndexedCard; edition: CardEdition | null; value: SortValue }[] = [];
+  const nameFirst = sort.key === DEFAULT_SORT.key && sort.direction === DEFAULT_SORT.direction;
+
+  const found: {
+    entry: IndexedCard;
+    edition: CardEdition | null;
+    value: SortValue;
+    rank: number;
+  }[] = [];
   for (const entry of index) {
-    if (!matchesQuery(entry, query, tokens)) continue;
+    const match = textMatch(entry, query, tokens);
+    if (match === null || !matchesFilters(entry, query)) continue;
     const edition = displayEditionFor(entry, query);
     if (editionFilter && edition === null) continue;
-    found.push({ entry, edition, value: sortValue(entry, edition, sort.key) });
+    const rank = nameFirst && match === 'tags' ? 1 : 0;
+    found.push({ entry, edition, value: sortValue(entry, edition, sort.key), rank });
   }
 
   return found
     .sort((a, b) => {
+      if (a.rank !== b.rank) return a.rank - b.rank;
       if (a.value === null || b.value === null) {
         if (a.value !== b.value) return a.value === null ? 1 : -1;
       } else {
