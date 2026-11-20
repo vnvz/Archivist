@@ -2355,6 +2355,64 @@ div.deck-tile__image {
   color: var(--accent);
 }
 
+/* Sideboard em pontos (F05): botão com balão da contagem de cartas (mouse, foco ou toque). */
+.points-tip {
+  position: relative;
+}
+
+.points-tip__button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 1px dashed transparent;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-1);
+  cursor: help;
+}
+
+.points-tip__button:focus-visible {
+  border-color: currentColor;
+}
+
+.points-tip[data-over] {
+  color: var(--error);
+  font-weight: 700;
+}
+
+.points-tip__bubble {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 5;
+  width: max-content;
+  max-width: min(16rem, 70vw);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+}
+
+.points-tip__button:focus-visible + .points-tip__bubble,
+.points-tip__button[data-open] + .points-tip__bubble {
+  display: block;
+}
+
+/* Hover só com mouse: no toque o :hover fica preso e o balão não fecharia. */
+@media (hover: hover) {
+  .points-tip__button:hover {
+    border-color: currentColor;
+  }
+
+  .points-tip__button:hover + .points-tip__bubble {
+    display: block;
+  }
+}
+
 .deck-zone__empty {
   margin: 0;
 }
