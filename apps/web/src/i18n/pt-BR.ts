@@ -245,6 +245,8 @@ export const ptBR: Messages = {
     rulings: 'Rulings',
     addTo: (zone) => `Adicionar em ${zone}`,
     countIn: (n, zone) => `${n} em ${zone}`,
+    addToMenu: 'Adicionar em…',
+    addToMenuLabel: 'Outros destinos',
     addToWantlist: 'Adicionar a uma wantlist',
     addToThisWantlist: 'Adicionar a esta wantlist',
   },

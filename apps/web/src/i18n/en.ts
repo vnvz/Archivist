@@ -247,6 +247,8 @@ export const en = {
     rulings: 'Rulings',
     addTo: (zone: string) => `Add to ${zone}`,
     countIn: (n: number, zone: string) => `${n} in ${zone}`,
+    addToMenu: 'Add to…',
+    addToMenuLabel: 'Other destinations',
     addToWantlist: 'Add to a wantlist',
     addToThisWantlist: 'Add to this wantlist',
   },

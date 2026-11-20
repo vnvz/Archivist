@@ -10,6 +10,7 @@ import {
   assertNameAllowed,
   renameDeck,
   setFormat,
+  type CatalogCard,
   type Deck,
   type DeckId,
 } from '@ga-deckbuilder/core';
@@ -131,6 +132,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
 
   useUndoShortcuts(undo, redo);
 
+  /** Uma cópia no destino (zona decidida pelo ruleset), com o aviso "adicionada" e Desfazer. */
+  const addTo = (card: CatalogCard, option: AddTarget) => {
+    const { zone } = targeting.resolve(card, option);
+    if (zone)
+      apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }), {
+        notice: t.added(card.name, ZONES[zone].label),
+      });
+  };
+
   const deckAdd: DeckAddOptions | undefined = readOnly
     ? undefined
     : {
@@ -142,12 +152,22 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           const { zone } = targeting.resolve(card, target);
           return zone ? (deck.zones[zone].find((e) => e.cardId === card.id)?.quantity ?? 0) : 0;
         },
-        onAdd: (card) => {
-          const { zone } = targeting.resolve(card, target);
-          if (zone)
-            apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }), {
-              notice: t.added(card.name, ZONES[zone].label),
-            });
+        onAdd: (card) => addTo(card, target),
+        // "Adicionar em…": os destinos que não são o do botão principal.
+        alternatives: {
+          options: (card) =>
+            ADD_TARGETS.filter((option) => option !== target).map((option) => {
+              const r = targeting.resolve(card, option);
+              return {
+                key: option,
+                label: r.zone ? r.label : option === 'deck' ? t.targetDeck : ZONES[option].label,
+                reason: r.zone ? null : r.reason,
+              };
+            }),
+          onAddTo: (card, key) => {
+            const option = ADD_TARGETS.find((o) => o === key);
+            if (option) addTo(card, option);
+          },
         },
         drag: {
           start: (event, card) => {
