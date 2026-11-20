@@ -425,6 +425,13 @@ export const en = {
     notAllowedIn: (zone: string) => `By the official format rules, this card cannot go to ${zone}.`,
   },
 
+  editMode: {
+    label: 'Mode',
+    edit: 'Edit',
+    view: 'View',
+    viewEmpty: 'No cards yet. Switch to Edit to add some.',
+  },
+
   deckView: {
     maybeNote: 'Personal list: does not count toward deck legality.',
     tokensNote:
@@ -453,7 +460,7 @@ export const en = {
       'Tip: drag cards from the search into any zone, or between zones (hold Shift to move a single copy).',
     sideboardPoints: (points: number, limit: number) => `${points} / ${limit} pts`,
     sideboardPointsLabel: (points: number, limit: number, cards: number) =>
-      `Sideboard: ${points} of ${limit} points, ${plural(cards, 'card', 'cards')}`,
+      `${points} / ${limit} pts — Sideboard: ${points} of ${limit} points, ${plural(cards, 'card', 'cards')}`,
     sideboardCards: (cards: number) => plural(cards, 'card', 'cards'),
     sideboardOver: (limit: number) => `over the ${limit}-point limit`,
     sideboardIncomplete: 'some cards could not be counted',

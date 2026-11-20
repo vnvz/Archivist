@@ -804,6 +804,13 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     aparece desativado com o motivo. Mesmo aviso do botão principal; a
     carta continua aberta; navegação por teclado com foco devolvido ao
     botão. Ausente na wantlist. Verificado em `e2e:ajustes`.
+-   [x] **F01** --- Modos Editar / Visualizar no deck e na wantlist
+    (2026-11-19; `docs/ARCHITECTURE.md` §5.13): Visualizar esconde o
+    catálogo e os controles de edição e a lista ocupa o espaço todo.
+    Deck vazio (novo) abre em Editar; os demais e a wantlist, no último
+    modo usado (preferência única, protegida contra falha do
+    armazenamento). Verificado com testes da preferência e
+    `e2e:ajustes` (desktop e celular, sem rolagem horizontal).
 
 ------------------------------------------------------------------------
 

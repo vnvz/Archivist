@@ -425,6 +425,13 @@ export const ptBR: Messages = {
       `Pelas regras oficiais do formato, esta carta não pode ir para ${zone}.`,
   },
 
+  editMode: {
+    label: 'Modo',
+    edit: 'Editar',
+    view: 'Visualizar',
+    viewEmpty: 'Nenhuma carta ainda. Mude para Editar para adicionar.',
+  },
+
   deckView: {
     maybeNote: 'Lista pessoal: não conta para a legalidade do deck.',
     tokensNote: 'Tokens, Masteries e Status usados pelo deck: não contam para a legalidade.',
@@ -434,7 +441,7 @@ export const ptBR: Messages = {
     misplacedTitle: (zone) =>
       `Pelas regras oficiais do formato, esta carta não pode ficar em ${zone}. Mova-a para a zona correta.`,
     removeOne: (name, zone) => `Remover uma cópia de ${name} de ${zone}`,
-    copies: (n) => `${n} cópias`,
+    copies: (n) => plural(n, 'cópia', 'cópias'),
     addOne: (name, zone) => `Adicionar uma cópia de ${name} em ${zone}`,
     move: (name, zone) => `Mover ${name} de ${zone}`,
     moveTitle: 'Mover para outra zona',
@@ -452,7 +459,7 @@ export const ptBR: Messages = {
       'Dica: arraste cartas da busca para qualquer zona, ou entre zonas (segure Shift para mover só uma cópia).',
     sideboardPoints: (points, limit) => `${points} / ${limit} pts`,
     sideboardPointsLabel: (points, limit, cards) =>
-      `Sideboard: ${points} de ${limit} pontos, ${plural(cards, 'carta', 'cartas')}`,
+      `${points} / ${limit} pts — Sideboard: ${points} de ${limit} pontos, ${plural(cards, 'carta', 'cartas')}`,
     sideboardCards: (cards) => plural(cards, 'carta', 'cartas'),
     sideboardOver: (limit) => `acima do limite de ${limit} pontos`,
     sideboardIncomplete: 'algumas cartas não puderam ser contadas',
