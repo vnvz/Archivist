@@ -828,6 +828,14 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     lançamento com domínio próprio.
     Fonte única em `apps/web/package.json`. Verificado com teste de
     formato/CHANGELOG e `e2e:ajustes` (desktop e celular).
+-   [x] **Catálogo recolhível** (2026-11-19, versão 0.4.6;
+    `docs/ARCHITECTURE.md` §5.15): botão "Recolher catálogo" no topo
+    da coluna do catálogo, no deck e na wantlist, a partir de 960 px.
+    Recolhido, o catálogo vira uma faixa com "Mostrar catálogo" e a
+    lista ganha o espaço, continuando editável; a busca é preservada.
+    Escolha lembrada (preferência única, protegida contra falha do
+    armazenamento). No celular nada muda (abas). Verificado com testes
+    da preferência e `e2e:ajustes` (desktop e celular).
 
 ------------------------------------------------------------------------
 
@@ -966,7 +974,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-19 (versão do site: 0.4.5, beta).
+-   **Última atualização:** 2026-11-19 (versão do site: 0.4.6, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

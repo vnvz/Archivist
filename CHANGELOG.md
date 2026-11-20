@@ -33,6 +33,12 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.4.6 (2026-11-19)
+
+-   Catálogo recolhível ao lado do editor de deck e da wantlist
+    (desktop e tablet): "Recolher catálogo" / "Mostrar catálogo", com a
+    escolha lembrada.
+
 ## 0.4.5 (2026-11-19)
 
 -   Ajustes a partir de feedbacks (Fase 16, PR #6): busca por tipo,

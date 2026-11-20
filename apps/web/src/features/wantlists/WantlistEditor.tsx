@@ -34,6 +34,8 @@ import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
+import { CatalogPane } from '../../ui/CatalogPane';
+import { useCatalogCollapsed } from '../../ui/catalog-pane';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { editionImageUrl, rarityLabel } from '../catalog-browser/format';
@@ -97,6 +99,7 @@ function EditorView({
   const { data, snapshot } = useCatalogContext();
   const { apply, saveStatus, undo, redo } = editor;
   const [pane, setPane] = useState<'search' | 'list'>('search');
+  const [catalogCollapsed, setCatalogCollapsed] = useCatalogCollapsed();
   const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
   // F01: último modo usado (preferência única); wantlist vazia abre em Editar, como o deck novo.
@@ -232,11 +235,17 @@ function EditorView({
         className="editor-layout"
         data-pane={pane === 'list' || viewing ? 'deck' : 'search'}
         data-mode={editMode}
+        data-catalog={catalogCollapsed ? 'collapsed' : 'open'}
       >
-        <section className="editor-catalog" aria-label={m.editor.searchTab} hidden={viewing}>
+        <CatalogPane
+          label={m.editor.searchTab}
+          collapsed={catalogCollapsed}
+          onCollapsedChange={setCatalogCollapsed}
+          hidden={viewing}
+        >
           {!data && <p className="muted small">{t.noCatalog}</p>}
           <CatalogBrowser deck={quickAdd} want={want} compact />
-        </section>
+        </CatalogPane>
         <section className="editor-deck" aria-label={t.region(wantlist.name)}>
           <div className="deck-toolbar">
             <EditModeToggle mode={editMode} onChange={changeEditMode} />

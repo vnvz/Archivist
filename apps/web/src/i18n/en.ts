@@ -382,6 +382,8 @@ export const en = {
     export: 'Export',
     sections: 'Editor sections',
     searchTab: 'Search cards',
+    catalogHide: 'Hide catalog',
+    catalogShow: 'Show catalog',
     deckTab: (n: number) => `Deck (${n})`,
     noCatalog: 'Without the catalog you cannot add cards, but the deck can still be edited.',
     deckRegion: (name: string) => `Deck: ${name}`,

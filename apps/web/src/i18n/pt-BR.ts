@@ -380,6 +380,8 @@ export const ptBR: Messages = {
     export: 'Exportar',
     sections: 'Seções do editor',
     searchTab: 'Buscar cartas',
+    catalogHide: 'Recolher catálogo',
+    catalogShow: 'Mostrar catálogo',
     deckTab: (n) => `Deck (${n})`,
     noCatalog:
       'Sem o catálogo não é possível adicionar cartas, mas o deck pode ser editado normalmente.',

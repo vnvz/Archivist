@@ -550,9 +550,24 @@ linha no desktop; no celular em Editar, fica na aba do deck).
 - **Fonte única:** `version` de `apps/web/package.json`. O `vite.config.ts` injeta
   `__APP_RELEASE__` (versão) e `__APP_VERSION__` (commit curto da Vercel); `web/src/version.ts`
   os lê com valor `dev` fora do Vite.
-- **Onde aparece:** última linha do rodapé ("Versão 0.4.5") e no contexto técnico do formulário
-  de contato como `0.4.5 (abc1234)`.
+- **Onde aparece:** última linha do rodapé ("Versão 0.4.6") e no contexto técnico do formulário
+  de contato como `0.4.6 (abc1234)`.
 - **Testes:** `web/test/version.test.ts` (formato e entrada no CHANGELOG) e `e2e/ajustes.e2e.mjs`.
+
+### 5.15 Catálogo recolhível (2026-11-19)
+
+- **O quê:** a coluna do catálogo no editor de deck e na wantlist (`ui/CatalogPane.tsx`) tem um
+  botão "Recolher catálogo" no topo. Recolhida, vira uma faixa estreita com "Mostrar catálogo" (o
+  mesmo botão, então o foco não se perde) e a lista ganha a largura, continuando editável. O
+  `CatalogBrowser` continua montado: busca e filtros ficam como estavam.
+- **Onde vale:** a partir de 960 px (CSS; `data-catalog` no `.editor-layout`). Abaixo disso o
+  catálogo e a lista já ficam em abas e o botão não aparece, mesmo com a escolha salva. No modo
+  Visualizar (§5.13) o catálogo some de qualquer jeito.
+- **Preferência** (`ui/catalog-pane.ts`): única para deck e wantlist
+  (`ga-deckbuilder:catalog-collapsed`), com leitura/gravação protegidas contra falha do
+  armazenamento.
+- **Acessibilidade:** `aria-expanded` e `aria-controls` no botão; texto visível igual ao nome.
+- **Testes:** `web/test/catalog-pane.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
 
 ## 6. Execução e implantação
 
