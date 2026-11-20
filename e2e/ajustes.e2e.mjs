@@ -557,6 +557,119 @@ async function quickAdd(page, card, wantlist) {
   await ctx.close();
 }
 
+// ---------- Catálogo recolhível ao lado do editor ----------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'Catálogo recolhível desktop');
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.removeItem('ga-deckbuilder:catalog-collapsed'));
+  await createDeck(page, 'Catálogo recolhível', 'Standard');
+
+  const toggle = page.locator('.catalog-collapse');
+  const search = page.getByRole('searchbox', { name: 'Buscar cartas' });
+  const deckWidth = () =>
+    page.evaluate(() => document.querySelector('.editor-deck').getBoundingClientRect().width);
+  await search.fill('Creative Tinder');
+  await page
+    .getByRole('button', { name: 'Adicionar Creative Tinder em Main Deck', exact: true })
+    .first()
+    .click();
+  await page.waitForTimeout(300);
+
+  ok(
+    'Recolher: botão "Recolher catálogo" aberto por padrão',
+    (await toggle.innerText()).trim() === 'Recolher catálogo' &&
+      (await toggle.getAttribute('aria-expanded')) === 'true',
+  );
+  const before = await deckWidth();
+  await toggle.click();
+  await page.waitForTimeout(200);
+  const after = await deckWidth();
+  ok(
+    'Recolher: vira "Mostrar catálogo", com aria-expanded=false',
+    (await toggle.innerText()).replace(/\s+/g, ' ').trim() === 'Mostrar catálogo' &&
+      (await toggle.getAttribute('aria-expanded')) === 'false',
+  );
+  ok('Recolher: a busca do catálogo some', !(await search.isVisible()));
+  ok('Recolher: a lista ganha o espaço', after > before + 300, JSON.stringify({ before, after }));
+  ok(
+    'Recolher: o foco fica no botão',
+    await toggle.evaluate((el) => el === document.activeElement),
+  );
+  ok(
+    'Recolher: a lista continua editável (+/− presentes)',
+    (await page.locator('.editor-deck .qty-button').count()) > 0,
+  );
+  ok(
+    'Recolher: escolha guardada',
+    (await page.evaluate(() => localStorage.getItem('ga-deckbuilder:catalog-collapsed'))) ===
+      'collapsed',
+  );
+  await page.screenshot({ path: `${SHOTS}ajustes-catalogo-recolhido.png` });
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(200);
+  ok(
+    'Recolher: Enter no botão mostra o catálogo de novo, com a busca preservada',
+    (await search.isVisible()) && (await search.inputValue()) === 'Creative Tinder',
+  );
+  await toggle.click();
+
+  await page.reload();
+  await page.locator('.deck-editor').waitFor();
+  ok(
+    'Recolher: continua recolhido ao reabrir',
+    (await page.locator('.catalog-collapse').getAttribute('aria-expanded')) === 'false' &&
+      !(await search.isVisible()),
+  );
+
+  await modeRadio(page, 'Visualizar').click();
+  const viewWidths = await page.evaluate(() => ({
+    deck: document.querySelector('.editor-deck').getBoundingClientRect().width,
+    layout: document.querySelector('.editor-layout').getBoundingClientRect().width,
+  }));
+  ok(
+    'Recolher + Visualizar: a lista ocupa toda a largura',
+    viewWidths.deck >= viewWidths.layout - 2,
+    JSON.stringify(viewWidths),
+  );
+  await modeRadio(page, 'Editar').click();
+
+  // Como `createWantlist`, mas sem esperar a grade: o catálogo abre recolhido.
+  await page.goto(`${BASE}#/wants`);
+  await page.getByRole('button', { name: 'Nova wantlist' }).first().click();
+  await page.locator('dialog.modal[open]').getByLabel('Nome').fill('Catálogo recolhível');
+  await page.getByRole('button', { name: 'Criar wantlist' }).click();
+  await page.locator('.editor-layout').waitFor({ timeout: 30000 });
+  ok(
+    'Recolher: a wantlist usa a mesma escolha',
+    (await page.locator('.catalog-collapse').getAttribute('aria-expanded')) === 'false' &&
+      !(await page.getByRole('searchbox', { name: 'Buscar cartas' }).isVisible()),
+  );
+  await page.locator('.catalog-collapse').click();
+  ok(
+    'Recolher: na wantlist, mostrar volta a busca',
+    await page.getByRole('searchbox', { name: 'Buscar cartas' }).isVisible(),
+  );
+  ok('Recolher desktop: sem erros no console', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  const page = await ctx.newPage();
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.setItem('ga-deckbuilder:catalog-collapsed', 'collapsed'));
+  await createDeck(page, 'Catálogo recolhível celular', 'Standard');
+  ok(
+    'Recolher celular: sem botão; a aba de busca mostra o catálogo mesmo com a escolha salva',
+    !(await page.locator('.catalog-collapse').isVisible()) &&
+      (await page.getByRole('searchbox', { name: 'Buscar cartas' }).isVisible()),
+  );
+  await ctx.close();
+}
+
 // ---------- Versão do site no rodapé (CHANGELOG.md) ----------
 {
   const { version } = JSON.parse(

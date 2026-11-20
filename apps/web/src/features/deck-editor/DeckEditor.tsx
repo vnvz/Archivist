@@ -35,6 +35,8 @@ import { MoreMenu } from '../../ui/MoreMenu';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
+import { CatalogPane } from '../../ui/CatalogPane';
+import { useCatalogCollapsed } from '../../ui/catalog-pane';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
@@ -116,6 +118,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   );
   const viewing = editMode === 'view';
   const [pane, setPane] = useState<'search' | 'deck'>('search');
+  const [catalogCollapsed, setCatalogCollapsed] = useCatalogCollapsed();
   const [exporting, setExporting] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   const [sendingWants, setSendingWants] = useState(false);
@@ -433,11 +436,21 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         </button>
       </div>
 
-      <div className="editor-layout" data-pane={viewing ? 'deck' : pane} data-mode={editMode}>
-        <section className="editor-catalog" aria-label={t.searchTab} hidden={viewing}>
+      <div
+        className="editor-layout"
+        data-pane={viewing ? 'deck' : pane}
+        data-mode={editMode}
+        data-catalog={catalogCollapsed ? 'collapsed' : 'open'}
+      >
+        <CatalogPane
+          label={t.searchTab}
+          collapsed={catalogCollapsed}
+          onCollapsedChange={setCatalogCollapsed}
+          hidden={viewing}
+        >
           {!data && <p className="muted small">{t.noCatalog}</p>}
           <CatalogBrowser deck={deckAdd} want={WANT_PICK} compact />
-        </section>
+        </CatalogPane>
         <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
           {/* Deck vazio: o caminho para começar vem antes dos erros (esperados) de validação. */}
           {isEmpty && viewing && <p className="muted small">{m.editMode.viewEmpty}</p>}

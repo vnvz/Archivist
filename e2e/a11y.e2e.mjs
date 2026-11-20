@@ -85,6 +85,9 @@ for (const scheme of ['dark', 'light']) {
   check(`${tag} editor (imagens, estatísticas)`, await audit(page));
   await page.getByRole('radio', { name: 'Lista' }).click();
   check(`${tag} editor (lista)`, await audit(page, '.editor-deck'));
+  await page.locator('.catalog-collapse').click();
+  check(`${tag} editor (catálogo recolhido)`, await audit(page, '.editor-layout'));
+  await page.locator('.catalog-collapse').click();
 
   // Diálogos do editor.
   await page.getByRole('button', { name: 'Versões' }).click();
