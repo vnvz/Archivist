@@ -73,6 +73,13 @@ Pantheon) que a aceita (`sideboardHomeZone`).
 - Lista de decks: "válido", "inválido (n erros)" ou "validação incompleta" em cada deck.
 - Destino "Sideboard" ao adicionar segue a mesma regra: tokens/Masteries são bloqueados com o
   motivo; em Pantheon o destino é bloqueado (o formato não tem sideboard).
+- **Menu "Adicionar em…"** (F06, 2026-11-19): no detalhe da carta do editor de deck, ao lado do
+  botão principal (que segue o destino escolhido na barra, por padrão a zona natural Main/Material),
+  um menu oferece os outros destinos (com a barra em "Deck": Sideboard e Maybeboard). Usa a mesma
+  regra (`useZoneTargeting().resolve`): Sideboard bloqueado para tokens/Masteries e em Pantheon
+  aparece **desativado, com o motivo visível**; Maybeboard aceita qualquer carta. Mesmo aviso
+  (com Desfazer) do botão principal, e a carta continua aberta. Teclado: setas, Home/End, Enter,
+  Esc (fecha só o menu) e foco devolvido ao botão. Não aparece na wantlist.
 - **Sideboard em pontos** (F05, 2026-11-19): em formatos com limite superior de pontos no ruleset
   (`points: {"<=": 15}` no Standard), o cabeçalho do Sideboard mostra `X / 15 pts` (vermelho acima
   do limite); a quantidade de cartas fica num balão (mouse, foco ou toque) e o nome acessível traz

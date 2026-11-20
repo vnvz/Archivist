@@ -12,6 +12,7 @@ import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
 import { elementAccent } from '../stats/element-colors';
 import type { DeckAddOptions } from './CatalogBrowser';
+import { AddToMenu } from './AddToMenu';
 import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
 import {
   editionImageUrl,
@@ -314,11 +315,22 @@ function CardDetail({
 function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: DeckAddOptions }) {
   const destination = deck.destination(card);
   const { m } = useI18n();
+  const { alternatives } = deck;
+  // Outros destinos (Sideboard/Maybeboard…), mesmo quando o principal está bloqueado.
+  const menu = alternatives && (
+    <AddToMenu
+      options={alternatives.options(card)}
+      onChoose={(key) => alternatives.onAddTo(card, key)}
+    />
+  );
   if (destination.label === null) {
     return (
-      <p className="alert small card-detail__add" role="note">
-        {destination.reason}
-      </p>
+      <div className="card-detail__add">
+        <p className="alert small" role="note">
+          {destination.reason}
+        </p>
+        {menu}
+      </div>
     );
   }
   return (
@@ -326,6 +338,7 @@ function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: 
       <button type="button" className="button" onClick={() => deck.onAdd(card)}>
         {m.card.addTo(destination.label)}
       </button>
+      {menu}
       <span className="muted small" aria-live="polite">
         {m.card.countIn(deck.countFor(card), destination.label)}
       </span>

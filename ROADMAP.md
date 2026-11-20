@@ -797,6 +797,13 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     sem ruleset: contagem de cartas. Regra de validação inalterada.
     Verificado com o deck do validador oficial (20/15), testes do
     `core` e `e2e:ajustes` (desktop e celular).
+-   [x] **F06** --- Menu "Adicionar em…" no detalhe da carta
+    (2026-11-19; `docs/DECK-VALIDATION.md` §5): ao lado do botão
+    principal, um menu com Sideboard e Maybeboard (os destinos que não
+    são o do botão). Sideboard bloqueado (tokens/Masteries, Pantheon)
+    aparece desativado com o motivo. Mesmo aviso do botão principal; a
+    carta continua aberta; navegação por teclado com foco devolvido ao
+    botão. Ausente na wantlist. Verificado em `e2e:ajustes`.
 
 ------------------------------------------------------------------------
 

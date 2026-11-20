@@ -24,6 +24,7 @@ import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { CardDetailDialog } from './CardDetailDialog';
 import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
+import type { AddToOption } from './AddToMenu';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
 import { CARD_SIZES, useCardSize, type CardSize } from '../../ui/useCardSize';
@@ -43,6 +44,14 @@ export interface DeckAddOptions {
   readonly destination: (card: CatalogCard) => AddDestination;
   /** Cópias da carta já presentes na zona de destino. */
   readonly countFor: (card: CatalogCard) => number;
+  /**
+   * Menu "Adicionar em…" no detalhe da carta (só no editor de deck): outros
+   * destinos além do botão principal, cada um com o motivo se estiver bloqueado.
+   */
+  readonly alternatives?: {
+    readonly options: (card: CatalogCard) => readonly AddToOption[];
+    readonly onAddTo: (card: CatalogCard, key: string) => void;
+  };
   /** Arrastar a carta para uma zona do deck (atalho de mouse; opcional). */
   readonly drag?: {
     readonly start: (event: DragEvent, card: CatalogCard) => void;
