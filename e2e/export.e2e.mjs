@@ -4,13 +4,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   BASE,
-  SHOTS,
   collectErrors,
   createReport,
-  horizontalOverflow,
   editorAction,
+  horizontalOverflow,
   launchBrowser,
+  SHOTS,
   waitFor,
+  zoneCount,
 } from './lib.mjs';
 
 const FIXTURE = fileURLToPath(
@@ -21,9 +22,6 @@ const silvie = readFileSync(FIXTURE, 'utf8').replace('Reduce to Ashes', 'Reduce 
 const report = createReport();
 const { ok } = report;
 const browser = await launchBrowser();
-
-const zoneCount = async (page, zone) =>
-  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
 
 /** Importa um texto e abre o deck criado no editor. */
 async function importDeck(page, text, name) {
