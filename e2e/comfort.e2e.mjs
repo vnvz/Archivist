@@ -3,12 +3,13 @@
 // Requer o app em execução. Uso: bun run e2e:comfort
 import {
   BASE,
-  SHOTS,
   collectErrors,
   createReport,
   editorAction,
   horizontalOverflow,
   launchBrowser,
+  SHOTS,
+  zoneCount,
 } from './lib.mjs';
 
 const report = createReport();
@@ -27,9 +28,6 @@ async function importDeck(page, text, name) {
   await page.getByRole('button', { name: 'Criar deck' }).click();
   await page.locator('.deck-editor').waitFor();
 }
-
-const zoneCount = async (page, zone) =>
-  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
 
 /** Espera a contagem da zona chegar a `expected` (as gravações são assíncronas). */
 async function countBecomes(page, zone, expected) {

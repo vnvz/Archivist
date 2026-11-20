@@ -4,12 +4,13 @@
 // Requer `bun run dev` em execução. Uso: bun run e2e:decks
 import {
   BASE,
-  SHOTS,
   collectErrors,
   createReport,
   horizontalOverflow,
   launchBrowser,
+  SHOTS,
   waitFor,
+  zoneCount,
 } from './lib.mjs';
 
 const report = createReport();
@@ -49,9 +50,6 @@ async function waitStored(page, id, predicate, timeout = 5000) {
   }
   return deck;
 }
-
-const zoneCount = async (page, zone) =>
-  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
 
 const deckIdOf = (page) => decodeURIComponent(new URL(page.url()).hash.split('/')[2] ?? '');
 

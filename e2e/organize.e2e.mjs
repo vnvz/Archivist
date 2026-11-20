@@ -2,13 +2,14 @@
 // Requer `bun run dev` em execução. Uso: bun run e2e:organize
 import {
   BASE,
-  SHOTS,
   collectErrors,
   createReport,
-  horizontalOverflow,
   editorAction,
+  horizontalOverflow,
   launchBrowser,
+  SHOTS,
   waitFor,
+  zoneCount,
 } from './lib.mjs';
 
 const report = createReport();
@@ -28,9 +29,6 @@ async function importDeck(page, text, name) {
   await page.getByRole('button', { name: 'Criar deck' }).click();
   await page.locator('.deck-editor').waitFor();
 }
-
-const zoneCount = async (page, zone) =>
-  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
 
 async function organize(page, deckName, folder, tags) {
   await page
