@@ -811,6 +811,16 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     modo usado (preferência única, protegida contra falha do
     armazenamento). Verificado com testes da preferência e
     `e2e:ajustes` (desktop e celular, sem rolagem horizontal).
+-   [x] **F04** --- Wantlist separada em Material Deck e Main Deck
+    (2026-11-19; `docs/ARCHITECTURE.md` §5.9, `docs/IMPORT-EXPORT.md`
+    §5): seção pela mesma regra do deckbuilder (ruleset Standard),
+    calculada na exibição e na exportação, sem gravar (decisão de
+    2026-11-19: sem mudança de esquema nem migração; aparelhos com a
+    versão anterior continuam lendo as wantlists sincronizadas). Carta
+    sem classificação certa fica no Main com aviso visível. Contagem por
+    seção na tela; texto e imagem exportados com as duas seções.
+    Verificado com testes do `core` (110 cartas reais, registro do
+    esquema 1, dados corrompidos) e `e2e:ajustes`/`e2e:wantlist`.
 
 ------------------------------------------------------------------------
 

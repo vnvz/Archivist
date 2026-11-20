@@ -787,6 +787,13 @@ export const en = {
   },
 
   wantlistEditor: {
+    sectionsHelp:
+      'Material Deck and Main Deck follow the official Standard rules, like in the deck editor.',
+    sectionDoubt: {
+      'no-ruleset': 'Section unconfirmed: rules not loaded',
+      'not-in-catalog': 'Section unconfirmed: card not in the catalog',
+      'no-zone': 'Section unconfirmed: not a Main Deck or Material Deck card',
+    },
     opening: 'Opening wantlist…',
     notFound: 'Wantlist not found',
     notFoundDetail: 'It may have been deleted, or the address is wrong.',

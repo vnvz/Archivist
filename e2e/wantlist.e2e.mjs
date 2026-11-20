@@ -147,7 +147,7 @@ async function closeDialog(page) {
   ok(
     'versão específica e qualquer versão ficam separadas; observação normalizada',
     (await entries(page)).join(';') ===
-      '2 Slime Eruption | qualquer;1 Spirit of Fire | qualquer;2 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil',
+      '1 Spirit of Fire | qualquer;2 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil;2 Slime Eruption | qualquer',
     (await entries(page)).join(';'),
   );
 
@@ -167,7 +167,7 @@ async function closeDialog(page) {
   ok(
     'quantidade, observação e troca de versão (junta entradas)',
     (await entries(page)).join(';') ===
-      '3 Slime Eruption | qualquer | NM;3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil',
+      '3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil;3 Slime Eruption | qualquer | NM',
     (await entries(page)).join(';'),
   );
 
@@ -178,7 +178,7 @@ async function closeDialog(page) {
   ok(
     'recarregar mantém tudo',
     (await entries(page)).join(';') ===
-      '3 Slime Eruption | qualquer | NM;3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil',
+      '3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil;3 Slime Eruption | qualquer | NM',
     (await entries(page)).join(';'),
   );
 
@@ -214,7 +214,9 @@ async function closeDialog(page) {
   const text = await exportDialog.locator('textarea').inputValue();
   ok(
     'texto: nome, versão entre colchetes e observação',
-    text === 'Trocas\n\n3 Slime Eruption (NM)\n3 Spirit of Fire [ALC #001] (Foil)\n',
+    // F04: Material Deck primeiro, depois Main Deck.
+    text ===
+      'Trocas\n\n# Material Deck\n3 Spirit of Fire [ALC #001] (Foil)\n\n# Main Deck\n3 Slime Eruption (NM)\n',
     JSON.stringify(text),
   );
 
@@ -233,14 +235,14 @@ async function closeDialog(page) {
   ok(
     'texto filtrado: cabeçalho com a coleção, mesmas linhas',
     (await exportDialog.locator('textarea').inputValue()) ===
-      'Trocas · P24\n\n3 Slime Eruption (NM)\n',
+      'Trocas · P24\n\n# Main Deck\n3 Slime Eruption (NM)\n',
     JSON.stringify(await exportDialog.locator('textarea').inputValue()),
   );
   await setSelect.selectOption({ label: 'Alchemical Revolution (ALC)' });
   ok(
     'versão fixada só aparece na coleção dela',
     (await exportDialog.locator('textarea').inputValue()) ===
-      'Trocas · ALC\n\n3 Spirit of Fire [ALC #001] (Foil)\n',
+      'Trocas · ALC\n\n# Material Deck\n3 Spirit of Fire [ALC #001] (Foil)\n',
     JSON.stringify(await exportDialog.locator('textarea').inputValue()),
   );
   // Imagem com P24: a arte do Slime Eruption vem da edição P24 (não da padrão, ReC-SLM).
@@ -297,7 +299,7 @@ async function closeDialog(page) {
   ok(
     '"Todas as coleções" volta ao comportamento original',
     (await exportDialog.locator('textarea').inputValue()) ===
-      'Trocas\n\n3 Spirit of Fire [ALC #001] (Foil)\n',
+      'Trocas\n\n# Material Deck\n3 Spirit of Fire [ALC #001] (Foil)\n',
   );
   await exportDialog.getByRole('button', { name: 'Fechar' }).last().click();
   await page.getByRole('button', { name: 'Desfazer' }).click();
@@ -360,7 +362,7 @@ async function closeDialog(page) {
   ok(
     'deck enviado: maior quantidade por carta, qualquer versão',
     (await entries(page)).join(';') ===
-      '1 Lost in Thought | qualquer;4 Slime Eruption | qualquer | NM;1 Spirit of Fire | qualquer;3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil',
+      '1 Spirit of Fire | qualquer;3 Spirit of Fire | Alchemical Revolution (ALC) #001 · Common (C) | Foil;1 Lost in Thought | qualquer;4 Slime Eruption | qualquer | NM',
     (await entries(page)).join(';'),
   );
 

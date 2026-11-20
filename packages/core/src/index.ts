@@ -3,6 +3,7 @@ export * from './catalog';
 export * from './rules/zone-eligibility';
 export * from './i18n';
 export * from './rules/validate-deck';
+export * from './rules/want-sections';
 export type { Bound, RuleFilter, UnknownPart } from './rules/validation-messages';
 export * from './interchange/types';
 export * from './interchange/card-lookup';

@@ -417,6 +417,15 @@ são do deckbuilder).
   `buildWantlistImageInput`; as regras ficam em `core/domain/wantlist-sets.ts` (sem React, sem
   catálogo além do `getCard`), prontas para um filtro futuro no editor. Ver
   `docs/IMPORT-EXPORT.md` §5.3.
+- **Material Deck e Main Deck** (F04, 2026-11-19): a tela e a exportação separam as cartas em
+  duas seções, pela **mesma regra do deckbuilder** (`core/rules/want-sections.ts`:
+  `autoZoneForCard` com o ruleset oficial do Standard; Main e Material são disjuntos). A seção é
+  **calculada, nunca gravada** (decisão de 2026-11-19): o esquema persistido continua o 1, não há
+  migração, aparelhos com a versão anterior do app seguem lendo as wantlists sincronizadas, e
+  uma carta que entra no catálogo depois passa a ser classificada sozinha. Sem certeza (token,
+  Mastery, carta fora do catálogo, regras não carregadas), a carta fica no Main com um aviso
+  visível na entrada ("Seção provisória: …"); nada some. Testes com um registro do esquema 1 e
+  com dados corrompidos em `core/rules/want-sections.test.ts`.
 - **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
   (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
 

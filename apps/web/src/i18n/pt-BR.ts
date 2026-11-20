@@ -783,6 +783,13 @@ export const ptBR: Messages = {
   },
 
   wantlistEditor: {
+    sectionsHelp:
+      'Material Deck e Main Deck seguem as regras oficiais do Standard, como no editor de deck.',
+    sectionDoubt: {
+      'no-ruleset': 'Seção provisória: regras não carregadas',
+      'not-in-catalog': 'Seção provisória: carta fora do catálogo',
+      'no-zone': 'Seção provisória: não é carta de Main Deck nem de Material Deck',
+    },
     opening: 'Abrindo wantlist…',
     notFound: 'Wantlist não encontrada',
     notFoundDetail: 'Ela pode ter sido excluída, ou o endereço está errado.',

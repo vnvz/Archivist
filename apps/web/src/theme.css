@@ -5285,3 +5285,27 @@ html.counter-open body {
   font-size: 0.8125rem;
   color: var(--text-muted);
 }
+
+/* ---------- Wantlist em Material Deck e Main Deck (F04) ---------- */
+
+.want-section + .want-section {
+  margin-top: var(--space-3);
+}
+
+.want-entry__doubt {
+  display: block;
+  margin-top: 2px;
+  color: var(--warn);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.want-entry__doubt::before {
+  content: '⚠ ' / '';
+}
+
+.want-section > .deck-zone__title {
+  margin: 0 0 var(--space-2);
+  line-height: 1.2;
+  font-size: 1rem;
+}

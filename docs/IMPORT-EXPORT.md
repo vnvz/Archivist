@@ -241,16 +241,27 @@ compatibilidade com outra ferramenta. Não há importação de wantlist.
 
 ### 5.1 Texto (`core/interchange/wantlist-text.ts`)
 
-Para colar em grupos e fóruns. Primeira linha: o nome; depois uma linha em branco e uma carta por
-linha, em ordem alfabética (na mesma carta, "qualquer versão" antes das específicas):
+Para colar em grupos e fóruns. Primeira linha: o nome; depois uma linha em branco e as cartas em
+duas seções, **Material Deck** e **Main Deck** (F04, 2026-11-19; mesmos cabeçalhos `# …` da
+decklist do Omnidex, §2), uma carta por linha, em ordem alfabética (na mesma carta, "qualquer
+versão" antes das específicas):
 
 ```
 Trocas
 
-3 Slime Eruption (NM)
+# Material Deck
 1 Spirit of Fire
 3 Spirit of Fire [ALC #001] (Foil)
+
+# Main Deck
+3 Slime Eruption (NM)
 ```
+
+- Seção: a mesma regra do deckbuilder (`groupWantSections` → `autoZoneForCard` com o ruleset do
+  Standard). Seção vazia não aparece. Carta que não dá para classificar (token, Mastery, fora do
+  catálogo) vai para o Main Deck; o aviso fica na tela da wantlist, o texto não o carrega.
+- Sem o ruleset (catálogo ainda não carregado), a lista sai sem seções, como antes — o diálogo já
+  avisa que o catálogo não está disponível.
 
 - `[…]`: versão específica, como prefixo da coleção + número de colecionador (o que vem impresso
   no rodapé da carta). Sem colchetes, qualquer versão serve.
@@ -262,9 +273,10 @@ Trocas
 ### 5.2 Imagem
 
 Mesmo gerador, formatos e temas da imagem do deck (§4), com: título = nome da wantlist; selo
-"WANTLIST" (sem ✓); contagem "N cartas · M itens"; uma seção "Procurando" com a arte da versão
-pedida (ou a edição padrão, se for qualquer versão), ×quantidade, o nome e, abaixo, a versão e a
-observação; sem carta de destaque. No lugar das estatísticas do deck, um painel **Raridade**
+"WANTLIST" (sem ✓); contagem "N cartas · M itens"; seções **Material Deck** e **Main Deck** (F04;
+mesma regra do texto, seção vazia omitida; sem o ruleset, uma seção única "Procurando") com a arte
+da versão pedida (ou a edição padrão, se for qualquer versão), ×quantidade, o nome e, abaixo, a
+versão e a observação; sem carta de destaque. No lugar das estatísticas do deck, um painel **Raridade**
 (pedido do usuário em 2026-11-18) com as cópias por raridade, no visual dos blocos de contagem do
 deck: conta a raridade da versão pedida ou, em "qualquer versão", a da edição padrão (a arte que
 aparece na imagem) — a mesma regra das estatísticas do deck (`zoneStats`). Cartas fora do catálogo
