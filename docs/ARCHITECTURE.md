@@ -542,14 +542,16 @@ linha no desktop; no celular em Editar, fica na aba do deck).
 
 ### 5.14 Versão do site (2026-11-19)
 
-- **Formato `maior.geral.hotfix`**, regra e histórico em `CHANGELOG.md`: atualização grande
-  (fase nova do ROADMAP), melhorias/correções gerais e hotfix, nessa ordem; começou em `0.1.0`
-  na primeira publicação. As versões anteriores a 3.2.0 foram atribuídas pelo histórico da `main`.
+- **Formato `x.y.z`**, regra e histórico em `CHANGELOG.md`. Beta (`0.y.z`) até o domínio
+  próprio: `y` = atualização grande (fase nova do ROADMAP), `z` = melhorias, correções gerais e
+  hotfixes. A 1.0.0 é o lançamento com domínio próprio; daí em diante, `maior.geral.hotfix`.
+  Começou em `0.1.0` na primeira publicação; as versões anteriores a 0.4.5 foram atribuídas pelo
+  histórico da `main`.
 - **Fonte única:** `version` de `apps/web/package.json`. O `vite.config.ts` injeta
   `__APP_RELEASE__` (versão) e `__APP_VERSION__` (commit curto da Vercel); `web/src/version.ts`
   os lê com valor `dev` fora do Vite.
-- **Onde aparece:** última linha do rodapé ("Versão 3.2.0") e no contexto técnico do formulário
-  de contato como `3.2.0 (abc1234)`.
+- **Onde aparece:** última linha do rodapé ("Versão 0.4.5") e no contexto técnico do formulário
+  de contato como `0.4.5 (abc1234)`.
 - **Testes:** `web/test/version.test.ts` (formato e entrada no CHANGELOG) e `e2e/ajustes.e2e.mjs`.
 
 ## 6. Execução e implantação

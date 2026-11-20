@@ -822,8 +822,10 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
     Verificado com testes do `core` (110 cartas reais, registro do
     esquema 1, dados corrompidos) e `e2e:ajustes`/`e2e:wantlist`.
 -   [x] **Versão do site no rodapé** (2026-11-19; `CHANGELOG.md`,
-    `docs/ARCHITECTURE.md` §5.14): formato `maior.geral.hotfix`, a
-    partir de 0.1.0 na primeira publicação; com este pacote, 3.2.0.
+    `docs/ARCHITECTURE.md` §5.14): beta `0.y.z` (fase nova sobe o
+    `y`; melhorias, correções e hotfixes, o `z`) a partir de 0.1.0 na
+    primeira publicação; com este pacote, 0.4.5. A 1.0.0 fica para o
+    lançamento com domínio próprio.
     Fonte única em `apps/web/package.json`. Verificado com teste de
     formato/CHANGELOG e `e2e:ajustes` (desktop e celular).
 
@@ -964,7 +966,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-19 (versão do site: 3.2.0).
+-   **Última atualização:** 2026-11-19 (versão do site: 0.4.5, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

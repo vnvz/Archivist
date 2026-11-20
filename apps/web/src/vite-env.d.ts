@@ -15,7 +15,7 @@ interface ImportMetaEnv {
 /** Versão do build (commit curto na Vercel; 'dev' localmente). Definida em vite.config.ts. */
 declare const __APP_VERSION__: string;
 
-/** Versão do site (`maior.geral.hotfix`), lida de apps/web/package.json. Ver CHANGELOG.md. */
+/** Versão do site (`x.y.z`; beta `0.y.z`), lida de apps/web/package.json. Ver CHANGELOG.md. */
 declare const __APP_RELEASE__: string;
 
 interface ImportMeta {
