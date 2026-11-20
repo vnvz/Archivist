@@ -775,6 +775,23 @@ independentes dos decks. *(Pedido do usuário em 2026-11-19.)*
 
 ------------------------------------------------------------------------
 
+## Fase 16 --- Ajustes a partir de feedbacks de usuários
+
+**Objetivo:** ajustes pedidos por usuários (IDs F01--F06), especificados
+com o produto em 2026-11-19. F03 ficou fora deste pacote.
+
+-   [x] **F02** --- Busca por tipo, classe e subtipo (2026-11-19;
+    `docs/ARCHITECTURE.md` §3): o texto da busca também casa com tipos,
+    classes e subtipos, por palavra inteira (`ally` traz os Allies, mas
+    não casa com "Allysia"); no nome continua valendo trecho de palavra.
+    Várias palavras: cada uma no nome ou num desses campos. Na ordem
+    padrão, cartas que casam pelo nome vêm primeiro. Limitação: os
+    valores vêm da API em inglês, então em português também se busca
+    por "ally" (não "aliado"). Verificado com cartas reais e medição
+    (< 0,25 ms no catálogo inteiro).
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser

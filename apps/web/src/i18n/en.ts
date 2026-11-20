@@ -175,7 +175,7 @@ export const en = {
     unavailable: 'Catalog unavailable',
     loading: 'Loading catalog…',
     searchLabel: 'Search cards',
-    searchPlaceholder: 'Search by name…',
+    searchPlaceholder: 'Name, type, class…',
     searchShortcut: 'Press / to search; Esc clears',
     searchText: 'Also search card text',
     sortBy: 'Sort by',
