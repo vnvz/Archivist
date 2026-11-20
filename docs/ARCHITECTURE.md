@@ -514,6 +514,23 @@ Champion ou validação. Especificação do usuário (2026-11-19).
   `<dialog>` nativo. Nomes passam pelo filtro de nomes (`DECK-VALIDATION.md` §8).
 - **Testes:** `web/test/damage-counter.test.ts` e `e2e/counter.e2e.mjs` (celular e desktop, axe).
 
+### 5.13 Modos Editar / Visualizar (F01, 2026-11-19)
+
+Editor de deck e de wantlist. O seletor "Modo: Editar | Visualizar" (`ui/EditModeToggle.tsx`)
+fica na barra acima da lista, ao lado de "Exibir: Imagens | Lista" (no cabeçalho ele quebraria a
+linha no desktop; no celular em Editar, fica na aba do deck).
+
+- **Visualizar** esconde o catálogo e as abas Buscar/Deck do celular (o catálogo continua montado,
+  oculto, para a busca seguir lá ao voltar) e todos os controles de edição: +/−, Mover, remover,
+  arrastar, "Adicionar em" e a dica; no detalhe da carta, botões de adicionar e "Usar esta
+  edição"; na wantlist, versão e observação viram texto. Notas viram texto (somem se vazias). A
+  lista ocupa toda a largura. Nome, formato, desfazer e o menu do deck continuam no cabeçalho.
+- **Modo inicial** (`ui/edit-mode.ts`): deck **vazio** (novo) abre em Editar — decisão de
+  2026-11-19, vale também para deck importado/duplicado vazio e para wantlist vazia; os demais
+  abrem no **último modo usado**, uma preferência única do navegador (`ga-deckbuilder:edit-mode`,
+  não por deck), com leitura/gravação protegidas contra falha do armazenamento.
+- **Testes:** `web/test/edit-mode.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

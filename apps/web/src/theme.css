@@ -2088,6 +2088,34 @@ a.deck-card__name:focus-visible {
   }
 }
 
+/*
+ * Modo Visualizar (F01): sem catálogo nem abas; a lista ocupa todo o espaço.
+ * O catálogo fica montado (escondido) para a busca continuar lá ao voltar a Editar.
+ */
+.editor-tabs[hidden] {
+  display: none;
+}
+
+.editor-layout[data-mode='view'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor-layout[data-mode='view'] .editor-catalog {
+  display: none;
+}
+
+.editor-layout[data-mode='view'] .editor-deck {
+  display: flex;
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+
+.deck-notes__text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
 /* O editor usa toda a largura da tela. */
 .app-main:has(.deck-editor) {
   max-width: none;

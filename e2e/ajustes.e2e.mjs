@@ -3,7 +3,15 @@
 // Requer `bun run dev` em execução. Uso: bun run e2e:ajustes
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { BASE, SHOTS, collectErrors, createReport, launchBrowser, zoneCount } from './lib.mjs';
+import {
+  BASE,
+  SHOTS,
+  collectErrors,
+  createReport,
+  horizontalOverflow,
+  launchBrowser,
+  zoneCount,
+} from './lib.mjs';
 
 const ORACLE = JSON.parse(
   readFileSync(
@@ -49,7 +57,8 @@ const sideboardTitle = (page) =>
   );
   ok(
     'F05: rótulo acessível traz pontos e cartas',
-    (await button.getAttribute('aria-label')) === 'Sideboard: 20 de 15 pontos, 12 cartas',
+    (await button.getAttribute('aria-label')) ===
+      '20 / 15 pts — Sideboard: 20 de 15 pontos, 12 cartas',
   );
   const bubble = title.locator('.points-tip__bubble');
   ok('F05: balão fechado por padrão', !(await bubble.isVisible()));
@@ -234,6 +243,153 @@ const focusedText = (page) => page.evaluate(() => document.activeElement?.textCo
     (await dialog.getByRole('button', { name: 'Adicionar em…' }).count()) === 0,
   );
   ok('F06 desktop: sem erros no console', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+// ---------- F01: modos Editar / Visualizar ----------
+const modeRadio = (page, name) =>
+  page.locator('.edit-mode-toggle').getByRole('radio', { name, exact: true });
+const isChecked = async (locator) => (await locator.getAttribute('aria-checked')) === 'true';
+const storedMode = (page) => page.evaluate(() => localStorage.getItem('ga-deckbuilder:edit-mode'));
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'F01 desktop');
+  await page.goto(BASE);
+  await page.evaluate(() => localStorage.setItem('ga-deckbuilder:edit-mode', 'view'));
+
+  await createDeck(page, 'F01 modos', 'Standard');
+  ok(
+    'F01: deck novo abre em Editar (mesmo com Visualizar salvo)',
+    await isChecked(modeRadio(page, 'Editar')),
+  );
+  ok('F01: Editar mostra o catálogo', await page.locator('.editor-catalog').isVisible());
+  await page.getByRole('searchbox', { name: 'Buscar cartas' }).fill('Creative Tinder');
+  await page
+    .getByRole('button', { name: 'Adicionar Creative Tinder em Main Deck', exact: true })
+    .first()
+    .click();
+  await page.waitForTimeout(300);
+
+  await modeRadio(page, 'Visualizar').click();
+  ok('F01: Visualizar marcado', await isChecked(modeRadio(page, 'Visualizar')));
+  ok('F01: Visualizar esconde o catálogo', !(await page.locator('.editor-catalog').isVisible()));
+  ok(
+    'F01: Visualizar esconde +/−, mover, remover e "Adicionar em"',
+    (await page.locator('.editor-deck .qty-button').count()) === 0 &&
+      (await page.locator('.editor-deck .deck-entry__move').count()) === 0 &&
+      (await page.locator('.editor-deck .deck-tile__controls').count()) === 0 &&
+      (await page.locator('#add-target-label').count()) === 0,
+  );
+  ok(
+    'F01: cartas continuam na lista, com a quantidade acessível',
+    (await page.locator('#zone-main ~ .deck-tiles .deck-tile').count()) === 1 &&
+      (await page.locator('.deck-tile__qty .visually-hidden').first().textContent()) === '1 cópia',
+  );
+  const widths = await page.evaluate(() => ({
+    deck: document.querySelector('.editor-deck').getBoundingClientRect().width,
+    layout: document.querySelector('.editor-layout').getBoundingClientRect().width,
+  }));
+  ok(
+    'F01: a lista ocupa a largura disponível',
+    widths.deck >= widths.layout - 2,
+    JSON.stringify(widths),
+  );
+  await page.locator('#zone-main ~ .deck-tiles .deck-tile__image').first().click();
+  const dialog = page.locator('dialog.card-dialog[open]');
+  await dialog.waitFor();
+  ok(
+    'F01: detalhe da carta sem botões de adicionar',
+    (await dialog.locator('.card-detail__add').count()) === 0 &&
+      (await dialog.locator('.want-add-section').count()) === 0,
+  );
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: `${SHOTS}ajustes-f01-visualizar.png` });
+  ok('F01: preferência salva como Visualizar', (await storedMode(page)) === 'view');
+
+  // Lista compacta também sem controles.
+  await page.getByRole('radio', { name: 'Lista', exact: true }).click();
+  ok(
+    'F01: lista compacta sem controles, com a quantidade',
+    (await page.locator('.deck-entry .qty-button').count()) === 0 &&
+      (await page.locator('.deck-entry .icon-button').count()) === 0 &&
+      (await page.locator('.deck-entry .deck-entry__qty').first().innerText()) === '1',
+  );
+  await page.getByRole('radio', { name: 'Imagens', exact: true }).click();
+
+  await page.reload();
+  await page.locator('.deck-editor').waitFor();
+  ok(
+    'F01: deck existente reabre no último modo (Visualizar)',
+    await isChecked(modeRadio(page, 'Visualizar')),
+  );
+  await modeRadio(page, 'Editar').click();
+  ok(
+    'F01: voltar a Editar mostra catálogo e controles',
+    (await page.locator('.editor-catalog').isVisible()) &&
+      (await page.locator('#add-target-label').count()) === 1,
+  );
+  ok('F01: preferência salva como Editar', (await storedMode(page)) === 'edit');
+
+  // Wantlist: mesma preferência.
+  await modeRadio(page, 'Visualizar').click();
+  await page.goto(`${BASE}#/wants`);
+  await page.getByRole('button', { name: 'Nova wantlist' }).first().click();
+  await page.locator('dialog.modal[open]').getByLabel('Nome').fill('F01 wants');
+  await page.getByRole('button', { name: 'Criar wantlist' }).click();
+  await page.locator('.card-grid').waitFor({ timeout: 30000 });
+  ok('F01: wantlist nova (vazia) abre em Editar', await isChecked(modeRadio(page, 'Editar')));
+  await page.getByRole('searchbox', { name: 'Buscar cartas' }).fill('Creative Tinder');
+  await page
+    .getByRole('button', { name: 'Adicionar Creative Tinder em F01 wants', exact: true })
+    .first()
+    .click();
+  await page.locator('.want-entry').first().waitFor();
+  await modeRadio(page, 'Visualizar').click();
+  ok(
+    'F01: wantlist em Visualizar: sem catálogo, versão, observação e +/−',
+    !(await page.locator('.editor-catalog').isVisible()) &&
+      (await page.locator('.want-entry__version').count()) === 0 &&
+      (await page.locator('.want-entry__note').count()) === 0 &&
+      (await page.locator('.want-entry .qty-button').count()) === 0 &&
+      (await page.locator('.want-entry__meta').first().innerText()).length > 0,
+  );
+  await page.reload();
+  await page.locator('.want-entry').first().waitFor();
+  ok('F01: wantlist reabre no último modo', await isChecked(modeRadio(page, 'Visualizar')));
+  ok('F01 desktop: sem erros no console', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'F01 celular');
+  await importDeck(page, SIDEBOARD_20, 'F01 celular');
+  // Em Editar, o seletor fica na aba do deck (acima da lista).
+  await page.getByRole('tab', { name: /Deck/ }).tap();
+  await modeRadio(page, 'Visualizar').tap();
+  ok('F01 celular: abas Buscar/Deck escondidas', !(await page.locator('.editor-tabs').isVisible()));
+  ok('F01 celular: deck visível', await page.locator('.editor-deck').isVisible());
+  const overflow = await horizontalOverflow(page);
+  ok(
+    'F01 celular: sem rolagem horizontal',
+    overflow.scrollWidth <= overflow.width,
+    JSON.stringify(overflow),
+  );
+  await page.screenshot({ path: `${SHOTS}ajustes-f01-celular.png`, fullPage: false });
+  await modeRadio(page, 'Editar').tap();
+  ok('F01 celular: Editar volta com as abas', await page.locator('.editor-tabs').isVisible());
+  ok(
+    'F01 celular: e continua na aba do deck',
+    (await page.getByRole('tab', { name: /Deck/ }).getAttribute('aria-selected')) === 'true',
+  );
+  ok('F01 celular: sem erros no console', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
 
