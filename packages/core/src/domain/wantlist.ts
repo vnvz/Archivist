@@ -20,7 +20,9 @@ import type { ZoneId } from './zones';
  * adicionar uma migração em `parseStoredWantlist`.
  *
  * Histórico:
- * - 1: modelo inicial (2026-11-16).
+ * - 1: modelo inicial (2026-11-16). As seções Material/Main (F04, 2026-11-19)
+ *   são calculadas na exibição (`rules/want-sections.ts`) e não mudaram o
+ *   esquema: nada a migrar.
  */
 export const WANTLIST_SCHEMA_VERSION = 1;
 

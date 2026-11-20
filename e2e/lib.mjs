@@ -132,3 +132,14 @@ export async function waitFor(page, predicate, arg = null, { timeout = 30000 } =
     await new Promise((r) => setTimeout(r, 50));
   }
 }
+
+/**
+ * Cartas numa zona do editor, lidas do cabeçalho. O Sideboard em formatos com
+ * limite de pontos mostra "X / 15 pts" (F05): a contagem de cartas fica no balão.
+ */
+export async function zoneCount(page, zone) {
+  const count = page.locator(`#zone-${zone} .deck-zone__count`);
+  const bubble = count.locator('.points-tip__bubble');
+  const text = (await bubble.count()) > 0 ? await bubble.textContent() : await count.textContent();
+  return Number.parseInt(text, 10);
+}

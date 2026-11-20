@@ -175,7 +175,7 @@ export const en = {
     unavailable: 'Catalog unavailable',
     loading: 'Loading catalog…',
     searchLabel: 'Search cards',
-    searchPlaceholder: 'Search by name…',
+    searchPlaceholder: 'Name, type, class…',
     searchShortcut: 'Press / to search; Esc clears',
     searchText: 'Also search card text',
     sortBy: 'Sort by',
@@ -247,6 +247,8 @@ export const en = {
     rulings: 'Rulings',
     addTo: (zone: string) => `Add to ${zone}`,
     countIn: (n: number, zone: string) => `${n} in ${zone}`,
+    addToMenu: 'Add to…',
+    addToMenuLabel: 'Other destinations',
     addToWantlist: 'Add to a wantlist',
     addToThisWantlist: 'Add to this wantlist',
   },
@@ -423,6 +425,13 @@ export const en = {
     notAllowedIn: (zone: string) => `By the official format rules, this card cannot go to ${zone}.`,
   },
 
+  editMode: {
+    label: 'Mode',
+    edit: 'Edit',
+    view: 'View',
+    viewEmpty: 'No cards yet. Switch to Edit to add some.',
+  },
+
   deckView: {
     maybeNote: 'Personal list: does not count toward deck legality.',
     tokensNote:
@@ -449,6 +458,12 @@ export const en = {
     badgeOverLimit: 'over the copy limit',
     dragHint:
       'Tip: drag cards from the search into any zone, or between zones (hold Shift to move a single copy).',
+    sideboardPoints: (points: number, limit: number) => `${points} / ${limit} pts`,
+    sideboardPointsLabel: (points: number, limit: number, cards: number) =>
+      `${points} / ${limit} pts — Sideboard: ${points} of ${limit} points, ${plural(cards, 'card', 'cards')}`,
+    sideboardCards: (cards: number) => plural(cards, 'card', 'cards'),
+    sideboardOver: (limit: number) => `over the ${limit}-point limit`,
+    sideboardIncomplete: 'some cards could not be counted',
   },
 
   save: {
@@ -772,6 +787,13 @@ export const en = {
   },
 
   wantlistEditor: {
+    sectionsHelp:
+      'Material Deck and Main Deck follow the official Standard rules, like in the deck editor.',
+    sectionDoubt: {
+      'no-ruleset': 'Section unconfirmed: rules not loaded',
+      'not-in-catalog': 'Section unconfirmed: card not in the catalog',
+      'no-zone': 'Section unconfirmed: not a Main Deck or Material Deck card',
+    },
     opening: 'Opening wantlist…',
     notFound: 'Wantlist not found',
     notFoundDetail: 'It may have been deleted, or the address is wrong.',

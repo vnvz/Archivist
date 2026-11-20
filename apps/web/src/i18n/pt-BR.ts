@@ -173,7 +173,7 @@ export const ptBR: Messages = {
     unavailable: 'Catálogo indisponível',
     loading: 'Carregando catálogo…',
     searchLabel: 'Buscar cartas',
-    searchPlaceholder: 'Buscar por nome…',
+    searchPlaceholder: 'Nome, tipo, classe…',
     searchShortcut: 'Tecle / para buscar; Esc limpa',
     searchText: 'Buscar também no texto',
     sortBy: 'Ordenar por',
@@ -245,6 +245,8 @@ export const ptBR: Messages = {
     rulings: 'Rulings',
     addTo: (zone) => `Adicionar em ${zone}`,
     countIn: (n, zone) => `${n} em ${zone}`,
+    addToMenu: 'Adicionar em…',
+    addToMenuLabel: 'Outros destinos',
     addToWantlist: 'Adicionar a uma wantlist',
     addToThisWantlist: 'Adicionar a esta wantlist',
   },
@@ -423,6 +425,13 @@ export const ptBR: Messages = {
       `Pelas regras oficiais do formato, esta carta não pode ir para ${zone}.`,
   },
 
+  editMode: {
+    label: 'Modo',
+    edit: 'Editar',
+    view: 'Visualizar',
+    viewEmpty: 'Nenhuma carta ainda. Mude para Editar para adicionar.',
+  },
+
   deckView: {
     maybeNote: 'Lista pessoal: não conta para a legalidade do deck.',
     tokensNote: 'Tokens, Masteries e Status usados pelo deck: não contam para a legalidade.',
@@ -432,7 +441,7 @@ export const ptBR: Messages = {
     misplacedTitle: (zone) =>
       `Pelas regras oficiais do formato, esta carta não pode ficar em ${zone}. Mova-a para a zona correta.`,
     removeOne: (name, zone) => `Remover uma cópia de ${name} de ${zone}`,
-    copies: (n) => `${n} cópias`,
+    copies: (n) => plural(n, 'cópia', 'cópias'),
     addOne: (name, zone) => `Adicionar uma cópia de ${name} em ${zone}`,
     move: (name, zone) => `Mover ${name} de ${zone}`,
     moveTitle: 'Mover para outra zona',
@@ -448,6 +457,12 @@ export const ptBR: Messages = {
     badgeOverLimit: 'cópias acima do limite',
     dragHint:
       'Dica: arraste cartas da busca para qualquer zona, ou entre zonas (segure Shift para mover só uma cópia).',
+    sideboardPoints: (points, limit) => `${points} / ${limit} pts`,
+    sideboardPointsLabel: (points, limit, cards) =>
+      `${points} / ${limit} pts — Sideboard: ${points} de ${limit} pontos, ${plural(cards, 'carta', 'cartas')}`,
+    sideboardCards: (cards) => plural(cards, 'carta', 'cartas'),
+    sideboardOver: (limit) => `acima do limite de ${limit} pontos`,
+    sideboardIncomplete: 'algumas cartas não puderam ser contadas',
   },
 
   save: {
@@ -768,6 +783,13 @@ export const ptBR: Messages = {
   },
 
   wantlistEditor: {
+    sectionsHelp:
+      'Material Deck e Main Deck seguem as regras oficiais do Standard, como no editor de deck.',
+    sectionDoubt: {
+      'no-ruleset': 'Seção provisória: regras não carregadas',
+      'not-in-catalog': 'Seção provisória: carta fora do catálogo',
+      'no-zone': 'Seção provisória: não é carta de Main Deck nem de Material Deck',
+    },
     opening: 'Abrindo wantlist…',
     notFound: 'Wantlist não encontrada',
     notFoundDetail: 'Ela pode ter sido excluída, ou o endereço está errado.',
