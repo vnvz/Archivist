@@ -48,6 +48,11 @@ de exportação que o inclua.
     `docs/API-INTEGRATION.md`, `docs/GAME-RULES.md` e
     `docs/IMPORT-EXPORT.md`: contêm o que já foi verificado com
     respostas reais e as dúvidas em aberto.
+-   **Versão do site:** `maior.geral.hotfix` (atualização grande,
+    melhorias/correções gerais, hotfix), com fonte única em
+    `apps/web/package.json` e aparecendo no rodapé. Ao entregar uma
+    mudança, suba o número certo e registre a entrada em
+    `CHANGELOG.md` (regra completa lá).
 -   Fixtures de teste só podem conter respostas reais da API, com origem
     e data registradas em `packages/gatcg-api/test/fixtures/README.md`.
 -   **Idiomas:** a interface é em inglês por padrão, com português

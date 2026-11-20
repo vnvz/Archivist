@@ -27,6 +27,7 @@ export const en = {
     navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive API (api.gatcg.com).',
     footerFan: 'Fan project, not official.',
+    version: (version: string) => `Version ${version}`,
     privacy: 'Privacy',
     terms: 'Terms',
     feedback: 'Report a problem or suggest something',

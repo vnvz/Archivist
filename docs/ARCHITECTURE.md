@@ -464,7 +464,7 @@ navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)
   importa o `core` por caminho relativo (sem o link simbólico do workspace) e o `includeFiles`
   garante esses arquivos no pacote.
 - **Dados:** tipo, descrição (10–3000 caracteres), e-mail opcional, contexto técnico visível e
-  desmarcável (versão do build, rota reduzida ao padrão — ids viram `:id` e `#/share/…` vira
+  desmarcável (versão do site e commit do build, rota reduzida ao padrão — ids viram `:id` e `#/share/…` vira
   `#/share` —, idioma, navegador, tamanho da tela) e, só se a pessoa marcar no editor, o código
   do deck aberto. Nada mais. A política de privacidade descreve isso.
 - **Abuso:** campo-armadilha (robô recebe 201 e nada é gravado), corpo até 32 KB, só
@@ -539,6 +539,18 @@ linha no desktop; no celular em Editar, fica na aba do deck).
   abrem no **último modo usado**, uma preferência única do navegador (`ga-deckbuilder:edit-mode`,
   não por deck), com leitura/gravação protegidas contra falha do armazenamento.
 - **Testes:** `web/test/edit-mode.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
+
+### 5.14 Versão do site (2026-11-19)
+
+- **Formato `maior.geral.hotfix`**, regra e histórico em `CHANGELOG.md`: atualização grande
+  (fase nova do ROADMAP), melhorias/correções gerais e hotfix, nessa ordem; começou em `0.1.0`
+  na primeira publicação. As versões anteriores a 3.2.0 foram atribuídas pelo histórico da `main`.
+- **Fonte única:** `version` de `apps/web/package.json`. O `vite.config.ts` injeta
+  `__APP_RELEASE__` (versão) e `__APP_VERSION__` (commit curto da Vercel); `web/src/version.ts`
+  os lê com valor `dev` fora do Vite.
+- **Onde aparece:** última linha do rodapé ("Versão 3.2.0") e no contexto técnico do formulário
+  de contato como `3.2.0 (abc1234)`.
+- **Testes:** `web/test/version.test.ts` (formato e entrada no CHANGELOG) e `e2e/ajustes.e2e.mjs`.
 
 ## 6. Execução e implantação
 

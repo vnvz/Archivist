@@ -23,6 +23,7 @@ export const ptBR: Messages = {
     navCounter: 'Contador',
     footerData: 'Dados de cartas e imagens: API oficial de Grand Archive (api.gatcg.com).',
     footerFan: 'Projeto de fã, não oficial.',
+    version: (version: string) => `Versão ${version}`,
     privacy: 'Privacidade',
     terms: 'Termos',
     feedback: 'Reportar um problema ou sugerir algo',

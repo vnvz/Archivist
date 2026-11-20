@@ -557,5 +557,41 @@ async function quickAdd(page, card, wantlist) {
   await ctx.close();
 }
 
+// ---------- Versão do site no rodapé (CHANGELOG.md) ----------
+{
+  const { version } = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../apps/web/package.json', import.meta.url)), 'utf8'),
+  );
+  for (const [label, viewport] of [
+    ['desktop', { width: 1366, height: 900 }],
+    ['celular', { width: 390, height: 844 }],
+  ]) {
+    const ctx = await browser.newContext({ viewport });
+    const page = await ctx.newPage();
+    await page.goto(BASE);
+    const line = page.locator('.app-footer__version');
+    await line.waitFor({ timeout: 30000 });
+    // Fim da página: o rodapé reserva espaço para a barra de abas fixa do celular.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.waitForTimeout(300);
+    ok(
+      `Versão ${label}: rodapé mostra "Versão ${version}"`,
+      (await line.innerText()) === `Versão ${version}`,
+      await line.innerText(),
+    );
+    const box = await line.boundingBox();
+    const tabbar = await page.locator('.app-nav').boundingBox();
+    ok(
+      `Versão ${label}: visível, sem ficar sob a barra de abas`,
+      box !== null &&
+        (await line.isVisible()) &&
+        (label === 'desktop' || tabbar === null || box.y + box.height <= tabbar.y),
+      JSON.stringify({ box, tabbar }),
+    );
+    if (label === 'celular') await page.screenshot({ path: `${SHOTS}ajustes-versao-celular.png` });
+    await ctx.close();
+  }
+}
+
 await browser.close();
 process.exit(report.finish());

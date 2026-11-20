@@ -1,5 +1,6 @@
 import type { FeedbackContext, Locale } from '@ga-deckbuilder/core';
 import type { Route } from '../../routing';
+import { appVersionLabel } from '../../version';
 
 /**
  * Rota reduzida ao padrão: identificadores de decks e wantlists viram `:id`, e
@@ -31,11 +32,6 @@ export function routePattern(route: Route): string {
   }
 }
 
-/** Versão do build (definida pelo Vite; fora dele, como nos testes, `dev`). */
-function appVersion(): string {
-  return typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev';
-}
-
 /** Contexto técnico anexado ao relato: exatamente o que o formulário mostra. */
 export function collectFeedbackContext(
   route: Route,
@@ -47,7 +43,7 @@ export function collectFeedbackContext(
   },
 ): Required<FeedbackContext> {
   return {
-    appVersion: appVersion(),
+    appVersion: appVersionLabel(),
     route: routePattern(route),
     locale,
     userAgent: env.userAgent,
