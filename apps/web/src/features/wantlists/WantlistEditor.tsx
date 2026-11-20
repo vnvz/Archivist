@@ -16,6 +16,10 @@ import {
   setWantlistNotes,
   wantKeyString,
   wantLines,
+  ZONES,
+  WANT_SECTION_FORMAT,
+  groupWantSections,
+  type WantSectionDoubt,
   type CatalogCard,
   type WantLine,
   type Wantlist,
@@ -90,7 +94,7 @@ function EditorView({
   readonly wantlist: Wantlist;
   readonly editor: Editor;
 }) {
-  const { data } = useCatalogContext();
+  const { data, snapshot } = useCatalogContext();
   const { apply, saveStatus, undo, redo } = editor;
   const [pane, setPane] = useState<'search' | 'list'>('search');
   const [exporting, setExporting] = useState(false);
@@ -126,6 +130,9 @@ function EditorView({
     [wantlist, data, locale],
   );
   const total = countWants(wantlist);
+  // F04: Material e Main pela regra do deckbuilder (ruleset Standard); calculado, nunca gravado.
+  const ruleset = data ? (snapshot?.rulesets[WANT_SECTION_FORMAT] ?? null) : null;
+  const sections = useMemo(() => groupWantSections(lines, ruleset), [lines, ruleset]);
 
   // "+" na busca: uma cópia, qualquer versão.
   const quickAdd: DeckAddOptions | undefined = readOnly
@@ -252,20 +259,41 @@ function EditorView({
             </div>
           ) : (
             <>
-              {!viewing && <p className="muted small">{t.versionHelp}</p>}
-              <ul className="want-entries">
-                {lines.map((line) => (
-                  <WantRow
-                    key={wantKeyString(line.entry)}
-                    line={line}
-                    data={data}
-                    editor={editor}
-                    readOnly={readOnly}
-                    viewing={viewing}
-                    onOpen={setSelected}
-                  />
-                ))}
-              </ul>
+              {!viewing && (
+                <p className="muted small">
+                  {t.versionHelp} {t.sectionsHelp}
+                </p>
+              )}
+              {sections.map((group) => (
+                <section
+                  key={group.section}
+                  className="want-section"
+                  aria-labelledby={`want-section-${group.section}`}
+                >
+                  <h4 id={`want-section-${group.section}`} className="deck-zone__title">
+                    {ZONES[group.section].label}
+                    <span className="deck-zone__count">{group.count}</span>
+                  </h4>
+                  {group.lines.length === 0 ? (
+                    <p className="muted small deck-zone__empty">{m.deckView.empty}</p>
+                  ) : (
+                    <ul className="want-entries">
+                      {group.lines.map((line) => (
+                        <WantRow
+                          key={wantKeyString(line.entry)}
+                          line={line}
+                          doubt={line.doubt}
+                          data={data}
+                          editor={editor}
+                          readOnly={readOnly}
+                          viewing={viewing}
+                          onOpen={setSelected}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
             </>
           )}
           {viewing ? (
@@ -310,6 +338,7 @@ function EditorView({
 
 function WantRow({
   line,
+  doubt,
   data,
   editor,
   readOnly,
@@ -317,6 +346,8 @@ function WantRow({
   onOpen,
 }: {
   readonly line: WantLine;
+  /** Seção incerta (F04): a entrada fica no Main com este aviso. */
+  readonly doubt: WantSectionDoubt | null;
   readonly data: CatalogData | null;
   readonly editor: Editor;
   readonly readOnly: boolean;
@@ -358,9 +389,14 @@ function WantRow({
           ) : (
             name
           )}
-          {data && !card && (
+          {doubt === null && data && !card && (
             <span className="badge badge--warn" title={m.deckView.notInCatalogTitle}>
               {m.deckView.notInCatalog}
+            </span>
+          )}
+          {doubt !== null && (
+            <span className="want-entry__doubt" role="note">
+              {t.sectionDoubt[doubt]}
             </span>
           )}
         </p>

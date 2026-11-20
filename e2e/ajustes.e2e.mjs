@@ -10,6 +10,7 @@ import {
   createReport,
   horizontalOverflow,
   launchBrowser,
+  waitFor,
   zoneCount,
 } from './lib.mjs';
 
@@ -390,6 +391,169 @@ const storedMode = (page) => page.evaluate(() => localStorage.getItem('ga-deckbu
     (await page.getByRole('tab', { name: /Deck/ }).getAttribute('aria-selected')) === 'true',
   );
   ok('F01 celular: sem erros no console', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+// ---------- F04: wantlist em Material Deck e Main Deck ----------
+const sectionOf = (page, title) =>
+  page.locator('.want-section', { has: page.getByRole('heading', { name: title }) });
+const sectionNames = (page, title) =>
+  sectionOf(page, title)
+    .locator('.want-entry__name')
+    .evaluateAll((els) => els.map((e) => e.firstChild.textContent));
+const sectionCount = async (page, title) =>
+  Number(await sectionOf(page, title).locator('.deck-zone__count').textContent());
+
+async function createWantlist(page, name) {
+  await page.goto(`${BASE}#/wants`);
+  await page.getByRole('button', { name: 'Nova wantlist' }).first().click();
+  await page.locator('dialog.modal[open]').getByLabel('Nome').fill(name);
+  await page.getByRole('button', { name: 'Criar wantlist' }).click();
+  await page.locator('.card-grid').waitFor({ timeout: 30000 });
+}
+
+async function quickAdd(page, card, wantlist) {
+  await page.getByRole('searchbox', { name: 'Buscar cartas' }).fill(card);
+  await gridItem(page, card).first().waitFor({ timeout: 30000 });
+  await page
+    .getByRole('button', { name: `Adicionar ${card} em ${wantlist}`, exact: true })
+    .first()
+    .click();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'F04 desktop');
+  await createWantlist(page, 'F04 trocas');
+  await quickAdd(page, 'Spirit of Fire', 'F04 trocas');
+  await quickAdd(page, 'Creative Tinder', 'F04 trocas');
+  await quickAdd(page, 'Creative Tinder', 'F04 trocas');
+  await quickAdd(page, 'Atmos Shield', 'F04 trocas');
+  await waitFor(page, () => document.querySelectorAll('.want-entry').length === 3);
+
+  const headings = await page
+    .locator('.want-section .deck-zone__title')
+    .evaluateAll((els) => els.map((e) => e.firstChild.textContent));
+  ok(
+    'F04: seções Material Deck e Main Deck, nessa ordem',
+    headings.join() === 'Material Deck,Main Deck',
+    headings.join(),
+  );
+  ok(
+    'F04: Champion no Material; Action e token no Main',
+    (await sectionNames(page, 'Material Deck')).join() === 'Spirit of Fire' &&
+      (await sectionNames(page, 'Main Deck')).join() === 'Atmos Shield,Creative Tinder',
+  );
+  ok(
+    'F04: contagem por seção',
+    (await sectionCount(page, 'Material Deck')) === 1 &&
+      (await sectionCount(page, 'Main Deck')) === 3,
+  );
+  const doubt = page
+    .locator('.want-entry', { hasText: 'Atmos Shield' })
+    .locator('.want-entry__doubt');
+  ok(
+    'F04: token (sem seção certa) fica no Main com aviso visível',
+    (await doubt.isVisible()) &&
+      (await doubt.innerText()).includes('não é carta de Main Deck nem de Material Deck'),
+  );
+  ok(
+    'F04: cartas classificadas sem aviso',
+    (await page
+      .locator('.want-entry', { hasText: 'Creative Tinder' })
+      .locator('.want-entry__doubt')
+      .count()) === 0,
+  );
+
+  // Registro gravado antes do F04 (mesmo esquema 1), com uma carta que saiu do catálogo.
+  await page.waitForTimeout(800);
+  const id = decodeURIComponent(new URL(page.url()).hash.split('/')[2] ?? '');
+  await page.evaluate(async (wantlistId) => {
+    const db = await new Promise((resolve, reject) => {
+      const request = indexedDB.open('ga-deckbuilder-user');
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const store = (mode) => db.transaction('wantlists', mode).objectStore('wantlists');
+    const record = await new Promise((resolve) => {
+      const get = store('readonly').get(wantlistId);
+      get.onsuccess = () => resolve(get.result);
+    });
+    const entries = [
+      ...record.entries,
+      {
+        cardId: 'sumiu12345',
+        editionId: null,
+        quantity: 2,
+        nameSnapshot: 'Carta Removida',
+        note: '',
+      },
+    ];
+    await new Promise((resolve) => {
+      const put = store('readwrite').put({ ...record, entries });
+      put.onsuccess = () => resolve(null);
+    });
+    db.close();
+  }, id);
+  await page.reload();
+  await page.locator('.want-entry').first().waitFor();
+  const removed = page.locator('.want-entry', { hasText: 'Carta Removida' });
+  ok(
+    'F04: wantlist salva antes continua inteira; carta fora do catálogo no Main com aviso',
+    (await page.locator('.want-entry').count()) === 4 &&
+      (await sectionNames(page, 'Main Deck')).includes('Carta Removida') &&
+      (await removed.locator('.want-entry__doubt').innerText()).includes('fora do catálogo') &&
+      (await sectionCount(page, 'Material Deck')) + (await sectionCount(page, 'Main Deck')) === 6,
+  );
+  await page.screenshot({ path: `${SHOTS}ajustes-f04-wantlist.png` });
+
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const exportDialog = page.locator('dialog.modal[open]');
+  await exportDialog.getByRole('tab', { name: 'Texto' }).click();
+  const text = await exportDialog.locator('textarea').inputValue();
+  ok(
+    'F04: texto exportado separado em Material Deck e Main Deck',
+    text ===
+      'F04 trocas\n\n# Material Deck\n1 Spirit of Fire\n\n# Main Deck\n1 Atmos Shield\n2 Carta Removida\n2 Creative Tinder\n',
+    JSON.stringify(text),
+  );
+  await exportDialog.getByRole('tab', { name: 'Imagem' }).click();
+  await waitFor(page, () => !document.querySelector('dialog[open] .export-image__preview p'));
+  await exportDialog
+    .locator('.export-image__preview')
+    .screenshot({ path: `${SHOTS}ajustes-f04-imagem.png` });
+  ok('F04 desktop: sem erros no console', errors.length === 0, errors.join(' | '));
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const page = await ctx.newPage();
+  const errors = collectErrors(page, 'F04 celular');
+  await createWantlist(page, 'F04 celular');
+  await quickAdd(page, 'Spirit of Fire', 'F04 celular');
+  await quickAdd(page, 'Atmos Shield', 'F04 celular');
+  await page.getByRole('tab', { name: /^Wantlist [(]/ }).tap();
+  await page.locator('.want-section').first().waitFor();
+  ok(
+    'F04 celular: seções visíveis',
+    (await sectionOf(page, 'Material Deck').isVisible()) &&
+      (await sectionOf(page, 'Main Deck').isVisible()),
+  );
+  const overflow = await horizontalOverflow(page);
+  ok(
+    'F04 celular: sem rolagem horizontal (aviso longo quebra linha)',
+    overflow.scrollWidth <= overflow.width,
+    JSON.stringify(overflow),
+  );
+  await page.locator('.want-section').last().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}ajustes-f04-celular.png` });
+  ok('F04 celular: sem erros no console', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }
 

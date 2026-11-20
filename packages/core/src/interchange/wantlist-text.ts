@@ -1,8 +1,11 @@
+import type { DeckRuleset } from '../catalog/types';
 import type { CardEdition, CardId, CardSet, CatalogCard } from '../domain/card';
 import type { DeckEntry } from '../domain/deck';
 import { compareWants, editionShortLabel, type WantEntry, type Wantlist } from '../domain/wantlist';
 import { wantDisplayEdition, wantMatchesSet } from '../domain/wantlist-sets';
+import { ZONES } from '../domain/zones';
 import type { Locale } from '../i18n';
+import { groupWantSections } from '../rules/want-sections';
 
 /**
  * Wantlist em texto simples, para colar em grupos e fóruns. Formato próprio do
@@ -11,9 +14,17 @@ import type { Locale } from '../i18n';
  *
  *   <nome da wantlist>
  *
- *   2 Slime Eruption
+ *   # Material Deck
  *   1 Silvie, Wilds Whisperer [DOA Alter #198]
+ *
+ *   # Main Deck
+ *   2 Slime Eruption
  *   1 Lost in Thought (Foil)
+ *
+ * As seções (F04) seguem `groupWantSections` (mesma regra do deckbuilder);
+ * seção vazia não aparece. Sem o ruleset (catálogo não carregado), a lista
+ * sai sem seções, como antes. Cartas que não puderam ser classificadas vão
+ * para o Main Deck (o aviso fica na interface).
  *
  * `[…]` = versão específica (coleção e número de colecionador); `(…)` =
  * observação. Sem colchetes, qualquer versão serve.
@@ -95,13 +106,20 @@ export function exportWantlistText(
   getCard: (cardId: CardId) => CatalogCard | undefined,
   locale: Locale,
   set: CardSet | null = null,
+  ruleset: DeckRuleset | null = null,
 ): string {
-  const lines = wantLines(wantlist, getCard, locale, set).map(
-    ({ entry, name, versionLabel }) =>
-      `${entry.quantity} ${name}` +
-      (versionLabel ? ` [${versionLabel}]` : '') +
-      (entry.note ? ` (${entry.note})` : ''),
-  );
+  const lines = wantLines(wantlist, getCard, locale, set);
+  if (lines.length === 0) return '';
+  const text = ({ entry, name, versionLabel }: WantLine) =>
+    `${entry.quantity} ${name}` +
+    (versionLabel ? ` [${versionLabel}]` : '') +
+    (entry.note ? ` (${entry.note})` : '');
   const title = set ? `${wantlist.name} · ${set.prefix}` : wantlist.name;
-  return lines.length === 0 ? '' : `${title}\n\n${lines.join('\n')}\n`;
+  const body = ruleset
+    ? groupWantSections(lines, ruleset)
+        .filter((group) => group.lines.length > 0)
+        .map((group) => [`# ${ZONES[group.section].label}`, ...group.lines.map(text)].join('\n'))
+        .join('\n\n')
+    : lines.map(text).join('\n');
+  return `${title}\n\n${body}\n`;
 }
