@@ -111,10 +111,17 @@ web: loadCatalog ◄────────────────────
    servidor, segue com o cache ("modo offline"); sem cache e sem servidor, mostra erro com
    opção de tentar novamente.
 3. Busca e filtros rodam **em memória** sobre o snapshot (2.535 cartas): `buildCardIndex`
-   pré-calcula texto normalizado, raridades, sets e a edição padrão; `searchCatalog` filtra,
-   ordena e devolve cada carta com a **edição exibida** (§3.1); `buildFacets` monta as opções de
-   filtro a partir das listas oficiais. A UI usa `useDeferredValue` para manter a digitação
-   fluida e renderiza a grade em lotes de 60.
+   pré-calcula texto normalizado, palavras de tipos/classes/subtipos, raridades, sets e a
+   edição padrão; `searchCatalog` filtra, ordena e devolve cada carta com a **edição exibida**
+   (§3.1); `buildFacets` monta as opções de filtro a partir das listas oficiais. A UI usa
+   `useDeferredValue` para manter a digitação fluida e renderiza a grade em lotes de 60.
+   - **Texto livre** (F02, 2026-11-19): cada palavra precisa aparecer no nome (trecho de
+     palavra; no efeito também, se ativado) **ou** ser uma palavra inteira de um tipo, classe
+     ou subtipo (`ally`, `guardian`, `spell`; `GREATER BOON` vale como `greater` e `boon`).
+     Palavras combinam com E: `guardian ally` = Allies da classe Guardian. Na ordenação
+     padrão (nome ↑), quem casa só pelo nome vem antes de quem precisou de tipo/classe/
+     subtipo (`textMatch`); outra ordenação escolhida é aplicada sem essa regra. Os valores
+     vêm da API em inglês: em pt-BR também se digita "ally", não "aliado".
 
 ### 3.1 Edição exibida (2026-11-19)
 
@@ -410,6 +417,15 @@ são do deckbuilder).
   `buildWantlistImageInput`; as regras ficam em `core/domain/wantlist-sets.ts` (sem React, sem
   catálogo além do `getCard`), prontas para um filtro futuro no editor. Ver
   `docs/IMPORT-EXPORT.md` §5.3.
+- **Material Deck e Main Deck** (F04, 2026-11-19): a tela e a exportação separam as cartas em
+  duas seções, pela **mesma regra do deckbuilder** (`core/rules/want-sections.ts`:
+  `autoZoneForCard` com o ruleset oficial do Standard; Main e Material são disjuntos). A seção é
+  **calculada, nunca gravada** (decisão de 2026-11-19): o esquema persistido continua o 1, não há
+  migração, aparelhos com a versão anterior do app seguem lendo as wantlists sincronizadas, e
+  uma carta que entra no catálogo depois passa a ser classificada sozinha. Sem certeza (token,
+  Mastery, carta fora do catálogo, regras não carregadas), a carta fica no Main com um aviso
+  visível na entrada ("Seção provisória: …"); nada some. Testes com um registro do esquema 1 e
+  com dados corrompidos em `core/rules/want-sections.test.ts`.
 - **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
   (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
 
@@ -506,6 +522,23 @@ Champion ou validação. Especificação do usuário (2026-11-19).
   foco visível, valor anunciado em `aria-live`, instruções para leitores de tela; menu e nomes em
   `<dialog>` nativo. Nomes passam pelo filtro de nomes (`DECK-VALIDATION.md` §8).
 - **Testes:** `web/test/damage-counter.test.ts` e `e2e/counter.e2e.mjs` (celular e desktop, axe).
+
+### 5.13 Modos Editar / Visualizar (F01, 2026-11-19)
+
+Editor de deck e de wantlist. O seletor "Modo: Editar | Visualizar" (`ui/EditModeToggle.tsx`)
+fica na barra acima da lista, ao lado de "Exibir: Imagens | Lista" (no cabeçalho ele quebraria a
+linha no desktop; no celular em Editar, fica na aba do deck).
+
+- **Visualizar** esconde o catálogo e as abas Buscar/Deck do celular (o catálogo continua montado,
+  oculto, para a busca seguir lá ao voltar) e todos os controles de edição: +/−, Mover, remover,
+  arrastar, "Adicionar em" e a dica; no detalhe da carta, botões de adicionar e "Usar esta
+  edição"; na wantlist, versão e observação viram texto. Notas viram texto (somem se vazias). A
+  lista ocupa toda a largura. Nome, formato, desfazer e o menu do deck continuam no cabeçalho.
+- **Modo inicial** (`ui/edit-mode.ts`): deck **vazio** (novo) abre em Editar — decisão de
+  2026-11-19, vale também para deck importado/duplicado vazio e para wantlist vazia; os demais
+  abrem no **último modo usado**, uma preferência única do navegador (`ga-deckbuilder:edit-mode`,
+  não por deck), com leitura/gravação protegidas contra falha do armazenamento.
+- **Testes:** `web/test/edit-mode.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
 
 ## 6. Execução e implantação
 

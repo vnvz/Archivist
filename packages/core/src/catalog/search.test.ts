@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import { getDefaultEdition, resolveDisplayEdition, type CatalogCard } from '../domain/card';
 import cardsFixture from '../../test/fixtures/catalog-cards.json';
 import editionCardsFixture from '../../test/fixtures/catalog-edition-cards.json';
+import importCatalog from '../../test/fixtures/import-catalog.json';
 import optionsFixture from '../../test/fixtures/options.sample.json';
 import { buildFacets, facetLabel } from './facets';
 import { resolveImageUrl } from './images';
@@ -260,5 +261,72 @@ describe('searchCatalog: edição exibida', () => {
     expect(searchCards(editionIndex, query).map((c) => c.id)).toEqual(
       searchCatalog(editionIndex, query).map((r) => r.card.id),
     );
+  });
+});
+
+describe('busca por tipo, classe e subtipo (F02)', () => {
+  // Cartas reais (fixture catalog-edition-cards.json e import-catalog.json).
+  const tagIndex = buildCardIndex([
+    ...editionCards,
+    ...(importCatalog as unknown as CatalogCard[]),
+  ]);
+  const found = (query: Partial<CardQuery>, sort?: CardSort) =>
+    searchCards(tagIndex, { ...EMPTY_QUERY, ...query }, sort).map((card) => card.name);
+  const cardsFor = (query: Partial<CardQuery>) =>
+    searchCards(tagIndex, { ...EMPTY_QUERY, ...query });
+
+  it('uma palavra casa com o tipo, sem diferenciar maiúsculas', () => {
+    const allies = cardsFor({ text: 'ALLY' });
+    expect(allies.length).toBeGreaterThan(0);
+    for (const card of allies) expect(card.types).toContain('ALLY');
+    expect(allies.map((c) => c.name)).toContain('Aesan Protector');
+  });
+
+  it('casa com classe e subtipo', () => {
+    for (const card of cardsFor({ text: 'guardian' })) {
+      expect([...card.classes, ...card.subtypes]).toContain('GUARDIAN');
+    }
+    expect(found({ text: 'automaton' })).toContain('Cell Assembler');
+  });
+
+  it('várias palavras: cada uma no nome ou em tipo/classe/subtipo (E)', () => {
+    const result = cardsFor({ text: 'guardian ally' });
+    expect(result.map((c) => c.name)).toContain('Aesan Protector');
+    expect(result.map((c) => c.name)).toContain('Cell Assembler');
+    for (const card of result) {
+      expect(card.types).toContain('ALLY');
+      expect([...card.classes, ...card.subtypes]).toContain('GUARDIAN');
+    }
+    // Nome + tipo na mesma busca.
+    expect(found({ text: 'aesan ally' })).toEqual(['Aesan Protector']);
+    expect(found({ text: 'aesan action' })).toEqual([]);
+  });
+
+  it('tipo/classe/subtipo só por palavra inteira; nome continua por trecho', () => {
+    expect(found({ text: 'guard' })).toEqual([]); // GUARDIAN não casa com "guard"
+    expect(found({ text: 'all' })).not.toContain('Aesan Protector'); // ALLY não casa com "all"
+    expect(found({ text: 'protec' })).toEqual(['Aesan Protector', 'Viridian Protective Trinket']);
+    // Tipo de duas palavras: cada palavra é inteira.
+    expect(found({ text: 'boon' })).toContain('Lesser Boon of Agni');
+  });
+
+  it('combina com os filtros', () => {
+    const result = found({ text: 'ally', classes: ['ASSASSIN'] });
+    expect(result).toEqual(['Corhazi Arsonist']);
+  });
+
+  it('ordem padrão: quem casa pelo nome vem antes de quem casa só pelo tipo', () => {
+    const result = found({ text: 'slime' });
+    const byName = result.filter((name) => name.toLowerCase().includes('slime'));
+    expect(byName.length).toBeGreaterThan(0);
+    expect(result.slice(0, byName.length)).toEqual(byName);
+    // "spirit": Spirit of Fire (nome) antes de Lesser Boon of Agni (subtipo SPIRIT).
+    const spirit = found({ text: 'spirit' });
+    expect(spirit.indexOf('Spirit of Fire')).toBeLessThan(spirit.indexOf('Lesser Boon of Agni'));
+  });
+
+  it('ordenação escolhida pelo usuário é respeitada', () => {
+    const spirit = found({ text: 'spirit' }, { key: 'name', direction: 'desc' });
+    expect(spirit).toEqual([...spirit].sort((a, b) => b.localeCompare(a, 'en')));
   });
 });

@@ -7,7 +7,11 @@ import {
   wantLines,
   wantlistSets,
   zoneStats,
+  WANT_SECTION_FORMAT,
+  ZONES,
+  groupWantSections,
   type CardSet,
+  type DeckRuleset,
   type Locale,
   type WantLine,
   type Wantlist,
@@ -154,10 +158,11 @@ function WantlistText({
   readonly wantlist: Wantlist;
   readonly set: CardSet | null;
 }) {
-  const { data } = useCatalogContext();
+  const { data, snapshot } = useCatalogContext();
   const { m, locale } = useI18n();
   const t = m.wantExport;
-  const text = exportWantlistText(wantlist, (id) => data?.byId.get(id), locale, set);
+  const ruleset = data ? (snapshot?.rulesets[WANT_SECTION_FORMAT] ?? null) : null;
+  const text = exportWantlistText(wantlist, (id) => data?.byId.get(id), locale, set, ruleset);
   return (
     <div className="export-panel">
       <p className="muted small">{t.textIntro}</p>
@@ -187,9 +192,11 @@ function WantlistText({
 }
 
 /**
- * Conteúdo da imagem: uma seção com as cartas (versão pedida e observação sob
- * o nome). Com `set`, só as cartas que a coleção atende, com a arte de uma
- * edição dela (ver `wantDisplayEdition` no core), e a coleção no subtítulo.
+ * Conteúdo da imagem: seções Material Deck e Main Deck (F04, mesma regra do
+ * editor; seção vazia não aparece), com versão pedida e observação sob o nome.
+ * Sem o ruleset (catálogo não carregado), uma seção única "Procuradas". Com
+ * `set`, só as cartas que a coleção atende, com a arte de uma edição dela (ver
+ * `wantDisplayEdition` no core), e a coleção no subtítulo.
  */
 export function buildWantlistImageInput(
   wantlist: Wantlist,
@@ -198,10 +205,11 @@ export function buildWantlistImageInput(
   m: Messages,
   set: CardSet | null = null,
   lines: readonly WantLine[] = wantLines(wantlist, (id) => data?.byId.get(id), locale, set),
+  ruleset: DeckRuleset | null = null,
 ): DeckImageInput {
   const t = m.wantExport;
   const f = formattersFor(locale);
-  const tiles = lines.map(({ entry, name, versionLabel, displayEdition }) => {
+  const tileOf = ({ entry, name, versionLabel, displayEdition }: WantLine) => {
     const detail = [versionLabel, entry.note].filter(Boolean).join(' · ');
     return {
       name,
@@ -209,8 +217,21 @@ export function buildWantlistImageInput(
       imageUrl: data ? editionImageUrl(data.imageBaseUrl, displayEdition) : null,
       detail: detail || null,
     };
-  });
+  };
+  const tiles = lines.map(tileOf);
   const total = countWantLines(lines);
+  const sections = ruleset
+    ? groupWantSections(lines, ruleset)
+        .filter((group) => group.lines.length > 0)
+        .map((group) => ({
+          label: ZONES[group.section].label,
+          count: group.count,
+          detail: null,
+          tiles: group.lines.map(tileOf),
+        }))
+    : tiles.length > 0
+      ? [{ label: t.section, count: total, detail: null, tiles }]
+      : [];
   return {
     title: wantlist.name,
     subtitle: set ? t.setSubtitle(set.name, set.prefix) : null,
@@ -219,7 +240,7 @@ export function buildWantlistImageInput(
     valid: false,
     date: f.date.format(new Date(wantlist.updatedAt)),
     hero: null,
-    sections: tiles.length > 0 ? [{ label: t.section, count: total, detail: null, tiles }] : [],
+    sections,
     stats: null,
     summary: tiles.length > 0 ? raritySummary(lines, data, m) : null,
     footer: m.image.footer,
@@ -263,11 +284,12 @@ function WantlistImage({
   readonly lines: readonly WantLine[];
   readonly set: CardSet | null;
 }) {
-  const { data } = useCatalogContext();
+  const { data, snapshot } = useCatalogContext();
   const { m, locale } = useI18n();
+  const ruleset = data ? (snapshot?.rulesets[WANT_SECTION_FORMAT] ?? null) : null;
   const input = useMemo(
-    () => buildWantlistImageInput(wantlist, data, locale, m, set, lines),
-    [wantlist, data, locale, m, set, lines],
+    () => buildWantlistImageInput(wantlist, data, locale, m, set, lines, ruleset),
+    [wantlist, data, locale, m, set, lines, ruleset],
   );
   const name = set ? `${wantlist.name} ${set.prefix}` : wantlist.name;
   return (

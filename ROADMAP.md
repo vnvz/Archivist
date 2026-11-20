@@ -775,6 +775,55 @@ independentes dos decks. *(Pedido do usuário em 2026-11-19.)*
 
 ------------------------------------------------------------------------
 
+## Fase 16 --- Ajustes a partir de feedbacks de usuários
+
+**Objetivo:** ajustes pedidos por usuários (IDs F01--F06), especificados
+com o produto em 2026-11-19. F03 ficou fora deste pacote.
+
+-   [x] **F02** --- Busca por tipo, classe e subtipo (2026-11-19;
+    `docs/ARCHITECTURE.md` §3): o texto da busca também casa com tipos,
+    classes e subtipos, por palavra inteira (`ally` traz os Allies, mas
+    não casa com "Allysia"); no nome continua valendo trecho de palavra.
+    Várias palavras: cada uma no nome ou num desses campos. Na ordem
+    padrão, cartas que casam pelo nome vêm primeiro. Limitação: os
+    valores vêm da API em inglês, então em português também se busca
+    por "ally" (não "aliado"). Verificado com cartas reais e medição
+    (< 0,25 ms no catálogo inteiro).
+-   [x] **F05** --- Sideboard contado em pontos (2026-11-19;
+    `docs/DECK-VALIDATION.md` §5): no Standard o cabeçalho mostra
+    `X / 15 pts` (limite lido do ruleset, destaque acima dele), com a
+    contagem de cartas num balão que abre também com toque. A soma é a
+    mesma função da validação. Draft (sem limite de pontos), Pantheon e
+    sem ruleset: contagem de cartas. Regra de validação inalterada.
+    Verificado com o deck do validador oficial (20/15), testes do
+    `core` e `e2e:ajustes` (desktop e celular).
+-   [x] **F06** --- Menu "Adicionar em…" no detalhe da carta
+    (2026-11-19; `docs/DECK-VALIDATION.md` §5): ao lado do botão
+    principal, um menu com Sideboard e Maybeboard (os destinos que não
+    são o do botão). Sideboard bloqueado (tokens/Masteries, Pantheon)
+    aparece desativado com o motivo. Mesmo aviso do botão principal; a
+    carta continua aberta; navegação por teclado com foco devolvido ao
+    botão. Ausente na wantlist. Verificado em `e2e:ajustes`.
+-   [x] **F01** --- Modos Editar / Visualizar no deck e na wantlist
+    (2026-11-19; `docs/ARCHITECTURE.md` §5.13): Visualizar esconde o
+    catálogo e os controles de edição e a lista ocupa o espaço todo.
+    Deck vazio (novo) abre em Editar; os demais e a wantlist, no último
+    modo usado (preferência única, protegida contra falha do
+    armazenamento). Verificado com testes da preferência e
+    `e2e:ajustes` (desktop e celular, sem rolagem horizontal).
+-   [x] **F04** --- Wantlist separada em Material Deck e Main Deck
+    (2026-11-19; `docs/ARCHITECTURE.md` §5.9, `docs/IMPORT-EXPORT.md`
+    §5): seção pela mesma regra do deckbuilder (ruleset Standard),
+    calculada na exibição e na exportação, sem gravar (decisão de
+    2026-11-19: sem mudança de esquema nem migração; aparelhos com a
+    versão anterior continuam lendo as wantlists sincronizadas). Carta
+    sem classificação certa fica no Main com aviso visível. Contagem por
+    seção na tela; texto e imagem exportados com as duas seções.
+    Verificado com testes do `core` (110 cartas reais, registro do
+    esquema 1, dados corrompidos) e `e2e:ajustes`/`e2e:wantlist`.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser

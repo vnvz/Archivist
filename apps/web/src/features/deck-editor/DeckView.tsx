@@ -10,6 +10,7 @@ import {
   removeCard,
   setEdition,
   setNotes,
+  sideboardPointsSummary,
   type CatalogCard,
   type Deck,
   type DeckEntry,
@@ -27,6 +28,7 @@ import { displayZones, type ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { useMediaQuery } from '../../ui/useMediaQuery';
 import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
+import { SideboardPoints } from './SideboardPoints';
 
 export type DeckViewMode = 'images' | 'list';
 
@@ -45,6 +47,11 @@ interface DeckViewProps {
   readonly deckAdd: DeckAddOptions | undefined;
   readonly apply: (operation: (deck: Deck) => Deck, options?: ApplyOptions) => boolean;
   readonly readOnly: boolean;
+  /**
+   * Modo Visualizar (F01): sem controles de edição (+/−, mover, remover,
+   * arrastar, adicionar pelo detalhe); a lista só mostra as cartas.
+   */
+  readonly viewing?: boolean;
   /** Carta sendo arrastada (do catálogo ou de uma zona), se houver. */
   readonly drag?: CardDrag | null;
   readonly onDragChange?: (drag: CardDrag | null) => void;
@@ -72,6 +79,7 @@ export function DeckView({
   deckAdd,
   apply,
   readOnly,
+  viewing = false,
   drag = null,
   onDragChange,
 }: DeckViewProps) {
@@ -80,12 +88,16 @@ export function DeckView({
   const { m } = useI18n();
   const t = m.deckView;
   const finePointer = useMediaQuery(FINE_POINTER_QUERY);
-  const activeDrag = readOnly ? null : drag;
+  const activeDrag = readOnly || viewing ? null : drag;
   const hovered = activeDrag ? over : null;
   // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
   const selectedEntry = selected
     ? deck.zones[selected.zone].find((e) => e.cardId === selected.card.id)
     : undefined;
+  // Pontos do Sideboard pela mesma soma da validação; sem limite de pontos, contagem de cartas.
+  const sideboardSummary = data
+    ? sideboardPointsSummary(deck, (id) => data.byId.get(id), targeting.ruleset)
+    : null;
 
   const view = (entry: DeckEntry, zone: ZoneId): EntryView => {
     const card = data?.byId.get(entry.cardId) ?? null;
@@ -171,7 +183,9 @@ export function DeckView({
 
   return (
     <div className="deck-view">
-      {!readOnly && finePointer && <p className="muted small deck-drag-hint">{t.dragHint}</p>}
+      {!readOnly && !viewing && finePointer && (
+        <p className="muted small deck-drag-hint">{t.dragHint}</p>
+      )}
       {displayZones(deck.format).map((zone) => {
         const entries = deck.zones[zone]
           .map((entry) => view(entry, zone))
@@ -184,7 +198,11 @@ export function DeckView({
           <section key={zone} className="deck-zone" aria-labelledby={titleId} {...target?.props}>
             <h3 id={titleId} className="deck-zone__title">
               {ZONES[zone].label}
-              <span className="deck-zone__count">{countZone(deck, zone)}</span>
+              {zone === 'sideboard' && sideboardSummary ? (
+                <SideboardPoints summary={sideboardSummary} />
+              ) : (
+                <span className="deck-zone__count">{countZone(deck, zone)}</span>
+              )}
             </h3>
             {blockedReason && (
               <p className="deck-zone__drop-note" role="status">
@@ -203,6 +221,7 @@ export function DeckView({
                     view={e}
                     apply={apply}
                     readOnly={readOnly}
+                    viewing={viewing}
                     onDragStart={startDrag}
                     onDragEnd={endDrag}
                     onOpen={(card) => setSelected({ card, zone })}
@@ -218,6 +237,7 @@ export function DeckView({
                     catalogLoaded={data !== null}
                     apply={apply}
                     readOnly={readOnly}
+                    viewing={viewing}
                     onDragStart={startDrag}
                     onDragEnd={endDrag}
                     onOpen={(card) => setSelected({ card, zone })}
@@ -229,33 +249,44 @@ export function DeckView({
         );
       })}
 
-      <label className="field deck-notes">
-        <span className="field__label">{t.notes}</span>
-        <textarea
-          key={`${deck.id}:${deck.notes}`}
-          defaultValue={deck.notes}
-          rows={3}
-          disabled={readOnly}
-          onBlur={(e) => {
-            const notes = e.target.value;
-            apply((d) => setNotes(d, notes));
-          }}
-        />
-      </label>
+      {viewing ? (
+        deck.notes.trim() !== '' && (
+          <section className="deck-notes" aria-labelledby="deck-notes-title">
+            <h3 id="deck-notes-title" className="field__label">
+              {t.notes}
+            </h3>
+            <p className="deck-notes__text">{deck.notes}</p>
+          </section>
+        )
+      ) : (
+        <label className="field deck-notes">
+          <span className="field__label">{t.notes}</span>
+          <textarea
+            key={`${deck.id}:${deck.notes}`}
+            defaultValue={deck.notes}
+            rows={3}
+            disabled={readOnly}
+            onBlur={(e) => {
+              const notes = e.target.value;
+              apply((d) => setNotes(d, notes));
+            }}
+          />
+        </label>
+      )}
 
       {data && (
         <CardDetailDialog
           card={selected?.card ?? null}
           data={data}
           onClose={() => setSelected(null)}
-          deck={deckAdd}
-          want={WANT_PICK}
+          deck={viewing ? undefined : deckAdd}
+          want={viewing ? undefined : WANT_PICK}
           entry={
             selected && selectedEntry
               ? {
                   zoneLabel: ZONES[selected.zone].label,
                   editionId: selectedEntry.editionId,
-                  readOnly,
+                  readOnly: readOnly || viewing,
                   onChoose: (editionId) =>
                     apply((d) => setEdition(d, selected.zone, selected.card.id, editionId)),
                 }
@@ -271,6 +302,7 @@ interface EntryProps {
   readonly view: EntryView;
   readonly apply: DeckViewProps['apply'];
   readonly readOnly: boolean;
+  readonly viewing: boolean;
   readonly onOpen: (card: CatalogCard) => void;
   readonly onDragStart: (event: DragEvent, view: EntryView) => void;
   readonly onDragEnd: () => void;
@@ -278,9 +310,9 @@ interface EntryProps {
 
 type ControlProps = Pick<EntryProps, 'view' | 'apply' | 'readOnly'>;
 
-/** Atributos que tornam um item do deck arrastável (exceto em somente leitura). */
-function dragSource({ view, readOnly, onDragStart, onDragEnd }: EntryProps) {
-  if (readOnly) return {};
+/** Atributos que tornam um item do deck arrastável (exceto em somente leitura e em Visualizar). */
+function dragSource({ view, readOnly, viewing, onDragStart, onDragEnd }: EntryProps) {
+  if (readOnly || viewing) return {};
   return {
     draggable: true,
     onDragStart: (event: DragEvent) => onDragStart(event, view),
@@ -383,7 +415,7 @@ function MoveSelect({ view, apply, readOnly }: ControlProps) {
 }
 
 function ImageTile(props: EntryProps) {
-  const { view, apply, readOnly, onOpen } = props;
+  const { view, apply, readOnly, viewing, onOpen } = props;
   const { card, name, imageUrl, entry } = view;
   // Brilho foil ao passar o mouse, pela raridade da edição usada no deck.
   const image = (
@@ -407,14 +439,17 @@ function ImageTile(props: EntryProps) {
         ) : (
           <div className="deck-tile__image">{image}</div>
         )}
-        <span className="deck-tile__qty" aria-hidden="true">
-          {entry.quantity}
+        <span className="deck-tile__qty" aria-hidden={viewing ? undefined : true}>
+          {viewing && <span className="visually-hidden">{t.copies(entry.quantity)}</span>}
+          <span aria-hidden="true">{entry.quantity}</span>
         </span>
         {/* Com mouse, aparece sobre a imagem ao passar o cursor ou focar; no toque, abaixo dela. */}
-        <div className="deck-tile__controls">
-          <QuantityControls view={view} apply={apply} readOnly={readOnly} />
-          <MoveSelect view={view} apply={apply} readOnly={readOnly} />
-        </div>
+        {!viewing && (
+          <div className="deck-tile__controls">
+            <QuantityControls view={view} apply={apply} readOnly={readOnly} />
+            <MoveSelect view={view} apply={apply} readOnly={readOnly} />
+          </div>
+        )}
       </div>
       <EntryBadges view={view} />
     </li>
@@ -422,7 +457,7 @@ function ImageTile(props: EntryProps) {
 }
 
 function ListRow(props: EntryProps & { readonly catalogLoaded: boolean }) {
-  const { view, catalogLoaded, apply, readOnly, onOpen } = props;
+  const { view, catalogLoaded, apply, readOnly, viewing, onOpen } = props;
   const { card, name, zone, entry } = view;
   const { m } = useI18n();
   const t = m.deckView;
@@ -443,24 +478,32 @@ function ListRow(props: EntryProps & { readonly catalogLoaded: boolean }) {
         )}
         <EntryBadges view={view} />
       </span>
-      <span className="deck-entry__controls">
-        <QuantityControls view={view} apply={apply} readOnly={readOnly} />
-        <MoveSelect view={view} apply={apply} readOnly={readOnly} />
-        <button
-          type="button"
-          className="icon-button icon-button--small"
-          aria-label={t.remove(name, ZONES[zone].label)}
-          title={t.removeTitle}
-          disabled={readOnly}
-          onClick={() =>
-            apply((d) => removeCard(d, zone, entry.cardId), {
-              notice: m.editor.removed(name, ZONES[zone].label),
-            })
-          }
-        >
-          ×
-        </button>
-      </span>
+      {viewing ? (
+        <span className="deck-entry__controls">
+          <span className="deck-entry__qty" aria-label={t.copies(entry.quantity)}>
+            {entry.quantity}
+          </span>
+        </span>
+      ) : (
+        <span className="deck-entry__controls">
+          <QuantityControls view={view} apply={apply} readOnly={readOnly} />
+          <MoveSelect view={view} apply={apply} readOnly={readOnly} />
+          <button
+            type="button"
+            className="icon-button icon-button--small"
+            aria-label={t.remove(name, ZONES[zone].label)}
+            title={t.removeTitle}
+            disabled={readOnly}
+            onClick={() =>
+              apply((d) => removeCard(d, zone, entry.cardId), {
+                notice: m.editor.removed(name, ZONES[zone].label),
+              })
+            }
+          >
+            ×
+          </button>
+        </span>
+      )}
     </li>
   );
 }

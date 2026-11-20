@@ -10,6 +10,7 @@ import {
   assertNameAllowed,
   renameDeck,
   setFormat,
+  type CatalogCard,
   type Deck,
   type DeckId,
 } from '@ga-deckbuilder/core';
@@ -38,6 +39,8 @@ import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting'
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
 import { beginCardDrag, type CardDrag } from './card-drag';
+import { EditModeToggle } from '../../ui/EditModeToggle';
+import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
 
@@ -107,6 +110,11 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const { apply, saveStatus, undo, redo } = editor;
   const [target, setTarget] = useState<AddTarget>('deck');
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
+  // F01: deck novo (vazio) abre em Editar; os demais, no último modo usado.
+  const [editMode, setEditMode] = useState<EditMode>(() =>
+    initialEditMode(Object.values(deck.zones).every((entries) => entries.length === 0)),
+  );
+  const viewing = editMode === 'view';
   const [pane, setPane] = useState<'search' | 'deck'>('search');
   const [exporting, setExporting] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
@@ -131,6 +139,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
 
   useUndoShortcuts(undo, redo);
 
+  /** Uma cópia no destino (zona decidida pelo ruleset), com o aviso "adicionada" e Desfazer. */
+  const addTo = (card: CatalogCard, option: AddTarget) => {
+    const { zone } = targeting.resolve(card, option);
+    if (zone)
+      apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }), {
+        notice: t.added(card.name, ZONES[zone].label),
+      });
+  };
+
   const deckAdd: DeckAddOptions | undefined = readOnly
     ? undefined
     : {
@@ -142,12 +159,22 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           const { zone } = targeting.resolve(card, target);
           return zone ? (deck.zones[zone].find((e) => e.cardId === card.id)?.quantity ?? 0) : 0;
         },
-        onAdd: (card) => {
-          const { zone } = targeting.resolve(card, target);
-          if (zone)
-            apply((d) => addCard(d, zone, { cardId: card.id, name: card.name }), {
-              notice: t.added(card.name, ZONES[zone].label),
-            });
+        onAdd: (card) => addTo(card, target),
+        // "Adicionar em…": os destinos que não são o do botão principal.
+        alternatives: {
+          options: (card) =>
+            ADD_TARGETS.filter((option) => option !== target).map((option) => {
+              const r = targeting.resolve(card, option);
+              return {
+                key: option,
+                label: r.zone ? r.label : option === 'deck' ? t.targetDeck : ZONES[option].label,
+                reason: r.zone ? null : r.reason,
+              };
+            }),
+          onAddTo: (card, key) => {
+            const option = ADD_TARGETS.find((o) => o === key);
+            if (option) addTo(card, option);
+          },
         },
         drag: {
           start: (event, card) => {
@@ -186,6 +213,11 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const changeMode = (next: DeckViewMode) => {
     setMode(next);
     saveViewMode(next);
+  };
+  const changeEditMode = (next: EditMode) => {
+    setEditMode(next);
+    saveEditMode(next);
+    if (next === 'view') setPane('deck');
   };
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
@@ -380,7 +412,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         </p>
       )}
 
-      <div className="editor-tabs" role="tablist" aria-label={t.sections}>
+      <div className="editor-tabs" role="tablist" aria-label={t.sections} hidden={viewing}>
         <button
           type="button"
           role="tab"
@@ -401,14 +433,15 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         </button>
       </div>
 
-      <div className="editor-layout" data-pane={pane}>
-        <section className="editor-catalog" aria-label={t.searchTab}>
+      <div className="editor-layout" data-pane={viewing ? 'deck' : pane} data-mode={editMode}>
+        <section className="editor-catalog" aria-label={t.searchTab} hidden={viewing}>
           {!data && <p className="muted small">{t.noCatalog}</p>}
           <CatalogBrowser deck={deckAdd} want={WANT_PICK} compact />
         </section>
         <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
           {/* Deck vazio: o caminho para começar vem antes dos erros (esperados) de validação. */}
-          {isEmpty && !readOnly && (
+          {isEmpty && viewing && <p className="muted small">{m.editMode.viewEmpty}</p>}
+          {isEmpty && !readOnly && !viewing && (
             <div className="empty-deck">
               <p className="empty-deck__title">{t.emptyDeckTitle}</p>
               <p className="muted small">{t.emptyDeckHint(phone)}</p>
@@ -422,26 +455,29 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
           <StatsPanel deck={deck} />
           <div className="deck-toolbar">
-            <div className="deck-toolbar__group">
-              <span className="field__label" id="add-target-label">
-                {t.addTo}
-              </span>
-              <div className="segmented" role="radiogroup" aria-labelledby="add-target-label">
-                {ADD_TARGETS.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    role="radio"
-                    aria-checked={target === option}
-                    className="segmented__item"
-                    disabled={readOnly}
-                    onClick={() => setTarget(option)}
-                  >
-                    {option === 'deck' ? t.targetDeck : ZONES[option].label}
-                  </button>
-                ))}
+            <EditModeToggle mode={editMode} onChange={changeEditMode} />
+            {!viewing && (
+              <div className="deck-toolbar__group">
+                <span className="field__label" id="add-target-label">
+                  {t.addTo}
+                </span>
+                <div className="segmented" role="radiogroup" aria-labelledby="add-target-label">
+                  {ADD_TARGETS.map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      role="radio"
+                      aria-checked={target === option}
+                      className="segmented__item"
+                      disabled={readOnly}
+                      onClick={() => setTarget(option)}
+                    >
+                      {option === 'deck' ? t.targetDeck : ZONES[option].label}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
             <div className="deck-toolbar__group">
               <span className="field__label" id="view-mode-label">
                 {t.view}
@@ -466,7 +502,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
                 ))}
               </div>
             </div>
-            {target === 'deck' && (
+            {target === 'deck' && !viewing && (
               <details className="deck-toolbar__hint small">
                 <summary>{t.hintSummary}</summary>
                 <p className="muted">{t.hint(deck.format === PANTHEON_FORMAT)}</p>
@@ -485,6 +521,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             deckAdd={deckAdd}
             apply={apply}
             readOnly={readOnly}
+            viewing={viewing}
             drag={drag}
             onDragChange={setDrag}
           />

@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   BASE,
-  SHOTS,
   collectErrors,
   createReport,
   horizontalOverflow,
   launchBrowser,
+  SHOTS,
+  zoneCount,
 } from './lib.mjs';
 
 const FIXTURE = fileURLToPath(
@@ -22,9 +23,6 @@ const browser = await launchBrowser();
 
 const summary = (page) => page.locator('.import-summary').textContent();
 const createButton = (page) => page.getByRole('button', { name: 'Criar deck' });
-const zoneCount = async (page, zone) =>
-  Number(await page.locator(`#zone-${zone} .deck-zone__count`).textContent());
-
 async function openImport(page) {
   await page.goto(`${BASE}#/decks`);
   await page.getByRole('link', { name: 'Importar decklist', exact: true }).click();

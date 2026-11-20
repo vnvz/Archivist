@@ -16,6 +16,10 @@ import {
   setWantlistNotes,
   wantKeyString,
   wantLines,
+  ZONES,
+  WANT_SECTION_FORMAT,
+  groupWantSections,
+  type WantSectionDoubt,
   type CatalogCard,
   type WantLine,
   type Wantlist,
@@ -37,6 +41,8 @@ import { SaveIndicator } from '../deck-editor/SaveIndicator';
 import type { WantAddMode } from './AddToWantlist';
 import { WantlistExportDialog } from './WantlistExportDialog';
 import { useWantlistEditor, type WantlistEditor as Editor } from './useWantlistEditor';
+import { EditModeToggle } from '../../ui/EditModeToggle';
+import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
 
 /** Tela de uma wantlist: busca de cartas à esquerda, cartas procuradas à direita. */
 export function WantlistEditor({ id }: { readonly id: WantlistId }) {
@@ -88,11 +94,21 @@ function EditorView({
   readonly wantlist: Wantlist;
   readonly editor: Editor;
 }) {
-  const { data } = useCatalogContext();
+  const { data, snapshot } = useCatalogContext();
   const { apply, saveStatus, undo, redo } = editor;
   const [pane, setPane] = useState<'search' | 'list'>('search');
   const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
+  // F01: último modo usado (preferência única); wantlist vazia abre em Editar, como o deck novo.
+  const [editMode, setEditMode] = useState<EditMode>(() =>
+    initialEditMode(wantlist.entries.length === 0),
+  );
+  const viewing = editMode === 'view';
+  const changeEditMode = (next: EditMode) => {
+    setEditMode(next);
+    saveEditMode(next);
+    if (next === 'view') setPane('list');
+  };
   const readOnly = saveStatus.state === 'read-only';
   const phone = useMediaQuery(PHONE_QUERY);
   const { m, locale } = useI18n();
@@ -114,6 +130,9 @@ function EditorView({
     [wantlist, data, locale],
   );
   const total = countWants(wantlist);
+  // F04: Material e Main pela regra do deckbuilder (ruleset Standard); calculado, nunca gravado.
+  const ruleset = data ? (snapshot?.rulesets[WANT_SECTION_FORMAT] ?? null) : null;
+  const sections = useMemo(() => groupWantSections(lines, ruleset), [lines, ruleset]);
 
   // "+" na busca: uma cópia, qualquer versão.
   const quickAdd: DeckAddOptions | undefined = readOnly
@@ -124,14 +143,17 @@ function EditorView({
         onAdd: (card) => apply((w) => addWant(w, { cardId: card.id, name: card.name })),
       };
   // No detalhe da carta: versão, quantidade e observação.
-  const want: WantAddMode | undefined = readOnly
-    ? undefined
-    : {
-        kind: 'fixed',
-        name: wantlist.name,
-        onAdd: (card, editionId, quantity, note) =>
-          apply((w) => addWant(w, { cardId: card.id, name: card.name, editionId }, quantity, note)),
-      };
+  const want: WantAddMode | undefined =
+    readOnly || viewing
+      ? undefined
+      : {
+          kind: 'fixed',
+          name: wantlist.name,
+          onAdd: (card, editionId, quantity, note) =>
+            apply((w) =>
+              addWant(w, { cardId: card.id, name: card.name, editionId }, quantity, note),
+            ),
+        };
 
   return (
     <div className="deck-editor">
@@ -185,7 +207,7 @@ function EditorView({
         </p>
       )}
 
-      <div className="editor-tabs" role="tablist" aria-label={m.editor.sections}>
+      <div className="editor-tabs" role="tablist" aria-label={m.editor.sections} hidden={viewing}>
         <button
           type="button"
           role="tab"
@@ -206,17 +228,26 @@ function EditorView({
         </button>
       </div>
 
-      <div className="editor-layout" data-pane={pane === 'list' ? 'deck' : 'search'}>
-        <section className="editor-catalog" aria-label={m.editor.searchTab}>
+      <div
+        className="editor-layout"
+        data-pane={pane === 'list' || viewing ? 'deck' : 'search'}
+        data-mode={editMode}
+      >
+        <section className="editor-catalog" aria-label={m.editor.searchTab} hidden={viewing}>
           {!data && <p className="muted small">{t.noCatalog}</p>}
           <CatalogBrowser deck={quickAdd} want={want} compact />
         </section>
         <section className="editor-deck" aria-label={t.region(wantlist.name)}>
+          <div className="deck-toolbar">
+            <EditModeToggle mode={editMode} onChange={changeEditMode} />
+          </div>
           <h3 className="deck-zone__title">
             {t.wanted}
             <span className="deck-zone__count">{total}</span>
           </h3>
-          {lines.length === 0 ? (
+          {lines.length === 0 && viewing ? (
+            <p className="muted small">{m.editMode.viewEmpty}</p>
+          ) : lines.length === 0 ? (
             <div className="empty-deck">
               <p className="empty-deck__title">{t.emptyTitle}</p>
               <p className="muted small">{t.emptyHint(phone)}</p>
@@ -228,35 +259,68 @@ function EditorView({
             </div>
           ) : (
             <>
-              <p className="muted small">{t.versionHelp}</p>
-              <ul className="want-entries">
-                {lines.map((line) => (
-                  <WantRow
-                    key={wantKeyString(line.entry)}
-                    line={line}
-                    data={data}
-                    editor={editor}
-                    readOnly={readOnly}
-                    onOpen={setSelected}
-                  />
-                ))}
-              </ul>
+              {!viewing && (
+                <p className="muted small">
+                  {t.versionHelp} {t.sectionsHelp}
+                </p>
+              )}
+              {sections.map((group) => (
+                <section
+                  key={group.section}
+                  className="want-section"
+                  aria-labelledby={`want-section-${group.section}`}
+                >
+                  <h4 id={`want-section-${group.section}`} className="deck-zone__title">
+                    {ZONES[group.section].label}
+                    <span className="deck-zone__count">{group.count}</span>
+                  </h4>
+                  {group.lines.length === 0 ? (
+                    <p className="muted small deck-zone__empty">{m.deckView.empty}</p>
+                  ) : (
+                    <ul className="want-entries">
+                      {group.lines.map((line) => (
+                        <WantRow
+                          key={wantKeyString(line.entry)}
+                          line={line}
+                          doubt={line.doubt}
+                          data={data}
+                          editor={editor}
+                          readOnly={readOnly}
+                          viewing={viewing}
+                          onOpen={setSelected}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
             </>
           )}
-          <label className="field deck-notes">
-            <span className="field__label">{t.notes}</span>
-            <textarea
-              key={`${wantlist.id}:${wantlist.notes}`}
-              defaultValue={wantlist.notes}
-              rows={3}
-              placeholder={t.notesPlaceholder}
-              disabled={readOnly}
-              onBlur={(e) => {
-                const notes = e.target.value;
-                apply((w) => setWantlistNotes(w, notes));
-              }}
-            />
-          </label>
+          {viewing ? (
+            wantlist.notes.trim() !== '' && (
+              <section className="deck-notes" aria-labelledby="want-notes-title">
+                <h3 id="want-notes-title" className="field__label">
+                  {t.notes}
+                </h3>
+                <p className="deck-notes__text">{wantlist.notes}</p>
+              </section>
+            )
+          ) : (
+            <label className="field deck-notes">
+              <span className="field__label">{t.notes}</span>
+              <textarea
+                key={`${wantlist.id}:${wantlist.notes}`}
+                defaultValue={wantlist.notes}
+                rows={3}
+                placeholder={t.notesPlaceholder}
+                disabled={readOnly}
+                onBlur={(e) => {
+                  const notes = e.target.value;
+                  apply((w) => setWantlistNotes(w, notes));
+                }}
+              />
+            </label>
+          )}
         </section>
       </div>
 
@@ -274,15 +338,21 @@ function EditorView({
 
 function WantRow({
   line,
+  doubt,
   data,
   editor,
   readOnly,
+  viewing,
   onOpen,
 }: {
   readonly line: WantLine;
+  /** Seção incerta (F04): a entrada fica no Main com este aviso. */
+  readonly doubt: WantSectionDoubt | null;
   readonly data: CatalogData | null;
   readonly editor: Editor;
   readonly readOnly: boolean;
+  /** Modo Visualizar (F01): versão e observação como texto, sem controles. */
+  readonly viewing: boolean;
   readonly onOpen: (card: CatalogCard) => void;
 }) {
   const { entry, card, name } = line;
@@ -319,81 +389,103 @@ function WantRow({
           ) : (
             name
           )}
-          {data && !card && (
+          {doubt === null && data && !card && (
             <span className="badge badge--warn" title={m.deckView.notInCatalogTitle}>
               {m.deckView.notInCatalog}
             </span>
           )}
+          {doubt !== null && (
+            <span className="want-entry__doubt" role="note">
+              {t.sectionDoubt[doubt]}
+            </span>
+          )}
         </p>
-        <label className="field">
-          <span className="visually-hidden">{t.versionOf(name)}</span>
-          <select
-            className="want-entry__version"
-            value={entry.editionId ?? ''}
-            disabled={readOnly || !card}
-            onChange={(e) => {
-              const editionId = e.target.value === '' ? null : e.target.value;
-              apply((w) => setWantEdition(w, key, editionId));
-            }}
-          >
-            <option value="">{t.anyVersion}</option>
-            {/* Versão que não está no catálogo atual: continua visível e selecionada. */}
-            {entry.editionId && (!card || missingEdition) && (
-              <option value={entry.editionId}>{line.versionLabel}</option>
-            )}
-            {card?.editions.map((e) => (
-              <option key={e.id} value={e.id}>
-                {t.editionOption(
-                  e.set.name,
-                  e.set.prefix,
-                  e.collectorNumber,
-                  data ? rarityLabel(data.facets, e.rarity) : String(e.rarity),
+        {viewing ? (
+          <p className="muted small want-entry__meta">
+            {line.versionLabel ?? t.anyVersion}
+            {entry.note && ` · ${entry.note}`}
+          </p>
+        ) : (
+          <>
+            <label className="field">
+              <span className="visually-hidden">{t.versionOf(name)}</span>
+              <select
+                className="want-entry__version"
+                value={entry.editionId ?? ''}
+                disabled={readOnly || !card}
+                onChange={(e) => {
+                  const editionId = e.target.value === '' ? null : e.target.value;
+                  apply((w) => setWantEdition(w, key, editionId));
+                }}
+              >
+                <option value="">{t.anyVersion}</option>
+                {/* Versão que não está no catálogo atual: continua visível e selecionada. */}
+                {entry.editionId && (!card || missingEdition) && (
+                  <option value={entry.editionId}>{line.versionLabel}</option>
                 )}
-              </option>
-            ))}
-          </select>
-        </label>
-        <NoteInput
-          key={entry.note}
-          note={entry.note}
-          label={t.noteOf(name)}
-          disabled={readOnly}
-          onCommit={(note) => apply((w) => setWantNote(w, key, note))}
-        />
+                {card?.editions.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {t.editionOption(
+                      e.set.name,
+                      e.set.prefix,
+                      e.collectorNumber,
+                      data ? rarityLabel(data.facets, e.rarity) : String(e.rarity),
+                    )}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <NoteInput
+              key={entry.note}
+              note={entry.note}
+              label={t.noteOf(name)}
+              disabled={readOnly}
+              onCommit={(note) => apply((w) => setWantNote(w, key, note))}
+            />
+          </>
+        )}
       </div>
-      <div className="want-entry__controls">
-        <button
-          type="button"
-          className="qty-button"
-          aria-label={t.removeOne(name)}
-          disabled={readOnly}
-          onClick={() => apply((w) => changeWantQuantity(w, key, -1))}
-        >
-          −
-        </button>
-        <span className="deck-entry__qty" aria-label={m.deckView.copies(entry.quantity)}>
-          {entry.quantity}
-        </span>
-        <button
-          type="button"
-          className="qty-button"
-          aria-label={t.addOne(name)}
-          disabled={readOnly}
-          onClick={() => apply((w) => changeWantQuantity(w, key, 1))}
-        >
-          +
-        </button>
-        <button
-          type="button"
-          className="icon-button icon-button--small"
-          aria-label={t.remove(name)}
-          title={m.deckView.removeTitle}
-          disabled={readOnly}
-          onClick={() => apply((w) => removeWant(w, key))}
-        >
-          ×
-        </button>
-      </div>
+      {viewing ? (
+        <div className="want-entry__controls">
+          <span className="deck-entry__qty" aria-label={m.deckView.copies(entry.quantity)}>
+            {entry.quantity}
+          </span>
+        </div>
+      ) : (
+        <div className="want-entry__controls">
+          <button
+            type="button"
+            className="qty-button"
+            aria-label={t.removeOne(name)}
+            disabled={readOnly}
+            onClick={() => apply((w) => changeWantQuantity(w, key, -1))}
+          >
+            −
+          </button>
+          <span className="deck-entry__qty" aria-label={m.deckView.copies(entry.quantity)}>
+            {entry.quantity}
+          </span>
+          <button
+            type="button"
+            className="qty-button"
+            aria-label={t.addOne(name)}
+            disabled={readOnly}
+            onClick={() => apply((w) => changeWantQuantity(w, key, 1))}
+          >
+            +
+          </button>
+          <button
+            type="button"
+            className="icon-button icon-button--small"
+            aria-label={t.remove(name)}
+            title={m.deckView.removeTitle}
+            disabled={readOnly}
+            onClick={() => apply((w) => removeWant(w, key))}
+          >
+            ×
+          </button>
+        </div>
+      )}
     </li>
   );
 }
