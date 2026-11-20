@@ -532,6 +532,11 @@ code {
   margin: 0;
 }
 
+.app-footer .app-footer__version {
+  margin-top: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--border);

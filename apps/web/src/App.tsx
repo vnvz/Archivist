@@ -24,6 +24,7 @@ import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { useDocumentTitle } from './ui/useDocumentTitle';
+import { appRelease } from './version';
 
 /** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
@@ -167,6 +168,7 @@ export function App() {
             {m.app.feedback}
           </button>
         </p>
+        <p className="app-footer__version">{m.app.version(appRelease())}</p>
       </footer>
     </CatalogProvider>
   );
