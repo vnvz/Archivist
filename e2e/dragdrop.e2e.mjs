@@ -1,6 +1,6 @@
 // Verificação ponta a ponta do arrastar e soltar no editor de deck.
 // Requer `bun run dev` em execução. Uso: bun run e2e:dragdrop
-import { BASE, collectErrors, createReport, launchBrowser } from './lib.mjs';
+import { BASE, collectErrors, createReport, launchBrowser, zoneCount } from './lib.mjs';
 
 const report = createReport();
 const { ok } = report;
@@ -10,8 +10,8 @@ const DECK =
   '# Material Deck\n1 Spirit of Fire\n\n# Main Deck\n4 Slime Eruption\n3 Baby Gray Slime\n';
 
 const zone = (page, id) => page.locator(`section.deck-zone[aria-labelledby="zone-${id}"]`);
-const count = async (page, id) =>
-  Number(await page.locator(`#zone-${id} .deck-zone__count`).textContent());
+// Contagem de cartas da zona (no Sideboard em pontos, lida do balão: F05).
+const count = (page, id) => zoneCount(page, id);
 const tile = (page, id, name) => zone(page, id).locator(`.deck-tile:has(img[alt="${name}"])`);
 
 /** Arrasta com o mouse em passos, para poder inspecionar a zona antes de soltar. */

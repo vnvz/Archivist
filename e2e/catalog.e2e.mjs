@@ -111,10 +111,13 @@ const resultsCount = async (page) => {
   const typeMs = Date.now() - tType;
   const slimeCount = await resultsCount(page);
   const names = await page.$$eval('.card-tile__name', (n) => n.map((x) => x.textContent));
+  // F02: o texto também casa com tipo/classe/subtipo (ex.: subtipo SLIME); na ordem padrão,
+  // quem casa pelo nome vem antes.
+  const slimeByName = names.filter((n) => /slime/i.test(n)).length;
   ok(
-    'busca por nome',
-    slimeCount > 0 && names.every((n) => /slime/i.test(n)),
-    `${slimeCount} resultados; digitação de 5 teclas + filtragem: ${typeMs} ms`,
+    'busca por nome (e depois por subtipo)',
+    slimeCount > 0 && slimeByName > 0 && names.slice(0, slimeByName).every((n) => /slime/i.test(n)),
+    `${slimeCount} resultados (${slimeByName} pelo nome); digitação de 5 teclas + filtragem: ${typeMs} ms`,
   );
   // Mede custo de uma busca isolada (main thread)
   const longTasks = await page.evaluate(async () => {
