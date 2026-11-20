@@ -9,7 +9,7 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dir, '..', 'package.json'),
 const changelog = readFileSync(join(import.meta.dir, '..', '..', '..', 'CHANGELOG.md'), 'utf8');
 
 describe('versão do site', () => {
-  it('o package.json traz uma versão maior.geral.hotfix', () => {
+  it('o package.json traz uma versão x.y.z', () => {
     expect(pkg.version).toMatch(RELEASE_PATTERN);
   });
 
@@ -18,7 +18,7 @@ describe('versão do site', () => {
   });
 
   it('o padrão recusa formatos fora da regra', () => {
-    for (const bad of ['3.2', '3.2.0.1', 'v3.2.0', '03.2.0', '3.2.0-beta']) {
+    for (const bad of ['0.4', '0.4.5.1', 'v0.4.5', '0.04.5', '0.4.5-beta']) {
       expect(bad).not.toMatch(RELEASE_PATTERN);
     }
   });
@@ -28,8 +28,8 @@ describe('versão do site', () => {
   });
 
   it('rótulo dos relatos junta versão e commit', () => {
-    expect(appVersionLabel('3.2.0', 'abc1234')).toBe('3.2.0 (abc1234)');
+    expect(appVersionLabel('0.4.5', 'abc1234')).toBe('0.4.5 (abc1234)');
     expect(appVersionLabel('dev', 'dev')).toBe('dev');
-    expect(appVersionLabel('3.2.0', 'abc1234').length).toBeLessThanOrEqual(40);
+    expect(appVersionLabel('0.4.5', 'abc1234').length).toBeLessThanOrEqual(40);
   });
 });

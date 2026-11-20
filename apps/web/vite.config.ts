@@ -52,7 +52,7 @@ export default defineConfig({
   define: {
     // Commit do build, no contexto técnico do formulário de contato (a Vercel informa o commit).
     __APP_VERSION__: JSON.stringify((process.env['VERCEL_GIT_COMMIT_SHA'] ?? 'dev').slice(0, 7)),
-    // Versão do site no rodapé (`maior.geral.hotfix`, ver CHANGELOG.md): fonte única no package.json.
+    // Versão do site no rodapé (`x.y.z`, ver CHANGELOG.md): fonte única no package.json.
     __APP_RELEASE__: JSON.stringify(
       (
         JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as {
