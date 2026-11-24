@@ -4,3 +4,4 @@ export * from './infer';
 export * from './match';
 export * from './deck-price';
 export * from './currency';
+export * from './want-price';

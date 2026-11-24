@@ -557,6 +557,15 @@ export const ptBR: Messages = {
     panelSummary: (total) => `Total ${total}`,
     panelEmpty: 'Adicione cartas para ver o preço.',
     panelNeedsCatalog: 'O preço precisa do catálogo de cartas carregado.',
+    wantPanelTitle: 'Preço da wantlist',
+    wantCopies: (priced, all) => `${priced} de ${all} cópias com preço`,
+    wantBasis:
+      'Versão escolhida: o preço dela. "Qualquer versão": a versão mais barata. Acabamento Normal (Foil quando não há preço Normal), pelo preço de mercado (o menor anúncio quando não há).',
+    wantCheapest: (n) =>
+      `${plural(n, 'cópia', 'cópias')} de "qualquer versão" pela versão mais barata`,
+    each: (value) => `${value} cada`,
+    cheapestEach: (value, edition) => `a partir de ${value} (${edition})`,
+    rowNoPrice: 'sem preço',
     zone: 'Zona',
     zoneTotal: 'Preço',
     zoneCopies: 'Cópias com preço',

@@ -42,6 +42,7 @@ import { editionImageUrl, rarityLabel } from '../catalog-browser/format';
 import { SaveIndicator } from '../deck-editor/SaveIndicator';
 import type { WantAddMode } from './AddToWantlist';
 import { WantlistExportDialog } from './WantlistExportDialog';
+import { WantPricePanel, WantPriceTag } from '../prices/WantPricePanel';
 import { useWantlistEditor, type WantlistEditor as Editor } from './useWantlistEditor';
 import { EditModeToggle } from '../../ui/EditModeToggle';
 import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
@@ -247,6 +248,7 @@ function EditorView({
           <CatalogBrowser deck={quickAdd} want={want} compact />
         </CatalogPane>
         <section className="editor-deck" aria-label={t.region(wantlist.name)}>
+          {lines.length > 0 && <WantPricePanel wantlist={wantlist} />}
           <div className="deck-toolbar">
             <EditModeToggle mode={editMode} onChange={changeEditMode} />
           </div>
@@ -408,6 +410,9 @@ function WantRow({
               {t.sectionDoubt[doubt]}
             </span>
           )}
+        </p>
+        <p className="small want-entry__price-line">
+          <WantPriceTag entry={entry} card={card} />
         </p>
         {viewing ? (
           <p className="muted small want-entry__meta">

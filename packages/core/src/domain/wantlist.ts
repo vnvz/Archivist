@@ -5,8 +5,9 @@ import type { ZoneId } from './zones';
 
 /**
  * Wantlists: listas pessoais de cartas que o jogador procura (para trocas e
- * compras). Organização pessoal, sem regras de jogo: não há validação nem
- * estatísticas. Ficam no mesmo armazenamento local dos decks, em registros
+ * compras). Organização pessoal, sem regras de jogo: não há validação. O preço
+ * de referência (`prices/want-price.ts`) é calculado na exibição e não entra
+ * na exportação. Ficam no mesmo armazenamento local dos decks, em registros
  * próprios.
  *
  * Uma entrada referencia a carta pelo identificador oficial e, opcionalmente,

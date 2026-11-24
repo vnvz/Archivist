@@ -610,8 +610,9 @@ Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
   (`ga-deckbuilder-prices`) e estado "indisponível" sem afetar o resto.
 - **Interface:** `PriceBlock` no detalhe da carta, num cartão (edição exibida, blocos Normal e
   Foil, link, data, moeda e balão de "não encontrada"); `PricePanel` no editor e no deck compartilhado (total das zonas
-  oficiais com a edição exibida; Tokens e Maybeboard fora do total). Não entra na imagem
-  exportada.
+  oficiais com a edição exibida; Tokens e Maybeboard fora do total); `WantPricePanel` no editor
+  da wantlist (versão escolhida ou a mais barata, com o preço em cada carta). Nunca entra nas
+  exportações.
 - **Moeda:** pela região do idioma do navegador (sem geolocalização nem IP), com seletor e
   preferência em `localStorage`.
 - **Testes:** `core/prices/*.test.ts` (fixtures reais), `prices-api/test`,

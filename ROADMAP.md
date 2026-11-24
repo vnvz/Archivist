@@ -887,6 +887,11 @@ Documentação: `docs/PRICES.md` e `docs/ARCHITECTURE.md` §5.16.
 -   [x] Polimento (2026-11-24, versão 0.5.2): preço do detalhe num
     cartão com blocos por acabamento e nota única de conversão; textos
     de todo o site sem detalhes técnicos (`docs/ARCHITECTURE.md` §5.7).
+-   [x] Preço na wantlist (2026-11-24, versão 0.5.3, hotfix pedido pelo
+    usuário; `docs/PRICES.md` §5): painel "Preço da wantlist" e preço
+    unitário em cada carta; "qualquer versão" usa a versão mais barata.
+    Fora das exportações. Verificado com testes do `core` (fixtures
+    reais) e `e2e:prices`/`e2e:wantlist`.
 -   Pendente: conferir no deploy da Vercel (primeiro build com preços) e
     num celular real; confirmar a inferência quando .asphodel/cantabile
     sair e copiar as linhas para a tabela.
@@ -912,8 +917,8 @@ priorizadas após a conclusão das funcionalidades fundamentais.
 -   Suporte a novos formatos de torneio.
 -   ~~Sincronização entre dispositivos.~~ *(Fase 13, 2026-11-18.)*
 -   Integrações externas adicionais.
--   Preço na wantlist (total por lista). *(Fora da Fase 17, decidido
-    em 2026-11-23.)*
+-   ~~Preço na wantlist (total por lista).~~ *(Feito em 2026-11-24,
+    versão 0.5.3.)*
 
 ## Registro de decisões e bloqueios
 
@@ -1037,7 +1042,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.5.2, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.5.3, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
