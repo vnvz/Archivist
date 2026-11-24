@@ -1,7 +1,7 @@
 // Preços do TCGplayer (Fase 17): preço no detalhe da carta pela edição exibida, troca de
 // edição, balão "não encontrada" (mouse, teclado e toque), menor anúncio, total do deck no
 // editor (Maybeboard fora do total: core/prices/deck-price.test.ts), troca de moeda (lembrada), preços indisponíveis sem quebrar o app e axe nos três
-// temas. Requer o app em execução com /api/prices disponível. Uso: bun run e2e:prices
+// temas, preço da wantlist. Requer o app em execução com /api/prices disponível. Uso: bun run e2e:prices
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { BASE, SHOTS, collectErrors, createReport, launchBrowser, waitFor } from './lib.mjs';
@@ -253,6 +253,63 @@ async function chooseEdition(dialog, prefix) {
       // ignore
     }
   });
+  // ---------- 3. Wantlist: preço de referência (não vai para a exportação) ----------
+  await page.goto(`${BASE}#/wants`);
+  await page.getByRole('button', { name: 'Nova wantlist' }).first().click();
+  await page.locator('dialog.modal[open]').getByLabel('Nome').fill('Compras');
+  await page.getByRole('button', { name: 'Criar wantlist' }).click();
+  await page.locator('.empty-deck').waitFor();
+  const wantSearch = page.getByRole('searchbox', { name: 'Buscar cartas' });
+  await wantSearch.fill('Fast Cure');
+  await waitFor(page, () => !document.querySelector('.catalog-results[aria-busy="true"]'));
+  await page
+    .getByRole('button', { name: 'Adicionar Fast Cure em Compras', exact: true })
+    .first()
+    .click();
+  const fastCure = page.locator('.want-entry', { hasText: 'Fast Cure' });
+  await fastCure.waitFor();
+  const tag = fastCure.locator('.want-entry__price');
+  ok(
+    'wantlist, qualquer versão: "a partir de" com a versão mais barata',
+    /^a partir de (US|R)\$\s\d+,\d{2} \(\S+ #\d+\)$/.test(await tag.innerText()),
+    await tag.innerText(),
+  );
+  const wantPanel = page.locator('details.want-price');
+  await wantPanel.locator('summary').click();
+  const anyTotal = await wantPanel.locator('.want-price__value').innerText();
+  ok(
+    'painel "Preço da wantlist" com total e cópias com preço',
+    MONEY.test(anyTotal) && /1 de 1 cópias com preço/.test(await wantPanel.innerText()),
+    anyTotal,
+  );
+  ok('nota da versão mais barata', /pela versão mais barata/.test(await wantPanel.innerText()));
+  const version = fastCure.locator('select.want-entry__version');
+  const ftc = await version
+    .locator('option')
+    .evaluateAll((os) => os.find((o) => /FTC/.test(o.textContent ?? ''))?.value);
+  await version.selectOption(ftc);
+  await page.waitForTimeout(150);
+  const fixedTag = await page
+    .locator('.want-entry', { hasText: 'Fast Cure' })
+    .locator('.want-entry__price')
+    .innerText();
+  ok(
+    'versão escolhida: "cada", pelo preço dela',
+    /^(US|R)\$\s\d+,\d{2} cada$/.test(fixedTag),
+    fixedTag,
+  );
+  ok(
+    'trocar a versão muda o total',
+    (await wantPanel.locator('.want-price__value').innerText()) !== anyTotal,
+  );
+  const wantViolations = await audit(page, 'details.want-price');
+  ok('axe: painel de preço da wantlist', wantViolations.length === 0, wantViolations.join(' | '));
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const exportDialog = page.locator('dialog.modal[open]');
+  await exportDialog.getByRole('heading', { name: 'Exportar wantlist' }).waitFor();
+  ok('exportação da wantlist sem preço', !/US\$|Preço/.test(await exportDialog.innerText()));
+  await page.keyboard.press('Escape');
+
   // Trocar de edição rápido cancela o download da arte anterior (ERR_ABORTED): não é erro.
   const real = errors.filter(
     (e) => !/requestfailed: \S+\/cards\/images\/\S+ net::ERR_ABORTED/.test(e),

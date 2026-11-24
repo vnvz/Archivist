@@ -4,10 +4,10 @@
 > [`PRICES-SPEC.md`](PRICES-SPEC.md); este documento descreve o que foi construído e verificado.
 
 O detalhe da carta mostra o preço da **edição exibida**; o editor de deck e o deck compartilhado
-mostram o **preço do deck**. Os valores vêm do TCGplayer em USD e podem ser convertidos para a
+mostram o **preço do deck**; o editor da wantlist mostra o **preço da wantlist** (0.5.3). Os valores vêm do TCGplayer em USD e podem ser convertidos para a
 moeda local. Preço é informação acessória: nenhuma falha de preço derruba o build, o catálogo ou o
-app. Fora do escopo: preço na imagem exportada, na wantlist e na lista de decks; histórico;
-condição e idioma (o TCGCSV não tem).
+app. Fora do escopo: preço nas exportações (imagem e texto, de deck e de wantlist) e na lista de
+decks; histórico; condição e idioma (o TCGCSV não tem).
 
 ## 1. Fontes
 
@@ -164,6 +164,12 @@ note? }`, cada linha `{ market, low }` em USD), `unmatched` (edição → motivo
   (`LEGALITY_ZONES`: Main, Material, Sideboard, Pantheon); Tokens e Maybeboard aparecem por zona,
   "fora do total". Cópias sem preço são listadas com o motivo (não encontrada, sem anúncios, ainda
   não verificada, fora do catálogo).
+- **Wantlist** (`wantlistPrice`, 2026-11-24): a wantlist é uma lista de compras, então mostra o
+  preço de referência no editor (painel "Preço da wantlist" e o preço unitário em cada carta),
+  nunca na exportação. Versão escolhida: o preço dela (sem trocar por outra edição se ela não
+  tiver preço). "Qualquer versão": a edição **mais barata** com preço, mostrada como "a partir de
+  R$ 0,59 (HVN #035)"; empate fica com a edição padrão. Mesmo preço unitário e soma em centavos
+  do deck.
 
 ## 6. Onde roda
 

@@ -559,6 +559,15 @@ export const en = {
     panelSummary: (total: string) => `Total ${total}`,
     panelEmpty: 'Add cards to see the price.',
     panelNeedsCatalog: 'The price needs the card catalog to be loaded.',
+    wantPanelTitle: 'Wantlist price',
+    wantCopies: (priced: number, all: number) => `${priced} of ${all} copies with a price`,
+    wantBasis:
+      'A chosen version uses its own price; "any version" uses the cheapest version. Normal finish (Foil when there is no Normal price), at market price (lowest listing when there is none).',
+    wantCheapest: (n: number) =>
+      `${plural(n, 'copy', 'copies')} of "any version" at the cheapest version`,
+    each: (value: string) => `${value} each`,
+    cheapestEach: (value: string, edition: string) => `from ${value} (${edition})`,
+    rowNoPrice: 'no price',
     zone: 'Zone',
     zoneTotal: 'Price',
     zoneCopies: 'Copies with a price',

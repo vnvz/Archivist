@@ -2695,6 +2695,40 @@ div.deck-tile__image {
   margin-top: var(--space-2);
 }
 
+.want-price__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.want-price__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.want-price .price-note + .price-note {
+  margin-top: var(--space-1);
+}
+
+.want-price .price-card__foot {
+  margin-top: var(--space-2);
+}
+
+.want-entry__price-line {
+  margin: 0;
+}
+
+.want-entry__price-line:empty {
+  display: none;
+}
+
+.want-entry__price {
+  font-variant-numeric: tabular-nums;
+}
+
 .price-missing-list ul {
   margin: var(--space-1) 0 0;
   padding-left: var(--space-4);

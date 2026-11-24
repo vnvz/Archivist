@@ -33,6 +33,12 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.5.3 (2026-11-24)
+
+-   Preço na wantlist: total da lista e preço de cada carta no editor
+    ("qualquer versão" pela versão mais barata). Não entra na
+    exportação.
+
 ## 0.5.2 (2026-11-24)
 
 -   Preço no detalhe da carta redesenhado: um cartão com um bloco por
