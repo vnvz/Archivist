@@ -33,6 +33,33 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.5.2 (2026-11-24)
+
+-   Preço no detalhe da carta redesenhado: um cartão com um bloco por
+    acabamento (Normal e Foil), data, link para o TCGplayer e moeda no
+    rodapé; a conversão de moeda vira uma nota única.
+-   Textos da interface sem detalhes técnicos (nomes de serviços, "API",
+    "servidor", "IndexedDB" e afins), inclusive nas mensagens de erro,
+    no rodapé e na imagem exportada.
+
+## 0.5.1 (2026-11-24)
+
+-   Preços de sets novos sem esperar atualização manual: o build diário
+    descobre o grupo do TCGplayer de um set que ainda não está na tabela
+    (só com evidência forte; na dúvida, o set fica sem preço) e avisa no
+    log para confirmar.
+
+## 0.5.0 (2026-11-23)
+
+-   Preços do TCGplayer (Fase 17, via TCGCSV): preço da edição exibida
+    no detalhe da carta (Normal e Foil, link para o TCGplayer, aviso
+    quando a carta não é encontrada) e preço do deck no editor e no
+    deck compartilhado (Tokens e Maybeboard fora do total).
+-   Moeda local com cotação diária (Frankfurter), escolhida pela
+    região do idioma do navegador e trocável.
+-   O balão de informação (também o do Sideboard em pontos) agora se
+    esconde com Esc quando aberto pelo teclado, sem fechar o diálogo.
+
 ## 0.4.6 (2026-11-19)
 
 -   Catálogo recolhível ao lado do editor de deck e da wantlist

@@ -15,6 +15,7 @@ import { newDeckId, nowIso } from '../../services';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { DeckView } from '../deck-editor/DeckView';
 import { StatsPanel } from '../deck-editor/stats';
+import { PricePanel } from '../prices/PricePanel';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from '../deck-editor/validation';
 import { useZoneTargeting } from '../deck-editor/zone-targeting';
 import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
@@ -159,6 +160,7 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
       <section className="editor-deck shared-deck__body" aria-label={deck.name}>
         <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
         <StatsPanel deck={deck} />
+        <PricePanel deck={deck} />
         <DeckView
           deck={deck}
           data={data}

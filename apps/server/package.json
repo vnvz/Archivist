@@ -13,6 +13,7 @@
   "dependencies": {
     "@ga-deckbuilder/core": "workspace:*",
     "@ga-deckbuilder/gatcg-api": "workspace:*",
+    "@ga-deckbuilder/prices-api": "workspace:*",
     "elysia": "^1.3.0"
   }
 }

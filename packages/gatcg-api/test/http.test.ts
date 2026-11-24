@@ -140,3 +140,27 @@ describe('HttpClient.requestJson', () => {
     expect(fetchFn).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('HttpClient: cabeçalhos extras e texto', () => {
+  it('envia os cabeçalhos configurados sem perder o Accept', async () => {
+    const fetchFn = mock((_url: string, _init: RequestInit) => Promise.resolve(jsonResponse({})));
+    const http = new HttpClient({
+      baseUrl: BASE,
+      timeoutMs: 1_000,
+      retries: 0,
+      retryBaseDelayMs: 100,
+      fetchFn,
+      headers: { 'User-Agent': 'Archivist/0.5.0' },
+    });
+    await http.requestJson('/');
+    const headers = fetchFn.mock.calls[0]?.[1].headers as Record<string, string>;
+    expect(headers['User-Agent']).toBe('Archivist/0.5.0');
+    expect(headers['Accept']).toBe('application/json');
+  });
+
+  it('requestText devolve o corpo sem interpretar como JSON', async () => {
+    const fetchFn = mock(() => Promise.resolve(new Response('2026-11-23T20:05:58+0000\n')));
+    const { http } = client(fetchFn);
+    expect(await http.requestText('/last-updated.txt')).toBe('2026-11-23T20:05:58+0000\n');
+  });
+});

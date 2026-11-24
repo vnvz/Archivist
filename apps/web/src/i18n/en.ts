@@ -25,7 +25,7 @@ export const en = {
     navCatalog: 'Catalog',
     navWantlists: 'Wantlist',
     navCounter: 'Counter',
-    footerData: 'Card data and images: official Grand Archive API (api.gatcg.com).',
+    footerData: 'Card data and images: official Grand Archive sources.',
     footerFan: 'Fan project, not official.',
     version: (version: string) => `Version ${version}`,
     privacy: 'Privacy',
@@ -56,7 +56,7 @@ export const en = {
     features: [
       {
         title: 'Official catalog',
-        text: 'Search every card with filters by type, element, cost, rarity and set. Data and images come from the official Grand Archive API, refreshed daily.',
+        text: 'Search every card with filters by type, element, cost, rarity and set. Data and images come from official Grand Archive sources, refreshed daily.',
       },
       {
         title: 'Build and validate',
@@ -126,7 +126,7 @@ export const en = {
     deleting: 'Deleting…',
     deleteFailed: {
       network: 'No connection. Nothing was deleted; try again when you’re online.',
-      'not-set-up': 'Account deletion isn’t set up on the server yet. Nothing was deleted.',
+      'not-set-up': 'Account deletion isn’t available yet. Nothing was deleted.',
       server: 'Couldn’t delete the account. Nothing was deleted; please try again.',
     } as Record<string, string>,
     deletedTitle: 'Account deleted',
@@ -152,24 +152,24 @@ export const en = {
     unavailable: 'Catalog unavailable',
     summary: (cards: string, date: string) => `${cards} cards · updated ${date}`,
     short: (cards: string) => `${cards} cards`,
-    localCache: ' · local cache',
+    localCache: ' · saved on this device',
     checking: ' · checking…',
     offline: ' · offline mode',
-    rejected: (n: number) => `· ${n} card(s) from the API could not be read`,
+    rejected: (n: number) => `· ${n} card(s) could not be loaded`,
   },
 
   catalogErrors: {
     unexpected: 'Unexpected error while loading the catalog.',
     syncing: (attempt: number, max: number) =>
-      'The server is downloading the catalog from the official API (first run). ' +
+      'The catalog is being prepared for the first time. ' +
       `Retrying automatically in a moment (${attempt}/${max}).`,
-    invalidMeta: 'Catalog metadata in an unexpected format.',
-    invalidCatalog: 'Catalog received in an unexpected format.',
-    timeout: 'The server took too long to respond.',
-    network: 'Could not connect to the server.',
-    notReady: 'The server is still syncing the catalog with the official API.',
-    http: (status: number) => `The server responded with HTTP error ${status}.`,
-    invalidJson: 'The server response is not valid JSON.',
+    invalidMeta: 'The catalog could not be loaded right now.',
+    invalidCatalog: 'The catalog could not be loaded right now.',
+    timeout: 'Loading the catalog took too long.',
+    network: 'Could not load the catalog. Check your connection.',
+    notReady: 'The catalog is still being updated. Try again in a moment.',
+    http: (status: number) => `The catalog could not be loaded (error ${status}).`,
+    invalidJson: 'The catalog could not be loaded right now.',
   },
 
   catalog: {
@@ -244,7 +244,7 @@ export const en = {
     banned: 'Banned',
     limitedShort: (n: number) => `Max. ${plural(n, 'copy', 'copies')}`,
     legalitySource:
-      'Source: legality reported by the official API. Full deck validation is in the deck editor.',
+      'Source: official Grand Archive data. Full deck validation is in the deck editor.',
     rulings: 'Rulings',
     addTo: (zone: string) => `Add to ${zone}`,
     countIn: (n: number, zone: string) => `${n} in ${zone}`,
@@ -355,12 +355,12 @@ export const en = {
     save: 'Could not save the deck.',
     remove: 'Could not delete the deck.',
     unknownSave: 'Unknown error while saving the deck.',
-    idbFailed: 'IndexedDB failure',
-    idbTransaction: 'IndexedDB transaction failure',
-    idbAborted: 'IndexedDB transaction aborted',
-    idbUnavailable: 'IndexedDB is not available in this browser.',
-    idbOpen: 'Could not open IndexedDB',
-    idbBlocked: 'IndexedDB is blocked by another tab open with an older version of the app.',
+    idbFailed: 'Could not access the data saved in this browser.',
+    idbTransaction: 'Could not save the data in this browser.',
+    idbAborted: 'Saving the data in this browser was interrupted.',
+    idbUnavailable: 'This browser does not allow saving data on this device.',
+    idbOpen: 'Could not open the data saved in this browser.',
+    idbBlocked: 'Another tab has an older version of the app open. Close it and reload this page.',
   },
 
   editor: {
@@ -490,10 +490,9 @@ export const en = {
     errors: (n: number) => plural(n, 'error', 'errors'),
     warnings: (n: number) => plural(n, 'warning', 'warnings'),
     severity: { error: 'Error', warning: 'Warning', info: 'Information' },
-    allChecked:
-      'Every rule of the official ruleset was checked. Tokens and Maybeboard do not count. ',
+    allChecked: 'Every official rule was checked. Tokens and Maybeboard do not count. ',
     source: (date: string | null) =>
-      `Rules: official Omnidex validator${date ? ` (synced ${date})` : ''} and each card’s legality from the official API.`,
+      `Rules: official Omnidex validator${date ? ` (updated ${date})` : ''} and official Grand Archive card data.`,
   },
 
   stats: {
@@ -534,6 +533,52 @@ export const en = {
     copiesPerCard: 'Copies per card',
     copiesNote: 'How many distinct cards have each number of copies; % of distinct cards.',
     copies: (n: number) => plural(n, 'copy', 'copies'),
+  },
+
+  prices: {
+    title: 'TCGplayer price',
+    loading: 'Loading prices…',
+    unavailable: 'Prices unavailable right now.',
+    notFound: 'Not found on TCGplayer',
+    notFoundTip: 'This edition was not found on TCGplayer.',
+    notCheckedTip: 'This edition is new and will be checked in the next daily update.',
+    noListings: 'No listings on TCGplayer right now.',
+    normal: 'Normal',
+    foil: 'Foil',
+    from: (value: string) => `from ${value}`,
+    lowOnly: 'lowest listing, no recent sales',
+    converted: (date: string | null) =>
+      `Converted from US dollars${date ? ` at the ${date} exchange rate` : ''}.`,
+    sharedPrinting: '1st Edition and Unlimited share the same price on TCGplayer.',
+    viewOnTcgplayer: 'View on TCGplayer',
+    newTab: '(opens in a new tab)',
+    updated: (date: string) => `updated ${date}`,
+    currency: 'Currency',
+    noRate: (code: string) => `No exchange rate for ${code} right now: prices in US dollars.`,
+    panelTitle: 'Deck price',
+    panelSummary: (total: string) => `Total ${total}`,
+    panelEmpty: 'Add cards to see the price.',
+    panelNeedsCatalog: 'The price needs the card catalog to be loaded.',
+    zone: 'Zone',
+    zoneTotal: 'Price',
+    zoneCopies: 'Copies with a price',
+    total: 'Total',
+    totalNote: 'Main Deck, Material Deck, Sideboard and Pantheon.',
+    outsideTotal: 'outside the total',
+    copiesPriced: (priced: number, all: number) => `${priced} of ${all}`,
+    basis:
+      'Uses the edition shown for each card, Normal finish (Foil when there is no Normal price), at market price (lowest price when there is none).',
+    missing: (n: number) => `${plural(n, 'copy', 'copies')} without a price`,
+    foilFallback: (n: number) =>
+      `${plural(n, 'copy', 'copies')} at the Foil price (no Normal price)`,
+    lowFallback: (n: number) =>
+      `${plural(n, 'copy', 'copies')} at the lowest price (no recent sales)`,
+    missingReason: {
+      'not-found': 'not found on TCGplayer',
+      'no-price': 'no listings',
+      'not-checked': 'not checked yet',
+      'unknown-card': 'not in the catalog',
+    },
   },
 
   versions: {
@@ -681,7 +726,7 @@ export const en = {
     downloadImage: 'Download image',
     share: 'Share',
     shareFailed: 'Could not share. Download the image instead.',
-    sizeNote: (size: string) => `${size} px, PNG. Card images: official Grand Archive API.`,
+    sizeNote: (size: string) => `${size} px, PNG. Card images: Grand Archive.`,
     presets: {
       stories: 'Stories and Reels',
       feed: 'Instagram post',
@@ -691,7 +736,7 @@ export const en = {
   },
 
   image: {
-    footer: 'Cards and images: api.gatcg.com · fan project',
+    footer: 'Cards and images: Grand Archive · fan project',
     scope: (zone: string, n: number) =>
       `${zone.toUpperCase()} · ${n} ${n === 1 ? 'CARD' : 'CARDS'}`,
     typesHidden: (n: number): string => (n === 1 ? 'type not shown' : 'types not shown'),
@@ -702,7 +747,7 @@ export const en = {
     emptyDeck: 'Empty deck',
     conditional: (n: number) => `${n} conditional`,
     points: (n: number) => plural(n, 'point', 'points'),
-    canvasUnavailable: 'Canvas is not available in this browser.',
+    canvasUnavailable: 'This browser cannot create images.',
   },
 
   wantlistStorage: {

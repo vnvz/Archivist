@@ -9,6 +9,7 @@ import {
   type CatalogSnapshot,
 } from '@ga-deckbuilder/core';
 import { STATIC_CATALOG_FILES, writeStaticCatalog } from '../src/catalog/static-files';
+import { STATIC_PRICE_FILES } from '../src/prices/static-build';
 import { loadVercelConfig, matchesSource } from '../src/vercel-config';
 import { contentSecurityPolicy, SECURITY_HEADERS } from '../src/web';
 import { makeSnapshot } from './helpers';
@@ -62,6 +63,8 @@ describe('vercel.json', () => {
     expect(rewrites).toEqual([
       { source: '/api/catalog', destination: `/${STATIC_CATALOG_FILES.snapshot}` },
       { source: '/api/catalog/meta', destination: `/${STATIC_CATALOG_FILES.meta}` },
+      { source: '/api/prices', destination: `/${STATIC_PRICE_FILES.snapshot}` },
+      { source: '/api/prices/meta', destination: `/${STATIC_PRICE_FILES.meta}` },
     ]);
   });
 
@@ -73,11 +76,12 @@ describe('vercel.json', () => {
     }
   });
 
-  it('cache: assets imutáveis; página e catálogo sempre revalidados', async () => {
+  it('cache: assets imutáveis; página, catálogo e preços sempre revalidados', async () => {
     expect((await headersFor('/assets/index-abc.js')).get('cache-control')).toBe(
       'public, max-age=31536000, immutable',
     );
-    for (const path of ['/', '/index.html', '/api/catalog', '/api/catalog/meta']) {
+    const paths = ['/', '/index.html', '/api/catalog', '/api/catalog/meta'];
+    for (const path of [...paths, '/api/prices', '/api/prices/meta']) {
       expect((await headersFor(path)).get('cache-control')).toBe(
         'public, max-age=0, must-revalidate',
       );

@@ -4,6 +4,8 @@
 - Base: `https://api.gatcg.com`
 - Implementação: `packages/gatcg-api`
 - Última verificação com respostas reais: **2026-11-13**
+- A API oficial não tem preço, `productId` nem nenhum campo do TCGplayer. Os preços vêm do
+  TCGCSV e o câmbio do Frankfurter: ver [`PRICES.md`](PRICES.md).
 
 ## 1. Características verificadas
 

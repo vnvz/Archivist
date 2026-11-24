@@ -428,7 +428,11 @@ const resultsCount = async (page) => {
   await page.goto(BASE);
   await page.getByRole('heading', { name: 'Catálogo indisponível' }).waitFor({ timeout: 15000 });
   const msg = await page.locator('.panel').textContent();
-  ok('erro sem cache nem servidor', /Não foi possível conectar/.test(msg), msg.trim());
+  ok(
+    'erro sem cache nem servidor',
+    /Não foi possível carregar o catálogo. Confira sua conexão/.test(msg),
+    msg.trim(),
+  );
   await page.screenshot({ path: OUT + 'error.png' });
   await page.unroute('**/api/**');
   await page.locator('.panel').getByRole('button', { name: 'Tentar novamente' }).click();

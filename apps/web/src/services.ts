@@ -1,5 +1,7 @@
 import { IndexedDbCatalogCache } from './catalog/indexeddb-cache';
 import { ServerCatalogRemote } from './catalog/server-remote';
+import { IndexedDbPriceCache } from './prices/indexeddb-cache';
+import { ServerPriceRemote } from './prices/server-remote';
 import { IndexedDbDeckRepository } from './persistence/indexeddb-deck-repository';
 import { IndexedDbWantlistRepository } from './persistence/indexeddb-wantlist-repository';
 import { createUserDbOpener } from './persistence/user-db';
@@ -12,6 +14,8 @@ export const serverUrl = (import.meta.env.VITE_SERVER_URL ?? '').replace(/\/+$/,
 
 export const catalogRemote = new ServerCatalogRemote(serverUrl);
 export const catalogCache = new IndexedDbCatalogCache();
+export const priceRemote = new ServerPriceRemote(serverUrl);
+export const priceCache = new IndexedDbPriceCache();
 // Uma conexão com o banco do usuário, compartilhada por decks e wantlists.
 export const openUserDb = createUserDbOpener();
 export const deckRepository = new IndexedDbDeckRepository({ open: openUserDb });

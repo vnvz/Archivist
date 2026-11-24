@@ -19,6 +19,14 @@
     {
       "source": "/api/catalog/meta",
       "destination": "/catalog/meta.json"
+    },
+    {
+      "source": "/api/prices",
+      "destination": "/prices/snapshot.json"
+    },
+    {
+      "source": "/api/prices/meta",
+      "destination": "/prices/meta.json"
     }
   ],
   "headers": [

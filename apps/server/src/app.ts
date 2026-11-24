@@ -1,15 +1,21 @@
 import { Elysia } from 'elysia';
-import type { CatalogService } from './catalog/service';
+import type { CatalogService, EncodedSnapshot } from './catalog/service';
+import type { PriceService } from './prices/service';
 import { clientIp, handleFeedback, type FeedbackDeps } from './feedback/handler';
 
 /** Partes do serviço de catálogo usadas pelas rotas (facilita dublês em testes). */
 export type CatalogProvider = Pick<CatalogService, 'getMeta' | 'getEncoded' | 'status'>;
+
+/** Partes do serviço de preços usadas pelas rotas. */
+export type PriceProvider = Pick<PriceService, 'getMeta' | 'getEncoded' | 'status'>;
 
 export interface AppOptions {
   /** Formulário de contato; ausente = `/api/feedback` responde 503. */
   readonly feedback?: FeedbackDeps;
   /** IP da conexão (o `Bun.serve` informa; `app.handle` sozinho não sabe). */
   readonly ipOf?: (request: Request) => string | null;
+  /** Preços do TCGplayer; ausente = `/api/prices` responde 503. */
+  readonly prices?: PriceProvider;
 }
 
 const UNAVAILABLE = {
@@ -17,12 +23,42 @@ const UNAVAILABLE = {
   message: 'O catálogo ainda não foi sincronizado com a API oficial. Tente novamente em instantes.',
 } as const;
 
+const PRICES_UNAVAILABLE = {
+  error: 'prices-unavailable',
+  message: 'Os preços ainda não estão disponíveis.',
+} as const;
+
+/** Snapshot pré-serializado com ETag (304) e gzip quando aceito; 503 se ausente. */
+function serveEncoded(
+  request: Request,
+  encoded: EncodedSnapshot | null,
+  unavailable: unknown,
+): Response {
+  if (!encoded) return Response.json(unavailable, { status: 503 });
+  const headers = new Headers({
+    etag: encoded.etag,
+    'cache-control': 'no-cache',
+    vary: 'accept-encoding',
+  });
+  if (request.headers.get('if-none-match') === encoded.etag) {
+    return new Response(null, { status: 304, headers });
+  }
+  headers.set('content-type', 'application/json; charset=utf-8');
+  if (/\bgzip\b/.test(request.headers.get('accept-encoding') ?? '')) {
+    headers.set('content-encoding', 'gzip');
+    return new Response(encoded.gzip, { status: 200, headers });
+  }
+  return new Response(encoded.json, { status: 200, headers });
+}
+
 /**
  * API REST do deckbuilder.
  *
  * - `GET /api/health`        → estado do servidor e do catálogo.
  * - `GET /api/catalog/meta`  → `CatalogMeta` (versão, data, contagem); 503 se indisponível.
  * - `GET /api/catalog`       → `CatalogSnapshot` completo, com ETag e gzip; 503 se indisponível.
+ * - `GET /api/prices/meta`   → `PriceMeta`; 503 se indisponível ou desativado.
+ * - `GET /api/prices`        → `PriceSnapshot` completo, com ETag e gzip; 503 se indisponível.
  * - `POST /api/feedback`     → formulário de contato (`feedback/handler.ts`).
  */
 export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
@@ -36,7 +72,11 @@ export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
           handleFeedback(request, feedback, clientIp(request, options.ipOf?.(request) ?? null)),
         { parse: 'none' },
       )
-      .get('/health', () => ({ status: 'ok' as const, catalog: catalog.status() }))
+      .get('/health', () => ({
+        status: 'ok' as const,
+        catalog: catalog.status(),
+        prices: options.prices?.status() ?? null,
+      }))
       .get('/catalog/meta', ({ set }) => {
         const meta = catalog.getMeta();
         set.headers['cache-control'] = 'no-cache';
@@ -46,29 +86,19 @@ export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
         }
         return meta;
       })
-      .get('/catalog', ({ request }) => {
-        const encoded = catalog.getEncoded();
-        if (!encoded) {
-          return Response.json(UNAVAILABLE, { status: 503 });
+      .get('/catalog', ({ request }) => serveEncoded(request, catalog.getEncoded(), UNAVAILABLE))
+      .get('/prices/meta', ({ set }) => {
+        const meta = options.prices?.getMeta() ?? null;
+        set.headers['cache-control'] = 'no-cache';
+        if (!meta) {
+          set.status = 503;
+          return PRICES_UNAVAILABLE;
         }
-
-        const headers = new Headers({
-          etag: encoded.etag,
-          'cache-control': 'no-cache',
-          vary: 'accept-encoding',
-        });
-        if (request.headers.get('if-none-match') === encoded.etag) {
-          return new Response(null, { status: 304, headers });
-        }
-
-        headers.set('content-type', 'application/json; charset=utf-8');
-        const acceptsGzip = /\bgzip\b/.test(request.headers.get('accept-encoding') ?? '');
-        if (acceptsGzip) {
-          headers.set('content-encoding', 'gzip');
-          return new Response(encoded.gzip, { status: 200, headers });
-        }
-        return new Response(encoded.json, { status: 200, headers });
+        return meta;
       })
+      .get('/prices', ({ request }) =>
+        serveEncoded(request, options.prices?.getEncoded() ?? null, PRICES_UNAVAILABLE),
+      )
   );
 }
 

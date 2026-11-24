@@ -35,9 +35,12 @@ de exportação que o inclua.
 -   **Estrutura:** `apps/web` (UI React), `apps/server` (Elysia: mantém
     e serve o snapshot do catálogo oficial), `packages/core` (domínio
     puro, sem UI/HTTP/persistência), `packages/gatcg-api` (cliente da
-    API oficial, usado pelo servidor). `core` não pode importar outros
-    pacotes do projeto nem frameworks (regra do ESLint). O frontend não
-    chama a API oficial para dados de catálogo; usa `/api/catalog`.
+    API oficial, usado pelo servidor), `packages/prices-api` (TCGCSV e
+    Frankfurter, preços e câmbio; só servidor/build). `core` não pode
+    importar outros pacotes do projeto nem frameworks (regra do
+    ESLint). O frontend não chama a API oficial para dados de catálogo
+    nem o TCGCSV para preços; usa `/api/catalog` e `/api/prices`
+    (`docs/PRICES.md`).
 -   **Comandos:** `bun install`, `bun run dev`, `bun test`,
     `bun run typecheck`, `bun run lint`, `bun run format:check`,
     `bun run build`. `bun run check` executa todos e deve passar antes

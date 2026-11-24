@@ -29,6 +29,7 @@ import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
 import { ExportDialog } from '../export/ExportDialog';
 import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
 import { StatsPanel } from './stats';
+import { PricePanel } from '../prices/PricePanel';
 import { VersionsDialog } from './VersionsDialog';
 import { EditNoticeToast } from './EditNoticeToast';
 import { MoreMenu } from '../../ui/MoreMenu';
@@ -467,6 +468,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           )}
           <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
           <StatsPanel deck={deck} />
+          <PricePanel deck={deck} />
           <div className="deck-toolbar">
             <EditModeToggle mode={editMode} onChange={changeEditMode} />
             {!viewing && (

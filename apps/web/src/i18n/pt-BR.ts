@@ -21,7 +21,7 @@ export const ptBR: Messages = {
     navCatalog: 'Catálogo',
     navWantlists: 'Wantlist',
     navCounter: 'Contador',
-    footerData: 'Dados de cartas e imagens: API oficial de Grand Archive (api.gatcg.com).',
+    footerData: 'Dados e imagens das cartas: fontes oficiais de Grand Archive.',
     footerFan: 'Projeto de fã, não oficial.',
     version: (version: string) => `Versão ${version}`,
     privacy: 'Privacidade',
@@ -52,7 +52,7 @@ export const ptBR: Messages = {
     features: [
       {
         title: 'Catálogo oficial',
-        text: 'Busque qualquer carta com filtros por tipo, elemento, custo, raridade e coleção. Dados e imagens vêm da API oficial de Grand Archive, atualizados todo dia.',
+        text: 'Busque qualquer carta com filtros por tipo, elemento, custo, raridade e coleção. Dados e imagens vêm das fontes oficiais de Grand Archive, atualizados todo dia.',
       },
       {
         title: 'Montagem e validação',
@@ -123,8 +123,7 @@ export const ptBR: Messages = {
     deleting: 'Excluindo…',
     deleteFailed: {
       network: 'Sem conexão. Nada foi excluído; tente de novo quando estiver online.',
-      'not-set-up':
-        'A exclusão de contas ainda não foi configurada no servidor. Nada foi excluído.',
+      'not-set-up': 'A exclusão de contas ainda não está disponível. Nada foi excluído.',
       server: 'Não foi possível excluir a conta. Nada foi excluído; tente de novo.',
     } as Record<string, string>,
     deletedTitle: 'Conta excluída',
@@ -150,24 +149,24 @@ export const ptBR: Messages = {
     unavailable: 'Catálogo indisponível',
     summary: (cards, date) => `${cards} cartas · atualizado em ${date}`,
     short: (cards) => `${cards} cartas`,
-    localCache: ' · cache local',
+    localCache: ' · salvo neste aparelho',
     checking: ' · verificando…',
     offline: ' · modo offline',
-    rejected: (n) => `· ${n} carta(s) da API não puderam ser lidas`,
+    rejected: (n) => `· ${n} carta(s) não puderam ser carregadas`,
   },
 
   catalogErrors: {
     unexpected: 'Erro inesperado ao carregar o catálogo.',
     syncing: (attempt, max) =>
-      'O servidor está baixando o catálogo da API oficial (primeira execução). ' +
+      'O catálogo está sendo preparado pela primeira vez. ' +
       `Nova tentativa automática em instantes (${attempt}/${max}).`,
-    invalidMeta: 'Metadados do catálogo em formato inesperado.',
-    invalidCatalog: 'Catálogo recebido em formato inesperado.',
-    timeout: 'O servidor demorou demais para responder.',
-    network: 'Não foi possível conectar ao servidor.',
-    notReady: 'O servidor ainda está sincronizando o catálogo com a API oficial.',
-    http: (status) => `O servidor respondeu com erro HTTP ${status}.`,
-    invalidJson: 'Resposta do servidor não é JSON válido.',
+    invalidMeta: 'Não foi possível carregar o catálogo agora.',
+    invalidCatalog: 'Não foi possível carregar o catálogo agora.',
+    timeout: 'O catálogo demorou demais para carregar.',
+    network: 'Não foi possível carregar o catálogo. Confira sua conexão.',
+    notReady: 'O catálogo ainda está sendo atualizado. Tente de novo em instantes.',
+    http: (status) => `Não foi possível carregar o catálogo (erro ${status}).`,
+    invalidJson: 'Não foi possível carregar o catálogo agora.',
   },
 
   catalog: {
@@ -242,7 +241,7 @@ export const ptBR: Messages = {
     banned: 'Banida',
     limitedShort: (n) => `Máx. ${n} cópia(s)`,
     legalitySource:
-      'Fonte: legalidade informada pela API oficial. A validação completa do deck fica no editor.',
+      'Fonte: dados oficiais de Grand Archive. A validação completa do deck fica no editor.',
     rulings: 'Rulings',
     addTo: (zone) => `Adicionar em ${zone}`,
     countIn: (n, zone) => `${n} em ${zone}`,
@@ -353,12 +352,13 @@ export const ptBR: Messages = {
     save: 'Não foi possível salvar o deck.',
     remove: 'Não foi possível excluir o deck.',
     unknownSave: 'Falha desconhecida ao salvar o deck.',
-    idbFailed: 'Falha no IndexedDB',
-    idbTransaction: 'Falha na transação do IndexedDB',
-    idbAborted: 'Transação do IndexedDB abortada',
-    idbUnavailable: 'IndexedDB indisponível neste navegador.',
-    idbOpen: 'Falha ao abrir o IndexedDB',
-    idbBlocked: 'IndexedDB bloqueado por outra aba aberta com uma versão antiga do app.',
+    idbFailed: 'Não foi possível acessar os dados salvos neste navegador.',
+    idbTransaction: 'Não foi possível gravar os dados neste navegador.',
+    idbAborted: 'A gravação dos dados neste navegador foi interrompida.',
+    idbUnavailable: 'Este navegador não permite salvar dados neste aparelho.',
+    idbOpen: 'Não foi possível abrir os dados salvos neste navegador.',
+    idbBlocked:
+      'Outra aba está com uma versão antiga do app aberta. Feche-a e recarregue esta página.',
   },
 
   editor: {
@@ -489,10 +489,9 @@ export const ptBR: Messages = {
     errors: (n) => plural(n, 'erro', 'erros'),
     warnings: (n) => plural(n, 'aviso', 'avisos'),
     severity: { error: 'Erro', warning: 'Aviso', info: 'Informação' },
-    allChecked:
-      'Todas as regras do ruleset oficial foram verificadas. Tokens e Maybeboard não contam. ',
+    allChecked: 'Todas as regras oficiais foram verificadas. Tokens e Maybeboard não contam. ',
     source: (date) =>
-      `Regras: validador oficial do Omnidex${date ? ` (sincronizado em ${date})` : ''} e legalidade de cada carta na API oficial.`,
+      `Regras: validador oficial do Omnidex${date ? ` (atualizado em ${date})` : ''} e dados oficiais das cartas de Grand Archive.`,
   },
 
   stats: {
@@ -533,6 +532,49 @@ export const ptBR: Messages = {
     copiesPerCard: 'Cópias por carta',
     copiesNote: 'Quantas cartas diferentes têm cada número de cópias; % das cartas diferentes.',
     copies: (n) => plural(n, 'cópia', 'cópias'),
+  },
+
+  prices: {
+    title: 'Preço no TCGplayer',
+    loading: 'Carregando preços…',
+    unavailable: 'Preços indisponíveis no momento.',
+    notFound: 'Não encontrada no TCGplayer',
+    notFoundTip: 'Esta edição não foi encontrada no TCGplayer.',
+    notCheckedTip: 'Esta edição é nova e será verificada na próxima atualização diária.',
+    noListings: 'Sem anúncios no TCGplayer no momento.',
+    normal: 'Normal',
+    foil: 'Foil',
+    from: (value) => `a partir de ${value}`,
+    lowOnly: 'menor anúncio, sem vendas recentes',
+    converted: (date) => `Convertido de dólar${date ? ` pela cotação de ${date}` : ''}.`,
+    sharedPrinting: '1ª edição e unlimited têm o mesmo preço no TCGplayer.',
+    viewOnTcgplayer: 'Ver no TCGplayer',
+    newTab: '(abre em nova aba)',
+    updated: (date) => `atualizado em ${date}`,
+    currency: 'Moeda',
+    noRate: (code) => `Sem cotação para ${code} no momento: valores em dólar.`,
+    panelTitle: 'Preço do deck',
+    panelSummary: (total) => `Total ${total}`,
+    panelEmpty: 'Adicione cartas para ver o preço.',
+    panelNeedsCatalog: 'O preço precisa do catálogo de cartas carregado.',
+    zone: 'Zona',
+    zoneTotal: 'Preço',
+    zoneCopies: 'Cópias com preço',
+    total: 'Total',
+    totalNote: 'Main Deck, Material Deck, Sideboard e Pantheon.',
+    outsideTotal: 'fora do total',
+    copiesPriced: (priced, all) => `${priced} de ${all}`,
+    basis:
+      'Usa a edição exibida de cada carta, acabamento Normal (Foil quando não há preço Normal), pelo preço de mercado (o menor preço quando não há).',
+    missing: (n) => `${plural(n, 'cópia', 'cópias')} sem preço`,
+    foilFallback: (n) => `${plural(n, 'cópia', 'cópias')} pelo preço Foil (sem preço Normal)`,
+    lowFallback: (n) => `${plural(n, 'cópia', 'cópias')} pelo menor preço (sem vendas recentes)`,
+    missingReason: {
+      'not-found': 'não encontrada no TCGplayer',
+      'no-price': 'sem anúncios',
+      'not-checked': 'ainda não verificada',
+      'unknown-card': 'fora do catálogo',
+    },
   },
 
   versions: {
@@ -678,7 +720,7 @@ export const ptBR: Messages = {
     downloadImage: 'Baixar imagem',
     share: 'Compartilhar',
     shareFailed: 'Não foi possível compartilhar. Baixe a imagem.',
-    sizeNote: (size) => `${size} px, PNG. Imagens das cartas: API oficial de Grand Archive.`,
+    sizeNote: (size) => `${size} px, PNG. Imagens das cartas: Grand Archive.`,
     presets: {
       stories: 'Stories e Reels',
       feed: 'Post do Instagram',
@@ -688,7 +730,7 @@ export const ptBR: Messages = {
   },
 
   image: {
-    footer: 'Cartas e imagens: api.gatcg.com · projeto de fã',
+    footer: 'Cartas e imagens: Grand Archive · projeto de fã',
     scope: (zone, n) => `${zone.toUpperCase()} · ${n} ${n === 1 ? 'CARTA' : 'CARTAS'}`,
     typesHidden: (n) => (n === 1 ? 'tipo não mostrado' : 'tipos não mostrados'),
     others: (n) => `+${n} outros`,
@@ -698,7 +740,7 @@ export const ptBR: Messages = {
     emptyDeck: 'Deck vazio',
     conditional: (n) => `${n} com condição`,
     points: (n) => plural(n, 'ponto', 'pontos'),
-    canvasUnavailable: 'Canvas indisponível neste navegador.',
+    canvasUnavailable: 'Este navegador não consegue gerar imagens.',
   },
 
   wantlistStorage: {

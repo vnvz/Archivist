@@ -2,25 +2,30 @@ import { mkdir, rename } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { isCatalogSnapshot, type CatalogSnapshot } from '@ga-deckbuilder/core';
 
-/** Persistência do snapshot para sobreviver a reinicializações do servidor. */
-export interface SnapshotStore {
-  load(): Promise<CatalogSnapshot | null>;
-  save(snapshot: CatalogSnapshot): Promise<void>;
+/** Persistência de um snapshot para sobreviver a reinicializações do servidor. */
+export interface SnapshotStore<T = CatalogSnapshot> {
+  load(): Promise<T | null>;
+  save(snapshot: T): Promise<void>;
 }
 
-/** Guarda o snapshot em um arquivo JSON (gravação atômica via arquivo temporário). */
-export class FileSnapshotStore implements SnapshotStore {
-  constructor(private readonly path: string) {}
+/**
+ * Guarda um snapshot em um arquivo JSON (gravação atômica via arquivo
+ * temporário). Esquema diferente ou arquivo inválido é ignorado (`null`).
+ */
+export class JsonFileStore<T> implements SnapshotStore<T> {
+  constructor(
+    private readonly path: string,
+    private readonly isValid: (value: unknown) => value is T,
+  ) {}
 
-  async load(): Promise<CatalogSnapshot | null> {
+  async load(): Promise<T | null> {
     const file = Bun.file(this.path);
     if (!(await file.exists())) return null;
     const data: unknown = await file.json();
-    // Esquema diferente ou arquivo inválido: ignora (o servidor sincroniza de novo).
-    return isCatalogSnapshot(data) ? data : null;
+    return this.isValid(data) ? data : null;
   }
 
-  async save(snapshot: CatalogSnapshot): Promise<void> {
+  async save(snapshot: T): Promise<void> {
     await mkdir(dirname(this.path), { recursive: true });
     const tmp = `${this.path}.tmp`;
     await Bun.write(tmp, JSON.stringify(snapshot));
@@ -28,15 +33,22 @@ export class FileSnapshotStore implements SnapshotStore {
   }
 }
 
-/** Armazenamento em memória (testes ou execução sem disco). */
-export class MemorySnapshotStore implements SnapshotStore {
-  constructor(public snapshot: CatalogSnapshot | null = null) {}
+/** Snapshot do catálogo em arquivo (o servidor sincroniza de novo se for inválido). */
+export class FileSnapshotStore extends JsonFileStore<CatalogSnapshot> {
+  constructor(path: string) {
+    super(path, isCatalogSnapshot);
+  }
+}
 
-  load(): Promise<CatalogSnapshot | null> {
+/** Armazenamento em memória (testes ou execução sem disco). */
+export class MemorySnapshotStore<T = CatalogSnapshot> implements SnapshotStore<T> {
+  constructor(public snapshot: T | null = null) {}
+
+  load(): Promise<T | null> {
     return Promise.resolve(this.snapshot);
   }
 
-  save(snapshot: CatalogSnapshot): Promise<void> {
+  save(snapshot: T): Promise<void> {
     this.snapshot = snapshot;
     return Promise.resolve();
   }

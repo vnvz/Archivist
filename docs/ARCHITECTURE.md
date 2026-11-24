@@ -42,6 +42,7 @@ Dependências só de desenvolvimento com justificativa específica:
 │   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositórios de decks e wantlists)
 │   │   │   ├── account/         # conta opcional (Supabase): login, menu, sincronização em segundo plano
 │   │   │   ├── catalog/         # cliente REST, cache IndexedDB, contexto e status do catálogo
+│   │   │   ├── prices/          # preços do TCGplayer: cliente REST, cache IndexedDB próprio, contexto, moeda
 │   │   │   ├── persistence/     # banco do usuário (decks e wantlists), salvamento automático, avisos entre abas
 │   │   │   ├── features/
 │   │   │   │   ├── catalog-browser/  # busca, filtros, grade e detalhe (com modo "adicionar ao deck")
@@ -57,7 +58,8 @@ Dependências só de desenvolvimento com justificativa específica:
 │       │   ├── index.ts         # bootstrap (config, serviços, listen)
 │       │   ├── app.ts           # rotas REST (Elysia)
 │       │   ├── config.ts        # variáveis de ambiente
-│       │   └── catalog/         # sincronização, serviço em memória, persistência do snapshot
+│       │   ├── catalog/         # sincronização, serviço em memória, persistência do snapshot
+│       │   └── prices/          # preços: busca no TCGCSV/Frankfurter, casamento, serviço, build estático
 │       └── test/
 ├── packages/
 │   ├── core/                    # @ga-deckbuilder/core — domínio puro
@@ -67,9 +69,12 @@ Dependências só de desenvolvimento com justificativa específica:
 │   │   │   ├── interchange/     # contratos de importadores/exportadores
 │   │   │   └── sync/            # sincronização com a conta (motor puro; ver ACCOUNTS.md)
 │   │   └── test/fixtures/       # decklists de exemplo (Omnidex)
-│   └── gatcg-api/               # @ga-deckbuilder/gatcg-api — integração com api.gatcg.com
-│       ├── src/                 # config, http, errors, dto, parse, mappers, client
-│       └── test/                # testes + fixtures reais da API
+│   ├── gatcg-api/               # @ga-deckbuilder/gatcg-api — integração com api.gatcg.com
+│   │   ├── src/                 # config, http, errors, dto, parse, mappers, client
+│   │   └── test/                # testes + fixtures reais da API
+│   └── prices-api/              # @ga-deckbuilder/prices-api — TCGCSV (preços) e Frankfurter (câmbio)
+│       ├── src/                 # tcgcsv, frankfurter
+│       └── test/                # testes + fixtures reais
 ├── e2e/                         # testes ponta a ponta em navegador headless (bun run e2e)
 ├── docs/
 └── package.json                 # workspaces e scripts raiz
@@ -83,14 +88,21 @@ Pacotes consomem o código-fonte TypeScript uns dos outros diretamente (`exports
 ```
 apps/web    ──► @ga-deckbuilder/core
 apps/server ──► @ga-deckbuilder/gatcg-api ──► @ga-deckbuilder/core
+apps/server ──► @ga-deckbuilder/prices-api ──► gatcg-api (HttpClient, leitores de JSON), core
 ```
 
 - `core` **não importa nada** do projeto nem de frameworks (React, Elysia, HTTP, IndexedDB).
   A regra é imposta pelo ESLint (`no-restricted-imports`).
-- `gatcg-api` depende apenas de `core` e de APIs web padrão (`fetch`).
+- `gatcg-api` depende apenas de `core` e de APIs web padrão (`fetch`). Exporta também o
+  `HttpClient` (com cabeçalhos extras opcionais e `requestText`) e os leitores de JSON de
+  `parse.ts`, reutilizados por `prices-api` para não duplicar timeout, novas tentativas e erros
+  tipados.
+- `prices-api` depende de `core` (tipos) e `gatcg-api`; só o servidor/build o usa. O navegador
+  nunca fala com o TCGCSV nem com o Frankfurter (§5.16).
 - **Somente o servidor fala com a API oficial** para dados de catálogo. O frontend fala com o
   servidor (REST) e acessa `api.gatcg.com` apenas para imagens de cartas (Fase 2).
-- Tipos trocados entre servidor e frontend (`CatalogSnapshot`, `CatalogMeta`) ficam em `core`.
+- Tipos trocados entre servidor e frontend (`CatalogSnapshot`, `CatalogMeta`, `PriceSnapshot`,
+  `PriceMeta`) ficam em `core`.
 
 ## 3. Fluxo do catálogo
 
@@ -196,6 +208,11 @@ Protector entrava sem ter essa edição).
 | `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
 | `web/features/damage-counter`, `web/ui/useWakeLock.ts` | Contador de dano de dois jogadores (`#/counter`, §5.12): lógica pura, persistência local, tela cheia, tela sempre acesa | — |
 | `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
+| `core/prices` | Tipos do snapshot de preços, tabela set → grupo do TCGplayer (e inferência de sets novos), casamento edição → produto, preço do deck (centavos), moeda local (§5.16) | 17 |
+| `prices-api` | Clientes do TCGCSV (User-Agent, 100 ms entre requisições) e do Frankfurter, com validação de JSON | 17 |
+| `server/prices` | Busca, montagem do snapshot, `PriceService`, build estático que nunca falha, rotas `/api/prices*` | 17 |
+| `web/prices`, `web/features/prices` | Carga e cache dos preços, preferência de moeda; bloco de preço no detalhe e painel "Preço do deck" | 17 |
+| `web/ui/InfoTip.tsx` | Balão de informação acessível (mouse, foco, toque; Esc esconde), usado no Sideboard em pontos e nos preços | 16/17 |
 
 ## 5. Decisões principais
 
@@ -332,6 +349,12 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
   catálogo" das boas-vindas). Nomes de carta clicáveis em listas usam `.text-button`.
 
 ### 5.7 Idiomas da interface (2026-11-14)
+
+> **Textos sem detalhes técnicos** (decisão do usuário, 2026-11-24): a interface não cita como as
+> coisas funcionam por dentro (serviços, bibliotecas, "API", "servidor", "IndexedDB", "cache",
+> endereços como `api.gatcg.com`). Diz o que importa para quem usa ("dados oficiais de Grand
+> Archive", "salvo neste aparelho"). Marcas que a pessoa reconhece e usa ficam (TCGplayer,
+> Omnidex, Google, Discord). Exceção: Privacidade e Termos, que precisam nomear os serviços.
 - **Inglês por padrão** (decisão do usuário), com português (pt-BR) no seletor do cabeçalho, ao
   lado do botão de tema. A escolha fica no `localStorage` (`ga-locale`); `public/prefs-init.js`
   aplica o `lang` do `<html>` antes do app carregar. Sem detecção automática do idioma do
@@ -569,6 +592,31 @@ linha no desktop; no celular em Editar, fica na aba do deck).
 - **Acessibilidade:** `aria-expanded` e `aria-controls` no botão; texto visível igual ao nome.
 - **Testes:** `web/test/catalog-pane.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
 
+### 5.16 Preços do TCGplayer (Fase 17, 2026-11-23)
+
+Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
+
+- **Fonte:** TCGCSV (espelho diário da API do TCGplayer, que não concede chaves novas) e
+  Frankfurter para o câmbio. Buscados **só pelo build/servidor**, com User-Agent próprio e 100 ms
+  entre requisições, e servidos pela própria origem em `/api/prices` (mesmo padrão do catálogo; a
+  CSP não muda).
+- **Casamento** (`core/prices/match.ts`, puro): set → grupos por tabela; número de colecionador;
+  nome (nunca o preço de outra carta); raridade quando há empate ou edições irmãs; preferências
+  por produto de 1ª edição e pela impressão comum. Sem certeza, "não encontrada". 90,7% das
+  edições com preço em 2026-11-23. Set novo fora da tabela: grupo inferido no build
+  (`core/prices/infer.ts`; só grupos livres ou o grupo do set base de uma 1ª edição).
+- **Nunca bloqueia:** o build estático não falha (usa o deploy anterior por até 7 dias ou fica
+  sem preços); no navegador, uma tentativa ao abrir o app, cache em banco IndexedDB próprio
+  (`ga-deckbuilder-prices`) e estado "indisponível" sem afetar o resto.
+- **Interface:** `PriceBlock` no detalhe da carta, num cartão (edição exibida, blocos Normal e
+  Foil, link, data, moeda e balão de "não encontrada"); `PricePanel` no editor e no deck compartilhado (total das zonas
+  oficiais com a edição exibida; Tokens e Maybeboard fora do total). Não entra na imagem
+  exportada.
+- **Moeda:** pela região do idioma do navegador (sem geolocalização nem IP), com seletor e
+  preferência em `localStorage`.
+- **Testes:** `core/prices/*.test.ts` (fixtures reais), `prices-api/test`,
+  `server/test/prices.test.ts`, `web/test/prices.test.ts` e `e2e/prices.e2e.mjs`.
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha
@@ -578,7 +626,8 @@ linha no desktop; no celular em Editar, fica na aba do deck).
   (`syncCatalog`) uma vez, gravando `catalog/snapshot.json` e `catalog/meta.json` no `dist`. O
   `vercel.json` reescreve `/api/catalog` e `/api/catalog/meta` para esses arquivos, então o
   frontend não muda. Um workflow diário do GitHub Actions dispara um novo deploy (atualização do
-  catálogo). O servidor Elysia continua sendo usado no desenvolvimento e na publicação como
+  catálogo). Depois do catálogo, o build monta os preços (`build-static-prices.ts`, §5.16), sem
+  nunca falhar. O servidor Elysia continua sendo usado no desenvolvimento e na publicação como
   serviço único (opção A). Detalhes em `docs/DEPLOYMENT.md`.
 
 ## 7. Convenções

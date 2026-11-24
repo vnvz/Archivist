@@ -24,12 +24,13 @@
       "dependencies": {
         "@ga-deckbuilder/core": "workspace:*",
         "@ga-deckbuilder/gatcg-api": "workspace:*",
+        "@ga-deckbuilder/prices-api": "workspace:*",
         "elysia": "^1.3.0",
       },
     },
     "apps/web": {
       "name": "@ga-deckbuilder/web",
-      "version": "0.0.0",
+      "version": "0.4.6",
       "dependencies": {
         "@fontsource-variable/cinzel": "^5.3.0",
         "@ga-deckbuilder/core": "workspace:*",
@@ -54,6 +55,14 @@
       "version": "0.0.0",
       "dependencies": {
         "@ga-deckbuilder/core": "workspace:*",
+      },
+    },
+    "packages/prices-api": {
+      "name": "@ga-deckbuilder/prices-api",
+      "version": "0.0.0",
+      "dependencies": {
+        "@ga-deckbuilder/core": "workspace:*",
+        "@ga-deckbuilder/gatcg-api": "workspace:*",
       },
     },
   },
@@ -173,6 +182,8 @@
     "@ga-deckbuilder/core": ["@ga-deckbuilder/core@workspace:packages/core"],
 
     "@ga-deckbuilder/gatcg-api": ["@ga-deckbuilder/gatcg-api@workspace:packages/gatcg-api"],
+
+    "@ga-deckbuilder/prices-api": ["@ga-deckbuilder/prices-api@workspace:packages/prices-api"],
 
     "@ga-deckbuilder/server": ["@ga-deckbuilder/server@workspace:apps/server"],
 

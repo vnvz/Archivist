@@ -1,0 +1,62 @@
+[
+  {
+    "date": "2026-11-23",
+    "base": "USD",
+    "quote": "AAVE",
+    "rate": 0.010331
+  },
+  {
+    "date": "2026-11-23",
+    "base": "USD",
+    "quote": "ADA",
+    "rate": 6.7594
+  },
+  {
+    "date": "2026-11-24",
+    "base": "USD",
+    "quote": "AED",
+    "rate": 3.6725
+  },
+  {
+    "date": "2026-11-23",
+    "base": "USD",
+    "quote": "ARS",
+    "rate": 1575.84
+  },
+  {
+    "date": "2026-11-23",
+    "base": "USD",
+    "quote": "BRL",
+    "rate": 5.9485
+  },
+  {
+    "date": "2026-11-23",
+    "base": "USD",
+    "quote": "CLP",
+    "rate": 1019.66
+  },
+  {
+    "date": "2026-11-24",
+    "base": "USD",
+    "quote": "EUR",
+    "rate": 0.91079
+  },
+  {
+    "date": "2026-11-24",
+    "base": "USD",
+    "quote": "JPY",
+    "rate": 159.08
+  },
+  {
+    "date": "2026-11-24",
+    "base": "USD",
+    "quote": "MXN",
+    "rate": 19.1442
+  },
+  {
+    "date": "2026-11-24",
+    "base": "USD",
+    "quote": "PHP",
+    "rate": 63.845
+  }
+]

@@ -533,7 +533,7 @@ try {
   await dialog.getByRole('alert').waitFor();
   ok(
     'excluir: falha explicada e nada apagado',
-    /não foi configurada/.test((await dialog.getByRole('alert').textContent()) ?? '') &&
+    /ainda não está disponível/.test((await dialog.getByRole('alert').textContent()) ?? '') &&
       rows.size === 3 &&
       (await b.page.locator('.account__toggle').getAttribute('aria-label')) === 'Conta: Ana Teste',
   );

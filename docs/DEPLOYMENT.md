@@ -63,7 +63,15 @@ build**, e não por um servidor:
    - aplica a mesma CSP e os mesmos cabeçalhos de segurança da seção 5 e o cache: `/assets/*`
      imutável por 1 ano; o resto (página e catálogo) revalidado a cada acesso. ETag/304 e compressão
      ficam por conta da Vercel.
-3. `.github/workflows/refresh-catalog.yml` dispara um novo deploy todo dia às 06:17 UTC (e
+3. Depois do catálogo, `apps/server/src/build-static-prices.ts` monta os **preços do TCGplayer**
+   (TCGCSV, ~115 requisições, ~40 s) e o câmbio (Frankfurter) e grava `dist/prices/snapshot.json`
+   e `dist/prices/meta.json`; o `vercel.json` reescreve `/api/prices` e `/api/prices/meta`. Esse
+   passo **nunca falha o build**: se o TCGCSV falhar, usa os preços do deploy anterior
+   (`PRICES_FALLBACK_URL`, aceitos com menos de 7 dias); sem eles, não grava nada e o app mostra
+   "preços indisponíveis". Câmbio que falha deixa os preços só em USD. O log do build mostra a
+   cobertura, os sets novos inferidos (com a linha pronta para a tabela) e os sets novos sem
+   mapa (`[prices] AVISO: …`). Ver [`PRICES.md`](PRICES.md).
+4. `.github/workflows/refresh-catalog.yml` dispara um novo deploy todo dia às 06:17 UTC (e
    manualmente, em *Actions → Atualizar catálogo → Run workflow*) chamando o Deploy Hook da Vercel.
 
 Um teste (`apps/server/test/static-publish.test.ts`) garante que a CSP, os cabeçalhos e as
@@ -94,7 +102,9 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
 **Limitações:**
 
 - Sem `/api/health`: a data da última sincronização está em `/api/catalog/meta` (`generatedAt`) e
-  falhas aparecem como deploys com erro no painel da Vercel.
+  falhas aparecem como deploys com erro no painel da Vercel. Falhas de preço não aparecem como
+  erro (o build segue): confira o log do build (`[prices]`) ou `/api/prices/meta`
+  (`tcgcsvUpdatedAt`).
 - O GitHub desativa workflows agendados após 60 dias sem atividade no repositório; se isso
   acontecer, basta reativá-lo na aba *Actions*.
 - O plano Hobby da Vercel é para uso não comercial.
@@ -171,7 +181,7 @@ regra de reescrita de URLs.
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `X-Frame-Options` | `DENY` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` |
-| `Cache-Control` | `index.html`: `no-cache`; `/assets/*` (nomes com hash): `public, max-age=31536000, immutable`; demais: 1 h; `/api/catalog`: `no-cache` + `ETag` (304 quando não mudou) |
+| `Cache-Control` | `index.html`: `no-cache`; `/assets/*` (nomes com hash): `public, max-age=31536000, immutable`; demais: 1 h; `/api/catalog` e `/api/prices`: `no-cache` + `ETag` (304 quando não mudou) |
 
 `style-src 'unsafe-inline'` é necessário porque o React aplica estilos pelo atributo `style`
 (barras de estatísticas, proporção da prévia da imagem); scripts continuam restritos à origem.
@@ -187,6 +197,10 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `CATALOG_REFRESH_HOURS` | `24` | Intervalo entre sincronizações com a API oficial |
 | `CATALOG_SNAPSHOT_PATH` | `./data/catalog-snapshot.json` | Onde o catálogo é salvo |
 | `CATALOG_SYNC_CONCURRENCY` | `4` | Requisições simultâneas à API oficial na sincronização |
+| `PRICES_ENABLED` | `true` | `false`: nada é baixado do TCGCSV/Frankfurter e `/api/prices` responde 503 (servidor) ou não é gerado (build) |
+| `PRICES_REFRESH_HOURS` | `24` | Idade a partir da qual o servidor consulta o TCGCSV de novo (só baixa se o `last-updated.txt` mudou) |
+| `PRICES_SNAPSHOT_PATH` | `./data/prices-snapshot.json` | Onde os preços são salvos; o relatório do casamento fica ao lado (`prices-report.json`) |
+| `PRICES_FALLBACK_URL` (build) | `https://archivist-ga.vercel.app/api/prices` | Preços do deploy anterior, usados se o TCGCSV falhar no build; vazio = sem reserva |
 | `WEB_DIST_PATH` | vazio | Pasta do build do frontend (opção A); vazio = só API |
 | `CORS_ORIGIN` | vazio | Origem do frontend em outro domínio (opção B); vazio = sem CORS |
 | `VITE_SERVER_URL` (build do web) | vazio | URL da API quando ela está em outro domínio (opção B) |

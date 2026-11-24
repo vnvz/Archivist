@@ -14,6 +14,7 @@ import { elementAccent } from '../stats/element-colors';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { AddToMenu } from './AddToMenu';
 import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
+import { PriceBlock } from '../prices/PriceBlock';
 import {
   editionImageUrl,
   formatCost,
@@ -224,6 +225,7 @@ function CardDetail({
           </button>
         )}
         {editionPicker}
+        <PriceBlock edition={edition} />
 
         <div className="card-detail__facts">
           <p className="card-detail__types">
