@@ -33,6 +33,18 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.10.1 (2026-11-24)
+
+-   Correção: criar um link com prévia falhava com "Não foi possível
+    salvar o link". Faltava uma permissão no banco; é preciso aplicar a
+    migração `20261124000200_shared_links_grants.sql`. Se faltar alguma
+    configuração, a tela agora diz que o recurso ainda não está
+    disponível.
+-   Exportar → Link e código: um só link para compartilhar. Com conta, o
+    principal é o link curto com prévia, no visual do site; o link longo
+    (sem conta) e o código para embutir ficam recolhidos. Sem conta, o
+    link longo continua à vista, com o convite para entrar.
+
 ## 0.10.0 (2026-11-24)
 
 -   Link com prévia: com conta, crie em Exportar → Link e código um link

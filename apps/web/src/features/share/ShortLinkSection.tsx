@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { embedSnippets, encodeDeckCode, shareSummary, type Deck } from '@ga-deckbuilder/core';
 import { accountClient, signIn, useAccount } from '../../account/account';
 import { PROVIDERS } from '../../account/config';
@@ -19,19 +19,25 @@ import { CopyButton } from '../export/export-ui';
 type EmbedTab = 'html' | 'markdown' | 'bbcode';
 
 /**
- * "Link com prévia" (spec 03): link curto `/s/<id>` cuja prévia nos apps de
- * mensagem mostra o nome do deck, um resumo e a imagem da decklist. Só com
- * conta. Guarda uma foto do deck; "Atualizar" reenvia, "Revogar" apaga.
+ * Link para compartilhar da exportação (spec 03). Com conta, o principal é o
+ * link curto `/s/<id>`, cuja prévia nos apps de mensagem mostra o nome do
+ * deck, um resumo e a imagem da decklist (guarda uma foto do deck; "Atualizar"
+ * reenvia, "Revogar" apaga); o link longo, que leva o deck inteiro e não
+ * guarda nada no servidor, fica recolhido em "Link sem conta". Sem conta, o
+ * link longo é o link, com um convite para entrar.
  */
 export function ShortLinkSection({
   deck,
   formatLabel,
   previewInput,
+  longLink,
 }: {
   readonly deck: Deck;
   readonly formatLabel: string;
   /** Conteúdo da imagem da prévia (montado pela exportação, com as zonas oficiais). */
   readonly previewInput: () => DeckImageInput;
+  /** Link longo `#/share/<código>` (texto, campo e botões), montado pela exportação. */
+  readonly longLink: ReactNode;
 }) {
   const account = useAccount();
   const { data } = useCatalogContext();
@@ -75,7 +81,7 @@ export function ShortLinkSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, deck.id]);
 
-  if (account.status === 'disabled') return null;
+  if (account.status === 'disabled') return <>{longLink}</>;
 
   function describe(e: unknown): string {
     if (e instanceof SharedLinkError) return t.errors[e.reason];
@@ -144,16 +150,13 @@ export function ShortLinkSection({
     url && image ? embedSnippets({ title: ready!.title, imageUrl: image, url }) : null;
   const canShare = typeof navigator.share === 'function';
 
-  return (
-    <section className="short-link" aria-labelledby="short-link-title">
-      <hr className="export-divider" />
-      <h3 id="short-link-title" className="short-link__title">
-        {t.title}
-      </h3>
-      <p className="muted small">{t.intro}</p>
-      {account.status !== 'signed-in' ? (
+  // Sem conta: o link longo é o link; um convite discreto para o link curto.
+  if (account.status !== 'signed-in') {
+    return (
+      <>
+        {longLink}
         <div className="short-link__signin">
-          <p className="small">{t.signInFirst}</p>
+          <p className="muted small">{t.signInFirst}</p>
           <div className="export-actions">
             {PROVIDERS.map((provider) => (
               <button
@@ -167,19 +170,29 @@ export function ShortLinkSection({
             ))}
           </div>
         </div>
-      ) : link === 'loading' ? (
+      </>
+    );
+  }
+
+  return (
+    <section className="short-link" aria-labelledby="short-link-title">
+      <h3 id="short-link-title" className="field__label short-link__title">
+        {t.title}
+      </h3>
+      {link === 'loading' ? (
         <p className="muted small" role="status">
           {t.loading}
         </p>
       ) : ready && url ? (
         <>
-          <label className="field">
-            <span className="field__label">{t.linkLabel}</span>
-            <input className="short-link__url" readOnly value={url} />
-          </label>
-          <p className="muted small">
-            {t.snapshotNote(new Date(ready.updatedAt).toLocaleString(locale))}
-          </p>
+          <input
+            type="text"
+            className="export-link short-link__url"
+            readOnly
+            value={url}
+            aria-label={t.linkLabel}
+            onFocus={(event) => event.currentTarget.select()}
+          />
           <div className="export-actions">
             <CopyButton text={url} label={m.exporter.copyLink} />
             {canShare && (
@@ -210,47 +223,26 @@ export function ShortLinkSection({
               {t.revoke}
             </button>
           </div>
-          {snippets && (
-            <div className="short-link__embed">
-              <span className="field__label">{t.embedTitle}</span>
-              <div className="segmented" role="tablist" aria-label={t.embedTitle}>
-                {(['html', 'markdown', 'bbcode'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    role="tab"
-                    aria-selected={embedTab === tab}
-                    className="segmented__item"
-                    onClick={() => setEmbedTab(tab)}
-                  >
-                    {t.embedTabs[tab]}
-                  </button>
-                ))}
-              </div>
-              <textarea
-                className="export-text short-link__snippet"
-                readOnly
-                rows={3}
-                value={snippets[embedTab]}
-                aria-label={t.embedCode(t.embedTabs[embedTab])}
-              />
-              <CopyButton text={snippets[embedTab]} label={t.copyEmbed} secondary />
-            </div>
-          )}
+          <p className="muted small">
+            {t.snapshotNote(new Date(ready.updatedAt).toLocaleString(locale))}
+          </p>
         </>
       ) : (
-        <div className="export-actions">
-          <button
-            type="button"
-            className="button"
-            disabled={busy !== null || !online || !data}
-            onClick={() => void run('create', async (ops) => ops.create(await content()))}
-          >
-            {busy === 'create' ? t.creating : t.create}
-          </button>
-        </div>
+        <>
+          <p className="muted small">{t.intro}</p>
+          <div className="export-actions">
+            <button
+              type="button"
+              className="button"
+              disabled={busy !== null || !online || !data}
+              onClick={() => void run('create', async (ops) => ops.create(await content()))}
+            >
+              {busy === 'create' ? t.creating : t.create}
+            </button>
+          </div>
+        </>
       )}
-      {account.status === 'signed-in' && !online && <p className="muted small">{t.offline}</p>}
+      {!online && <p className="muted small">{t.offline}</p>}
       {notice && (
         <p className="muted small" role="status">
           {notice}
@@ -261,6 +253,41 @@ export function ShortLinkSection({
           {error}
         </p>
       )}
+      {snippets && (
+        <details className="short-link__more">
+          <summary>{t.embedTitle}</summary>
+          <div className="short-link__more-body">
+            <div className="segmented" role="tablist" aria-label={t.embedTitle}>
+              {(['html', 'markdown', 'bbcode'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={embedTab === tab}
+                  className="segmented__item"
+                  onClick={() => setEmbedTab(tab)}
+                >
+                  {t.embedTabs[tab]}
+                </button>
+              ))}
+            </div>
+            <textarea
+              className="export-text export-code short-link__snippet"
+              readOnly
+              rows={3}
+              value={snippets[embedTab]}
+              aria-label={t.embedCode(t.embedTabs[embedTab])}
+            />
+            <div className="export-actions">
+              <CopyButton text={snippets[embedTab]} label={t.copyEmbed} secondary />
+            </div>
+          </div>
+        </details>
+      )}
+      <details className="short-link__more">
+        <summary>{t.longLink}</summary>
+        <div className="short-link__more-body">{longLink}</div>
+      </details>
       <Modal open={confirmRevoke} title={t.revokeTitle} onClose={() => setConfirmRevoke(false)}>
         <p>{t.revokeConfirm}</p>
         <div className="form-actions">

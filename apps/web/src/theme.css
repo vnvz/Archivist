@@ -7021,32 +7021,59 @@ html.counter-open body {
 .short-link {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
-.short-link p {
+.short-link p,
+.short-link__signin p {
   margin: 0;
 }
 
 .short-link__title {
   margin: 0;
-  font-size: 1rem;
 }
 
 .short-link__url {
   width: 100%;
-  font-variant-numeric: tabular-nums;
 }
 
-.short-link__embed {
+.short-link__signin {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
 }
 
-.short-link__embed .segmented {
+/* Código para embutir e link longo: recolhidos, como as seções da carta. */
+.short-link__more {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.short-link__more > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.short-link__more-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+
+.short-link__more-body p {
   margin: 0;
+}
+
+.short-link__more .segmented {
   align-self: flex-start;
+  margin: 0;
 }
 
 .my-links {
