@@ -1579,20 +1579,49 @@ button:disabled {
   overflow: hidden;
 }
 
+/*
+ * Arte do cartão (ui/BannerArt.tsx): a ilustração recortada para preencher a
+ * faixa, sem a moldura nem o canto de custo da carta. O recorte é feito pelo
+ * tamanho da imagem (124%, margens negativas), e não por `transform: scale()`:
+ * com transform e transition o navegador a tratava como camada animada e a
+ * desenhava com filtragem de baixa qualidade (pixelada). Escala 1,24 com
+ * origem em 50% 30% (a antiga, 1,18, deixava filetes da moldura nas laterais).
+ */
 .deck-card__art {
+  position: absolute;
+  left: -12%;
+  top: -7.2%;
+  display: block;
+  width: 124%;
+  height: 124%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 50% 24%;
+}
+
+/* Mesma arte redesenhada com filtro cúbico quando é ampliada (ui/BannerArt.tsx). */
+.deck-card__art-sharp:not([hidden]) {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 24%;
-  /* Ampliada para cortar a moldura e o canto de custo da carta, mostrando só a arte. */
-  transform: scale(1.18);
-  transform-origin: 50% 30%;
-  transition: transform 0.27s ease;
 }
 
-.deck-card:hover .deck-card__art {
-  transform: scale(1.23);
+/* Hover: um brilho por cima, sem filtro nem zoom na imagem. */
+.deck-card__banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.06);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.deck-card:hover .deck-card__banner::before {
+  opacity: 1;
 }
 
 .deck-card__banner:has(.deck-card__art)::after {

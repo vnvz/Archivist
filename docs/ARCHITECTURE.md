@@ -311,6 +311,10 @@ Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin 
 Visual do tema do site (redesenho de 2026-11-15): as cores são uma cópia dos tokens de
 `theme.css` em `PALETTES` (`deck-image.ts`), em versão escura e clara, porque o canvas não lê
 as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atualize as duas.
+Qualidade (2026-11-24): canvas sempre em 2× (`IMAGE_SCALE`, layout em unidades lógicas com
+`setTransform`), cartas reduzidas em etapas com `imageSmoothingQuality = 'high'`
+(`image-resample.ts`, testado em `web/test/image-resample.test.ts`) e arte do cabeçalho desfocada
+de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
 
 ### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
 - Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Três
@@ -338,7 +342,14 @@ as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atuali
   corrido continua na fonte do sistema.
 - Lista de decks: a faixa de cada cartão mostra a arte do Champion de maior nível do Material
   Deck (`features/decks/deck-champion.ts`, mesmo critério da exportação em imagem), usando a
-  edição escolhida no deck.
+  edição escolhida no deck. Desde 2026-11-24 (`ui/BannerArt.tsx`, também na lista de
+  wantlists): a ilustração recortada pelo tamanho da imagem (124%), sem `transform` nem zoom
+  animado, que faziam o navegador desenhá-la em baixa qualidade (pixelada). Em telas de alta
+  densidade, onde a imagem de 500×700 é ampliada (~2,5× num celular), ela é redesenhada num
+  canvas na resolução física com filtro cúbico (`imageSmoothingQuality = 'high'`), mais limpo que
+  o bilinear do `<img>`; o canvas só existe perto da tela (memória) e o `<img>` fica por baixo
+  como base. Medido com 14 decks em DPR 3 e CPU 4× mais lenta: rolagem igual (~7 ms por quadro)
+  e ~20–30 ms a mais para a lista aparecer.
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos três temas, inclusive com o tema
   trocado pelo botão e com o Midnight padrão do celular.
 - **Botões** (revisão de 2026-11-19): ação ou navegação de interface usa `.button` (principal),

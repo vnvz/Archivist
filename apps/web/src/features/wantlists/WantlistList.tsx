@@ -12,6 +12,7 @@ import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
+import { BannerArt } from '../../ui/BannerArt';
 import { BrandMark } from '../../ui/BrandMark';
 import { Modal } from '../../ui/Modal';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
@@ -226,19 +227,7 @@ function WantlistCard(props: {
   return (
     <li className="deck-card">
       <div className="deck-card__banner">
-        {imageUrl ? (
-          <img
-            className="deck-card__art"
-            src={imageUrl}
-            alt=""
-            width={500}
-            height={700}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <BrandMark className="deck-card__placeholder" />
-        )}
+        <BannerArt imageUrl={imageUrl} />
         <span className="deck-card__format">{t.badge}</span>
       </div>
       <div className="deck-card__body">

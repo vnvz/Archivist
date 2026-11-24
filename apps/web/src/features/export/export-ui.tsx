@@ -3,6 +3,7 @@ import { useI18n } from '../../i18n/store';
 import { currentTheme } from '../../ui/theme';
 import {
   IMAGE_PRESETS,
+  IMAGE_SCALE,
   PRESET_ORDER,
   renderDeckImage,
   type DeckImageInput,
@@ -164,7 +165,9 @@ export function ImageExportView({
     navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] });
 
   const ready = state.phase === 'ready';
-  const { width, height } = IMAGE_PRESETS[preset];
+  // Tamanho real do arquivo: o preset em 2× (`IMAGE_SCALE`).
+  const width = IMAGE_PRESETS[preset].width * IMAGE_SCALE;
+  const height = IMAGE_PRESETS[preset].height * IMAGE_SCALE;
 
   return (
     <div className="export-image">

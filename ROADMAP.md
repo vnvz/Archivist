@@ -325,6 +325,18 @@ contra exemplos oficiais confiáveis.
 -   [x] Implementar geração e download de um arquivo de imagem.
 -   [ ] Testar a exportação nos navegadores suportados. *(Testado no
     Edge; Firefox e Safari pendentes.)*
+-   [x] Qualidade das imagens (2026-11-24, versão 0.5.4;
+    `docs/IMPORT-EXPORT.md` §4): exportação sempre em 2× (decisão do
+    usuário), cartas reduzidas em etapas com suavização alta (sem
+    serrilhado) e arte do cabeçalho desfocada de propósito; cartões das
+    listas de decks e wantlists com a arte recortada sem `transform`
+    (pixelava) e redesenhada com filtro cúbico em telas de alta
+    densidade; a primeira versão (carta sobre a arte desfocada) foi
+    descartada pelo usuário por ficar menos bonita. Verificado com testes de
+    `planDownscale`, comparação antes/depois em 100% nos 4 formatos × 2
+    temas (deck de 64 cartas distintas), DPR 1–3 na lista e e2e
+    (`export`, `wantlist`, `decks`, `a11y`, `responsive`). Pendente:
+    conferir no Firefox.
 
 ### Importação
 
@@ -1042,7 +1054,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.5.3, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.5.4, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

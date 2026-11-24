@@ -194,8 +194,8 @@ async function closeDialog(page) {
     return canvas ? { w: canvas.width, h: canvas.height, data: canvas.toDataURL().length } : null;
   });
   ok(
-    'imagem real 1080×1350 (padrão Instagram)',
-    canvasInfo?.w === 1080 && canvasInfo?.h === 1350 && canvasInfo.data > 50000,
+    'imagem real 2160×2700 (padrão Instagram em 2×)',
+    canvasInfo?.w === 2160 && canvasInfo?.h === 2700 && canvasInfo.data > 50000,
     JSON.stringify({ ...canvasInfo, data: canvasInfo?.data }),
   );
   ok(

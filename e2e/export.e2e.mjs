@@ -54,11 +54,12 @@ const pngSize = (buffer) => ({ width: buffer.readUInt32BE(16), height: buffer.re
   await dialog.getByRole('heading', { name: 'Exportar deck' }).waitFor();
 
   // ---------- Imagem ----------
+  // A imagem sai sempre em 2× o tamanho do preset (nitidez em telas de alta densidade).
   const presets = {
-    'Stories e Reels': [1080, 1920],
-    'Post do Instagram': [1080, 1350],
-    Quadrado: [1080, 1080],
-    'X e Facebook': [1600, 900],
+    'Stories e Reels': [2160, 3840],
+    'Post do Instagram': [2160, 2700],
+    Quadrado: [2160, 2160],
+    'X e Facebook': [3200, 1800],
   };
   // O tema da imagem começa no tema do site (aqui, o claro do sistema do navegador).
   ok(

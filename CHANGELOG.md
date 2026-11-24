@@ -33,6 +33,15 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.5.4 (2026-11-24)
+
+-   Imagem exportada mais nítida: sai sempre em alta resolução (2×), as
+    cartas da grade e o Champion em destaque sem serrilhado, e a arte do
+    cabeçalho com desfoque suave em vez de pixelada.
+-   Cartões das listas de decks e de wantlists: a arte do Champion sem
+    o pixelado (sobretudo no celular) e sem os filetes da moldura nas
+    laterais.
+
 ## 0.5.3 (2026-11-24)
 
 -   Preço na wantlist: total da lista e preço de cada carta no editor
