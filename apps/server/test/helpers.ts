@@ -32,3 +32,10 @@ export function makeSnapshot(overrides: Partial<CatalogSnapshot> = {}): CatalogS
 }
 
 export const silentLogger = { info() {}, warn() {}, error() {} };
+
+/**
+ * Dados reais de preços para os testes do servidor: cartas e respostas do
+ * TCGCSV de `packages/core/test/fixtures/price-cards.json` e
+ * `packages/prices-api/test/fixtures/` (ver os READMEs de lá).
+ */
+export { priceCards, tcgPrices, tcgProducts } from '../../../packages/core/test/price-fixtures';

@@ -15,6 +15,8 @@ export interface CatalogServiceOptions {
   readonly refreshIntervalMs: number;
   readonly now: () => Date;
   readonly logger: Logger;
+  /** Chamado após cada sincronização bem-sucedida (ex.: refazer o casamento de preços). */
+  readonly onSynced?: (snapshot: CatalogSnapshot) => void;
 }
 
 /** Corpo pré-serializado do snapshot, servido sem retrabalho a cada requisição. */
@@ -130,6 +132,7 @@ export class CatalogService {
       if (snapshot.rejectedCards.length > 0) {
         logger.warn(`${snapshot.rejectedCards.length} cartas não puderam ser interpretadas.`);
       }
+      this.options.onSynced?.(snapshot);
       try {
         await store.save(snapshot);
       } catch (error) {

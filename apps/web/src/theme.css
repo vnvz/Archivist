@@ -2503,6 +2503,203 @@ div.deck-tile__image {
   }
 }
 
+/* Esc escondeu o balão (InfoTip): vale sobre foco e hover até a próxima interação. */
+.points-tip .points-tip__button[data-dismissed] + .points-tip__bubble {
+  display: none;
+}
+
+/* Balão ancorado à esquerda (texto que começa na borda esquerda, como os preços). */
+.points-tip[data-align='left'] .points-tip__bubble {
+  right: auto;
+  left: 0;
+}
+
+/* ---------- Preços do TCGplayer (Fase 17) ---------- */
+
+/* Cartão de preço no detalhe da carta: cabeçalho, blocos por acabamento, rodapé. */
+.price-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+
+.price-card__head,
+.price-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.price-card__head h3 {
+  margin: 0;
+}
+
+.price-card__date {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.price-card__state {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.price-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.price-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.price-tile dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.price-tile dd {
+  margin: 0;
+}
+
+.price-tile__value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-tile__sub {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.price-note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.price-card__foot {
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.price-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.price-card__link-icon,
+.price-missing__icon {
+  display: inline-flex;
+  width: 0.95em;
+  height: 0.95em;
+}
+
+.price-card__link-icon svg,
+.price-missing__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.price-missing .points-tip__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.price-missing .points-tip__button:hover,
+.price-missing .points-tip__button:focus-visible {
+  color: var(--text);
+}
+
+/* Seletor de moeda compacto, no rodapé do cartão e do painel. */
+.price-currency select {
+  max-width: 9.5rem;
+  padding: 2px var(--space-2);
+  font-size: 0.8125rem;
+  min-height: 0;
+}
+
+/* Painel "Preço do deck" no editor. */
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-2) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-table th,
+.price-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.price-table thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.price-table tbody th {
+  font-weight: 400;
+}
+
+.price-table tr[data-outside] {
+  color: var(--text-muted);
+}
+
+.price-table tfoot th,
+.price-table tfoot td {
+  border-bottom: none;
+  font-weight: 600;
+}
+
+.price-table__total {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.price-table__note {
+  display: block;
+  font-weight: 400;
+}
+
+.deck-price .price-note + .price-note {
+  margin-top: var(--space-1);
+}
+
+.deck-price .price-card__foot {
+  margin-top: var(--space-2);
+}
+
+.price-missing-list ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
 .deck-zone__empty {
   margin: 0;
 }
@@ -3049,7 +3246,8 @@ a.button {
 
 /* ---------- Estatísticas do deck ---------- */
 
-.deck-stats {
+.deck-stats,
+.deck-price {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -3523,7 +3721,8 @@ body::before {
 .deck-card,
 .editor-deck,
 .validation,
-.deck-stats {
+.deck-stats,
+.deck-price {
   border-radius: var(--radius-lg);
   background: linear-gradient(180deg, var(--glass-shine), transparent 96px), var(--surface-glass);
   box-shadow:
@@ -3610,7 +3809,8 @@ body::before {
   .deck-card,
   .editor-deck,
   .validation,
-  .deck-stats {
+  .deck-stats,
+  .deck-price {
     background: var(--surface);
   }
 }
@@ -3713,7 +3913,7 @@ body::before {
 }
 
 /* Seções recolhíveis abertas pelo usuário (painéis que já abrem prontos ficam de fora). */
-details:not(.deck-stats, .validation)[open] > :not(summary) {
+details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
   animation: drop-in 144ms var(--ease-settle);
 }
 
@@ -3766,7 +3966,7 @@ details:not(.deck-stats, .validation)[open] > :not(summary) {
 
 /* Seções recolhíveis: o conteúdo some num fade curto (onde há `::details-content`). */
 @supports selector(::details-content) {
-  details:not(.deck-stats, .validation):not([open])::details-content {
+  details:not(.deck-stats, .deck-price, .validation):not([open])::details-content {
     opacity: 0;
     transition:
       opacity 90ms var(--ease-leave),

@@ -839,6 +839,60 @@ com o produto em 2026-11-19. F03 ficou fora deste pacote.
 
 ------------------------------------------------------------------------
 
+## Fase 17 --- Preços (TCGplayer)
+
+**Objetivo:** mostrar o preço de mercado das cartas e do deck, pela
+edição exibida, com conversão opcional para a moeda local. *(Pedido do
+usuário; especificação em `docs/PRICES-SPEC.md`, 2026-11-23.)*
+Documentação: `docs/PRICES.md` e `docs/ARCHITECTURE.md` §5.16.
+
+-   [x] Verificações com respostas reais do TCGCSV e do Frankfurter
+    (2026-11-23; `docs/PRICES.md` §2): formato de número, nomes,
+    raridades, Re:Collection Lite, link do produto e tamanho. Fixtures
+    reais registradas.
+-   [x] Domínio (`core/prices`): tabela set → grupo do TCGplayer
+    (conferida), casamento edição → produto, preço do deck em centavos,
+    moeda pela região do idioma. Cobertura medida: **90,7%** das
+    edições com preço.
+-   [x] `packages/prices-api` (TCGCSV com User-Agent próprio e 100 ms
+    entre requisições; Frankfurter v2) e `HttpClient` com cabeçalhos
+    extras e `requestText`.
+-   [x] Build estático (`build-static-prices.ts`, reescritas no
+    `vercel.json`): nunca falha o build; usa o deploy anterior por até
+    7 dias.
+-   [x] Servidor: `PriceService` e rotas `/api/prices` e
+    `/api/prices/meta` (ETag, gzip, 503); `/api/health` com os preços.
+-   [x] Web: carga e cache próprios, bloco de preço no detalhe da carta
+    (Normal/Foil, menor preço, link, data, balão "não encontrada"),
+    painel "Preço do deck" no editor e no deck compartilhado (Tokens e
+    Maybeboard fora do total), seletor de moeda lembrado.
+-   [x] Balão de informação genérico (`ui/InfoTip.tsx`); Esc passou a
+    esconder também o balão aberto pelo foco, sem fechar o diálogo
+    (WCAG 1.4.13), inclusive no Sideboard em pontos.
+-   [x] Termos de uso: preços como estimativas de terceiros, sem
+    garantia. Privacidade: só a moeda entre as preferências locais (sem
+    coleta nova).
+-   Verificado: `bun run check`, `bun run build:static` com o TCGCSV
+    real, `e2e:prices` (desktop, celular, sem `/api/prices`, axe nos três
+    temas) contra o build estático e contra `bun run dev`, e todas as
+    outras suítes e2e contra o build estático (o `e2e:counter`, que usa
+    `waitForFunction` e é barrado pela CSP de produção, contra
+    `bun run dev`).
+-   [x] Inferência de sets novos (2026-11-24, versão 0.5.1;
+    `docs/PRICES.md` §3.1): set do GA fora da tabela é mapeado no build
+    para um grupo livre do TCGplayer (ou o do set base, na 1ª edição),
+    com aviso e a linha pronta no log. Simulação com os dados reais: 0
+    grupos errados. Pensado para .asphodel/cantabile (TCGplayer em
+    2026-12-11).
+-   [x] Polimento (2026-11-24, versão 0.5.2): preço do detalhe num
+    cartão com blocos por acabamento e nota única de conversão; textos
+    de todo o site sem detalhes técnicos (`docs/ARCHITECTURE.md` §5.7).
+-   Pendente: conferir no deploy da Vercel (primeiro build com preços) e
+    num celular real; confirmar a inferência quando .asphodel/cantabile
+    sair e copiar as linhas para a tabela.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -858,6 +912,8 @@ priorizadas após a conclusão das funcionalidades fundamentais.
 -   Suporte a novos formatos de torneio.
 -   ~~Sincronização entre dispositivos.~~ *(Fase 13, 2026-11-18.)*
 -   Integrações externas adicionais.
+-   Preço na wantlist (total por lista). *(Fora da Fase 17, decidido
+    em 2026-11-23.)*
 
 ## Registro de decisões e bloqueios
 
@@ -958,6 +1014,13 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     first, dados      remoto" de        configuração
                     locais sobem no   2026-11-13        do projeto
                     primeiro login
+  2026-11-23        Preços pelo       Build/servidor    Decidido pelo
+                    TCGCSV (a API do  buscam 1×/dia;    usuário;
+                    TCGplayer não dá  navegador lê      implementado
+                    chaves novas) e   `/api/prices`;    (0.5.0)
+                    câmbio pelo       moeda pela região
+                    Frankfurter       do idioma, sem
+                                      geolocalização
   -----------------------------------------------------------------------
 
 ## Status atual
@@ -974,7 +1037,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-19 (versão do site: 0.4.6, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.5.2, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1025,3 +1088,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     referências no site; formulário de contato e filtro de nomes
     implementados (falta configurar o formulário na Vercel/Supabase e
     conferir em produção).
+-   **Fase 17 implementada** (2026-11-23, versão 0.5.0): preços do
+    TCGplayer (via TCGCSV) no detalhe da carta e no deck, com moeda
+    local. Pendente: conferir o primeiro deploy com preços na Vercel.

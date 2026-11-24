@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { initAccount } from './account/account';
 import { AccountMenu } from './account/AccountMenu';
 import { CatalogProvider } from './catalog/CatalogContext';
+import { PricesProvider } from './prices/PricesContext';
 import { CatalogStatus } from './catalog/CatalogStatus';
 import { CatalogBrowser } from './features/catalog-browser/CatalogBrowser';
 import { DeckEditor } from './features/deck-editor/DeckEditor';
@@ -81,95 +82,99 @@ export function App() {
 
   return (
     <CatalogProvider>
-      {/* As rotas usam o hash: seguir "#main" trocaria de tela. Move só o foco. */}
-      <a
-        className="skip-link"
-        href="#main"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById('main')?.focus();
-        }}
-      >
-        {m.app.skipLink}
-      </a>
-      <header className="app-header" ref={header}>
-        <h1 className="brand">
-          <a
-            className="brand__link"
-            href={routeHref({ name: 'home' })}
-            aria-current={route.name === 'home' ? 'page' : undefined}
-          >
-            <BrandMark className="brand__mark" />
-            <span className="brand__text">Archivist</span>
-            <span className="brand__tagline">{m.app.tagline}</span>
-          </a>
-        </h1>
-        <nav className="app-nav" aria-label={m.app.navLabel}>
-          <NavLink
-            to={{ name: 'decks' }}
-            active={route.name === 'decks' || route.name === 'deck' || route.name === 'import'}
-            icon={<DecksIcon />}
-          >
-            {m.app.navDecks}
-          </NavLink>
-          <NavLink
-            to={{ name: 'catalog' }}
-            active={route.name === 'catalog'}
-            icon={<CatalogIcon />}
-          >
-            {m.app.navCatalog}
-          </NavLink>
-          <NavLink
-            to={{ name: 'wantlists' }}
-            active={route.name === 'wantlists' || route.name === 'wantlist'}
-            icon={<WantlistIcon />}
-          >
-            {m.app.navWantlists}
-          </NavLink>
-          {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
-          <NavLink
-            to={{ name: 'counter' }}
-            active={route.name === 'counter'}
-            icon={<CounterIcon />}
-            className="app-nav__link--phone"
-          >
-            {m.app.navCounter}
-          </NavLink>
-        </nav>
-        <div className="app-header__end">
-          <CatalogStatus />
-          <LanguageSelect />
-          <ThemeToggle />
-          <AccountMenu />
-        </div>
-      </header>
-      <main id="main" className="app-main" tabIndex={-1}>
-        {(route.name === 'home' || route.name === 'feedback') && <Home />}
-        {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
-        {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
-        {route.name === 'decks' && <DeckList />}
-        {route.name === 'import' && <ImportDeck key={route.into ?? ''} into={route.into ?? null} />}
-        {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
-        {route.name === 'wantlists' && <WantlistList />}
-        {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
-        {route.name === 'counter' && <DamageCounter />}
-      </main>
-      <UpdateToast />
-      <FeedbackDialog route={route} />
-      <footer className="app-footer muted small">
-        <p>{m.app.footerData}</p>
-        <p>{m.app.footerFan}</p>
-        <p className="app-footer__links">
-          <a href="/privacy.html">{m.app.privacy}</a>
-          <span aria-hidden="true"> · </span>
-          <a href="/terms.html">{m.app.terms}</a>
-          <span aria-hidden="true"> · </span>
-          <button type="button" className="link-button" onClick={() => openFeedback()}>
-            {m.app.feedback}
-          </button>
-        </p>
-        <p className="app-footer__version">{m.app.version(appRelease())}</p>
-      </footer>
+      <PricesProvider>
+        {/* As rotas usam o hash: seguir "#main" trocaria de tela. Move só o foco. */}
+        <a
+          className="skip-link"
+          href="#main"
+          onClick={(event) => {
+            event.preventDefault();
+            document.getElementById('main')?.focus();
+          }}
+        >
+          {m.app.skipLink}
+        </a>
+        <header className="app-header" ref={header}>
+          <h1 className="brand">
+            <a
+              className="brand__link"
+              href={routeHref({ name: 'home' })}
+              aria-current={route.name === 'home' ? 'page' : undefined}
+            >
+              <BrandMark className="brand__mark" />
+              <span className="brand__text">Archivist</span>
+              <span className="brand__tagline">{m.app.tagline}</span>
+            </a>
+          </h1>
+          <nav className="app-nav" aria-label={m.app.navLabel}>
+            <NavLink
+              to={{ name: 'decks' }}
+              active={route.name === 'decks' || route.name === 'deck' || route.name === 'import'}
+              icon={<DecksIcon />}
+            >
+              {m.app.navDecks}
+            </NavLink>
+            <NavLink
+              to={{ name: 'catalog' }}
+              active={route.name === 'catalog'}
+              icon={<CatalogIcon />}
+            >
+              {m.app.navCatalog}
+            </NavLink>
+            <NavLink
+              to={{ name: 'wantlists' }}
+              active={route.name === 'wantlists' || route.name === 'wantlist'}
+              icon={<WantlistIcon />}
+            >
+              {m.app.navWantlists}
+            </NavLink>
+            {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
+            <NavLink
+              to={{ name: 'counter' }}
+              active={route.name === 'counter'}
+              icon={<CounterIcon />}
+              className="app-nav__link--phone"
+            >
+              {m.app.navCounter}
+            </NavLink>
+          </nav>
+          <div className="app-header__end">
+            <CatalogStatus />
+            <LanguageSelect />
+            <ThemeToggle />
+            <AccountMenu />
+          </div>
+        </header>
+        <main id="main" className="app-main" tabIndex={-1}>
+          {(route.name === 'home' || route.name === 'feedback') && <Home />}
+          {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
+          {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
+          {route.name === 'decks' && <DeckList />}
+          {route.name === 'import' && (
+            <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
+          )}
+          {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
+          {route.name === 'wantlists' && <WantlistList />}
+          {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
+          {route.name === 'counter' && <DamageCounter />}
+        </main>
+        <UpdateToast />
+        <FeedbackDialog route={route} />
+        <footer className="app-footer muted small">
+          <p>{m.app.footerData}</p>
+          <p>{m.app.footerFan}</p>
+          <p className="app-footer__links">
+            <a href="/privacy.html">{m.app.privacy}</a>
+            <span aria-hidden="true"> · </span>
+            <a href="/terms.html">{m.app.terms}</a>
+            <span aria-hidden="true"> · </span>
+            <button type="button" className="link-button" onClick={() => openFeedback()}>
+              {m.app.feedback}
+            </button>
+          </p>
+          <p className="app-footer__version">{m.app.version(appRelease())}</p>
+        </footer>
+      </PricesProvider>
     </CatalogProvider>
   );
 }

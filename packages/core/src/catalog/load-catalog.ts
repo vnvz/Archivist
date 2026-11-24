@@ -8,20 +8,26 @@ export interface AbortSignalLike {
   readonly aborted: boolean;
 }
 
-/** Cache local do snapshot (IndexedDB no navegador; memória em testes). */
-export interface CatalogCache {
-  get(): Promise<CatalogSnapshot | null>;
-  put(snapshot: CatalogSnapshot): Promise<void>;
+/** Cache local de um snapshot versionado (IndexedDB no navegador; memória em testes). */
+export interface VersionedCache<S> {
+  get(): Promise<S | null>;
+  put(snapshot: S): Promise<void>;
 }
+
+/** Fonte remota de um snapshot versionado: metadados leves e o snapshot completo. */
+export interface VersionedRemote<S, M> {
+  getMeta(signal?: AbortSignalLike): Promise<M>;
+  getSnapshot(signal?: AbortSignalLike): Promise<S>;
+}
+
+/** Cache local do snapshot do catálogo. */
+export type CatalogCache = VersionedCache<CatalogSnapshot>;
 
 /** Fonte remota do snapshot (servidor do deckbuilder). */
-export interface CatalogRemote {
-  getMeta(signal?: AbortSignalLike): Promise<CatalogMeta>;
-  getSnapshot(signal?: AbortSignalLike): Promise<CatalogSnapshot>;
-}
+export type CatalogRemote = VersionedRemote<CatalogSnapshot, CatalogMeta>;
 
-export interface CatalogLoadResult {
-  readonly snapshot: CatalogSnapshot;
+export interface VersionedLoadResult<S> {
+  readonly snapshot: S;
   /** De onde veio o snapshot entregue. */
   readonly source: 'cache' | 'remote';
   /** `false` quando não foi possível confirmar com o servidor que o cache está atual. */
@@ -32,25 +38,37 @@ export interface CatalogLoadResult {
   readonly cacheError: unknown;
 }
 
-export interface LoadCatalogOptions {
-  readonly cache: CatalogCache;
-  readonly remote: CatalogRemote;
+export type CatalogLoadResult = VersionedLoadResult<CatalogSnapshot>;
+
+export interface LoadVersionedOptions<S, M> {
+  readonly cache: VersionedCache<S>;
+  readonly remote: VersionedRemote<S, M>;
   readonly signal?: AbortSignalLike;
   /** Chamado assim que um snapshot em cache é lido, antes de consultar o servidor. */
-  readonly onCached?: (snapshot: CatalogSnapshot) => void;
+  readonly onCached?: (snapshot: S) => void;
+}
+
+export type LoadCatalogOptions = LoadVersionedOptions<CatalogSnapshot, CatalogMeta>;
+
+/** Política de carregamento do catálogo; ver `loadVersioned`. */
+export function loadCatalog(options: LoadCatalogOptions): Promise<CatalogLoadResult> {
+  return loadVersioned(options);
 }
 
 /**
- * Política de carregamento do catálogo ("cache primeiro, depois verifica"):
+ * Política "cache primeiro, depois verifica" (catálogo e preços):
  * 1. Lê o cache local e o entrega imediatamente (`onCached`).
  * 2. Consulta os metadados do servidor; se a versão for a mesma, usa o cache.
  * 3. Se mudou (ou não há cache), baixa o snapshot e atualiza o cache.
  * 4. Se o servidor falhar, usa o cache como reserva; sem cache, propaga o erro.
  */
-export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogLoadResult> {
+export async function loadVersioned<
+  S extends { readonly version: string },
+  M extends { readonly version: string },
+>(options: LoadVersionedOptions<S, M>): Promise<VersionedLoadResult<S>> {
   const { cache, remote, signal, onCached } = options;
 
-  let cached: CatalogSnapshot | null = null;
+  let cached: S | null = null;
   try {
     cached = await cache.get();
   } catch {
@@ -58,8 +76,8 @@ export async function loadCatalog(options: LoadCatalogOptions): Promise<CatalogL
   }
   if (cached) onCached?.(cached);
 
-  const fromCache = (verified: boolean, remoteError: unknown): CatalogLoadResult => ({
-    snapshot: cached as CatalogSnapshot,
+  const fromCache = (verified: boolean, remoteError: unknown): VersionedLoadResult<S> => ({
+    snapshot: cached as S,
     source: 'cache',
     verified,
     remoteError,

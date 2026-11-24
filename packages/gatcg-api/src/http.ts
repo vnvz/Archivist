@@ -16,6 +16,8 @@ export interface HttpClientOptions {
   readonly fetchFn?: FetchFn;
   /** Injetável para testes. Padrão: `setTimeout`. */
   readonly sleep?: (ms: number) => Promise<void>;
+  /** Cabeçalhos extras em toda requisição (ex.: `User-Agent`). Padrão: nenhum. */
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 export type QueryValue =
@@ -67,13 +69,28 @@ export class HttpClient {
 
   async requestJson(path: string, opts: RequestOptions = {}): Promise<unknown> {
     const url = buildUrl(this.options.baseUrl, path, opts.query);
+    const text = await this.request(url, opts, 'application/json');
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new ApiError('invalid-response', 'Resposta não é JSON válido', url, 200);
+    }
+  }
+
+  /** Corpo da resposta como texto (ex.: `last-updated.txt`). */
+  requestText(path: string, opts: RequestOptions = {}): Promise<string> {
+    const url = buildUrl(this.options.baseUrl, path, opts.query);
+    return this.request(url, opts, 'text/plain, */*');
+  }
+
+  private async request(url: string, opts: RequestOptions, accept: string): Promise<string> {
     const method = opts.method ?? 'GET';
     const maxAttempts = method === 'GET' ? this.options.retries + 1 : 1;
 
     let lastError: ApiError | null = null;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        return await this.attempt(url, method, opts);
+        return await this.attempt(url, method, opts, accept);
       } catch (error) {
         if (!(error instanceof ApiError)) throw error;
         lastError = error;
@@ -85,7 +102,12 @@ export class HttpClient {
     throw lastError ?? new ApiError('network', 'Falha desconhecida', url);
   }
 
-  private async attempt(url: string, method: string, opts: RequestOptions): Promise<unknown> {
+  private async attempt(
+    url: string,
+    method: string,
+    opts: RequestOptions,
+    accept: string,
+  ): Promise<string> {
     if (opts.signal?.aborted) {
       throw new ApiError('aborted', 'Requisição cancelada', url);
     }
@@ -116,7 +138,7 @@ export class HttpClient {
     };
 
     try {
-      const headers: Record<string, string> = { Accept: 'application/json' };
+      const headers: Record<string, string> = { ...this.options.headers, Accept: accept };
       const init: RequestInit = { method, signal: controller.signal, headers };
       if (opts.body !== undefined) {
         headers['Content-Type'] = 'application/json';
@@ -136,17 +158,10 @@ export class HttpClient {
         throw new ApiError(kind, `HTTP ${response.status}`, url, response.status);
       }
 
-      let text: string;
       try {
-        text = await response.text();
+        return await response.text();
       } catch (error) {
         throw failure(error, response.status);
-      }
-      try {
-        return JSON.parse(text) as unknown;
-      } catch {
-        const status = response.status;
-        throw new ApiError('invalid-response', 'Resposta não é JSON válido', url, status);
       }
     } finally {
       clearTimeout(timer);

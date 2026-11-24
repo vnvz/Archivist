@@ -43,7 +43,11 @@ const pageText = (selector = 'body') =>
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     for (let node = walker.currentNode; node; node = walker.nextNode()) {
       if (node.nodeType === Node.ELEMENT_NODE) {
-        if (node.closest('.language-select, textarea, .card-text, .card-flavor, .ruling-list')) {
+        if (
+          node.closest(
+            '.language-select, .currency-select, textarea, .card-text, .card-flavor, .ruling-list',
+          )
+        ) {
           continue;
         }
         for (const attr of ['aria-label', 'title', 'placeholder', 'alt']) {
@@ -52,7 +56,7 @@ const pageText = (selector = 'body') =>
         }
       } else if (
         !node.parentElement?.closest(
-          '.language-select, textarea, .card-text, .card-flavor, .ruling-list',
+          '.language-select, .currency-select, textarea, .card-text, .card-flavor, .ruling-list',
         )
       ) {
         parts.push(node.textContent ?? '');

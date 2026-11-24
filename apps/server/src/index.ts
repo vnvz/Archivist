@@ -1,7 +1,11 @@
+import { isPriceSnapshot, type PriceSnapshot } from '@ga-deckbuilder/core';
 import { GatcgApi } from '@ga-deckbuilder/gatcg-api';
+import { FrankfurterClient, TcgcsvClient } from '@ga-deckbuilder/prices-api';
 import { createApp } from './app';
 import { CatalogService } from './catalog/service';
-import { FileSnapshotStore } from './catalog/store';
+import { FileSnapshotStore, JsonFileStore } from './catalog/store';
+import { PriceService } from './prices/service';
+import { fetchPriceSource, PRICES_USER_AGENT } from './prices/sync';
 import { syncCatalog } from './catalog/sync';
 import { loadConfig } from './config';
 import { loadFeedbackDeps } from './feedback/config';
@@ -21,6 +25,27 @@ const catalog = new CatalogService({
   refreshIntervalMs: config.refreshIntervalMs,
   now: () => new Date(),
   logger,
+  onSynced: () => void prices.catalogChanged(),
+});
+
+const tcgcsv = new TcgcsvClient({ userAgent: PRICES_USER_AGENT });
+const frankfurter = new FrankfurterClient({ userAgent: PRICES_USER_AGENT });
+const prices: PriceService = new PriceService({
+  enabled: config.prices.enabled,
+  getCatalog: () => catalog.getSnapshot(),
+  fetchSource: () => fetchPriceSource(tcgcsv),
+  fetchLastUpdated: () => tcgcsv.getLastUpdated(),
+  fetchFx: () => frankfurter.getUsdRates(),
+  store: new JsonFileStore<PriceSnapshot>(config.prices.snapshotPath, isPriceSnapshot),
+  saveReport: (report) =>
+    Bun.write(config.prices.reportPath, JSON.stringify(report, null, 2)).then(() => undefined),
+  refreshIntervalMs: config.prices.refreshIntervalMs,
+  now: () => new Date(),
+  logger: {
+    info: (message: string) => console.info(`[prices] ${message}`),
+    warn: (message: string) => console.warn(`[prices] AVISO: ${message}`),
+    error: (message: string) => console.error(`[prices] ERRO: ${message}`),
+  },
 });
 
 const feedback = loadFeedbackDeps(Bun.env, console);
@@ -29,7 +54,7 @@ const ips = new WeakMap<Request, string>();
 
 const web = config.webDistPath ? createWebHandler({ distDir: config.webDistPath }) : null;
 const root = createRootHandler(
-  createApp(catalog, { feedback, ipOf: (request) => ips.get(request) ?? null }),
+  createApp(catalog, { feedback, prices, ipOf: (request) => ips.get(request) ?? null }),
   web,
   config.corsOrigin,
 );
@@ -48,4 +73,10 @@ if (!feedback.store)
 if (config.corsOrigin) console.info(`CORS liberado para ${config.corsOrigin}`);
 
 // Não bloqueia a inicialização: até o catálogo ficar pronto, as rotas respondem 503.
-void catalog.init().then(() => catalog.start());
+// Preços dependem do catálogo e nunca bloqueiam nada: até ficarem prontos, /api/prices dá 503.
+void catalog
+  .init()
+  .then(() => catalog.start())
+  .then(() => prices.init())
+  .then(() => prices.start());
+if (!config.prices.enabled) console.info('Preços desativados (PRICES_ENABLED=false)');

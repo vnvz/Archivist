@@ -1,0 +1,2288 @@
+[
+  {
+    "id": "b31x97n2jn",
+    "slug": "arisanna-herbalist-prodigy",
+    "name": "Arisanna, Herbalist Prodigy",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "HUMAN"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 19,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Gather twice. (To gather, summon a Blightroot, Manaroot, Silvershine, Fraysia, Razorvine, or Springleaf token, chosen at random.)",
+    "effectMarkup": "**On Enter:** **Gather** twice. *(To **gather**, **summon** a Blightroot, Manaroot, Silvershine, Fraysia, Razorvine, or Springleaf token, chosen at random.)*",
+    "flavor": "\"Adjuvants, catalysts, and materia abound! This world offers so much potential for research and experimentation. Now, what about this mixture?\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8n4yw4gq5w",
+    "editions": [
+      {
+        "id": "8n4yw4gq5w",
+        "slug": "arisanna-herbalist-prodigy-alc",
+        "collectorNumber": "004",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/8n4yw4gq5w.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "代々",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "s7ojgo0apg",
+        "slug": "arisanna-herbalist-prodigy-alcsd",
+        "collectorNumber": "004",
+        "rarity": 1,
+        "set": {
+          "id": "85xc5z8f33",
+          "name": "Alchemical Revolution Starter Decks",
+          "prefix": "ALCSD",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/s7ojgo0apg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "代々",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "9UmRdY73XX",
+        "slug": "arisanna-herbalist-prodigy-rdopd",
+        "collectorNumber": "004",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/9UmRdY73XX.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "代々",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "3jf01o25b4",
+        "slug": "arisanna-herbalist-prodigy-alc1e-csr",
+        "collectorNumber": "004",
+        "rarity": 7,
+        "set": {
+          "id": "c42ya8o3ko",
+          "name": "Alchemical Revolution First Edition",
+          "prefix": "ALC 1st",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/3jf01o25b4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "代々",
+        "effectText": "On Enter: Gather twice.",
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:44:11.615Z"
+  },
+  {
+    "id": "4ns2jbt4hq",
+    "slug": "break-apart",
+    "name": "Break Apart",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+    "effectMarkup": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1nis8uaztx",
+    "editions": [
+      {
+        "id": "1nis8uaztx",
+        "slug": "break-apart-hvn",
+        "collectorNumber": "035",
+        "rarity": 1,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/1nis8uaztx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me help you tidy up!\"",
+        "otherFaces": []
+      },
+      {
+        "id": "45DMG2qkpx",
+        "slug": "break-apart-rdopd-b",
+        "collectorNumber": "048B",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/45DMG2qkpx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "Destruction is the first step to creation.",
+        "otherFaces": []
+      },
+      {
+        "id": "yd79dlDot4",
+        "slug": "break-apart-rdopd-a",
+        "collectorNumber": "048A",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/yd79dlDot4.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me lighten your load.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "8agie38DnA",
+        "slug": "break-apart-rdopd-c",
+        "collectorNumber": "048C",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8agie38DnA.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": "This card costs 2 more to activate if its activation targets a regalia.\n\nDestroy target item or weapon.",
+        "flavor": "\"Let me help you tidy up!\"",
+        "otherFaces": []
+      },
+      {
+        "id": "pJJckOK8Cr",
+        "slug": "break-apart-p26",
+        "collectorNumber": "014",
+        "rarity": 6,
+        "set": {
+          "id": "8a5a6c2b25",
+          "name": "Promotional 2026",
+          "prefix": "P26",
+          "language": "EN",
+          "releaseDate": "1970-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/pJJckOK8Cr.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Sineia",
+        "effectText": null,
+        "flavor": "\"I can't wait to open it up and see what's inside!\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-10-29T11:40:18.278Z"
+  },
+  {
+    "id": "mzf5dmpqbc",
+    "slug": "fabled-ruby-fatestone",
+    "name": "Fabled Ruby Fatestone",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 7
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "Immortality, Spellshroud\n\n[Guo Jia Bonus] At the beginning of your recollection phase, deal 1 damage to each champion.\n\n[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a quest counter on your champion.\n\nREST: You may remove seven quest counters from your champion. If you do, wake up and transform Fabled Ruby Fatestone.",
+    "effectMarkup": "**Immortality**, **Spellshroud**\n\n[Guo Jia Bonus] At the beginning of your recollection phase, deal 1 damage to each champion.\n\n[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a **quest** counter on your champion.\n\n[REST]: You may remove seven **quest** counters from your champion. If you do, wake up and transform CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "pad88gbrd6",
+    "editions": [
+      {
+        "id": "pad88gbrd6",
+        "slug": "fabled-ruby-fatestone-hvn1e",
+        "collectorNumber": "019",
+        "rarity": 5,
+        "set": {
+          "id": "28fb5edf8a",
+          "name": "Abyssal Heaven First Edition",
+          "prefix": "HVN 1st",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/pad88gbrd6.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": "Immortality, Spellshroud\n\n[Guo Jia Bonus] At the beginning of your recollection phase, deal 1 damage to each champion.\n\n[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a quest counter on your champion.\n\nREST: You may remove seven quest counters from your champion. If you do, wake up and transform Fabled Ruby Fatestone.",
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "zth3uamdjb",
+            "name": "Suzaku, Vermillion Phoenix",
+            "slug": "suzaku-vermillion-phoenix",
+            "editionId": "42mdt7ge5d",
+            "imagePath": "/cards/images/42mdt7ge5d.jpg"
+          }
+        ]
+      },
+      {
+        "id": "n6155eguc8",
+        "slug": "fabled-ruby-fatestone-hvn1e-csr",
+        "collectorNumber": "019",
+        "rarity": 7,
+        "set": {
+          "id": "28fb5edf8a",
+          "name": "Abyssal Heaven First Edition",
+          "prefix": "HVN 1st",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/n6155eguc8.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": false,
+        "illustrator": "Parhelion Studio Co.",
+        "effectText": "Immortality, Spellshroud\n\n[Guo Jia Bonus] At the beginning of your recollection phase, deal 1 damage to each champion.\n\n[Guo Jia Bonus] Whenever non-combat damage is dealt to one or more units by a fire element source you control, put a quest counter on your champion.\n\nREST: You may remove seven quest counters from your champion. If you do, wake up and transform Fabled Ruby Fatestone.",
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "zth3uamdjb",
+            "name": "Suzaku, Vermillion Phoenix",
+            "slug": "suzaku-vermillion-phoenix",
+            "editionId": "h57jayq7l2",
+            "imagePath": "/cards/images/h57jayq7l2.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "x7t0vki9gy",
+    "slug": "beseeched-fatestone",
+    "name": "Beseeched Fatestone",
+    "types": ["ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 6
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Materialize a card from your material deck.\n\n[Guo Jia Bonus] (6), REST: Transform Beseeched Fatestone. This ability costs (2) less to activate for each card you've materialized this turn.",
+    "effectMarkup": "**On Enter**: Materialize a card from your material deck.\n\n[Guo Jia Bonus] (6), [REST]: Transform Beseeched Fatestone. This ability costs (2) less to activate for each card you've materialized this turn.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1ad93vlnnp",
+    "editions": [
+      {
+        "id": "1ad93vlnnp",
+        "slug": "beseeched-fatestone-hvn",
+        "collectorNumber": "149",
+        "rarity": 4,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/1ad93vlnnp.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "1qg2c7mfdj",
+            "name": "Daunting Panda",
+            "slug": "daunting-panda",
+            "editionId": "ilpxd1q0vp",
+            "imagePath": "/cards/images/ilpxd1q0vp.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "9fRWmhqsNS",
+    "slug": "acheron-express-officer",
+    "name": "Acheron Express Officer",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "DISCORP", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)\n\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant. (Units stay distant until the end of their controller’s turn.)",
+    "effectMarkup": "**Ranged 3** (As long as this unit is distant, its attacks get +3[POWER].)\n\n[Class Bonus] **On Enter:** If you control another DisCorp ally, CARDNAME becomes **distant**. *(Units stay **distant** until the end of their controller’s turn.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vBFaxH52u3",
+    "editions": [
+      {
+        "id": "vBFaxH52u3",
+        "slug": "acheron-express-officer-prd",
+        "collectorNumber": "138",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/vBFaxH52u3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "3oda2ha4dk",
+    "slug": "fast-cure",
+    "name": "Fast Cure",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "If target opponent's influence is greater than yours, recover 4. (A player's influence is equal to the total amount of cards in their hand and memory.)\n\nFloating Memory",
+    "effectMarkup": "If target opponent's **influence** is greater than yours, **recover 4**. *(A player's **influence** is equal to the total amount of cards in their hand and memory.)*\n\n**Floating Memory**",
+    "flavor": "A brief respite in dire times may give enough focus to birth a plan.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oxx8ac6oyt",
+    "editions": [
+      {
+        "id": "oxx8ac6oyt",
+        "slug": "fast-cure-ftc",
+        "collectorNumber": "032",
+        "rarity": 1,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/oxx8ac6oyt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": "A brief respite in dire times may give enough focus to birth a plan.",
+        "otherFaces": []
+      },
+      {
+        "id": "udwUx6B12S",
+        "slug": "fast-cure-ptm",
+        "collectorNumber": "033",
+        "rarity": 1,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/udwUx6B12S.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "\"The cure is ignorance.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "XPkHNCCEGp",
+        "slug": "fast-cure-rdo",
+        "collectorNumber": "074",
+        "rarity": 1,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/XPkHNCCEGp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "\"The cure is ignorance.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "pgzenxkwmp",
+        "slug": "fast-cure-p23",
+        "collectorNumber": "018",
+        "rarity": 6,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/pgzenxkwmp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": "If target opponent's influence is greater than yours, recover 4.\n\nFloating Memory",
+        "flavor": "The saint's sacred blessing defies death's grasp.\nNow, charge forward once again into glorious war.",
+        "otherFaces": []
+      },
+      {
+        "id": "J1O6YnRo8u",
+        "slug": "fast-cure-p25",
+        "collectorNumber": "075",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/J1O6YnRo8u.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "代々",
+        "effectText": "対戦相手の影響力は自分より大きい場合、回復 4。\n残留思念",
+        "flavor": "「あなたを見守る星になります。」",
+        "otherFaces": []
+      },
+      {
+        "id": "xzd03w1sub",
+        "slug": "fast-cure-p23-cpr",
+        "collectorNumber": "018",
+        "rarity": 9,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/xzd03w1sub.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": "If target opponent's influence is greater than yours, recover 4.\n\nFloating Memory",
+        "flavor": "The saint's sacred blessing defies death's grasp.\nNow, charge forward once again into glorious war.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T00:11:50.278Z"
+  },
+  {
+    "id": "kk39i1f0ht",
+    "slug": "academy-guide",
+    "name": "Academy Guide",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "ANIMAL", "HUMAN"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Champion cards you materialize cost 1 less to materialize.",
+    "effectMarkup": "Champion cards you materialize cost 1 less to materialize.",
+    "flavor": "\"Contained within each exquisite tome is knowledge of the past and limitless potential for our future.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "2l8lbewemh",
+    "editions": [
+      {
+        "id": "2l8lbewemh",
+        "slug": "academy-guide-alc",
+        "collectorNumber": "042",
+        "rarity": 4,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/2l8lbewemh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Leviathan",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "x99w8eraxx",
+        "slug": "academy-guide-p24",
+        "collectorNumber": "120",
+        "rarity": 6,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/x99w8eraxx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "tTFFH1OnSO",
+        "slug": "academy-guide-p24-cpr",
+        "collectorNumber": "120",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/tTFFH1OnSO.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": "\"Class is in session.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:22:20.411Z"
+  },
+  {
+    "id": "nsowyyn6jt",
+    "slug": "acolyte-of-cultivation",
+    "name": "Acolyte of Cultivation",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "MAGE", "HUMAN"],
+    "classes": ["CLERIC", "MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 4
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] As long as you've activated a Spell card this turn, this card costs 3 less to activate. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] As long as you've activated a Spell card this turn, this card costs 3 less to activate. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1a4oh9wdnr",
+    "editions": [
+      {
+        "id": "1a4oh9wdnr",
+        "slug": "acolyte-of-cultivation-amb",
+        "collectorNumber": "029",
+        "rarity": 3,
+        "set": {
+          "id": "7pk8b8vm9v",
+          "name": "Mortal Ambition",
+          "prefix": "AMB",
+          "language": "EN",
+          "releaseDate": "2024-10-11T00:00:00"
+        },
+        "imagePath": "/cards/images/1a4oh9wdnr.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "The pursuit of transcendence by any means.",
+        "otherFaces": []
+      },
+      {
+        "id": "L8LzuRB2Sx",
+        "slug": "acolyte-of-cultivation-p25",
+        "collectorNumber": "019",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/L8LzuRB2Sx.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": "[Class Bonus] As long as you've activated a Spell card this turn, this card cost 3 less to activate.",
+        "flavor": "\"Heed the call of the immortal.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "aWtQSUFmxA",
+        "slug": "acolyte-of-cultivation-p25-cpr",
+        "collectorNumber": "019",
+        "rarity": 9,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/aWtQSUFmxA.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": "[Class Bonus] As long as you've activated a Spell card this turn, this card cost 3 less to activate.",
+        "flavor": "\"Heed the call of the immortal.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T12:26:09.997Z"
+  },
+  {
+    "id": "y7wbtbasch",
+    "slug": "dissuading-halt",
+    "name": "Dissuading Halt",
+    "types": ["ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "REACTION"],
+    "classes": ["CLERIC"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target unit's attacks get -3 POWER until end of turn.\n\n[Class Bonus] Floating Memory",
+    "effectMarkup": "Target unit's attacks get -3 [POWER] until end of turn.\n\n[Class Bonus] **Floating Memory**",
+    "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "q0w7px8xn1",
+    "editions": [
+      {
+        "id": "q0w7px8xn1",
+        "slug": "dissuading-halt-rec-idy",
+        "collectorNumber": "019",
+        "rarity": 2,
+        "set": {
+          "id": "f1bxvdbqfu",
+          "name": "Re:Collection Idyll Corsage",
+          "prefix": "ReC-IDY",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/q0w7px8xn1.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "yXL7KsXtob",
+        "slug": "dissuading-halt-rdoevp",
+        "collectorNumber": "004",
+        "rarity": 2,
+        "set": {
+          "id": "aff6e1eb29",
+          "name": "Radiant Origins Event Pack",
+          "prefix": "RDOEVP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/yXL7KsXtob.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "tAWiDTqw9N",
+        "slug": "dissuading-halt-p25",
+        "collectorNumber": "041",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/tAWiDTqw9N.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "\"I pray that Genbu's chill will cleanse you of the demon's grasp.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "G5AaW2kvvi",
+        "slug": "dissuading-halt-p25-omnidex",
+        "collectorNumber": "018",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/G5AaW2kvvi.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Dragonart",
+        "effectText": "Target unit's attacks get -3POWER until end of turn. \n\n[Class Bonus] Floating Memory",
+        "flavor": "\"I would say ice is a pretty persuasive argument.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "Pr48kXnasw",
+    "slug": "cremation-ritual",
+    "name": "Cremation Ritual",
+    "types": ["ACTION"],
+    "subtypes": ["MAGE", "SPELL"],
+    "classes": ["MAGE"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "slow",
+    "effectText": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "effectMarkup": "As an additional cost to activate this card, sacrifice an ally.\n\nDraw two cards.",
+    "flavor": "Embellished by flames, the former warrior's mighty countenance bred conviction in their compatriots.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "25m5c8ljze",
+    "editions": [
+      {
+        "id": "25m5c8ljze",
+        "slug": "cremation-ritual-doa-alter",
+        "collectorNumber": "126",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/25m5c8ljze.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "quOMdgW4vq",
+        "slug": "cremation-ritual-doa1e",
+        "collectorNumber": "126",
+        "rarity": 1,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/quOMdgW4vq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "UvDktoulIJ",
+        "slug": "cremation-ritual-doap",
+        "collectorNumber": "067",
+        "rarity": 1,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/UvDktoulIJ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "jm4vup20gv",
+        "slug": "cremation-ritual-doasd",
+        "collectorNumber": "066",
+        "rarity": 1,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/jm4vup20gv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "kVEy7IIyVa",
+        "slug": "cremation-ritual-rdopd",
+        "collectorNumber": "129",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/kVEy7IIyVa.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "“I’ve made many sacrifices. This is but another.”",
+        "otherFaces": []
+      },
+      {
+        "id": "w8y1j195hf",
+        "slug": "cremation-ritual-sp2",
+        "collectorNumber": "009",
+        "rarity": 4,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/w8y1j195hf.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "“A proper rite for that which was lost.”",
+        "otherFaces": []
+      },
+      {
+        "id": "0sqmzxds9d",
+        "slug": "cremation-ritual-slc",
+        "collectorNumber": "003",
+        "rarity": 6,
+        "set": {
+          "id": "jop1n32xa5",
+          "name": "SquareLive Collaboration",
+          "prefix": "SLC",
+          "language": "CN",
+          "releaseDate": "2024-02-01T00:00:00"
+        },
+        "imagePath": "/cards/images/0sqmzxds9d.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Pinakes",
+        "effectText": "犧牲一個 ally，以作為使用此牌的額外代價。\n抽兩張牌。",
+        "flavor": "高貴、優雅、可愛─獺母神三格言。",
+        "otherFaces": []
+      },
+      {
+        "id": "41t71u4bzz",
+        "slug": "cremation-ritual-slc-cpr",
+        "collectorNumber": "003",
+        "rarity": 9,
+        "set": {
+          "id": "jop1n32xa5",
+          "name": "SquareLive Collaboration",
+          "prefix": "SLC",
+          "language": "CN",
+          "releaseDate": "2024-02-01T00:00:00"
+        },
+        "imagePath": "/cards/images/41t71u4bzz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Pinakes",
+        "effectText": "犧牲一個 ally，以作為使用此牌的額外代價。\n抽兩張牌。",
+        "flavor": "高貴、優雅、可愛─獺母神三格言。",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:15:59.224Z"
+  },
+  {
+    "id": "8yzADlgx4R",
+    "slug": "assassins-ripper",
+    "name": "Assassin's Ripper",
+    "types": ["REGALIA", "WEAPON"],
+    "subtypes": ["ASSASSIN", "DAGGER"],
+    "classes": ["ASSASSIN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": 2,
+    "speed": null,
+    "effectText": "[Class Bonus] REST, Remove a preparation counter from your champion: Assassin's Ripper gets +2 POWER until end of turn.",
+    "effectMarkup": "[Class Bonus] [REST]**, Remove a preparation counter from your champion:** CARDNAME gets +2 [POWER] until end of turn.",
+    "flavor": "As menacing as it is sharp, this dagger is most useful in the hands of an assassin. \n",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "isxy5li23q",
+    "editions": [
+      {
+        "id": "isxy5li23q",
+        "slug": "assassins-ripper-doa-alter",
+        "collectorNumber": "020",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/isxy5li23q.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "XZuTvleYnT",
+        "slug": "assassins-ripper-doa1e",
+        "collectorNumber": "020",
+        "rarity": 1,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/XZuTvleYnT.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "pmetmgpwkk",
+        "slug": "assassins-ripper-ftca",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdD",
+          "name": "Fractured Crown: Armaments",
+          "prefix": "FTCA",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/pmetmgpwkk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T00:24:30.825Z"
+  },
+  {
+    "id": "WFNM4etSFB",
+    "slug": "windstrike-soldier",
+    "name": "Windstrike Soldier",
+    "types": ["ALLY"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: You may pay (3). If you do, Windstrike Soldier gains multistrike 2 until end of turn. (You may assign up to two additional targets as you declare an attack with an ally with multistrike 2.)",
+    "effectMarkup": "[Class Bonus] **On Enter: **You may pay (3). If you do, CARDNAME gains **multistrike 2** until end of turn. *(You may assign up to two additional targets as you declare an attack with an ally with **multistrike 2**.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "kbmGJnDjzb",
+    "editions": [
+      {
+        "id": "kbmGJnDjzb",
+        "slug": "windstrike-soldier-prd",
+        "collectorNumber": "205",
+        "rarity": 3,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/kbmGJnDjzb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "T_Blence",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "ZudrLpTaNc",
+        "slug": "windstrike-soldier-prd1e",
+        "collectorNumber": "205",
+        "rarity": 3,
+        "set": {
+          "id": "7efbdeb5f2",
+          "name": ".asphodel/paradise First Edition",
+          "prefix": "PRD 1st",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/ZudrLpTaNc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "T_Blence",
+        "effectText": null,
+        "flavor": "\"The winds are as beautiful as they are unforgiving.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "dIEAN4J4YS",
+    "slug": "arcanists-prism",
+    "name": "Arcanist's Prism",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "ARTIFACT"],
+    "classes": ["MAGE"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "At the beginning of your recollection phase, put all cards from your memory on the bottom of your deck in any order, then draw that many cards.",
+    "effectMarkup": "At the beginning of your recollection phase, put all cards from your memory on the bottom of your deck in any order, then draw that many cards.",
+    "flavor": "\"Such a curious thing. It seems as though it's alive.\"\n— Rai Kyouki",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "SdNchmW1Cs",
+    "editions": [
+      {
+        "id": "SdNchmW1Cs",
+        "slug": "arcanists-prism-doap",
+        "collectorNumber": "028",
+        "rarity": 4,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/SdNchmW1Cs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "cofhziplyw",
+        "slug": "arcanists-prism-doasd",
+        "collectorNumber": "034",
+        "rarity": 4,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/cofhziplyw.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "azqZobLJRe",
+        "slug": "arcanists-prism-rdoa",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "09586547ee",
+          "name": "Radiant Origins: Armaments",
+          "prefix": "RDOA",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/azqZobLJRe.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "2JgdoyAChU",
+        "slug": "arcanists-prism-ksp",
+        "collectorNumber": "004",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/2JgdoyAChU.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-18T17:40:17.152Z"
+  },
+  {
+    "id": "m31WVJ9F04",
+    "slug": "clarent-sword-of-peace",
+    "name": "Clarent, Sword of Peace",
+    "types": ["REGALIA", "WEAPON"],
+    "subtypes": ["WARRIOR", "SWORD"],
+    "classes": ["WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": 1,
+    "life": null,
+    "durability": 2,
+    "speed": null,
+    "effectText": "[Class Bonus] Remove a durability counter from Clarent: Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. (Activate this ability only if your champion's class matches this card's class.)",
+    "effectMarkup": "[Class Bonus] **Remove a durability counter from Clarent:** Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. *(Activate this ability only if your champion's class matches this card's class.)*",
+    "flavor": "To protect its owner, it would sacrifice itself.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "MlMGQjYJls",
+    "editions": [
+      {
+        "id": "MlMGQjYJls",
+        "slug": "clarent-sword-of-peace-doap",
+        "collectorNumber": "012",
+        "rarity": 3,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/MlMGQjYJls.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": "[Class Bonus] Remove a durability counter from Clarent: Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. (Activate this ability only if your champion's class matches this card's class.)",
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "nn9DxZET3w",
+        "slug": "clarent-sword-of-peace-prdsd",
+        "collectorNumber": "010",
+        "rarity": 3,
+        "set": {
+          "id": "48c8839262",
+          "name": ".asphodel/paradise Starter Decks",
+          "prefix": "PRDSD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/nn9DxZET3w.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "With belief, peace will always come.",
+        "otherFaces": []
+      },
+      {
+        "id": "3gu73wiopn",
+        "slug": "clarent-sword-of-peace-doasd",
+        "collectorNumber": "018",
+        "rarity": 3,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/3gu73wiopn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": "[Class Bonus] Remove a durability counter from Clarent: Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. (Activate this ability only if your champion's class matches this card's class.)",
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "dtqfEAC2Bw",
+        "slug": "clarent-sword-of-peace-ksp",
+        "collectorNumber": "005",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/dtqfEAC2Bw.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": "[Class Bonus] Remove a durability counter from Clarent: Prevent the next 1 non-combat damage that would be dealt to each unit you control this turn. (Activate this ability only if your champion's class matches this card's class.)",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T17:35:16.252Z"
+  },
+  {
+    "id": "SGsDKB9CN5",
+    "slug": "endura-scepter-of-ignition",
+    "name": "Endura, Scepter of Ignition",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["MAGE", "SCEPTER"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST, Remove an enlighten counter from your champion: Deal 1 damage to target unit. Activate this ability only at slow speed.",
+    "effectMarkup": "[REST]**, Remove an enlighten counter from your champion:** Deal 1 damage to target unit. Activate this ability only at slow speed.",
+    "flavor": "Its spark glows vibrantly in otherworldly color. Some say the staff has an ominous origin, perhaps from a far more sinister world.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "nmVuReXiZb",
+    "editions": [
+      {
+        "id": "nmVuReXiZb",
+        "slug": "endura-scepter-of-ignition-doap",
+        "collectorNumber": "014",
+        "rarity": 3,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/nmVuReXiZb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "rgch2baloq",
+        "slug": "endura-scepter-of-ignition-doasd",
+        "collectorNumber": "020",
+        "rarity": 3,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/rgch2baloq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "htkn4nuq31",
+        "slug": "endura-scepter-of-ignition-ftca",
+        "collectorNumber": "009",
+        "rarity": 4,
+        "set": {
+          "id": "if7lf8ipdD",
+          "name": "Fractured Crown: Armaments",
+          "prefix": "FTCA",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/htkn4nuq31.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "iirh1MNcdk",
+        "slug": "endura-scepter-of-ignition-ksp",
+        "collectorNumber": "006",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/iirh1MNcdk.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T14:04:51.330Z"
+  },
+  {
+    "id": "iD8qbpA8z5",
+    "slug": "library-witch",
+    "name": "Library Witch",
+    "types": ["ALLY"],
+    "subtypes": ["MAGE", "HUMAN"],
+    "classes": ["MAGE"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 0,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)\n\nOn Death: Draw a card. ",
+    "effectMarkup": "**Intercept** *(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)*\n\n**On Death:** Draw a card. ",
+    "flavor": "The librarians of mage academies instill their love for reading in aspiring students.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "kkbbu08s5r",
+    "editions": [
+      {
+        "id": "kkbbu08s5r",
+        "slug": "library-witch-doa-alter",
+        "collectorNumber": "097",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/kkbbu08s5r.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "h0mHhlv6P7",
+        "slug": "library-witch-doa1e",
+        "collectorNumber": "097",
+        "rarity": 1,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/h0mHhlv6P7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "A0IGBIN2d8",
+        "slug": "library-witch-doap",
+        "collectorNumber": "048",
+        "rarity": 1,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/A0IGBIN2d8.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "r7ch2bbmoq",
+        "slug": "library-witch-doasd",
+        "collectorNumber": "050",
+        "rarity": 1,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/r7ch2bbmoq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "kQ82PjLUlh",
+        "slug": "library-witch-sp3",
+        "collectorNumber": "016",
+        "rarity": 2,
+        "set": {
+          "id": "026fbde1a3",
+          "name": "Supporter Pack 3",
+          "prefix": "SP3",
+          "language": "EN",
+          "releaseDate": "2025-06-27T00:00:00"
+        },
+        "imagePath": "/cards/images/kQ82PjLUlh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hanh Chu",
+        "effectText": "Intercept\n\nOn Death: Draw a card. ",
+        "flavor": "\"A book is but a maze of words, let me help you find your way.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "zoRhMrDa0y",
+        "slug": "library-witch-ksp",
+        "collectorNumber": "008",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/zoRhMrDa0y.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "蝦蝦",
+        "effectText": "Intercept\n\nOn Death: Draw a card. ",
+        "flavor": "Talented yet secretive, imperial mages only double as personal instructors for the pinnacle of Cambrian royalty and nobility.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:52:09.762Z"
+  },
+  {
+    "id": "TJTeWcZnsQ",
+    "slug": "lorraine-blademaster",
+    "name": "Lorraine, Blademaster",
+    "types": ["CHAMPION"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": 2,
+    "power": null,
+    "life": 24,
+    "durability": null,
+    "speed": null,
+    "effectText": "Lorraine Lineage (Lorraine, Blademaster must be leveled from a previous level \"Lorraine\" champion.)\n\nOn Enter: Until end of turn, Lorraine's attacks get +2 POWER and gain \"On Kill: Draw a card.\"",
+    "effectMarkup": "**Lorraine Lineage** *(Lorraine, Blademaster must be leveled from a previous level \"Lorraine\" champion.)*\n\n**On Enter:** Until end of turn, CARDNAME's attacks get +2 [POWER] and gain \"**On Kill:** Draw a card.\"",
+    "flavor": "\"Let me show you true swordistry.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "drwpb887a0",
+    "editions": [
+      {
+        "id": "drwpb887a0",
+        "slug": "lorraine-blademaster-doa-alter",
+        "collectorNumber": "005",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/drwpb887a0.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "ajyTd7wx7f",
+        "slug": "lorraine-blademaster-doa1e",
+        "collectorNumber": "005",
+        "rarity": 1,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/ajyTd7wx7f.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "bPllVQlUQX",
+        "slug": "lorraine-blademaster-doap",
+        "collectorNumber": "004",
+        "rarity": 1,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/bPllVQlUQX.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "cp3gc5rxxw",
+        "slug": "lorraine-blademaster-doasd",
+        "collectorNumber": "005",
+        "rarity": 1,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/cp3gc5rxxw.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "fduy9cy0W3",
+        "slug": "lorraine-blademaster-demo22",
+        "collectorNumber": "003",
+        "rarity": 1,
+        "set": {
+          "id": "B7qo9CRymS",
+          "name": "LGS Demo 2022",
+          "prefix": "DEMO22",
+          "language": "EN",
+          "releaseDate": "2022-05-28T00:00:00"
+        },
+        "imagePath": "/cards/images/fduy9cy0W3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "v35gvw295q",
+        "slug": "lorraine-blademaster-demo23",
+        "collectorNumber": "004",
+        "rarity": 1,
+        "set": {
+          "id": "2zr5ys29xx",
+          "name": "LGS Demo 2023",
+          "prefix": "DEMO23",
+          "language": "EN",
+          "releaseDate": "2023-08-01T00:00:00"
+        },
+        "imagePath": "/cards/images/v35gvw295q.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "0FlQSjoExe",
+        "slug": "lorraine-blademaster-rdopd",
+        "collectorNumber": "008",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/0FlQSjoExe.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "CP1q0DCtyI",
+        "slug": "lorraine-blademaster-ksp",
+        "collectorNumber": "001",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/CP1q0DCtyI.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "HYONEE",
+        "effectText": "Lorraine Lineage\n\nOn Enter: Until end of turn, Lorraine's attacks get +2 POWER and gain \"On Kill: Draw a card.\"",
+        "flavor": "\"Let my blade grant you peace.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "se5j5VHcQv",
+        "slug": "lorraine-blademaster-doa1e-cur",
+        "collectorNumber": "005",
+        "rarity": 8,
+        "set": {
+          "id": "qJQf0KvMlM",
+          "name": "Dawn of Ashes First Edition",
+          "prefix": "DOA 1st",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/se5j5VHcQv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": "Lorraine Lineage\n\nOn Enter: Until end of turn, Lorraine's attacks get +2 POWER and gain \"On Kill: Draw a card.\"",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:53:06.339Z"
+  },
+  {
+    "id": "NfbZ0nouSQ",
+    "slug": "lorraine-crux-knight",
+    "name": "Lorraine, Crux Knight",
+    "types": ["CHAMPION"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["CRUX"],
+    "cost": {
+      "kind": "memory",
+      "value": 3
+    },
+    "level": 3,
+    "power": null,
+    "life": 28,
+    "durability": null,
+    "speed": null,
+    "effectText": "Lorraine Lineage (Lorraine, Crux Knight must be leveled from a previous level \"Lorraine\" champion.)\n\nLorraine's attacks get +1 POWER for each regalia weapon card in your banishment. ",
+    "effectMarkup": "**Lorraine Lineage** *(Lorraine, Crux Knight must be leveled from a previous level \"Lorraine\" champion.)*\n\nLorraine's attacks get +1 [POWER] for each regalia weapon card in your banishment. ",
+    "flavor": "\"Majestic Spirit, hear my call!\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "OKOTXSMM5P",
+    "editions": [
+      {
+        "id": "OKOTXSMM5P",
+        "slug": "lorraine-crux-knight-doap",
+        "collectorNumber": "005",
+        "rarity": 1,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/OKOTXSMM5P.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "kh9ohakrff",
+        "slug": "lorraine-crux-knight-doasd",
+        "collectorNumber": "006",
+        "rarity": 1,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/kh9ohakrff.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "YY63YRci9k",
+        "slug": "lorraine-crux-knight-ksp",
+        "collectorNumber": "002",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/YY63YRci9k.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": "Lorraine Lineage\n\nLorraine's attacks get +1 POWER for each regalia weapon card in your banishment. ",
+        "flavor": "\"Majestic Spirit, hear my call!\"",
+        "otherFaces": []
+      },
+      {
+        "id": "if7le8hpdc",
+        "slug": "lorraine-crux-knight-doasd-csr",
+        "collectorNumber": "006",
+        "rarity": 7,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/if7le8hpdc.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": "Lorraine Lineage\n\nLorraine's attacks get +1 POWER for each regalia weapon card in your banishment.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T13:54:07.929Z"
+  },
+  {
+    "id": "FxYwR2azTt",
+    "slug": "prismatic-edge",
+    "name": "Prismatic Edge",
+    "types": ["REGALIA", "WEAPON"],
+    "subtypes": ["WARRIOR", "SWORD"],
+    "classes": ["WARRIOR"],
+    "elements": ["CRUX"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": null,
+    "power": 3,
+    "life": null,
+    "durability": 1,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Each player reveals all cards in their memory. If a fire element card was revealed, choose a unit and deal 3 damage to it. If a water element card was revealed, draw a card. If a wind element card was revealed, each opponent banishes a card at random from their memory.",
+    "effectMarkup": "[Class Bonus] **On Enter:** Each player reveals all cards in their memory. If a fire element card was revealed, choose a unit and deal 3 damage to it. If a water element card was revealed, draw a card. If a wind element card was revealed, each opponent banishes a card at random from their memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4F2qOhesWT",
+    "editions": [
+      {
+        "id": "4F2qOhesWT",
+        "slug": "prismatic-edge-doap",
+        "collectorNumber": "029",
+        "rarity": 4,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/4F2qOhesWT.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "br82z8ju80",
+        "slug": "prismatic-edge-doasd",
+        "collectorNumber": "035",
+        "rarity": 4,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/br82z8ju80.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "sc0Mf2aCPQ",
+        "slug": "prismatic-edge-rdoa",
+        "collectorNumber": "014",
+        "rarity": 4,
+        "set": {
+          "id": "09586547ee",
+          "name": "Radiant Origins: Armaments",
+          "prefix": "RDOA",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/sc0Mf2aCPQ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "FccaGGGCe6",
+        "slug": "prismatic-edge-rdopd",
+        "collectorNumber": "033",
+        "rarity": 4,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/FccaGGGCe6.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "wRbDKcqLjp",
+        "slug": "prismatic-edge-ksp",
+        "collectorNumber": "007",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/wRbDKcqLjp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T13:07:51.491Z"
+  },
+  {
+    "id": "g92bHLtTNl",
+    "slug": "rai-storm-seer",
+    "name": "Rai, Storm Seer",
+    "types": ["CHAMPION"],
+    "subtypes": ["MAGE", "HUMAN"],
+    "classes": ["MAGE"],
+    "elements": ["ARCANE"],
+    "cost": {
+      "kind": "memory",
+      "value": 3
+    },
+    "level": 3,
+    "power": null,
+    "life": 25,
+    "durability": null,
+    "speed": null,
+    "effectText": "Rai Lineage (Rai, Storm Seer must be leveled from a previous level \"Rai\" champion.)\n\nRai gets +1 level for each arcane element Mage Spell card in your banishment.",
+    "effectMarkup": "**Rai Lineage** *(Rai, Storm Seer must be leveled from a previous level \"Rai\" champion.)*\n\nCARDNAME gets +1 level for each arcane element Mage Spell card in your banishment.",
+    "flavor": "\"Ready yourself, otherwise it won't be a fair fight.\" ",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "4pG2R8Qegg",
+    "editions": [
+      {
+        "id": "4pG2R8Qegg",
+        "slug": "rai-storm-seer-doap",
+        "collectorNumber": "008",
+        "rarity": 1,
+        "set": {
+          "id": "hkfYLCbmRJ",
+          "name": "Dawn of Ashes Prelude",
+          "prefix": "DOAp",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/4pG2R8Qegg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "6xgv4e1d36",
+        "slug": "rai-storm-seer-doasd",
+        "collectorNumber": "009",
+        "rarity": 1,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/6xgv4e1d36.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "n1R4he95hm",
+        "slug": "rai-storm-seer-ksp",
+        "collectorNumber": "003",
+        "rarity": 6,
+        "set": {
+          "id": "h8b4Epbjym",
+          "name": "Kickstarter Promotional",
+          "prefix": "KSP",
+          "language": "EN",
+          "releaseDate": "2023-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/n1R4he95hm.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": "Rai Lineage\n\nRai gets +1 level for each arcane element Mage Spell card in your banishment.",
+        "flavor": "\"Ready yourself, otherwise it won't be a fair fight.\"",
+        "otherFaces": []
+      },
+      {
+        "id": "mdvbkthtjm",
+        "slug": "rai-storm-seer-doasd-csr",
+        "collectorNumber": "009",
+        "rarity": 7,
+        "set": {
+          "id": "LD4LDYXx1k",
+          "name": "Dawn of Ashes Starter Decks",
+          "prefix": "DOASD",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/mdvbkthtjm.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Hori",
+        "effectText": "Rai Lineage\n\nRai gets +1 level for each arcane element Mage Spell card in your banishment.",
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T15:01:10.742Z"
+  }
+]
