@@ -29,8 +29,8 @@ por deck ou wantlist, com o mesmo JSON guardado no navegador.
 | Coluna | Uso |
 | --- | --- |
 | `user_id` | Dono (`auth.uid()`), preenchido pelo banco |
-| `kind`, `id` | `deck` ou `wantlist` e o id do registro (chave: `user_id, kind, id`) |
-| `data` | O deck ou a wantlist (JSON com `schemaVersion`); `null` quando excluído |
+| `kind`, `id` | `deck`, `wantlist` ou `tierlist` e o id do registro (chave: `user_id, kind, id`) |
+| `data` | O deck, a wantlist ou a tierlist (JSON com `schemaVersion`); `null` quando excluído |
 | `deleted` | Marca de exclusão, para a exclusão chegar aos outros dispositivos |
 | `version` | Incrementada **pelo banco** a cada gravação (gatilho) |
 
@@ -141,7 +141,10 @@ passo 1: ele aparece nos passos 4 e 5 como `https://SEU-PROJETO.supabase.co`.
 3. Repita (nova query) com `supabase/migrations/20261118000100_delete_my_account.sql`, que
    permite a cada pessoa excluir a própria conta pelo site (§2.5), e depois com
    `supabase/migrations/20261118000200_write_rate_limit.sql` (limite de gravações por minuto,
-   §2.1) e `supabase/migrations/20261118000300_user_profiles.sql` (foto de perfil, §2.6).
+   §2.1), `supabase/migrations/20261118000300_user_profiles.sql` (foto de perfil, §2.6) e
+   `supabase/migrations/20261124000000_user_records_tierlist.sql` (tierlists, a partir da 0.9.0)
+   e `supabase/migrations/20261124000100_shared_links.sql` (links curtos com prévia, a partir da
+   0.10.0).
 4. Em **Table Editor**, confira a tabela `user_records` com o selo **RLS enabled**; em
    **Database → Functions**, a função `delete_my_account`.
 
@@ -248,3 +251,43 @@ apontam mais para ele.
 - Sincronização por consulta (não em tempo real): outro dispositivo vê a alteração ao voltar para
   a aba, a cada 5 minutos ou em "Sincronizar agora".
 - O plano gratuito do Supabase pausa projetos sem uso por 7 dias (reativação manual no painel).
+
+## 7. Tierlists (2026-11-24, versão 0.9.0)
+
+- Novo `kind` `'tierlist'` em `user_records` (migração
+  `supabase/migrations/20261124000000_user_records_tierlist.sql`). As tierlists contam no mesmo
+  limite de 2000 registros por conta.
+- **Compatibilidade com versões antigas do app:** cada coleção só vê os cabeçalhos do próprio tipo
+  (`syncAll` filtra por `kind`); um app anterior à 0.9.0 ignora as linhas `tierlist`, sem baixar
+  nem apagar. Coberto por teste em `core/sync/sync.test.ts`.
+- **Ordem de publicação:** aplicar a migração **antes** do deploy da 0.9.0. Sem ela, o banco
+  recusa o envio de uma tierlist e cada rodada de sincronização termina com erro (nada se perde no
+  navegador).
+- Excluir a conta com "apagar também deste navegador" apaga as tierlists locais junto.
+
+## 8. Links curtos com prévia (2026-11-24, versão 0.10.0)
+
+Migração `supabase/migrations/20261124000100_shared_links.sql`.
+
+- **Tabela `shared_links`:** `id` (10 caracteres base62, gerado no banco a partir de
+  `gen_random_uuid()`, com nova tentativa em colisão), `user_id`, `kind` (`'deck'`), `record_id`
+  (deck de origem), `code` (GADB1, até 20 000 caracteres), `title` (até 120), `description` (até
+  300), `image_path`, datas. RLS: cada conta lê, cria, altera e apaga só as próprias linhas;
+  nenhuma política para `anon`. Dono, id e datas controlados por gatilho.
+- **Limites:** até 200 links por conta (gatilho, `hint = 'link_limit'`) e o mesmo limite de
+  gravações por minuto de `user_records` (contador compartilhado `user_write_rate`).
+- **Leitura pública:** só pela função `get_shared_link(p_id)` (`security definer`, `execute`
+  para `anon` e `authenticated`), um id por vez: não dá para listar links.
+- **Storage:** bucket público `share-previews` (só JPEG, até 400 KB), caminho
+  `<user_id>/<link_id>.jpg`. Leitura pela URL pública dispensa política; cada conta lista, envia,
+  substitui e apaga só a própria pasta. **Exclusão:** pela documentação do Supabase, arquivos devem
+  ser apagados pela API do Storage, não por SQL (por SQL ficam órfãos). O app apaga a imagem ao
+  revogar e apaga todas as imagens da conta antes de chamar `delete_my_account` (as linhas saem
+  pelo `on delete cascade`). Se essa etapa falhar, as imagens ficam no bucket sem nenhuma linha que
+  aponte para elas (a página `/s/:id` responde 404). **Não confirmado:** o que o Supabase faz com
+  os arquivos de um usuário apagado de `auth.users` (a documentação não diz) e se o `insert` que
+  cria o bucket aceita `file_size_limit` e `allowed_mime_types` (as colunas existem no esquema
+  documentado). Conferir ao aplicar a migração.
+- **Não testado contra um banco real:** as políticas (dois usuários e `anon`) não puderam ser
+  exercitadas daqui; os testes usam o Supabase simulado (`e2e/sharelinks.e2e.mjs`) e o leitor da
+  página com `fetch` simulado. Conferir no painel depois de aplicar.

@@ -4,6 +4,7 @@ import {
   deckSyncCollection,
   syncAll,
   wantlistSyncCollection,
+  tierlistSyncCollection,
   type SyncChange,
 } from '@ga-deckbuilder/core';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
@@ -11,8 +12,16 @@ import { messages } from '../i18n/store';
 import { publishDeckEvent, subscribeDeckEvents } from '../persistence/deck-events';
 import { IndexedDbSyncBaseStore } from '../persistence/sync-base-store';
 import { publishWantlistEvent, subscribeWantlistEvents } from '../persistence/wantlist-events';
-import { deckRepository, newDeckId, openUserDb, wantlistRepository } from '../services';
+import { publishTierlistEvent, subscribeTierlistEvents } from '../persistence/tierlist-events';
+import {
+  deckRepository,
+  newDeckId,
+  openUserDb,
+  tierlistRepository,
+  wantlistRepository,
+} from '../services';
 import { AUTH_STORAGE_KEY, RETURN_HASH_KEY, accountConfig, type Provider } from './config';
+import { sharedLinks } from './shared-links';
 import { SupabaseSyncRemote } from './supabase-remote';
 import { accountUserFrom, type AccountUser } from './user';
 
@@ -93,6 +102,11 @@ export function useAccount(): AccountState {
 // ---------------------------------------------------------------------------
 
 let clientPromise: Promise<SupabaseClient> | null = null;
+
+/** Cliente do Supabase da conta (carregado sob demanda); usado também pelos links curtos. */
+export function accountClient(): Promise<SupabaseClient> {
+  return loadClient();
+}
 
 function loadClient(): Promise<SupabaseClient> {
   if (!accountConfig) return Promise.reject(new Error('Accounts are not configured.'));
@@ -315,6 +329,11 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
   const client = await loadClient();
   stopSync();
   const remove = async () => {
+    // Imagens dos links curtos: só a API do Storage as apaga (por SQL ficariam órfãs).
+    // Melhor esforço: se falhar, a conta é excluída mesmo assim (docs/ACCOUNTS.md §8).
+    await sharedLinks(client, user.id)
+      .removeAllImages()
+      .catch(() => false);
     const { error } = await client.rpc('delete_my_account');
     if (!error) return;
     const offline = navigator.onLine === false || /fetch|network/i.test(error.message);
@@ -346,7 +365,7 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
   applySession(null);
 }
 
-/** Apaga todos os decks e wantlists deste navegador (inclusive os ilegíveis). */
+/** Apaga todos os decks, wantlists e tierlists deste navegador (inclusive os ilegíveis). */
 async function wipeLocalData(): Promise<void> {
   for (const record of await deckRepository.list()) {
     const id = record.kind === 'deck' ? record.deck.id : record.id;
@@ -357,6 +376,11 @@ async function wipeLocalData(): Promise<void> {
     const id = record.kind === 'wantlist' ? record.wantlist.id : record.id;
     await wantlistRepository.delete(id);
     publishWantlistEvent({ type: 'deleted', id });
+  }
+  for (const record of await tierlistRepository.list()) {
+    const id = record.kind === 'tierlist' ? record.tierlist.id : record.id;
+    await tierlistRepository.delete(id);
+    publishTierlistEvent({ type: 'deleted', id });
   }
 }
 
@@ -410,6 +434,7 @@ function startSync(userId: string): void {
   const onOnline = () => requestSync(0);
   const unsubscribeDecks = subscribeDeckEvents(onLocalChange);
   const unsubscribeWantlists = subscribeWantlistEvents(onLocalChange);
+  const unsubscribeTierlists = subscribeTierlistEvents(onLocalChange);
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', onOnline);
   const poll = setInterval(() => {
@@ -424,6 +449,7 @@ function startSync(userId: string): void {
     dispose() {
       unsubscribeDecks();
       unsubscribeWantlists();
+      unsubscribeTierlists();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
       clearInterval(poll);
@@ -472,6 +498,7 @@ async function runSync(current: SyncSession): Promise<void> {
         collections: [
           deckSyncCollection(deckRepository, own(publishDeckEvent)),
           wantlistSyncCollection(wantlistRepository, own(publishWantlistEvent)),
+          tierlistSyncCollection(tierlistRepository, own(publishTierlistEvent)),
         ],
         newId: newDeckId,
         copyName: (name) => messages().account.conflictCopy(name),

@@ -10,27 +10,31 @@ import { ConversionNote, CurrencySelect, usePriceDate } from './price-ui';
  * Preço do deck no editor e no deck compartilhado (Fase 17). Total das zonas
  * oficiais com a edição exibida de cada entrada; Tokens e Maybeboard aparecem
  * à parte, fora do total. Recalculado a cada alteração. Não entra na imagem
- * exportada.
+ * exportada. O resumo vai na faixa do deck (`DeckSummary`), que abre os
+ * detalhes (`PriceDetails`).
  */
-export function PricePanel({ deck }: { readonly deck: Deck }) {
-  const { data } = useCatalogContext();
-  const { phase, snapshot } = usePrices();
-  const { format } = useMoney();
-  const { m } = useI18n();
-  const t = m.prices;
-  const updated = usePriceDate();
+export type DeckPriceResult = ReturnType<typeof deckPrice> | null;
 
-  const result = useMemo(
+/** Preço do deck, calculado uma vez para o resumo e os detalhes. */
+export function useDeckPrice(deck: Deck): DeckPriceResult {
+  const { data } = useCatalogContext();
+  const { snapshot } = usePrices();
+  return useMemo(
     () => (data && snapshot ? deckPrice(deck, (id) => data.byId.get(id), snapshot) : null),
     [deck, data, snapshot],
   );
-  const zones = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
-  const totalCopies = result ? result.total.pricedCopies + result.total.missingCopies : 0;
+}
 
-  const summary = result
+/** Resumo de uma linha: total e cópias sem preço (ou o estado da carga). */
+export function usePriceSummary(result: DeckPriceResult): string | null {
+  const { phase, snapshot } = usePrices();
+  const { format } = useMoney();
+  const t = useI18n().m.prices;
+  const totalCopies = result ? result.total.pricedCopies + result.total.missingCopies : 0;
+  return result
     ? [
-        totalCopies > 0 ? t.panelSummary(format(result.total.totalCents / 100)) : null,
-        result.total.missingCopies > 0 ? t.missing(result.total.missingCopies) : null,
+        totalCopies > 0 ? format(result.total.totalCents / 100) : null,
+        result.total.missingCopies > 0 ? t.missingShort(result.total.missingCopies) : null,
       ]
         .filter(Boolean)
         .join(' · ')
@@ -39,14 +43,26 @@ export function PricePanel({ deck }: { readonly deck: Deck }) {
       : !snapshot
         ? t.unavailable
         : null;
+}
+
+export function PriceDetails({
+  deck,
+  result,
+}: {
+  readonly deck: Deck;
+  readonly result: DeckPriceResult;
+}) {
+  const { data } = useCatalogContext();
+  const { phase, snapshot } = usePrices();
+  const { format } = useMoney();
+  const { m } = useI18n();
+  const t = m.prices;
+  const updated = usePriceDate();
+  const zones = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
+  const totalCopies = result ? result.total.pricedCopies + result.total.missingCopies : 0;
 
   return (
-    <details className="deck-price">
-      <summary className="deck-stats__summary">
-        <span className="deck-stats__title">{t.panelTitle}</span>
-        {summary && <span className="muted small">{summary}</span>}
-      </summary>
-
+    <div className="deck-price-details">
       {!snapshot ? (
         <p className="muted small" role="status">
           {phase === 'loading' ? t.loading : t.unavailable}
@@ -120,6 +136,6 @@ export function PricePanel({ deck }: { readonly deck: Deck }) {
           </div>
         </>
       )}
-    </details>
+    </div>
   );
 }

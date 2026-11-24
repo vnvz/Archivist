@@ -50,14 +50,15 @@ const curveSum = (panel) =>
   const errors = collectErrors(page, 'desktop');
   await importDeck(page, silvie, 'Silvie stats');
 
-  const panel = page.locator('details.deck-stats');
-  const summary = await panel.locator('summary').textContent();
+  const item = page.locator('.deck-summary__item--stats');
+  const panel = page.locator('.deck-summary__panel--stats');
+  const summary = await item.textContent();
   ok(
     'resumo fechado mostra o Main Deck',
     summary.includes('Main Deck: 60 cartas') && summary.includes('custo médio'),
     summary,
   );
-  await panel.locator('summary').click();
+  await item.click();
   ok(
     'cartas por zona',
     (await panel.locator('.deck-stats__zones').textContent()).includes('Main Deck 60'),
@@ -120,7 +121,7 @@ const curveSum = (panel) =>
   const errors = collectErrors(page, 'mobile');
   await importDeck(page, silvie, 'Silvie stats mobile');
   await page.getByRole('tab', { name: /^Deck/ }).click();
-  await page.locator('details.deck-stats summary').click();
+  await page.locator('.deck-summary__item--stats').click();
   const o = await horizontalOverflow(page);
   ok(
     'mobile-360: estatísticas sem rolagem horizontal',

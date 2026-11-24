@@ -93,3 +93,100 @@ Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
    (2026-11-13). Por isso a contagem de Floating Memory da imagem **não** decide se a condição é
    cumprida pelo Champion do deck; mostra quantas cópias são condicionais. Pendente: confirmar a
    regra (ex.: Class Bonus ativo quando o Champion tem uma das classes da carta) antes de usar.
+
+## 5. Início da partida e compras (Mão de exemplo, verificado em 2026-11-24)
+
+Fontes: rules.gatcg.com, lidas em 2026-11-24: General Rules → Starting the Game
+(`general-rules-starting-the-game`), Ending the Game (`general-rules-ending-the-game`), Game
+Mechanics → Turn Order (`game-mechanics-turn-order`) e Draw Phase (`turn-order-draw-phase`).
+Usado pela Mão de exemplo (`core/rules/opening-hand.ts`, `core/stats/draw-odds.ts`).
+
+- **Mão inicial:** "All players will reveal their starting Lv 0 champion from their respective
+  material decks and place them onto the field. In turn order, players will resolve the On Enter
+  abilities for obtaining their starting hands." (Standard Games, passo 6). O tamanho da mão vem do
+  texto do Champion; **as regras não fixam o tamanho nem têm mulligan** (nada nas páginas de
+  início, compras, convenções de formato e ordem de turno).
+- **Turno 1, 2 jogadores (Standard, Draft):** quem começa pula Wake Up, Materialize e Recollection
+  e, "in two-player game, the first turn player also skips their Draw Phase". A página Turn Order
+  (General Rules 1.1) diz o mesmo.
+- **Pantheon, turno 1:** "Unlike Standard matches, the first turn player draws a card during their
+  Draw Phase." Turn Order 1.2 estende isso a qualquer partida com mais de 2 jogadores.
+- **Draw Phase:** "The turn player immediately draws a card" (1 carta).
+- **Deck vazio:** tentar comprar de um deck vazio faz o jogador perder (Ending the Game, regra 5).
+- **Outros formatos:** as regras só tratam de Standard, Draft e Pantheon; "Team Standard" e "3v3"
+  (§4, item 5) não aparecem. A Mão de exemplo só simula esses três (decisão do usuário,
+  2026-11-24); nos demais, avisa que não está disponível.
+- **Memória:** cartas que o Spirit compra "into your memory" contam como vistas nas probabilidades
+  (decisão do usuário, 2026-11-24); a simulação as mostra num bloco "Memória" à parte.
+- **Não simulados:** Glimpse (escolha do jogador), compras e buscas de outras cartas, Recollection.
+
+### Spirits nível 0 do catálogo (snapshot `8cdc2dac0020330e`, 2026-11-24)
+
+Resultado de `openingDrawFor` sobre **todos** os 31 Champions Spirit de nível 0 (fixture
+`packages/core/test/fixtures/spirit-cards.json`). Só a habilidade **On Enter** é lida; formas
+aceitas: "Draw N cards" (mão) e "Draw N cards into your memory" (memória), N em dígitos ou por
+extenso (one…fifteen), seguida de pontuação, "then" ou fim; "Glimpse N" na mesma habilidade, antes
+ou depois da compra. Variações reais cobertas: espaço duplo (Miao), "On Enter:Draw" sem espaço
+(Spirit of Slime), "then glimpse 4" depois da compra (Flawless Spirit of Mordred), "then" sem
+ponto (Prismatic Spirit). Qualquer outra forma vira `unknown` e a interface pergunta o número;
+**nenhum dos 31 ficou `unknown`**.
+
+| Spirit | Compra | Destino | Glimpse |
+| --- | --- | --- | --- |
+| Aithne, Spirit of Fire | 7 | mão | — |
+| Brissa, Spirit of Wind | 7 | mão | — |
+| Dinah, Lost Spirit | 7 | mão | — |
+| Flawless Spirit of Mordred | 7 | mão | 4 |
+| Fragmented Spirit of Fire | 6 | mão | 6 |
+| Fragmented Spirit of Water | 6 | mão | 6 |
+| Fragmented Spirit of Wind | 6 | mão | 6 |
+| Gwendolyn, Spirit of Wind | 7 | mão | — |
+| Hanabi, Spirit of Fire | 7 | mão | — |
+| Kaze, Spirit of Wind | 7 | mão | — |
+| Lost Spirit | 7 | mão | — |
+| Miao, Spirit of Water | 7 | mão | — |
+| Minthe, Spirit of Water | 7 | mão | — |
+| Morrigan, Lost Spirit | 7 | mão | — |
+| Priscilla, Lost Spirit | 7 | mão | — |
+| Prismatic Spirit | 6 | mão | — |
+| Sabrina, Spirit of Water | 7 | mão | — |
+| Shira, Lost Spirit | 7 | mão | — |
+| Spirit of Chess | 7 | mão | — |
+| Spirit of Fire | 7 | mão | — |
+| Spirit of Fortuitous Fire | 7 | memória | 7 |
+| Spirit of Fortuitous Water | 7 | memória | 7 |
+| Spirit of Fortuitous Wind | 7 | memória | 7 |
+| Spirit of Purity | 7 | mão | — |
+| Spirit of Serene Fire | 6 | mão | 6 |
+| Spirit of Serene Water | 6 | mão | 6 |
+| Spirit of Serene Wind | 6 | mão | 6 |
+| Spirit of Slime | 7 | mão | — |
+| Spirit of Water | 7 | mão | — |
+| Spirit of Wind | 7 | mão | — |
+| Vyra, Spirit of Fire | 7 | mão | — |
+
+## 6. Proxies e Proxia's Vault (Print & Play, verificado em 2026-11-24)
+
+Fontes: Tournament Rules Guide (trg.gatcg.com), páginas Card Legality, Substitutions and Proxies,
+Proxia's Vault, Double-Faced Cards e Sleeves and Plastic Protectors, lidas em 2026-11-24.
+
+- **Cartas autorizadas em torneio** têm o verso oficial, cantos arredondados padrão e foram
+  impressas oficialmente pela Weebs of the Shore (Card Legality). Proxies comuns só são
+  distribuídos por juízes, para cartas danificadas (Substitutions and Proxies).
+- **Proxia's Vault:** "Cards within Proxia's Vault are excluded from most rules regarding proxies"
+  e podem ser usadas como proxy enquanto estiverem no Vault. O proxy precisa ser impresso **em
+  cores**, com todo o texto legível; em papel fino, vai na capa junto com outra carta de GA como
+  apoio; se houver proxy no Material Deck, todo o Material Deck fica em capas idênticas.
+- **No catálogo:** o set do Vault é `PRXY` ("Proxia's Vault" em `/option/search`), com 13 cartas no
+  snapshot `8cdc2dac0020330e` (2026-11-24). O app trata como do Vault a carta que tem **alguma**
+  edição `PRXY`, mesmo impressa em outra edição: a regra fala da carta, não da arte.
+- **Dupla-face:** "Players may not substitute a regular Grand Archive card as a proxy for a
+  double-faced card" (inclusive no Sideboard). **Lacuna:** a página do Vault não diz se isso muda
+  para uma dupla-face que esteja no Vault; hoje nenhuma das 13 é dupla-face.
+- **Tamanho da carta:** as fontes oficiais lidas não dão a medida em mm (o TRG fala só em
+  "standard authorized card dimensions"). O usuário confirmou em 2026-11-24 que as cartas de GA
+  têm o **tamanho Standard** de TCG, 63 × 88 mm, usado na impressão.
+- **Não confirmado:** a página "What is Proxia's Vault?" de gatcg.com (404 em 2026-11-24) e a função
+  "Print and Play" do Index (página montada no navegador, não lida). A documentação da API diz que
+  ela é "free for everyone to use" e não traz restrição sobre as imagens; não foi encontrada
+  política de conteúdo de fãs.

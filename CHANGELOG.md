@@ -33,6 +33,71 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.10.0 (2026-11-24)
+
+-   Link com prévia: com conta, crie em Exportar → Link e código um link
+    curto (`/s/…`) que mostra o nome do deck, um resumo e a imagem da
+    decklist ao ser colado no Discord, WhatsApp, Telegram ou X. O link
+    guarda uma foto do deck; atualize ou revogue quando quiser. Os links
+    não são listados nem buscáveis.
+-   Código para embutir a imagem com o link em fóruns, blogs e Notion
+    (HTML, Markdown e BBCode).
+-   "Meus links" no menu da conta, com até 200 links por conta.
+
+## 0.9.0 (2026-11-24)
+
+-   Tierlists: uma seção nova para classificar cartas em tiers. Comece
+    com todos os Champions (por nível, elemento e classe) ou com as
+    cartas de um filtro, e mova cada carta pelo menu, pelo teclado
+    (teclas 1 a 9) ou arrastando, com mouse ou no toque. Tiers com nome
+    e cor à sua escolha, desfazer e refazer.
+-   Exporte a tierlist como imagem (nos formatos do site) ou texto, e
+    compartilhe por link: quem abre pode salvar uma cópia.
+-   As tierlists ficam salvas no navegador e sincronizam com a conta.
+
+## 0.8.0 (2026-11-24)
+
+-   Print & Play: "Imprimir proxies" (em Exportar e no menu do deck)
+    abre uma página com as cartas em tamanho real, 63 × 88 mm, em grade
+    3 × 3 com marcas de corte, em A4 ou Carta. Imprima ou salve em PDF
+    pelo navegador. Escolha as zonas, todas as cópias ou uma de cada,
+    só as cartas do Proxia's Vault, os versos das dupla-face e escala de
+    cinza. Proxies servem para testar o deck e para partidas casuais;
+    as cartas do Proxia's Vault (que valem em torneio) saem em cores.
+-   Vale também para decks compartilhados por link.
+
+## 0.7.0 (2026-11-24)
+
+-   Mão de exemplo: a mão inicial sai do Spirit nível 0 do deck (7 ou 6
+    cartas, ou para a memória, conforme o texto dele), com "Nova mão" e
+    "Comprar (próximo turno)" seguindo a regra de quem começa. As regras
+    do jogo não têm mulligan.
+-   Chances de compra: probabilidade exata de ver cada carta do Main
+    Deck na mão inicial e até o turno escolhido, e de ver ao menos 1 a 4
+    cartas de um grupo de cartas relevantes que você marca.
+-   Mesa de teste: "Abrir mesa" leva a mão para uma tela com o seu lado
+    da mesa (field com o Spirit, memória, mão, deck, cemitério,
+    banimento e Material Deck). Arraste as cartas ou toque nelas para
+    mover, repousar ou ver detalhes; próximo turno compra uma carta. O
+    site não confere regras na mesa.
+-   Vale no editor e no deck compartilhado, para Standard, Draft e
+    Pantheon.
+
+## 0.6.0 (2026-11-24)
+
+-   Agrupar e ordenar a lista do deck: "Agrupar por" tipo, custo,
+    elemento, classe, raridade ou coleção, com subtítulo e contagem de
+    cópias dentro de cada zona, e "Ordenar por" nome, custo, quantidade,
+    raridade ou coleção. Vale em Imagens e Lista, ao editar e ao
+    visualizar, e no deck compartilhado; no celular, no botão
+    "Organizar lista". A escolha é lembrada neste navegador. O deck e as
+    exportações não mudam.
+-   Topo do deck mais enxuto: validade, estatísticas e preço numa faixa
+    só, com os detalhes abrindo logo abaixo; barra numa linha, com
+    Imagens/Lista em ícones, "Organizar" num painel suspenso e as dicas
+    de onde vai cada carta e de arrastar num ícone (i). No celular, as
+    primeiras cartas já aparecem na primeira tela.
+
 ## 0.5.4 (2026-11-24)
 
 -   Imagem exportada mais nítida: sai sempre em alta resolução (2×), as

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/store';
 import { PROVIDERS, type Provider } from './config';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
+import { MyLinksDialog } from './MyLinksDialog';
 import { requestSync, saveAvatar, signIn, signOut, useAccount, type AccountState } from './account';
 import { AvatarError, avatarFromFile } from './avatar-image';
 
@@ -18,6 +19,7 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<Provider | 'signout' | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   /** Seletor de arquivo do sistema aberto: a perda de foco não fecha o painel. */
@@ -131,6 +133,16 @@ export function AccountMenu() {
             <button
               type="button"
               className="more-menu__item"
+              onClick={() => {
+                setOpen(false);
+                setLinksOpen(true);
+              }}
+            >
+              {m.shortLinks.myLinks}
+            </button>
+            <button
+              type="button"
+              className="more-menu__item"
               disabled={busy === 'signout'}
               onClick={() => {
                 setBusy('signout');
@@ -195,6 +207,7 @@ export function AccountMenu() {
           </>
         )}
       </div>
+      <MyLinksDialog open={linksOpen} onClose={() => setLinksOpen(false)} />
       <DeleteAccountDialog
         open={deleteOpen}
         onClose={() => {

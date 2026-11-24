@@ -1,0 +1,1497 @@
+[
+  {
+    "id": "eb3ib5el99",
+    "slug": "aithne-spirit-of-fire",
+    "name": "Aithne, Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"Let scorching embers refine your soul.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "h7q6eocoeh",
+    "editions": [
+      {
+        "id": "h7q6eocoeh",
+        "slug": "aithne-spirit-of-fire-p23-cpr",
+        "collectorNumber": "009",
+        "rarity": 9,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/h7q6eocoeh.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:29:55.648Z"
+  },
+  {
+    "id": "7wra95faoq",
+    "slug": "brissa-spirit-of-wind",
+    "name": "Brissa, Spirit of Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oygqvol4so",
+    "editions": [
+      {
+        "id": "oygqvol4so",
+        "slug": "brissa-spirit-of-wind-p24-cpr",
+        "collectorNumber": "150",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/oygqvol4so.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T19:05:57.392Z"
+  },
+  {
+    "id": "gOus3YnrRq",
+    "slug": "dinah-lost-spirit",
+    "name": "Dinah, Lost Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "On Enter: Draw seven cards.",
+    "flavor": "\"A little whimsy never hurts!\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "pEzLKnJVzv",
+    "editions": [
+      {
+        "id": "pEzLKnJVzv",
+        "slug": "dinah-lost-spirit-p26-cpr",
+        "collectorNumber": "009",
+        "rarity": 9,
+        "set": {
+          "id": "8a5a6c2b25",
+          "name": "Promotional 2026",
+          "prefix": "P26",
+          "language": "EN",
+          "releaseDate": "1970-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/pEzLKnJVzv.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾 ",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-07-16T18:00:58.157Z"
+  },
+  {
+    "id": "cXEI5vo6iG",
+    "slug": "flawless-spirit-of-mordred",
+    "name": "Flawless Spirit of Mordred",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "Divine Relic (You can only have one card with this keyword in your material deck.)\n\nFlawless Spirit of Mordred can only level up into a \"Mordred\" champion.\n\nOn Enter: Draw seven cards, then glimpse 4.\n",
+    "effectMarkup": "**Divine Relic** *(You can only have one card with this keyword in your material deck.)*\n\nCARDNAME can only level up into a \"Mordred\" champion.\n\n**On Enter:** Draw seven cards, then **glimpse 4**.\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oPWDsoSuNg",
+    "editions": [
+      {
+        "id": "oPWDsoSuNg",
+        "slug": "flawless-spirit-of-mordred-rec-aur",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "a8912ffe6b",
+          "name": "Re:Collection Aurelian Regent",
+          "prefix": "ReC-AUR",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/oPWDsoSuNg.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kaze",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "yvn1uoy5tt",
+    "slug": "fragmented-spirit-of-fire",
+    "name": "Fragmented Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards. Then summon a Spirit Shard token.",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards. Then **summon** a Spirit Shard token.",
+    "flavor": "Fissures skate across Flagma's mantle. Gouts of flame torch the Oasis. Uncontrollable magma spills forth as the fragmented leyline burns itself to a cinder.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "sphwpjsznn",
+    "editions": [
+      {
+        "id": "sphwpjsznn",
+        "slug": "fragmented-spirit-of-fire-mrc",
+        "collectorNumber": "001",
+        "rarity": 5,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/sphwpjsznn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T12:10:35.957Z"
+  },
+  {
+    "id": "kat9hreqhj",
+    "slug": "fragmented-spirit-of-water",
+    "name": "Fragmented Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards. Then summon a Spirit Shard token.",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards. Then **summon** a Spirit Shard token.",
+    "flavor": "Relentless hail stabs the frozen air. Hoarfrost chokes Krustal of life. Crystalline daggers of ice form from the deluge of rain as the fragmented leyline shatters.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "e5n3cl9lbe",
+    "editions": [
+      {
+        "id": "e5n3cl9lbe",
+        "slug": "fragmented-spirit-of-water-mrc",
+        "collectorNumber": "002",
+        "rarity": 5,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/e5n3cl9lbe.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T11:10:16.378Z"
+  },
+  {
+    "id": "1trn0yetae",
+    "slug": "fragmented-spirit-of-wind",
+    "name": "Fragmented Spirit of Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards. Then summon a Spirit Shard token.",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards. Then **summon** a Spirit Shard token.",
+    "flavor": "The thunderclouds darken above. Windscream pierces through the barriers of Winbless. Tempests of madness drive the fragmented leyline to the brink.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "wnmhus8n48",
+    "editions": [
+      {
+        "id": "wnmhus8n48",
+        "slug": "fragmented-spirit-of-wind-mrc",
+        "collectorNumber": "003",
+        "rarity": 5,
+        "set": {
+          "id": "urjxrku1pp",
+          "name": "Mercurial Heart",
+          "prefix": "MRC",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/wnmhus8n48.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T00:22:20.411Z"
+  },
+  {
+    "id": "74wa4x7e22",
+    "slug": "gwendolyn-spirit-of-wind",
+    "name": "Gwendolyn, Spirit of Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"For thee, I beseech a swift victory.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1yq4xr18ww",
+    "editions": [
+      {
+        "id": "1yq4xr18ww",
+        "slug": "gwendolyn-spirit-of-wind-p23-cpr",
+        "collectorNumber": "015",
+        "rarity": 9,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/1yq4xr18ww.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:44:59.716Z"
+  },
+  {
+    "id": "vnz9HSvVUZ",
+    "slug": "hanabi-spirit-of-fire",
+    "name": "Hanabi, Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "OKJyfFMdKf",
+    "editions": [
+      {
+        "id": "OKJyfFMdKf",
+        "slug": "hanabi-spirit-of-fire-p25-cpr",
+        "collectorNumber": "009",
+        "rarity": 9,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/OKJyfFMdKf.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": "\"Indulge in my scorching passion.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-05-27T20:27:36.974Z"
+  },
+  {
+    "id": "FwXm0Bb6di",
+    "slug": "kaze-spirit-of-wind",
+    "name": "Kaze, Spirit of Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter**: Draw seven cards.",
+    "flavor": "\"I soar above earthly majesty.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "grLWUNja2x",
+    "editions": [
+      {
+        "id": "grLWUNja2x",
+        "slug": "kaze-spirit-of-wind-p25",
+        "collectorNumber": "008",
+        "rarity": 9,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/grLWUNja2x.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-27T19:47:34.589Z"
+  },
+  {
+    "id": "cFdWXaILRT",
+    "slug": "lost-spirit",
+    "name": "Lost Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "A spirit unmoved by elemental impetus, destined to wander aimlessly.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oBKuCfrxbF",
+    "editions": [
+      {
+        "id": "oBKuCfrxbF",
+        "slug": "lost-spirit-demo22",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "B7qo9CRymS",
+          "name": "LGS Demo 2022",
+          "prefix": "DEMO22",
+          "language": "EN",
+          "releaseDate": "2022-05-28T00:00:00"
+        },
+        "imagePath": "/cards/images/oBKuCfrxbF.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:30:42.575Z"
+  },
+  {
+    "id": "U5rkT0JRzC",
+    "slug": "miao-spirit-of-water",
+    "name": "Miao, Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven  cards.",
+    "effectMarkup": "**On Enter:** Draw seven  cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "PVQvLidigt",
+    "editions": [
+      {
+        "id": "PVQvLidigt",
+        "slug": "miao-spirit-of-water-p25-cpr",
+        "collectorNumber": "011",
+        "rarity": 9,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/PVQvLidigt.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": "\"Tranquility within my oasis.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-05-27T20:27:36.974Z"
+  },
+  {
+    "id": "tiynu4lxnj",
+    "slug": "minthe-spirit-of-water",
+    "name": "Minthe, Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "sadde31r0b",
+    "editions": [
+      {
+        "id": "sadde31r0b",
+        "slug": "minthe-spirit-of-water-p24-cpr",
+        "collectorNumber": "155",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/sadde31r0b.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T20:32:52.022Z"
+  },
+  {
+    "id": "0rapy8v7x0",
+    "slug": "morrigan-lost-spirit",
+    "name": "Morrigan, Lost Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"Abandon yourself to my serenity.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vskyslv2qq",
+    "editions": [
+      {
+        "id": "vskyslv2qq",
+        "slug": "morrigan-lost-spirit-p23-houston",
+        "collectorNumber": "010",
+        "rarity": 9,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/vskyslv2qq.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T20:41:32.546Z"
+  },
+  {
+    "id": "2zr5ys29xx",
+    "slug": "priscilla-lost-spirit",
+    "name": "Priscilla, Lost Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"A lack of color does not make for a lack of class.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "IZo1n210lm",
+    "editions": [
+      {
+        "id": "IZo1n210lm",
+        "slug": "priscilla-lost-spirit-p24",
+        "collectorNumber": "059",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/IZo1n210lm.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T20:31:44.353Z"
+  },
+  {
+    "id": "W3m0tnw4sr",
+    "slug": "prismatic-spirit",
+    "name": "Prismatic Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw six cards then choose two basic elements. Prismatic Spirit gains \"Inherited Effect: This object is each of the chosen elements in addition to its other elements.\"",
+    "effectMarkup": "**On Enter:** Draw six cards then choose two basic elements. CARDNAME gains \"**Inherited Effect:** This object is each of the chosen elements in addition to its other elements.\"",
+    "flavor": "A beautiful dance of color and the enmeshment of elements make manifest its prismatic brilliance.",
+    "legality": {
+      "PANTHEON": {
+        "limit": 0
+      },
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "2gykv5m9e9",
+    "editions": [
+      {
+        "id": "2gykv5m9e9",
+        "slug": "prismatic-spirit-ambdp",
+        "collectorNumber": "029",
+        "rarity": 1,
+        "set": {
+          "id": "jd3jiszu3u",
+          "name": "Mortal Ambition Draft Pack",
+          "prefix": "AMBDP",
+          "language": "EN",
+          "releaseDate": "2024-12-07T00:00:00"
+        },
+        "imagePath": "/cards/images/2gykv5m9e9.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:27:23.647Z"
+  },
+  {
+    "id": "tk3ir1o0qt",
+    "slug": "sabrina-spirit-of-water",
+    "name": "Sabrina, Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"Peace and calm in the ocean's comforting hold.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "7xsxirr246",
+    "editions": [
+      {
+        "id": "7xsxirr246",
+        "slug": "sabrina-spirit-of-water-p23-cpr",
+        "collectorNumber": "020",
+        "rarity": 9,
+        "set": {
+          "id": "85XB5g8f32",
+          "name": "Promotional 2023",
+          "prefix": "P23",
+          "language": "EN",
+          "releaseDate": "2023-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/7xsxirr246.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "NR",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T16:46:38.963Z"
+  },
+  {
+    "id": "1gpd7mbroj",
+    "slug": "shira-lost-spirit",
+    "name": "Shira, Lost Spirit",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "u3shkyq5t3",
+    "editions": [
+      {
+        "id": "u3shkyq5t3",
+        "slug": "shira-lost-spirit-p24-cpr",
+        "collectorNumber": "113",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/u3shkyq5t3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T22:39:45.149Z"
+  },
+  {
+    "id": "AYe0neu31W",
+    "slug": "spirit-of-chess",
+    "name": "Spirit of Chess",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.\n\nInherited Effect — Ignore the elemental requirements of non-advanced element Chessman cards you play.",
+    "effectMarkup": "**On Enter:** Draw seven cards.\n\n**Inherited Effect — **Ignore the elemental requirements of non-advanced element Chessman cards you play.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "Ue49NzbUep",
+    "editions": [
+      {
+        "id": "Ue49NzbUep",
+        "slug": "spirit-of-chess-rdo",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/Ue49NzbUep.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "The opening move sets the course to come.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "LMyKyVC2O9",
+    "slug": "spirit-of-fire",
+    "name": "Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Smoldering flames burn bright from within the soul, sparking a hunger for insight and destruction. \n",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "eslfpwkkbb",
+    "editions": [
+      {
+        "id": "eslfpwkkbb",
+        "slug": "spirit-of-fire-doa-alter",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/eslfpwkkbb.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:30:22.466Z"
+  },
+  {
+    "id": "8mrjtrzx5t",
+    "slug": "spirit-of-fortuitous-fire",
+    "name": "Spirit of Fortuitous Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 7. Draw seven cards into your memory.",
+    "effectMarkup": "**On Enter**: **Glimpse 7**. Draw seven cards into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "903rbhr6wz",
+    "editions": [
+      {
+        "id": "903rbhr6wz",
+        "slug": "spirit-of-fortuitous-fire-hvn",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/903rbhr6wz.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "Suzaku, mythical Shenju of flames. Purge this land clear of torment and hate so that we may live again.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "q6prapdczd",
+    "slug": "spirit-of-fortuitous-water",
+    "name": "Spirit of Fortuitous Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 7. Draw seven cards into your memory.",
+    "effectMarkup": "**On Enter**: **Glimpse 7**. Draw seven cards into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "dyhxw5d9n5",
+    "editions": [
+      {
+        "id": "dyhxw5d9n5",
+        "slug": "spirit-of-fortuitous-water-hvn",
+        "collectorNumber": "002",
+        "rarity": 4,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/dyhxw5d9n5.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "Genbu, mythical Shenju of waves. Wash this land clean of strife and pain so that we may thrive again.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "gqxdu1fn5b",
+    "slug": "spirit-of-fortuitous-wind",
+    "name": "Spirit of Fortuitous Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 7. Draw seven cards into your memory.",
+    "effectMarkup": "**On Enter**: **Glimpse 7**. Draw seven cards into your memory.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "ut6bwzqrox",
+    "editions": [
+      {
+        "id": "ut6bwzqrox",
+        "slug": "spirit-of-fortuitous-wind-hvn",
+        "collectorNumber": "003",
+        "rarity": 4,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/ut6bwzqrox.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "Byakko, mythical Shenju of winds. Wipe this land free of sin and corruption so that we may rise again.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "FUCJA8IAMi",
+    "slug": "spirit-of-purity",
+    "name": "Spirit of Purity",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.\n\nLineage Release — Each player banishes two cards from their graveyard. (Activate this ability by banishing this card from your champion’s inner lineage.)",
+    "effectMarkup": "**On Enter:** Draw seven cards.\n\n**Lineage Release —** Each player banishes two cards from their graveyard. *(Activate this ability by banishing this card from your champion’s inner lineage.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "XdEE6wXvj0",
+    "editions": [
+      {
+        "id": "XdEE6wXvj0",
+        "slug": "spirit-of-purity-ptm",
+        "collectorNumber": "001",
+        "rarity": 4,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/XdEE6wXvj0.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "da2ha4dk88",
+    "slug": "spirit-of-serene-fire",
+    "name": "Spirit of Serene Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards.\n\nLineage Release — Recover 6. (Activate this ability by banishing this card from your champion's inner lineage.)",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards.\n\n**Lineage Release** — **Recover 6**. *(Activate this ability by banishing this card from your champion's inner lineage.)*",
+    "flavor": "Searing insight found within all-consuming flame.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "74wa3x7e22",
+    "editions": [
+      {
+        "id": "74wa3x7e22",
+        "slug": "spirit-of-serene-fire-ftc",
+        "collectorNumber": "001",
+        "rarity": 5,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/74wa3x7e22.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:45:32.816Z"
+  },
+  {
+    "id": "zq9ox7u6wz",
+    "slug": "spirit-of-serene-water",
+    "name": "Spirit of Serene Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards. \n\nLineage Release — Recover 6. (Activate this ability by banishing this card from your champion's inner lineage.)",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards. \n\n**Lineage Release** — **Recover 6**. *(Activate this ability by banishing this card from your champion's inner lineage.)*",
+    "flavor": "Overflowing visions immersed within the waves.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tj2iq0nzqs",
+    "editions": [
+      {
+        "id": "tj2iq0nzqs",
+        "slug": "spirit-of-serene-water-ftc",
+        "collectorNumber": "002",
+        "rarity": 5,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/tj2iq0nzqs.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:47:53.826Z"
+  },
+  {
+    "id": "h973fdt8pt",
+    "slug": "spirit-of-serene-wind",
+    "name": "Spirit of Serene Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Glimpse 6. Draw six cards. \n\nLineage Release — Recover 6. (Activate this ability by banishing this card from your champion's inner lineage.)",
+    "effectMarkup": "**On Enter:** **Glimpse 6**. Draw six cards. \n\n**Lineage Release** — **Recover 6**. *(Activate this ability by banishing this card from your champion's inner lineage.)*",
+    "flavor": "Cunning intuition trapped within the vortex's eye.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "a20w97n2jn",
+    "editions": [
+      {
+        "id": "a20w97n2jn",
+        "slug": "spirit-of-serene-wind-ftc",
+        "collectorNumber": "003",
+        "rarity": 5,
+        "set": {
+          "id": "urjyrlu1pp",
+          "name": "Fractured Crown",
+          "prefix": "FTC",
+          "language": "EN",
+          "releaseDate": "2023-08-25T00:00:00"
+        },
+        "imagePath": "/cards/images/a20w97n2jn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:02:16.226Z"
+  },
+  {
+    "id": "0xp4xq07vv",
+    "slug": "spirit-of-slime",
+    "name": "Spirit of Slime",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter:Draw seven cards.\n\nInherited Effect: Ignore the elemental requirements of basic element Slime cards you activate.",
+    "effectMarkup": "**On Enter:**Draw seven cards.\n\n**Inherited Effect:** Ignore the elemental requirements of basic element Slime cards you activate.",
+    "flavor": "An aura of amiability radiates from the soul, but for some reason, it feels a bit sticky.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "oldrleovjj",
+    "editions": [
+      {
+        "id": "oldrleovjj",
+        "slug": "spirit-of-slime-rec-slm",
+        "collectorNumber": "001",
+        "rarity": 1,
+        "set": {
+          "id": "if7lf8ipdd",
+          "name": "Re:Collection Slime Sovereign",
+          "prefix": "ReC-SLM",
+          "language": "EN",
+          "releaseDate": "2024-05-17T00:00:00"
+        },
+        "imagePath": "/cards/images/oldrleovjj.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T20:41:17.728Z"
+  },
+  {
+    "id": "tafqldAGRF",
+    "slug": "spirit-of-water",
+    "name": "Spirit of Water",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Convalescing waves cascade through the soul, revitalizing the body and mind from the depths. ",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "tmw3rrii17",
+    "editions": [
+      {
+        "id": "tmw3rrii17",
+        "slug": "spirit-of-water-doa-alter",
+        "collectorNumber": "002",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/tmw3rrii17.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:43:47.469Z"
+  },
+  {
+    "id": "pNiyaGlIe7",
+    "slug": "spirit-of-wind",
+    "name": "Spirit of Wind",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "Turbulent zephyrs swirl around the soul, inspiring fleet-footed dreams and expedited efficiency.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "pdtiptrzbl",
+    "editions": [
+      {
+        "id": "pdtiptrzbl",
+        "slug": "spirit-of-wind-doa-alter",
+        "collectorNumber": "003",
+        "rarity": 1,
+        "set": {
+          "id": "0ytSM0g3IQ",
+          "name": "Dawn of Ashes Alter Edition",
+          "prefix": "DOA Alter",
+          "language": "EN",
+          "releaseDate": "2023-04-28T00:00:00"
+        },
+        "imagePath": "/cards/images/pdtiptrzbl.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T19:44:09.516Z"
+  },
+  {
+    "id": "lokqp12mxz",
+    "slug": "vyra-spirit-of-fire",
+    "name": "Vyra, Spirit of Fire",
+    "types": ["CHAMPION"],
+    "subtypes": ["SPIRIT"],
+    "classes": ["SPIRIT"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": 0,
+    "power": null,
+    "life": 15,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw seven cards.",
+    "effectMarkup": "**On Enter:** Draw seven cards.",
+    "flavor": "\"A bloom of flame to ignite the heart.\"",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "poqwen120n",
+    "editions": [
+      {
+        "id": "poqwen120n",
+        "slug": "vyra-spirit-of-fire-p24-cpr",
+        "collectorNumber": "067",
+        "rarity": 9,
+        "set": {
+          "id": "muw6lmtzwg",
+          "name": "Promotional 2024",
+          "prefix": "P24",
+          "language": "EN",
+          "releaseDate": "2024-01-24T00:00:00"
+        },
+        "imagePath": "/cards/images/poqwen120n.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Hanh Chu",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T13:34:57.644Z"
+  }
+]

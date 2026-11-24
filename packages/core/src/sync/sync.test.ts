@@ -4,7 +4,9 @@ import { createDeck, type Deck } from '../domain/deck';
 import { MemoryDeckRepository } from '../domain/deck-repository';
 import { addWant, createWantlist } from '../domain/wantlist';
 import { MemoryWantlistRepository } from '../domain/wantlist-repository';
-import { deckSyncCollection, wantlistSyncCollection } from './collections';
+import { addTierItems, createTierlist } from '../domain/tierlist';
+import { MemoryTierlistRepository } from '../domain/tierlist-repository';
+import { deckSyncCollection, tierlistSyncCollection, wantlistSyncCollection } from './collections';
 import {
   MemorySyncBaseStore,
   MemorySyncRemote,
@@ -308,5 +310,59 @@ describe('sameContent', () => {
     ).toBe(true);
     expect(sameContent({ a: 1, updatedAt: 'x' }, { a: 1, updatedAt: 'y' })).toBe(true);
     expect(sameContent({ a: 1 }, { a: 2 })).toBe(false);
+  });
+});
+
+describe('tierlists (kind novo, 2026-11-24)', () => {
+  const tierlist = (id: string) =>
+    addTierItems(
+      createTierlist({
+        id,
+        name: 'Champions',
+        subject: { kind: 'champions', filter: null },
+        now: NOW,
+      }),
+      [SPIRIT],
+    ).tierlist;
+
+  it('sincroniza tierlists entre dispositivos', async () => {
+    const remote = new MemorySyncRemote();
+    const repoA = new MemoryTierlistRepository();
+    const repoB = new MemoryTierlistRepository();
+    const run = (repo: MemoryTierlistRepository, bases: MemorySyncBaseStore) =>
+      syncAll({
+        userId: USER,
+        remote,
+        bases,
+        collections: [tierlistSyncCollection(repo)],
+        newId: () => 'copy',
+        copyName: (name) => `${name} (other device)`,
+      });
+    await repoA.save(tierlist('tl-1'), null);
+    await run(repoA, new MemorySyncBaseStore());
+    await run(repoB, new MemorySyncBaseStore());
+    const record = await repoB.get('tl-1');
+    expect(record?.kind).toBe('tierlist');
+  });
+
+  it('app antigo (sem a coleção de tierlists) não baixa nem apaga tierlists da nuvem', async () => {
+    const remote = new MemorySyncRemote();
+    const repo = new MemoryTierlistRepository();
+    await repo.save(tierlist('tl-1'), null);
+    await syncAll({
+      userId: USER,
+      remote,
+      bases: new MemorySyncBaseStore(),
+      collections: [tierlistSyncCollection(repo)],
+      newId: () => 'copy',
+      copyName: (name) => name,
+    });
+    const before = await remote.heads();
+    // Outro aparelho com uma versão antiga: só decks e wantlists.
+    const old = device(remote, 'old');
+    await old.sync();
+    await old.sync();
+    expect(await remote.heads()).toEqual(before);
+    expect(before.some((h) => h.kind === 'tierlist' && !h.deleted)).toBe(true);
   });
 });

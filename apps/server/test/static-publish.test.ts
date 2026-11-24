@@ -65,7 +65,19 @@ describe('vercel.json', () => {
       { source: '/api/catalog/meta', destination: `/${STATIC_CATALOG_FILES.meta}` },
       { source: '/api/prices', destination: `/${STATIC_PRICE_FILES.snapshot}` },
       { source: '/api/prices/meta', destination: `/${STATIC_PRICE_FILES.meta}` },
+      // Links curtos com prévia (spec 03): a função monta a página com as metatags.
+      { source: '/s/:id', destination: '/api/share-page?id=:id' },
     ]);
+  });
+
+  it('links curtos: função publicada, cache na CDN e noindex (regra depois da geral)', async () => {
+    const config = (await configPromise) as unknown as {
+      functions: Record<string, { includeFiles?: string }>;
+    };
+    expect(config.functions['api/share-page.ts']?.includeFiles).toContain('apps/server/src/share');
+    const headers = await headersFor('/s/abcDEF1234');
+    expect(headers.get('cache-control')).toBe('public, s-maxage=300, stale-while-revalidate=86400');
+    expect(headers.get('x-robots-tag')).toBe('noindex, nofollow');
   });
 
   it('usa a mesma CSP e os mesmos cabeçalhos de segurança do servidor', async () => {

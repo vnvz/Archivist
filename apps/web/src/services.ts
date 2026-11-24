@@ -4,6 +4,7 @@ import { IndexedDbPriceCache } from './prices/indexeddb-cache';
 import { ServerPriceRemote } from './prices/server-remote';
 import { IndexedDbDeckRepository } from './persistence/indexeddb-deck-repository';
 import { IndexedDbWantlistRepository } from './persistence/indexeddb-wantlist-repository';
+import { IndexedDbTierlistRepository } from './persistence/indexeddb-tierlist-repository';
 import { createUserDbOpener } from './persistence/user-db';
 
 /**
@@ -20,6 +21,7 @@ export const priceCache = new IndexedDbPriceCache();
 export const openUserDb = createUserDbOpener();
 export const deckRepository = new IndexedDbDeckRepository({ open: openUserDb });
 export const wantlistRepository = new IndexedDbWantlistRepository({ open: openUserDb });
+export const tierlistRepository = new IndexedDbTierlistRepository({ open: openUserDb });
 
 /** Identificador aleatório para novos decks (também fora de contexto seguro). */
 export function newDeckId(): string {

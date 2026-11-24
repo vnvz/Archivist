@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { ownCloseHandler } from './dialog-events';
 
 interface ModalProps {
   readonly open: boolean;
@@ -29,7 +30,7 @@ export function Modal({ open, title, onClose, children, className }: ModalProps)
       ref={dialog}
       className={className ? `modal ${className}` : 'modal'}
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={ownCloseHandler(onClose)}
       onClick={(event) => {
         if (event.target === event.currentTarget) event.currentTarget.close();
       }}

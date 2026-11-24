@@ -76,7 +76,27 @@ function BarList({
   );
 }
 
-export function StatsPanel({ deck }: { readonly deck: Deck }) {
+/** Resumo curto (Main Deck: cartas e custo médio) para a faixa do deck; o resto fica nos detalhes. */
+export function useStatsSummary(deck: Deck): string | null {
+  const { data } = useCatalogContext();
+  const { m, decimal } = useI18n();
+  const t = m.stats;
+  const mainStats = useMemo(
+    () => (data ? zoneStats(deck.zones.main, (id) => data.byId.get(id)) : null),
+    [deck.zones.main, data],
+  );
+  return mainStats && mainStats.total > 0
+    ? [
+        t.summaryMain(mainStats.total),
+        mainStats.averageCost !== null ? t.summaryAverage(decimal(mainStats.averageCost)) : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
+}
+
+/** Detalhes das estatísticas, abertos pela faixa de resumo do deck (`DeckSummary`). */
+export function StatsDetails({ deck }: { readonly deck: Deck }) {
   const { data } = useCatalogContext();
   const zones = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
   const [chosen, setChosen] = useState<ZoneId>('main');
@@ -87,33 +107,11 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
     [entries, data],
   );
   const zoneLabel = ZONES[zone].label;
-  const { m, decimal } = useI18n();
+  const { m } = useI18n();
   const t = m.stats;
-  const mainStats = useMemo(
-    () => (data ? zoneStats(deck.zones.main, (id) => data.byId.get(id)) : null),
-    [deck.zones.main, data],
-  );
-
-  const summary =
-    mainStats && mainStats.total > 0
-      ? [
-          t.summaryMain(mainStats.total),
-          mainStats.averageCost !== null ? t.summaryAverage(decimal(mainStats.averageCost)) : null,
-          mainStats.floatingMemory.total > 0
-            ? `${mainStats.floatingMemory.total} Floating Memory`
-            : null,
-        ]
-          .filter(Boolean)
-          .join(' · ')
-      : null;
 
   return (
-    <details className="deck-stats">
-      <summary className="deck-stats__summary">
-        <span className="deck-stats__title">{t.title}</span>
-        {summary && <span className="muted small">{summary}</span>}
-      </summary>
-
+    <div className="deck-stats-details">
       <div className="deck-stats__zones small" aria-label={t.zonesLabel}>
         {displayZones(deck.format).map((z) => (
           <span key={z}>
@@ -157,7 +155,7 @@ export function StatsPanel({ deck }: { readonly deck: Deck }) {
           <StatsBody stats={stats} />
         </>
       )}
-    </details>
+    </div>
   );
 }
 

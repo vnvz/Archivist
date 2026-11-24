@@ -3,17 +3,21 @@ import {
   ZONES,
   addCard,
   changeQuantity,
-  compareCardsInZone,
   countZone,
+  facetLabel,
   getDefaultEdition,
+  groupEntries,
   moveCard,
   removeCard,
   setEdition,
   setNotes,
   sideboardPointsSummary,
+  type CardEdition,
   type CatalogCard,
+  type CatalogFacets,
   type Deck,
   type DeckEntry,
+  type GroupLabel,
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import type { CatalogData } from '../../catalog/CatalogContext';
@@ -22,20 +26,19 @@ import { CardImage } from '../../ui/CardImage';
 import { cardFoilTier } from '../../ui/foil';
 import type { DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
-import { editionImageUrl } from '../catalog-browser/format';
+import { editionImageUrl, rarityLabel } from '../catalog-browser/format';
+import { DEFAULT_LIST_ORGANIZATION, type ListOrganization } from '../../ui/list-organization';
+import type { Messages } from '../../i18n/en';
 import type { ApplyOptions } from './useDeckEditor';
 import { displayZones, type ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
-import { useMediaQuery } from '../../ui/useMediaQuery';
 import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
 import { SideboardPoints } from './SideboardPoints';
 
-export type DeckViewMode = 'images' | 'list';
+import type { DeckViewMode } from '../../ui/ViewModeToggle';
+export type { DeckViewMode };
 
 const WANT_PICK: WantAddMode = { kind: 'pick' };
-
-/** Arrastar e soltar só faz sentido com mouse/trackpad. */
-const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
 
 interface DeckViewProps {
   readonly deck: Deck;
@@ -55,14 +58,20 @@ interface DeckViewProps {
   /** Carta sendo arrastada (do catálogo ou de uma zona), se houver. */
   readonly drag?: CardDrag | null;
   readonly onDragChange?: (drag: CardDrag | null) => void;
+  /** Agrupar e ordenar dentro de cada zona (spec 05); só apresentação. */
+  readonly organization?: ListOrganization;
 }
 
 /** Dados de exibição de uma entrada do deck, comuns às duas visualizações. */
 interface EntryView {
   readonly entry: DeckEntry;
   readonly zone: ZoneId;
+  readonly cardId: string;
+  readonly quantity: number;
   readonly name: string;
   readonly card: CatalogCard | null;
+  /** Edição exibida (a escolhida no deck ou a padrão). */
+  readonly edition: CardEdition | null;
   readonly imageUrl: string | null;
   readonly moveTargets: readonly ZoneId[];
   readonly misplaced: boolean;
@@ -82,12 +91,12 @@ export function DeckView({
   viewing = false,
   drag = null,
   onDragChange,
+  organization = DEFAULT_LIST_ORGANIZATION,
 }: DeckViewProps) {
   const [selected, setSelected] = useState<{ card: CatalogCard; zone: ZoneId } | null>(null);
   const [over, setOver] = useState<ZoneId | null>(null);
   const { m } = useI18n();
   const t = m.deckView;
-  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
   const activeDrag = readOnly || viewing ? null : drag;
   const hovered = activeDrag ? over : null;
   // Lida do deck atual, para o diálogo refletir a troca de edição enquanto está aberto.
@@ -107,7 +116,10 @@ export function DeckView({
     return {
       entry,
       zone,
+      cardId: entry.cardId,
+      quantity: entry.quantity,
       card,
+      edition,
       name: card?.name ?? entry.nameSnapshot,
       imageUrl: data ? editionImageUrl(data.imageBaseUrl, edition) : null,
       moveTargets: targeting.moveTargets(card, zone),
@@ -183,13 +195,46 @@ export function DeckView({
 
   return (
     <div className="deck-view">
-      {!readOnly && !viewing && finePointer && (
-        <p className="muted small deck-drag-hint">{t.dragHint}</p>
-      )}
       {displayZones(deck.format).map((zone) => {
-        const entries = deck.zones[zone]
-          .map((entry) => view(entry, zone))
-          .sort(compareCardsInZone(zone));
+        const groups = groupEntries(
+          deck.zones[zone].map((entry) => view(entry, zone)),
+          organization.groupBy,
+          organization.sortBy,
+          { zone, facets: data?.facets ?? NO_FACETS },
+        );
+        const renderEntries = (entries: readonly EntryView[]) =>
+          mode === 'images' ? (
+            <ul className="deck-tiles">
+              {entries.map((e) => (
+                <ImageTile
+                  key={e.entry.cardId}
+                  view={e}
+                  apply={apply}
+                  readOnly={readOnly}
+                  viewing={viewing}
+                  onDragStart={startDrag}
+                  onDragEnd={endDrag}
+                  onOpen={(card) => setSelected({ card, zone })}
+                />
+              ))}
+            </ul>
+          ) : (
+            <ul className="deck-entries">
+              {entries.map((e) => (
+                <ListRow
+                  key={e.entry.cardId}
+                  view={e}
+                  catalogLoaded={data !== null}
+                  apply={apply}
+                  readOnly={readOnly}
+                  viewing={viewing}
+                  onDragStart={startDrag}
+                  onDragEnd={endDrag}
+                  onOpen={(card) => setSelected({ card, zone })}
+                />
+              ))}
+            </ul>
+          );
         const titleId = `zone-${zone}`;
         const target = dropTarget(zone);
         const blockedReason =
@@ -211,39 +256,26 @@ export function DeckView({
             )}
             {zone === 'maybeboard' && <p className="muted small">{t.maybeNote}</p>}
             {zone === 'tokens' && <p className="muted small">{t.tokensNote}</p>}
-            {entries.length === 0 ? (
+            {groups.length === 0 ? (
               <p className="muted small deck-zone__empty">{t.empty}</p>
-            ) : mode === 'images' ? (
-              <ul className="deck-tiles">
-                {entries.map((e) => (
-                  <ImageTile
-                    key={e.entry.cardId}
-                    view={e}
-                    apply={apply}
-                    readOnly={readOnly}
-                    viewing={viewing}
-                    onDragStart={startDrag}
-                    onDragEnd={endDrag}
-                    onOpen={(card) => setSelected({ card, zone })}
-                  />
-                ))}
-              </ul>
+            ) : organization.groupBy === 'none' ? (
+              renderEntries(groups[0]!.entries)
             ) : (
-              <ul className="deck-entries">
-                {entries.map((e) => (
-                  <ListRow
-                    key={e.entry.cardId}
-                    view={e}
-                    catalogLoaded={data !== null}
-                    apply={apply}
-                    readOnly={readOnly}
-                    viewing={viewing}
-                    onDragStart={startDrag}
-                    onDragEnd={endDrag}
-                    onOpen={(card) => setSelected({ card, zone })}
-                  />
-                ))}
-              </ul>
+              groups.map((group) => {
+                const title = groupTitle(group.label, data?.facets ?? null, m.listOrganization);
+                return (
+                  <div key={group.key} className="deck-group" data-group={group.key}>
+                    <h4 className="deck-group__title">
+                      <span>{title}</span>
+                      <span className="deck-group__count" aria-hidden="true">
+                        {group.copies}
+                      </span>
+                      <span className="visually-hidden">{t.copies(group.copies)}</span>
+                    </h4>
+                    {renderEntries(group.entries)}
+                  </div>
+                );
+              })
             )}
           </section>
         );
@@ -296,6 +328,50 @@ export function DeckView({
       )}
     </div>
   );
+}
+
+/** Sem catálogo: grupos ordenados pelo próprio valor. */
+const NO_FACETS: Pick<CatalogFacets, 'types' | 'elements' | 'classes'> = {
+  types: [],
+  elements: [],
+  classes: [],
+};
+
+/** Título de um grupo: rótulos oficiais do catálogo; termos do jogo como na API. */
+function groupTitle(
+  label: GroupLabel,
+  facets: CatalogFacets | null,
+  t: Messages['listOrganization'],
+): string {
+  switch (label.kind) {
+    case 'all':
+      return '';
+    case 'type':
+    case 'element':
+    case 'class': {
+      const options =
+        label.kind === 'type'
+          ? facets?.types
+          : label.kind === 'element'
+            ? facets?.elements
+            : facets?.classes;
+      return label.values.map((v) => (options ? facetLabel(options, v) : v)).join(' / ');
+    }
+    case 'cost':
+      return label.cost.kind === 'reserve'
+        ? t.reserveCost(String(label.cost.value))
+        : t.memoryCost(String(label.cost.value));
+    case 'rarity':
+      return facets ? rarityLabel(facets, label.rarity) : String(label.rarity);
+    case 'set': {
+      const name = facets?.sets.find((s) => s.value === label.prefix)?.label ?? label.name;
+      return name === label.prefix ? name : `${name} (${label.prefix})`;
+    }
+    case 'none':
+      return t.none[label.of];
+    case 'unknown':
+      return t.unknown;
+  }
 }
 
 interface EntryProps {

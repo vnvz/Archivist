@@ -19,8 +19,12 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
-import { CatalogIcon, CounterIcon, DecksIcon, WantlistIcon } from './ui/icons';
+import { CatalogIcon, CounterIcon, DecksIcon, TierlistIcon, WantlistIcon } from './ui/icons';
 import { DamageCounter } from './features/damage-counter/DamageCounter';
+import { PrintPage } from './features/print/PrintPage';
+import { TierlistList } from './features/tierlists/TierlistList';
+import { TierlistEditor } from './features/tierlists/TierlistEditor';
+import { SharedTierlist } from './features/tierlists/SharedTierlist';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
@@ -48,6 +52,10 @@ export function App() {
     share: undefined, // a tela usa o nome do deck
     feedback: null,
     counter: undefined, // a tela define o próprio título
+    print: undefined, // a tela usa o nome do deck
+    tierlists: m.tierlists.title,
+    tierlist: undefined, // a tela usa o nome da tierlist
+    'tierlist-share': undefined,
   };
   useDocumentTitle(titles[route.name]);
   useEffect(() => {
@@ -109,7 +117,12 @@ export function App() {
           <nav className="app-nav" aria-label={m.app.navLabel}>
             <NavLink
               to={{ name: 'decks' }}
-              active={route.name === 'decks' || route.name === 'deck' || route.name === 'import'}
+              active={
+                route.name === 'decks' ||
+                route.name === 'deck' ||
+                route.name === 'import' ||
+                route.name === 'print'
+              }
               icon={<DecksIcon />}
             >
               {m.app.navDecks}
@@ -127,6 +140,17 @@ export function App() {
               icon={<WantlistIcon />}
             >
               {m.app.navWantlists}
+            </NavLink>
+            <NavLink
+              to={{ name: 'tierlists' }}
+              active={
+                route.name === 'tierlists' ||
+                route.name === 'tierlist' ||
+                route.name === 'tierlist-share'
+              }
+              icon={<TierlistIcon />}
+            >
+              {m.app.navTierlists}
             </NavLink>
             {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
             <NavLink
@@ -157,6 +181,10 @@ export function App() {
           {route.name === 'wantlists' && <WantlistList />}
           {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
           {route.name === 'counter' && <DamageCounter />}
+          {route.name === 'tierlists' && <TierlistList />}
+          {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
+          {route.name === 'tierlist-share' && <SharedTierlist key={route.code} code={route.code} />}
+          {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
         </main>
         <UpdateToast />
         <FeedbackDialog route={route} />

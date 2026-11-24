@@ -27,6 +27,7 @@ import { displayZones } from '../deck-editor/zone-targeting';
 import type { DeckImageInput, ImageTile } from './deck-image';
 import { shareUrl } from '../share/share-link';
 import { CopyButton, ImageExportView, download, fileBase } from './export-ui';
+import { ShortLinkSection } from '../share/ShortLinkSection';
 
 type Tab = 'image' | 'omnidex' | 'code';
 
@@ -41,19 +42,41 @@ interface ExportDialogProps {
   readonly deck: Deck;
   readonly formatLabel: string;
   readonly validation: ValidationReport;
+  /** Página de impressão de proxies deste deck (Print & Play). */
+  readonly printHref?: string;
+  /** Deck salvo: oferece o link curto com prévia (spec 03), que precisa do id do deck. */
+  readonly linkable?: boolean;
 }
 
-export function ExportDialog({ open, onClose, deck, formatLabel, validation }: ExportDialogProps) {
+export function ExportDialog({
+  open,
+  onClose,
+  deck,
+  formatLabel,
+  validation,
+  printHref,
+  linkable = false,
+}: ExportDialogProps) {
   const { m } = useI18n();
   const t = m.exporter;
   return (
     <Modal open={open} title={t.title} onClose={onClose} className="modal--wide">
       {checkName(deck.name).ok ? (
-        <ExportTabs deck={deck} formatLabel={formatLabel} validation={validation} />
+        <ExportTabs
+          deck={deck}
+          formatLabel={formatLabel}
+          validation={validation}
+          linkable={linkable}
+        />
       ) : (
         <ShareBlocked onClose={onClose} />
       )}
       <div className="form-actions">
+        {printHref && (
+          <a className="button button--secondary" href={printHref}>
+            {m.print.action}
+          </a>
+        )}
         <button type="button" className="button button--secondary" onClick={onClose}>
           {m.common.close}
         </button>
@@ -66,7 +89,10 @@ function ExportTabs({
   deck,
   formatLabel,
   validation,
-}: Pick<ExportDialogProps, 'deck' | 'formatLabel' | 'validation'>) {
+  linkable,
+}: Pick<ExportDialogProps, 'deck' | 'formatLabel' | 'validation'> & {
+  readonly linkable: boolean;
+}) {
   const [tab, setTab] = useState<Tab>('image');
   const { m } = useI18n();
   const t = m.exporter;
@@ -95,7 +121,14 @@ function ExportTabs({
         <ImageExport deck={deck} formatLabel={formatLabel} validation={validation} />
       )}
       {tab === 'omnidex' && <OmnidexExport deck={deck} />}
-      {tab === 'code' && <CodeExport deck={deck} />}
+      {tab === 'code' && (
+        <CodeExport
+          deck={deck}
+          formatLabel={formatLabel}
+          validation={validation}
+          linkable={linkable}
+        />
+      )}
     </>
   );
 }
@@ -186,11 +219,38 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
 
 // ---------- Código do deck ----------
 
-function CodeExport({ deck }: { readonly deck: Deck }) {
+function CodeExport({
+  deck,
+  formatLabel,
+  validation,
+  linkable,
+}: {
+  readonly deck: Deck;
+  readonly formatLabel: string;
+  readonly validation: ValidationReport;
+  readonly linkable: boolean;
+}) {
+  const { data, snapshot } = useCatalogContext();
+  const { m, locale } = useI18n();
   const code = encodeDeckCode(deck);
   const link = shareUrl(deck);
-  const t = useI18n().m.exporter;
+  const t = m.exporter;
   const canShare = typeof navigator.share === 'function';
+  // Imagem da prévia do link curto: zonas oficiais (sem Tokens e Maybeboard), com estatísticas.
+  const previewInput = () =>
+    buildImageInput(
+      deck,
+      data,
+      displayZones(deck.format).filter(
+        (z) => !PERSONAL_ZONES.includes(z) && deck.zones[z].length > 0,
+      ),
+      true,
+      formatLabel,
+      validation.status === 'valid',
+      snapshot?.rulesets[deck.format] ?? null,
+      locale,
+      m,
+    );
   return (
     <div className="export-panel">
       <p className="muted small">{t.linkIntro}</p>
@@ -226,6 +286,9 @@ function CodeExport({ deck }: { readonly deck: Deck }) {
       <div className="export-actions">
         <CopyButton text={code} label={t.copyCode} />
       </div>
+      {linkable && (
+        <ShortLinkSection deck={deck} formatLabel={formatLabel} previewInput={previewInput} />
+      )}
     </div>
   );
 }

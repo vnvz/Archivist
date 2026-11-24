@@ -194,6 +194,16 @@ Protector entrava sem ter essa edição).
 | `web/pwa`, `apps/web/pwa/sw.js` | App instalável: registro do service worker, aviso de versão nova, "Instalar app"; modelo do service worker gerado no build (`DEPLOYMENT.md` §1.1) | 8 |
 | `web/account/user.ts`, `avatar-image.ts` | Provedor do último login; foto de perfil preparada no navegador (`ACCOUNTS.md` §2.6) | 13 |
 | `core/domain/deck-organize.ts` | Pastas, tags, versões salvas e comparação de conteúdos | 7 |
+| `core/domain/deck-grouping.ts` | Agrupar e ordenar as cartas de uma zona para exibição (§5.17) | 18 |
+| `core/rules/opening-hand.ts` | Spirits nível 0 do Material e quantas cartas cada um compra ao entrar (lido do texto On Enter) (§5.19) | 19 |
+| `core/stats/draw-odds.ts` | Compras por turno por formato e probabilidade hipergeométrica exata (§5.19) | 19 |
+| `core/stats/sample-hand.ts` | Main Deck embaralhado (Fisher–Yates, aleatoriedade injetável) (§5.19) | 19 |
+| `core/domain/tierlist.ts` | Tierlists: modelo, operações puras (cada carta uma vez), cores e contraste do rótulo (§5.22) | 21 |
+| `core/domain/tierlist-repository.ts` | Leitura segura e regra de revisão das tierlists gravadas (§5.22) | 21 |
+| `core/interchange/tierlist-code.ts` | Código `GATL1`, montagem a partir do código e texto da tierlist (§5.22) | 21 |
+| `core/interchange/share-link.ts` | Links curtos: título e resumo da prévia, escape de HTML e código para embutir (§5.23) | 22 |
+| `core/interchange/print-sheets.ts` | Folhas de impressão de proxies: cópias, zonas, Vault, dupla-face e páginas de 9 (§5.21) | 20 |
+| `core/table/play-table.ts` | Estado da mesa de teste: arranjo inicial, compras por turno e movimento livre entre zonas (§5.20) | 19 |
 | `server/web.ts` | Entrega opcional do frontend compilado (CSP, cache, gzip) e CORS para frontend em outro domínio | 8 |
 | `core/domain/wantlist.ts`, `wantlist-repository.ts` | Wantlists: modelo, operações (versão, observação, deck → wantlist), leitura segura e contrato de persistência | 12 |
 | `core/interchange/wantlist-text.ts` | Wantlist em texto simples (formato próprio, `IMPORT-EXPORT.md` §5) | 12 |
@@ -560,8 +570,9 @@ Champion ou validação. Especificação do usuário (2026-11-19).
 ### 5.13 Modos Editar / Visualizar (F01, 2026-11-19)
 
 Editor de deck e de wantlist. O seletor "Modo: Editar | Visualizar" (`ui/EditModeToggle.tsx`)
-fica na barra acima da lista, ao lado de "Exibir: Imagens | Lista" (no cabeçalho ele quebraria a
-linha no desktop; no celular em Editar, fica na aba do deck).
+fica na barra acima da lista (§5.18), ao lado da exibição em imagens ou lista (no cabeçalho ele
+quebraria a linha no desktop; no celular em Editar, fica na aba do deck). O nome do grupo ("Modo")
+fica só para leitores de tela.
 
 - **Visualizar** esconde o catálogo e as abas Buscar/Deck do celular (o catálogo continua montado,
   oculto, para a busca seguir lá ao voltar) e todos os controles de edição: +/−, Mover, remover,
@@ -620,7 +631,7 @@ Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
   sem preços); no navegador, uma tentativa ao abrir o app, cache em banco IndexedDB próprio
   (`ga-deckbuilder-prices`) e estado "indisponível" sem afetar o resto.
 - **Interface:** `PriceBlock` no detalhe da carta, num cartão (edição exibida, blocos Normal e
-  Foil, link, data, moeda e balão de "não encontrada"); `PricePanel` no editor e no deck compartilhado (total das zonas
+  Foil, link, data, moeda e balão de "não encontrada"); `PriceDetails` na faixa de resumo do editor e do deck compartilhado (§5.18; total das zonas
   oficiais com a edição exibida; Tokens e Maybeboard fora do total); `WantPricePanel` no editor
   da wantlist (versão escolhida ou a mais barata, com o preço em cada carta). Nunca entra nas
   exportações.
@@ -628,6 +639,206 @@ Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
   preferência em `localStorage`.
 - **Testes:** `core/prices/*.test.ts` (fixtures reais), `prices-api/test`,
   `server/test/prices.test.ts`, `web/test/prices.test.ts` e `e2e/prices.e2e.mjs`.
+
+### 5.17 Agrupar e ordenar a lista do deck (Fase 18, 2026-11-24)
+
+Especificação: [`specs/05-AGRUPAR-ORDENAR.md`](specs/05-AGRUPAR-ORDENAR.md).
+
+- **O quê:** seletores "Agrupar por" (Nenhum, Tipo, Custo, Elemento, Classe, Raridade, Coleção) e
+  "Ordenar por" (Padrão, Nome, Custo, Quantidade, Raridade, Coleção) na barra do editor e do deck
+  compartilhado. Os grupos ficam **dentro** de cada zona, com subtítulo (`h4`) e contagem de
+  cópias, nas duas exibições (Imagens e Lista) e nos modos Editar e Visualizar. Só apresentação:
+  o deck, a validação e as exportações não mudam.
+- **Domínio** (`core/domain/deck-grouping.ts`, puro): `groupEntries` recebe entradas já
+  resolvidas (carta e edição exibida) e devolve grupos ordenados, cada um com chave estável,
+  `GroupLabel` (dados, não texto) e cópias. Regras: combinação **exata** de tipos, elementos ou
+  classes (decisão do usuário em 2026-11-24: a carta aparece uma vez e os grupos somam o total);
+  ordem dos valores pelas listas oficiais (`/option/search`, via facetas), elementos simples antes
+  das combinações; custo por reserva antes de memória, valor crescente, X depois; raridade e
+  coleção pela edição exibida (coleção pela data de lançamento do set). Sem o atributo ("Sem
+  custo", "Sem elemento"…) e fora do catálogo ("Sem informação") ficam por último. Dentro do grupo:
+  critério escolhido, depois nome e `cardId`; "Padrão" reutiliza `compareCardsInZone`.
+- **Interface:** `ui/ListOrganizationControl.tsx`: botão "Organizar" na barra (§5.18), que mostra
+  o critério ativo e abre um painel suspenso com dois `<select>` nativos; fecha com Esc (o foco
+  volta ao botão), clique fora ou Tab para fora. No celular, só o ícone e o critério ativo. Rótulos dos grupos
+  pelas facetas do catálogo e pelos dicionários. Arrastar entre zonas continua: o grupo fica dentro
+  da seção da zona, que é o alvo do arraste.
+- **Preferência** (`ui/list-organization.ts`): única do navegador,
+  `ga-deckbuilder:list-organization` = `{ groupBy, sortBy }`, validada ao ler (valor desconhecido
+  volta ao padrão) e protegida contra falha do armazenamento. A wantlist fica de fora por ora.
+- **Testes:** `core/domain/deck-grouping.test.ts` (cartas reais), `web/test/list-organization.test.ts`
+  e `e2e/agrupar.e2e.mjs` (duas exibições, Visualizar, arraste com grupos, deck compartilhado,
+  celular sem rolagem horizontal, axe nos três temas).
+
+### 5.18 Topo do deck enxuto (2026-11-24)
+
+Pedido do usuário: o topo do editor estava carregado (no celular, nenhuma carta na primeira tela).
+
+- **Faixa de resumo** (`features/deck-editor/DeckSummary.tsx`): validade, estatísticas, preço e
+  Mão de exemplo (§5.19) numa linha, com os itens encolhendo e o texto quebrando dentro deles (no
+  celular, grade 2×2). Cada item é um botão
+  (`aria-expanded`) que abre os detalhes num painel abaixo, um de cada vez:
+  `ValidationDetails`, `StatsDetails` e `PriceDetails` (os antigos `ValidationPanel`,
+  `StatsPanel` e `PricePanel`, sem a moldura própria). Textos curtos na faixa ("Inválido · 1 erro",
+  "Main Deck: 59 cartas · custo médio 2,1", "R$ 650,88 · 3 sem preço"); o nome completo vai no
+  `title` e para leitores de tela. A validação abre sozinha quando o deck fica inválido e fecha
+  quando fica válido, como antes; uma região `role="status"` anuncia a mudança. Floating Memory
+  saiu da faixa e continua nos detalhes. Vale no editor e no deck compartilhado.
+- **Barra numa linha:** Editar/Visualizar (sem rótulo visível), "Adicionar em" com o (i) de ajuda,
+  Imagens/Lista em ícones (`ui/ViewModeToggle.tsx`, nome no `aria-label` e no `title`) e
+  "Organizar" (§5.17). "Para onde vai cada carta?" e a dica de arrastar (só com mouse) passaram
+  para o balão do (i) (`InfoTip`). No celular: modo, exibição e Organizar na primeira linha; o
+  destino na segunda, sem o rótulo visível.
+- **Altura medida** (1366×900, deck válido, detalhes fechados): resumo 42 px e barra 36 px; o
+  deck começa em y≈296 (antes 586). No celular (390 px), as primeiras cartas aparecem na primeira
+  tela.
+
+### 5.19 Mão de exemplo (Fase 19, 2026-11-24)
+
+Especificação: [`specs/01-MAO-DE-EXEMPLO.md`](specs/01-MAO-DE-EXEMPLO.md); regras e tabela dos
+Spirits em [`GAME-RULES.md`](GAME-RULES.md) §5.
+
+- **Onde:** quarto item da faixa de resumo do deck (§5.18), no editor e no deck compartilhado
+  (`features/sample-hand/`). Nada é salvo no deck: Spirit, ordem de turno, mão sorteada e cartas
+  relevantes valem só enquanto o painel está aberto.
+- **Mão inicial:** `startingChampions` (Spirits nível 0 do Material) e `openingDrawFor`, que lê
+  só a habilidade On Enter e devolve `unknown` para qualquer forma não confirmada; nesse caso, e
+  sem Spirit nível 0, a interface pede o número (1–15, sem padrão) e mostra o texto do efeito.
+  Compra para a memória aparece num bloco "Memória" à parte e conta como vista.
+- **Simulação:** `shuffledMainDeck` com `crypto.getRandomValues`; "Nova mão" embaralha de novo
+  (não há mulligan nas regras) e "Comprar (próximo turno)" segue `cardsSeenByTurn` (quem começa
+  pula a compra do turno 1 em Standard e Draft; no Pantheon, compra). Main Deck alterado gera
+  outra ordem. Anúncios em `aria-live="polite"`. Avisos fixos: Glimpse e efeitos de outras cartas
+  não simulados; deck menor que a mão; deck esgotado.
+- **Chances:** tabela por carta (colunas da mão inicial e de cada turno até o horizonte, 1–10,
+  padrão 4; turnos sem compra nova somem) e grupo de cartas relevantes (caixas na tabela e atalhos
+  por tipo, elemento, classe e custo até X) com P(≥k), k = 1…4. `probAtLeast` é exata (log de
+  fatoriais). Percentuais com uma casa pelo `Intl.NumberFormat` do idioma. A tabela rola dentro
+  do próprio bloco no celular.
+- **Formatos:** só Standard, Draft e Pantheon (`isSimulatedFormat`); nos outros o painel avisa.
+- **Testes:** `core/rules/opening-hand.test.ts` (os 31 Spirits reais), `core/stats/draw-odds.test.ts`
+  (valores da spec), `core/stats/sample-hand.test.ts` e `e2e/sample-hand.e2e.mjs`.
+
+### 5.20 Mesa de teste (Fase 19, 2026-11-24)
+
+Pedido do usuário: abrir a mão de exemplo numa tela nova que simula o seu lado de uma mesa.
+
+- **Tela:** `features/sample-hand/PlayTable.tsx`, um `<dialog>` em tela cheia aberto por "Abrir mesa"
+  no painel da Mão de exemplo (as chances continuam no painel). Começa com a mesma mão do painel
+  (mesmo Spirit, ordem de turno e embaralhamento). Zonas: field (com o Spirit nível 0), memória,
+  mão, deck, cemitério, banimento e Material Deck. No desktop, banimento e cemitério à esquerda,
+  Material Deck e deck à direita, field ao centro, memória e mão embaixo; no celular, field em
+  cima, as quatro pilhas numa linha, memória e mão embaixo. Deck e Material Deck ficam virados,
+  com um verso neutro em CSS (sem imitar o verso oficial).
+- **Regras:** só o arranjo inicial e as compras seguem regras conferidas (`GAME-RULES.md` §5):
+  `setupTable` (Spirit em campo, mão inicial pela memória ou mão, compra do turno 1 conforme o
+  formato) e `nextTurn` (uma compra). Todo o resto é **movimento livre** (`moveTableCard`,
+  `toggleRested`, `shuffleTableDeck`, `drawCards`): o app não confere custos, alvos nem zonas, e
+  a tela diz isso. Comprar com o deck vazio avisa que, pelas regras, o jogador perderia.
+- **Interação:** arrastar entre zonas com mouse; em qualquer aparelho, tocar na carta abre um menu
+  (detalhes, repousar/despertar no field, mover para cada zona, topo ou fundo do deck). Esc fecha o
+  menu sem fechar a mesa; pilhas abrem a lista das cartas num diálogo. Movimentos e compras são
+  anunciados em `aria-live`.
+- **Estado:** só na memória da tela; nada é salvo e fechar a mesa descarta a partida.
+- **Diálogos aninhados:** a lista de uma pilha e o detalhe da carta abrem dentro da mesa. O evento
+  `close` não sobe no DOM, mas o React o repassa aos `onClose` dos diálogos ancestrais; por isso
+  `Modal`, `CardDetailDialog` e a mesa só reagem ao próprio `close` (`ui/dialog-events.ts`).
+  Sem isso, fechar a lista (clique fora, Esc ou "Fechar") fechava a mesa junto (bug relatado pelo
+  usuário em 2026-11-24).
+- **Menu das cartas:** `position: fixed`, calculado junto da carta (abaixo, ou acima se não couber;
+  encostado à direita perto da borda) e recalculado ao rolar ou redimensionar, para não ser cortado
+  pela caixa da lista nem fechar quando o navegador rola a carta tocada para a vista. O vidro dos
+  diálogos (`backdrop-filter`) muda a referência do `fixed`; a origem é medida e descontada.
+- **Testes:** `core/table/play-table.test.ts` e a parte "Mesa" de `e2e/sample-hand.e2e.mjs` (menu,
+  arraste, repouso, turno, pilha, Esc, celular e axe nos três temas).
+
+### 5.21 Print & Play (Fase 20, 2026-11-24)
+
+Especificação: [`specs/06-PRINT-AND-PLAY.md`](specs/06-PRINT-AND-PLAY.md); saída descrita em
+[`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §4.1; política de proxies em [`GAME-RULES.md`](GAME-RULES.md) §6.
+
+- **Decisão: página de impressão, não gerador de PDF.** HTML com CSS de impressão (`@page` com o
+  papel escolhido e margem 0, medidas em mm) e `window.print()`; o usuário imprime ou escolhe
+  "Salvar como PDF". Nenhuma dependência nova (bibliotecas de PDF pesam centenas de KB), funciona
+  nos navegadores suportados e o navegador cuida da paginação.
+- **Rota** `#/print/:id` e `#/print/share/:code` (`features/print/PrintPage.tsx`); o deck
+  compartilhado reaproveita `useSharedDeck`. Enquanto a tela está aberta, `html.print-route`
+  faz o CSS de impressão esconder o cabeçalho, o rodapé, os avisos e as opções: só as folhas saem.
+- **Medidas:** na tela, a folha encolhe para caber e as medidas internas são proporcionais ao papel
+  (`--paper-w`, `--paper-h`, `--card-w`, `--card-h`); na impressão, folha e grade em mm exatos.
+  A folha tem 0,5 mm a menos que o papel, para não sobrar página em branco. CSP: `style-src`
+  já aceita o `<style>` do `@page`; `img-src` já aceita `api.gatcg.com`.
+- **Testes:** `core/interchange/print-sheets.test.ts` (fixture real com cartas `PRXY` e
+  dupla-face) e `e2e/print.e2e.mjs`: contagens e opções, carta medida em 63 × 88 mm com mídia de
+  impressão (A4 e Carta), PDF gerado pelo navegador com o número de páginas da prévia, deck
+  compartilhado, links inválidos, celular e axe. Falta a conferência manual com régua (`QUALITY.md` §5).
+
+### 5.22 Tierlists (Fase 21, 2026-11-24)
+
+Especificação: [`specs/04-TIERLISTS.md`](specs/04-TIERLISTS.md); código e imagem em
+[`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §6; sincronização em [`ACCOUNTS.md`](ACCOUNTS.md) §7.
+
+- **Modelo** (`core/domain/tierlist.ts`): tiers (1 a 10, rótulo de até 12 caracteres, **cor
+  livre** `#rrggbb`, decisão do usuário), `placements` por tier e `unranked`. Invariante: cada
+  carta uma vez (todas as operações a preservam; a leitura de um registro que a quebre mantém só a
+  primeira posição, sem perder a carta). Cada nível de Champion é uma carta (decisão do usuário).
+  O rótulo usa texto preto ou branco, o de maior contraste: com preto puro, o pior caso dá ~4,58:1
+  (testado sobre toda a faixa de cinzas e cores primárias).
+- **Persistência:** object store `tierlists` (banco do usuário v4, `persistence/user-db.ts`;
+  teste de atualização v3 → v4 preservando decks, wantlists e bases), mesmo esquema de revisão e
+  registros ilegíveis dos decks. Sincronização: `tierlistSyncCollection`; `SyncKind` ganhou
+  `'tierlist'`.
+- **Interface** (`features/tierlists/`): lista (`#/tierlists`, criação por assunto: Champions
+  com chips de nível, ou Cartas por tipo; elemento, classe e texto nos dois; até 400 cartas de uma
+  vez, com aviso), editor (`#/tierlists/:id`, salvamento automático, desfazer/refazer com
+  `lib/edit-history.ts`, modos Editar/Visualizar, busca do catálogo para acrescentar cartas,
+  detalhe da carta com escolha de edição), edição de tiers (rótulo, cor pelo seletor ou
+  `#rrggbb`, ordem, acrescentar e excluir) e a tierlist compartilhada
+  (`#/tierlists/share/:code`). Item "Tierlists" na navegação e atalho na página inicial.
+- **Quadro** (`TierBoard.tsx`): mover pelo menu "Mover para…" (toque e clique), pelo teclado
+  (setas entre as cartas; 1–9 para o tier, 0 para "Sem tier"; o foco acompanha a carta) e por
+  arrastar com Pointer Events (mouse a partir de 6 px; toque segurando 280 ms, com a rolagem
+  bloqueada só durante o arraste; Esc cancela; o arraste nativo da imagem é bloqueado para não
+  cancelar os Pointer Events). Indicador de posição e anúncio em `aria-live` ("movida para A,
+  posição 3"). "Sem tier" embaixo; no celular, gaveta presa acima da barra de abas.
+- **Menu flutuante compartilhado** (`ui/floating-menu.ts`, também usado pela mesa de teste,
+  §5.20): posição fixa calculada junto do botão, dentro da faixa livre da tela (abaixo do
+  cabeçalho preso no desktop, acima da barra de abas do celular; a tela inteira dentro de
+  diálogos). Para medir a origem do `position: fixed` (que um ancestral com `backdrop-filter`
+  muda), o menu vai a 0,0 e o `left`/`top` anteriores são restaurados em seguida: sem isso, um
+  recálculo com o mesmo resultado deixava o menu preso em 0,0 (o React não reescreve um estilo
+  igual).
+- **Exportação** (`TierlistExportDialog.tsx`): imagem (`ImageExportView` ganhou a opção
+  `render`, para desenhos que não são o deck), texto e código/link.
+- **Testes:** `core/domain/tierlist*.test.ts`, `core/interchange/tierlist-code.test.ts`,
+  `core/sync/sync.test.ts` (tipo novo e app antigo), `web/test/indexeddb-tierlist-repository.test.ts`,
+  `web/test/routing.test.ts` e `e2e/tierlists.e2e.mjs` (criar, menu, teclado, arrastar,
+  desfazer, editar tiers, persistência, imagem, texto, link e cópia, celular e axe nos três temas).
+
+### 5.23 Links curtos com prévia (Fase 22, 2026-11-24)
+
+Especificação: [`specs/03-LINKS-COM-PREVIA.md`](specs/03-LINKS-COM-PREVIA.md); formato e página em
+[`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §3.2; banco e Storage em [`ACCOUNTS.md`](ACCOUNTS.md) §8;
+publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
+
+- **Problema:** o link `#/share/<código>` leva o deck no fragmento, que nunca chega ao servidor;
+  os apps de mensagem só viam a prévia genérica do site.
+- **Solução:** `/s/<id>` é reescrito para a função `api/share-page.ts` (handler em
+  `apps/server/src/share/`), que lê o link pela função pública `get_shared_link` e devolve as
+  metatags de prévia e o redirecionamento para `#/share/<código>`. A imagem é gerada **no
+  navegador** com o `renderDeckImage` existente (formato `link`, 1200×630) e enviada ao Storage:
+  sem renderização no servidor nem dependência nova.
+- **App:** `account/shared-links.ts` (criar, atualizar, revogar, listar, apagar as imagens da
+  conta) com o cliente da conta (`accountClient()`); seção "Link com prévia" na aba "Link e
+  código" da exportação de um deck salvo (`features/share/ShortLinkSection.tsx`, com o código para
+  embutir); "Meus links" no menu da conta (`account/MyLinksDialog.tsx`: copiar, abrir o deck,
+  revogar; "Atualizar" fica no deck, que tem o que é preciso para gerar a imagem). Excluir a conta
+  apaga antes as imagens dos links. Sem conexão, os botões ficam desativados com o motivo.
+- **Fora:** `<iframe>` (`/embed/:id`) e links de tierlist (decisão do usuário, 2026-11-24).
+- **Testes:** `core/interchange/share-link.test.ts`, `apps/server/test/share-page.test.ts` (id
+  válido, inexistente, malformado, nome com HTML, erro do Supabase, leitor REST, variáveis) e
+  `e2e/sharelinks.e2e.mjs` (Supabase simulado: sem conta, criar, imagem JPEG ≤ 400 KB, código para
+  embutir, reabrir, atualizar, "Meus links", revogar, limite de 200, axe).
 
 ## 6. Execução e implantação
 

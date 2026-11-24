@@ -204,16 +204,16 @@ async function chooseEdition(dialog, prefix) {
     await add.click();
     await add.click();
   }
-  const panel = page.locator('details.deck-price');
-  await panel.locator('summary').click();
+  await page.locator('.deck-summary__item--price').click();
+  const panel = page.locator('.deck-summary__panel--price');
   const total = panel.locator('tfoot');
   await total.waitFor();
   const totalText = await total.innerText();
   ok('editor: total do deck em US$', MONEY.test(totalText), totalText.replace(/\s+/g, ' '));
   ok('editor: 4 de 4 cópias com preço', /4 de 4/.test(totalText));
   ok(
-    'resumo no cabeçalho do painel',
-    /Total (US\$|R\$)/.test(await panel.locator('summary').innerText()),
+    'resumo na faixa do deck',
+    /(US\$|R\$)/.test(await page.locator('.deck-summary__item--price').innerText()),
   );
 
   const currency = panel.getByRole('combobox', { name: 'Moeda' });
@@ -231,17 +231,17 @@ async function chooseEdition(dialog, prefix) {
     'painel sem nomes de serviços técnicos',
     !/TCGCSV|Frankfurter|API/.test(await panel.innerText()),
   );
-  const violations = await audit(page, 'details.deck-price');
+  const violations = await audit(page, '.deck-summary');
   ok('axe: painel de preço do deck', violations.length === 0, violations.join(' | '));
   await page.screenshot({ path: `${SHOTS}prices-editor.png` });
 
   await page.reload();
   await page.locator('.deck-editor').waitFor();
-  await page.locator('details.deck-price summary').click();
+  await page.locator('.deck-summary__item--price').click();
   ok(
     'moeda escolhida lembrada após recarregar',
     (await page
-      .locator('details.deck-price')
+      .locator('.deck-summary__panel--price')
       .getByRole('combobox', { name: 'Moeda' })
       .inputValue()) === 'BRL',
   );

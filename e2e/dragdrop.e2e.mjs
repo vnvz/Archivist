@@ -50,7 +50,10 @@ await zone(page, 'main').locator('.deck-tile').first().waitFor();
 
 // As imagens carregando mudam o layout: espera estabilizar antes de medir posições.
 await page.waitForLoadState('networkidle');
-ok('dica de arrastar visível', await page.locator('.deck-drag-hint').isVisible());
+ok(
+  'dica de arrastar no balão de ajuda (com mouse)',
+  (await page.locator('.deck-toolbar__help-drag').count()) === 1,
+);
 
 // ---------- Main → Material: bloqueado ----------
 {

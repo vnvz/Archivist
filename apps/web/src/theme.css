@@ -2223,11 +2223,75 @@ a.deck-card__name:focus-visible {
   min-width: 0;
 }
 
+/* Barra do deck numa linha (quebra no celular): modo, destino, exibição e organizar. */
 .deck-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.deck-toolbar__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.deck-toolbar__label {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.deck-toolbar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* Ajuda "Para onde vai cada carta?": ícone (i) com balão. */
+.deck-toolbar__help .points-tip__button {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 50%;
+  color: var(--text-muted);
+  cursor: help;
+}
+
+.deck-toolbar__help .points-tip__button:hover,
+.deck-toolbar__help .points-tip__button[data-open] {
+  color: var(--text);
+}
+
+.deck-toolbar__help svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.deck-toolbar__help .points-tip__bubble {
+  max-width: min(20rem, 80vw);
+  padding: var(--space-2) var(--space-3);
+}
+
+.deck-toolbar__help-drag {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+}
+
+/* Grupo de opções só com ícones (Imagens / Lista). */
+.segmented--icons .segmented__item {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+}
+
+.segmented--icons svg {
+  width: 18px;
+  height: 18px;
 }
 
 .deck-toolbar__group {
@@ -2238,25 +2302,6 @@ a.deck-card__name:focus-visible {
 
 .deck-toolbar .segmented {
   margin: 0;
-}
-
-.deck-toolbar__hint {
-  flex: 1 1 100%;
-  margin: 0;
-}
-
-.deck-toolbar__hint summary {
-  cursor: pointer;
-  color: var(--text-muted);
-  width: fit-content;
-}
-
-.deck-toolbar__hint summary:hover {
-  color: var(--text);
-}
-
-.deck-toolbar__hint p {
-  margin: var(--space-1) 0 0;
 }
 
 /* Deck sem cartas: explica como começar. */
@@ -2472,6 +2517,109 @@ div.deck-tile__image {
 .deck-zone__count {
   font-variant-numeric: tabular-nums;
   color: var(--accent);
+}
+
+/* Grupos dentro da zona (spec 05): subtítulo com a contagem de cópias. */
+.deck-group + .deck-group {
+  margin-top: var(--space-3);
+}
+
+.deck-group__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.deck-group__count {
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+/* Organizar (agrupar/ordenar): botão com o critério ativo e painel suspenso. */
+.list-organization {
+  position: relative;
+}
+
+.list-organization__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+.list-organization__toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.list-organization__toggle[data-active] {
+  border-color: var(--accent-line);
+}
+
+.list-organization__active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.list-organization__active::before {
+  content: '· ';
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.list-organization__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 14rem;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.list-organization__panel[hidden] {
+  display: none;
+}
+
+.list-organization__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.list-organization__select {
+  width: 100%;
+}
+
+/* No celular, só o ícone e o critério ativo (o nome continua para leitores de tela). */
+@media (max-width: 599px) {
+  .list-organization__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .list-organization__active::before {
+    content: '';
+  }
 }
 
 /* Sideboard em pontos (F05): botão com balão da contagem de cartas (mouse, foco ou toque). */
@@ -2716,11 +2864,13 @@ div.deck-tile__image {
   font-weight: 400;
 }
 
-.deck-price .price-note + .price-note {
+.deck-price .price-note + .price-note,
+.deck-price-details .price-note + .price-note {
   margin-top: var(--space-1);
 }
 
-.deck-price .price-card__foot {
+.deck-price .price-card__foot,
+.deck-price-details .price-card__foot {
   margin-top: var(--space-2);
 }
 
@@ -3184,6 +3334,168 @@ a.button {
 .deck-status {
   margin: 0;
   font-weight: 600;
+}
+
+/* Faixa de resumo do deck: validade, estatísticas e preço numa linha; um painel abre abaixo. */
+.deck-summary {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  margin-bottom: var(--space-3);
+}
+
+.deck-summary[data-status='valid'] {
+  border-left-color: var(--ok);
+}
+
+.deck-summary[data-status='invalid'] {
+  border-left-color: var(--error);
+}
+
+.deck-summary[data-status='valid'] .validation__icon {
+  color: var(--ok);
+}
+
+.deck-summary[data-status='invalid'] .validation__icon {
+  color: var(--error);
+}
+
+.deck-summary[data-status='incomplete'] .validation__icon {
+  color: var(--warn);
+}
+
+/* Uma linha só: os itens encolhem e o texto quebra dentro deles (celular: grade, abaixo). */
+.deck-summary__bar {
+  display: flex;
+}
+
+.deck-summary__item {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.135s;
+}
+
+.deck-summary__item + .deck-summary__item {
+  border-left: 1px solid var(--border);
+}
+
+.deck-summary__item:hover,
+.deck-summary__item[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+
+.deck-summary__item:first-child {
+  border-top-left-radius: calc(var(--radius-lg) - 4px);
+}
+
+.deck-summary__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.deck-summary__text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+  min-width: 0;
+}
+
+.deck-summary__title {
+  font-weight: 600;
+}
+
+/* O ícone não se separa da palavra ("✓ Válido"). */
+.deck-summary__item--validation .deck-summary__title {
+  white-space: nowrap;
+}
+
+.deck-summary__price {
+  font-size: 0.875rem;
+}
+
+/* Seta: aponta para baixo fechado, para cima aberto. */
+.deck-summary__chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.deck-summary__chevron::before {
+  content: '▾';
+  display: inline-block;
+  transition: transform 0.135s;
+}
+
+.deck-summary__item[aria-expanded='true'] .deck-summary__chevron::before {
+  transform: rotate(180deg);
+}
+
+.deck-summary__panel {
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.deck-summary__panel .validation__issues,
+.deck-summary__panel .deck-stats__zones {
+  margin-top: 0;
+}
+
+/* Celular: barra em duas linhas e faixa de resumo em grade 2×2. */
+@media (max-width: 599px) {
+  /* Barra: modo e exibição na primeira linha; o destino (sem o rótulo visível) na segunda. */
+  .deck-toolbar__add {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .deck-toolbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Grade 2×2: validade e mão de exemplo em cima; estatísticas e preço embaixo. */
+  .deck-summary__bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .deck-summary__item--validation {
+    order: 1;
+  }
+
+  .deck-summary__item--hand {
+    order: 2;
+  }
+
+  .deck-summary__item--stats {
+    order: 3;
+    border-left: none;
+  }
+
+  .deck-summary__item--price {
+    order: 4;
+  }
+
+  .deck-summary__item--stats,
+  .deck-summary__item--price {
+    border-top: 1px solid var(--border);
+  }
 }
 
 .deck-status--valid {
@@ -3784,6 +4096,7 @@ body::before {
 .deck-card,
 .editor-deck,
 .validation,
+.deck-summary,
 .deck-stats,
 .deck-price {
   border-radius: var(--radius-lg);
@@ -3872,6 +4185,7 @@ body::before {
   .deck-card,
   .editor-deck,
   .validation,
+  .deck-summary,
   .deck-stats,
   .deck-price {
     background: var(--surface);
@@ -4294,8 +4608,9 @@ details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    min-width: 78px;
-    padding: 6px 12px 5px;
+    /* Cinco abas (Decks, Catálogo, Wantlist, Tierlists, Contador) cabem em 360 px. */
+    min-width: 66px;
+    padding: 6px 6px 5px;
     font-size: 0.6875rem;
     line-height: 1.2;
   }
@@ -5221,10 +5536,10 @@ a.button--ghost:hover {
     display: flex;
   }
 
-  /* Quatro abas cabem em 320px de largura. */
+  /* Cinco abas (com Tierlists) cabem em 360 px de largura. */
   .app-nav__link {
-    min-width: 70px;
-    padding: 6px 10px 5px;
+    min-width: 64px;
+    padding: 6px 5px 5px;
   }
 }
 
@@ -5633,4 +5948,1134 @@ html.counter-open body {
   margin: 0 0 var(--space-2);
   line-height: 1.2;
   font-size: 1rem;
+}
+
+/* ---------- Mão de exemplo (spec 01) ---------- */
+
+.sample-hand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sample-hand p,
+.sample-hand ul {
+  margin: 0;
+}
+
+.sample-hand__config,
+.sample-hand__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.sample-hand__config .segmented {
+  margin: 0;
+}
+
+.sample-hand__actions {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sample-hand__turn {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sample-hand__manual input {
+  width: 6rem;
+}
+
+.sample-hand__effect {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--border);
+  white-space: pre-line;
+}
+
+.sample-hand__notes {
+  padding-left: var(--space-4);
+}
+
+.sample-hand__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.sample-hand__cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+}
+
+.sample-hand__card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--radius-sm);
+}
+
+.sample-hand__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .sample-hand__cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.draw-odds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.draw-odds__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.draw-odds__head .sample-hand__title {
+  margin: 0;
+}
+
+.draw-odds__horizon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Tabela larga: rola dentro do próprio bloco, nunca a página. */
+.draw-odds__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.draw-odds__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.draw-odds__table th,
+.draw-odds__table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--surface-2);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.draw-odds__table thead th {
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.draw-odds__table tbody th {
+  font-weight: 400;
+}
+
+.draw-odds__table .draw-odds__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.draw-odds__seen {
+  display: block;
+  font-weight: 400;
+}
+
+.draw-odds__table tr[data-relevant] {
+  background: var(--accent-soft);
+}
+
+.draw-odds__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.draw-odds__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ---------- Mesa de teste (Mão de exemplo) ---------- */
+
+.sample-hand__table-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.play-table {
+  --play-card-w: 88px;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.play-table::backdrop {
+  background: var(--backdrop);
+}
+
+.play-table__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow: auto;
+}
+
+.play-table__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.play-table__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.play-table__turn {
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.play-table__note {
+  margin: 0;
+}
+
+/* Lado do jogador: pilhas nas laterais, field ao centro; memória e mão embaixo. */
+.play-mat {
+  --play-side: calc(var(--play-card-w) + 2 * var(--space-3));
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: var(--play-side) minmax(0, 1fr) var(--play-side);
+  grid-template-areas:
+    'left field right'
+    'memory memory memory'
+    'hand hand hand';
+  gap: var(--space-3);
+}
+
+.play-mat__left,
+.play-mat__right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.play-mat__left {
+  grid-area: left;
+}
+
+.play-mat__right {
+  grid-area: right;
+}
+
+.play-zone--field {
+  grid-area: field;
+  min-height: calc(var(--play-card-w) * 2.2);
+}
+
+.play-zone--memory {
+  grid-area: memory;
+}
+
+.play-zone--hand {
+  grid-area: hand;
+}
+
+.play-zone,
+.play-pile {
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-glass);
+  transition: border-color 0.135s;
+}
+
+.play-zone[data-over],
+.play-pile[data-over] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.play-zone__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.play-zone__count {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-zone__empty {
+  margin: 0;
+}
+
+.play-zone__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.play-zone--field .play-zone__cards {
+  justify-content: center;
+}
+
+.play-card-slot {
+  position: relative;
+}
+
+/* Em repouso: girada; o espaço extra evita sobrepor a vizinha. */
+.play-card-slot[data-rested] {
+  margin-inline: calc(var(--play-card-w) * 0.2);
+}
+
+.play-card-slot[data-rested] .play-card {
+  transform: rotate(90deg);
+}
+
+.play-card-slot[draggable='true'] {
+  cursor: grab;
+}
+
+.play-card {
+  display: block;
+  width: var(--play-card-w);
+  border-radius: 6px;
+  transition: transform 0.135s;
+}
+
+.play-card--button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.play-card--button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Verso neutro (deck e Material Deck), sem imitar o verso oficial; a contagem fica no título da pilha. */
+.play-card--back,
+.play-card--empty {
+  aspect-ratio: 5 / 7;
+}
+
+.play-card--back {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-line);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 6px, var(--accent-soft) 6px 12px),
+    var(--surface-2);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.play-card--empty {
+  border: 1px dashed var(--border);
+}
+
+.play-pile__button {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.play-pile__button:disabled {
+  cursor: default;
+}
+
+.play-pile__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Menu de ações da carta: fixo na tela, posicionado pelo componente junto da carta. */
+.play-card-menu {
+  position: fixed;
+  z-index: 30;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.play-card-menu[hidden] {
+  display: none;
+}
+
+.play-card-menu button {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-card-menu button:hover,
+.play-card-menu button:focus-visible {
+  background: var(--surface-2);
+}
+
+.play-zone-list .play-zone__cards {
+  margin-bottom: var(--space-4);
+}
+
+/* Celular: field em cima, as quatro pilhas numa linha, memória e mão embaixo. */
+@media (max-width: 599px) {
+  .play-table {
+    --play-card-w: 60px;
+  }
+
+  .play-table__body {
+    padding: var(--space-2);
+  }
+
+  .play-table__actions {
+    margin-left: 0;
+    gap: var(--space-1);
+  }
+
+  .play-table__actions .button {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+  }
+
+  .play-mat {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      'field field field field'
+      'banishment graveyard material deck'
+      'memory memory memory memory'
+      'hand hand hand hand';
+    gap: var(--space-2);
+  }
+
+  .play-mat__left,
+  .play-mat__right {
+    display: contents;
+  }
+
+  .play-pile--banishment {
+    grid-area: banishment;
+  }
+
+  .play-pile--graveyard {
+    grid-area: graveyard;
+  }
+
+  .play-pile--material {
+    grid-area: material;
+  }
+
+  .play-pile--deck {
+    grid-area: deck;
+  }
+
+  .play-pile .play-zone__title {
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+  }
+}
+
+/* ---------- Print & Play (spec 06) ---------- */
+
+/*
+ * Folhas em mm: --paper-w e --paper-h (números, em mm) vêm do papel escolhido.
+ * Na tela, a folha encolhe para caber (as medidas internas são proporcionais);
+ * na impressão, tem o tamanho exato do papel e as cartas, 63 × 88 mm.
+ */
+.print-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.print-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 900px;
+}
+
+.print-controls .alert,
+.print-controls p {
+  margin: 0;
+}
+
+/* `min-width: 0`: um fieldset não encolhe abaixo do conteúdo sem isso (celular). */
+.print-options {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.print-options__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-width: 22rem;
+}
+
+/* Opções com texto longo: quebram linha (o `.checkbox` padrão não quebra). */
+.print-options .checkbox {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.print-options .checkbox input {
+  flex: none;
+  margin-top: 0.2em;
+}
+
+.print-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.print-summary__count {
+  font-weight: 600;
+}
+
+.print-summary ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+}
+
+.print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.print-preview-title {
+  margin: var(--space-2) 0 0;
+  font-size: 1rem;
+}
+
+.print-sheets {
+  --card-w: 63;
+  --card-h: 88;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* A folha: papel branco, grade centralizada. */
+.print-sheet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, calc(var(--paper-w) * 1mm));
+  aspect-ratio: var(--paper-w) / var(--paper-h);
+  background: #fff;
+  color: #111;
+  box-shadow: var(--shadow-2);
+}
+
+.print-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: calc(3 * var(--card-w) / var(--paper-w) * 100%);
+  /* 3 × 63 por 3 × 88 mm. */
+  aspect-ratio: 189 / 264;
+}
+
+.print-card {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+}
+
+.print-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.print-card[data-gray] img {
+  filter: grayscale(1);
+}
+
+/* Sem imagem: nome e cópias no espaço da carta (nunca uma carta some em silêncio). */
+.print-card--text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 6%;
+  border: 1px solid #555;
+  text-align: center;
+  font-size: clamp(0.5rem, 1.2vw, 0.85rem);
+  overflow-wrap: anywhere;
+}
+
+/* Selo do Vault: só na tela, nunca sobre a arte impressa. */
+.print-card__badge {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 4%;
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: rgb(20 90 50 / 0.92);
+  color: #fff;
+  font-size: clamp(0.5rem, 1vw, 0.7rem);
+  font-weight: 600;
+  text-align: center;
+}
+
+/*
+ * Marcas de corte: fora da grade, alinhadas às linhas entre as cartas. Cada
+ * marca vertical desenha um traço acima e um abaixo da grade; cada horizontal,
+ * um à esquerda e um à direita. Afastamento de 1 mm e comprimento de 3 mm.
+ */
+.print-mark {
+  position: absolute;
+  pointer-events: none;
+}
+
+.print-mark--v {
+  top: 0;
+  bottom: 0;
+  width: 0;
+}
+
+.print-mark--h {
+  left: 0;
+  right: 0;
+  height: 0;
+}
+
+.print-mark::before,
+.print-mark::after {
+  content: '';
+  position: absolute;
+}
+
+.print-mark--v::before,
+.print-mark--v::after {
+  left: 0;
+  height: calc(3 / (3 * var(--card-h)) * 100%);
+  border-left: 1px solid #000;
+}
+
+.print-mark--v::before {
+  bottom: calc(100% + 1 / (3 * var(--card-h)) * 100%);
+}
+
+.print-mark--v::after {
+  top: calc(100% + 1 / (3 * var(--card-h)) * 100%);
+}
+
+.print-mark--h::before,
+.print-mark--h::after {
+  top: 0;
+  width: calc(3 / (3 * var(--card-w)) * 100%);
+  border-top: 1px solid #000;
+}
+
+.print-mark--h::before {
+  right: calc(100% + 1 / (3 * var(--card-w)) * 100%);
+}
+
+.print-mark--h::after {
+  left: calc(100% + 1 / (3 * var(--card-w)) * 100%);
+}
+
+/* Rodapé discreto fora das cartas, no centro da margem de baixo. */
+.print-sheet__footer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((var(--paper-h) - 3 * var(--card-h)) / 4 / var(--paper-h) * 100%);
+  margin: 0;
+  transform: translateY(50%);
+  color: #555;
+  font-size: 7pt;
+  text-align: center;
+}
+
+@media print {
+  html.print-route body::before,
+  html.print-route .app-header,
+  html.print-route .app-footer,
+  html.print-route .skip-link,
+  html.print-route .update-toast,
+  html.print-route .print-controls,
+  html.print-route .print-card__badge {
+    display: none !important;
+  }
+
+  html.print-route,
+  html.print-route body {
+    background: #fff !important;
+  }
+
+  html.print-route .app-main {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  html.print-route .print-sheets {
+    display: block;
+  }
+
+  /* Folha com o tamanho exato do papel; um fio menor para não sobrar página em branco. */
+  html.print-route .print-sheet {
+    width: calc(var(--paper-w) * 1mm);
+    height: calc(var(--paper-h) * 1mm - 0.5mm);
+    aspect-ratio: auto;
+    box-shadow: none;
+    break-after: page;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  html.print-route .print-sheet:last-child {
+    break-after: auto;
+  }
+
+  html.print-route .print-grid {
+    width: calc(3 * var(--card-w) * 1mm);
+    height: calc(3 * var(--card-h) * 1mm);
+    aspect-ratio: auto;
+  }
+}
+
+/* ---------- Tierlists (spec 04) ---------- */
+
+.tier-board {
+  --tier-card-w: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tier-row {
+  display: flex;
+  align-items: stretch;
+  min-height: calc(var(--tier-card-w) * 1.4 + 2 * var(--space-2));
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-glass);
+  overflow: hidden;
+}
+
+/* Rótulo: cor do usuário; o texto (preto ou branco) vem do componente. */
+.tier-row__label {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  padding: var(--space-1);
+  font-size: 1.35rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.tier-row__items {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  transition: background-color 0.135s;
+}
+
+.tier-row__items[data-over] {
+  background: var(--accent-soft);
+}
+
+.tier-row__empty {
+  align-self: center;
+}
+
+.tier-item {
+  position: relative;
+  width: var(--tier-card-w);
+}
+
+/* Segurar no toque não abre o menu do sistema nem seleciona texto. */
+.tier-item__button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.tier-item__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tier-item img {
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+.tier-item[data-dragging] {
+  opacity: 0.35;
+}
+
+/* Indicador de posição: barra antes da carta de destino (ou no fim da lista). */
+.tier-item[data-drop-before]::before,
+.tier-drop-end {
+  content: '';
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.tier-item[data-drop-before]::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * var(--space-1) / 2 - 2px);
+}
+
+.tier-drop-end {
+  align-self: stretch;
+  min-height: calc(var(--tier-card-w) * 1.4);
+}
+
+.tier-item__key {
+  margin-left: auto;
+  padding: 0 0.35em;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+}
+
+.tier-item__menu button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tier-item__menu .danger-text {
+  color: var(--error);
+}
+
+.tier-drag-ghost {
+  position: fixed;
+  z-index: 50;
+  width: var(--tier-card-w);
+  pointer-events: none;
+  transform: translate(-50%, -60%) rotate(-3deg);
+  box-shadow: var(--shadow-3);
+  border-radius: 5px;
+}
+
+.tier-board[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* "Sem tier": embaixo no desktop; no celular, gaveta presa ao pé da tela. */
+.tier-unranked {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tier-unranked__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tier-unranked__toggle::after {
+  content: '▾';
+  margin-left: auto;
+  color: var(--text-muted);
+}
+
+.tier-unranked__toggle[aria-expanded='true']::after {
+  content: '▴';
+}
+
+.tier-unranked__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tier-row__count {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-unranked__body[hidden] {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .tier-board {
+    --tier-card-w: 54px;
+  }
+
+  .tier-row__label {
+    width: 3rem;
+    font-size: 1.05rem;
+  }
+
+  /* Gaveta acima da barra de abas do celular. */
+  .tier-unranked {
+    position: sticky;
+    bottom: calc(var(--tabbar-h, 72px) + var(--space-2));
+    z-index: 5;
+    box-shadow: var(--shadow-2);
+  }
+
+  .tier-unranked__body {
+    max-height: 30vh;
+    overflow-y: auto;
+  }
+}
+
+/* Editar tiers */
+.tier-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.tier-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.tier-edit__swatch {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.tier-edit .field {
+  margin: 0;
+}
+
+.tier-edit__color-inputs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tier-edit__color-inputs input[type='color'] {
+  width: 2.75rem;
+  height: 2.5rem;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.tier-edit__hex {
+  width: 6.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-edit__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* Criar tierlist */
+.tierlist-create__filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tierlist-create__count {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ---------- Links curtos com prévia (spec 03) ---------- */
+
+.short-link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.short-link p {
+  margin: 0;
+}
+
+.short-link__title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.short-link__url {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.short-link__embed {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.short-link__embed .segmented {
+  margin: 0;
+  align-self: flex-start;
+}
+
+.my-links {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.my-links__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.my-links__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.my-links__url {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }

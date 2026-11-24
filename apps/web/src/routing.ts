@@ -14,6 +14,11 @@ import { flushSync } from 'react-dom';
  *   #/wants       lista de wantlists
  *   #/wants/:id   editor de wantlist
  *   #/share/:code deck compartilhado por link (código do deck; ver features/share)
+ *   #/print/:id   impressão de proxies de um deck salvo (features/print)
+ *   #/print/share/:code  impressão de proxies de um deck compartilhado
+ *   #/tierlists   lista de tierlists (features/tierlists)
+ *   #/tierlists/:id          editor de tierlist
+ *   #/tierlists/share/:code  tierlist compartilhada por link (somente leitura)
  *   #/counter     contador de dano de dois jogadores, em tela cheia (features/damage-counter)
  *   #/feedback    abre o formulário de contato sobre a página inicial (link das
  *                 páginas estáticas de privacidade e termos; ver features/feedback)
@@ -28,7 +33,16 @@ export type Route =
   | { readonly name: 'wantlist'; readonly id: string }
   | { readonly name: 'share'; readonly code: string }
   | { readonly name: 'feedback' }
-  | { readonly name: 'counter' };
+  | { readonly name: 'counter' }
+  | { readonly name: 'print'; readonly source: PrintSource }
+  | { readonly name: 'tierlists' }
+  | { readonly name: 'tierlist'; readonly id: string }
+  | { readonly name: 'tierlist-share'; readonly code: string };
+
+/** De onde vem o deck a imprimir: um deck salvo ou o código de um link compartilhado. */
+export type PrintSource =
+  | { readonly kind: 'deck'; readonly id: string }
+  | { readonly kind: 'share'; readonly code: string };
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
@@ -36,6 +50,33 @@ export function parseRoute(hash: string): Route {
   if (first === 'catalog') return { name: 'catalog' };
   if (first === 'feedback') return { name: 'feedback' };
   if (first === 'counter') return { name: 'counter' };
+  if (first === 'print') {
+    // `#/print/share/<código>` (o código pode conter "/" codificado) ou `#/print/<id>`.
+    const rest = path.slice('print/'.length);
+    try {
+      if (second === 'share')
+        return {
+          name: 'print',
+          source: { kind: 'share', code: decodeURIComponent(rest.slice('share/'.length)) },
+        };
+      return { name: 'print', source: { kind: 'deck', id: decodeURIComponent(second ?? '') } };
+    } catch {
+      return { name: 'print', source: { kind: 'share', code: '' } };
+    }
+  }
+  if (first === 'tierlists') {
+    if (second === 'share') {
+      try {
+        return {
+          name: 'tierlist-share',
+          code: decodeURIComponent(path.slice('tierlists/share/'.length)),
+        };
+      } catch {
+        return { name: 'tierlist-share', code: '' };
+      }
+    }
+    return second ? { name: 'tierlist', id: decodeURIComponent(second) } : { name: 'tierlists' };
+  }
   if (first === 'share') {
     // O código pode conter "/" codificado: junta o resto do caminho.
     const raw = path.slice('share/'.length);
@@ -75,6 +116,16 @@ export function routeHref(route: Route): string {
       return '#/feedback';
     case 'counter':
       return '#/counter';
+    case 'tierlists':
+      return '#/tierlists';
+    case 'tierlist':
+      return `#/tierlists/${encodeURIComponent(route.id)}`;
+    case 'tierlist-share':
+      return `#/tierlists/share/${encodeURIComponent(route.code)}`;
+    case 'print':
+      return route.source.kind === 'deck'
+        ? `#/print/${encodeURIComponent(route.source.id)}`
+        : `#/print/share/${encodeURIComponent(route.source.code)}`;
     default:
       return '#/decks';
   }
