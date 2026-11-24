@@ -17,6 +17,7 @@ import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
+import { BannerArt } from '../../ui/BannerArt';
 import { BrandMark } from '../../ui/BrandMark';
 import { deckChampion } from './deck-champion';
 import { elementAccent } from '../stats/element-colors';
@@ -316,20 +317,7 @@ function DeckCard(props: {
   return (
     <li className="deck-card" style={elementAccent(champion?.elements ?? [])}>
       <div className="deck-card__banner">
-        {champion?.imageUrl ? (
-          // Decorativa: o nome do Champion aparece em texto logo abaixo.
-          <img
-            className="deck-card__art"
-            src={champion.imageUrl}
-            alt=""
-            width={500}
-            height={700}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <BrandMark className="deck-card__placeholder" />
-        )}
+        <BannerArt imageUrl={champion?.imageUrl} />
         <span className="deck-card__format">{props.formatLabel}</span>
         <button
           type="button"

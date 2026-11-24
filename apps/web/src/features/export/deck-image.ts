@@ -9,9 +9,24 @@
  * estatísticas e rodapé. Visual do tema do site, "Arquivo noturno"
  * (`theme.css`): grafite com brilho dourado, títulos em Cinzel e a arte do
  * Champion ao fundo do cabeçalho (como na lista de decks); há variante clara.
+ *
+ * Qualidade (2026-11-24): o canvas sai sempre em 2× (`IMAGE_SCALE`), com o
+ * layout em unidades lógicas; as cartas são reduzidas em etapas com suavização
+ * alta (`image-resample.ts`) e a arte do cabeçalho, que a fonte de 500×700 não
+ * consegue preencher nítida, ganha um desfoque intencional.
  */
 
 import { elementColor } from '../stats/element-colors';
+import { naturalSize, resample } from './image-resample';
+
+/** Pixels físicos por unidade lógica: a imagem exportada tem o dobro do tamanho do preset. */
+export const IMAGE_SCALE = 2;
+
+/**
+ * Força do desfoque da arte do cabeçalho: a arte é reduzida a esta fração do
+ * tamanho final (em pixels físicos) e ampliada de volta com suavização alta.
+ */
+const BANNER_BLUR_FRACTION = 1 / 12;
 
 export type ImagePreset = 'stories' | 'feed' | 'square' | 'wide';
 
@@ -127,7 +142,7 @@ export interface DeckImageInput {
 export interface DeckImageResult {
   /** Cartas cuja imagem não pôde ser carregada (desenhadas com o nome). */
   readonly missingImages: readonly string[];
-  /** Largura final das cartas na grade, em px (para avisar se ficou pequena). */
+  /** Largura final das cartas na grade, em px lógicos (para avisar se ficou pequena). */
   readonly tileWidth: number;
 }
 
@@ -284,7 +299,7 @@ function drawBrandMark(
 
 /**
  * Arte do Champion ao fundo do cabeçalho: recorte da área de ilustração da
- * carta oficial (sem a moldura, como `.deck-card__art`), translúcida e
+ * carta oficial (sem a moldura), desfocada, translúcida e
  * desfeita na cor do fundo para baixo.
  */
 function drawBannerArt(
@@ -293,9 +308,9 @@ function drawBannerArt(
   w: number,
   h: number,
   colors: Palette,
+  scale: number,
 ) {
-  const iw = img.naturalWidth || 500;
-  const ih = img.naturalHeight || 700;
+  const { w: iw, h: ih } = naturalSize(img);
   // Ilustração: ~84% da largura e de ~17% a ~53% da altura da carta, abaixo
   // do nome, do custo/nível e do elemento (que ficam no topo da moldura).
   let sw = iw * 0.84;
@@ -306,9 +321,17 @@ function drawBannerArt(
   }
   const sx = (iw - sw) / 2;
   const sy = Math.max(ih * 0.17, ih * 0.34 - sh / 2);
+  // Desfoque intencional: reduz o recorte com qualidade e amplia de volta
+  // suavizado. Sem `ctx.filter` (suporte desigual entre navegadores).
+  const small = resample(
+    img,
+    { x: sx, y: sy, w: sw, h: sh },
+    Math.max(16, w * scale * BANNER_BLUR_FRACTION),
+    Math.max(9, h * scale * BANNER_BLUR_FRACTION),
+  );
   ctx.save();
   ctx.globalAlpha = colors.artAlpha;
-  ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+  ctx.drawImage(small, 0, 0, w, h);
   ctx.restore();
   const fade = ctx.createLinearGradient(0, h * 0.25, 0, h);
   fade.addColorStop(0, withAlpha(colors.bg, 0));
@@ -370,6 +393,7 @@ export async function renderDeckImage(
   preset: ImagePreset,
   fonts: ImageFonts,
   theme: ImageTheme = 'dark',
+  scale: number = IMAGE_SCALE,
 ): Promise<DeckImageResult> {
   const { width: W, height: H } = IMAGE_PRESETS[preset];
   const colors = PALETTES[theme];
@@ -378,10 +402,14 @@ export async function renderDeckImage(
   const pad = Math.round(56 * u);
   const family = fonts.body || 'system-ui, sans-serif';
   const display = fonts.display || 'Georgia, serif';
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = W * scale;
+  canvas.height = H * scale;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error(input.canvasUnavailable);
+  // Mudar width/height zera o estado do contexto: escala e suavização vêm depois.
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
 
   // A Cinzel só é baixada quando usada: garante que esteja pronta para o canvas.
   try {
@@ -397,6 +425,20 @@ export async function renderDeckImage(
   const images = new Map<string, HTMLImageElement | null>();
   await Promise.all([...urls].map(async (url) => images.set(url, await loadImage(url))));
   const missing = new Set<string>();
+  // Cartas reduzidas com qualidade, por URL e tamanho físico; vale só nesta renderização.
+  const sampled = new Map<string, HTMLCanvasElement>();
+  const sharp = (url: string, img: HTMLImageElement, w: number, h: number) => {
+    const pw = Math.round(w * scale);
+    const ph = Math.round(h * scale);
+    const key = `${url}@${pw}x${ph}`;
+    let out = sampled.get(key);
+    if (!out) {
+      const { w: iw, h: ih } = naturalSize(img);
+      out = resample(img, { x: 0, y: 0, w: iw, h: ih }, pw, ph);
+      sampled.set(key, out);
+    }
+    return out;
+  };
 
   // ---------- Medidas do cabeçalho (antes de desenhar, para a faixa de arte) ----------
   const headerX = pad;
@@ -421,7 +463,7 @@ export async function renderDeckImage(
   ctx.fillRect(0, 0, W, H);
   const heroImg = input.hero?.imageUrl ? images.get(input.hero.imageUrl) : null;
   if (heroImg) {
-    drawBannerArt(ctx, heroImg, columnW, bannerH, colors);
+    drawBannerArt(ctx, heroImg, columnW, bannerH, colors, scale);
     if (wide) {
       const edge = ctx.createLinearGradient(columnW - 180 * u, 0, columnW, 0);
       edge.addColorStop(0, withAlpha(colors.bg, 0));
@@ -469,7 +511,7 @@ export async function renderDeckImage(
     ctx.save();
     roundRect(ctx, x, y, w, h, cardRadius(w));
     ctx.clip();
-    if (img) ctx.drawImage(img, x, y, w, h);
+    if (img && tile.imageUrl) ctx.drawImage(sharp(tile.imageUrl, img, w, h), x, y, w, h);
     else {
       missing.add(tile.name);
       ctx.fillStyle = colors.surface3;
@@ -700,6 +742,7 @@ export async function renderDeckImage(
       (layout.tileW * CARD_RATIO + layout.nameH + layout.gap);
   }
 
+  sampled.clear(); // não retém canvases entre exportações
   return { missingImages: [...missing], tileWidth: layout.tileW };
 }
 

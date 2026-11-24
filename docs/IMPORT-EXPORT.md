@@ -187,12 +187,22 @@ oficiais (500×700 JPG, `Access-Control-Allow-Origin: *`) são carregadas com
 
 Formatos (referências do usuário em `referências/ref_exported_*`):
 
-| Opção | Proporção | Pixels |
-| --- | --- | --- |
-| Stories e Reels | 9:16 | 1080×1920 |
-| Post do Instagram | 4:5 | 1080×1350 |
-| Quadrado | 1:1 | 1080×1080 |
-| X e Facebook | 16:9 | 1600×900 |
+| Opção | Proporção | Layout | Arquivo (2×) |
+| --- | --- | --- | --- |
+| Stories e Reels | 9:16 | 1080×1920 | 2160×3840 |
+| Post do Instagram | 4:5 | 1080×1350 | 2160×2700 |
+| Quadrado | 1:1 | 1080×1080 | 2160×2160 |
+| X e Facebook | 16:9 | 1600×900 | 3200×1800 |
+
+**Qualidade (2026-11-24, versão 0.5.4).** O arquivo sai sempre em 2× o tamanho do layout
+(decisão do usuário: sem opção na interface), nítido em telas de alta densidade, no Discord e em
+tela cheia; Instagram e WhatsApp reduzem para ~1080 px de qualquer forma. As cartas são reduzidas
+de 500×700 em etapas (metade por passo) com suavização alta (`features/export/image-resample.ts`),
+o que acabou com o serrilhado da grade e do Champion em destaque. A arte do cabeçalho, que a fonte
+não consegue preencher nítida, é desfocada de propósito (reduzida a 1/12 e ampliada de volta).
+Medição com um deck de 64 cartas distintas (Edge, cache quente): renderização de ~50 ms para
+~75 ms; PNG de ~1,5 MB para ~4,5 MB no Post, ~0,9 para ~2,9 MB no Quadrado, ~1,6 para ~5,6 MB no
+16:9 e ~2,4 para ~8,2 MB no Stories.
 
 Conteúdo: carta de destaque (Champion de maior nível do Material; senão a primeira carta), nome
 do deck, Champion de destaque com a(s) classe(s), contagem por zona, formato (com ✓ **só** se a
@@ -217,8 +227,8 @@ por deck (ex.: Fractal of Insight, "Card Counts" e "Elements"):
 - **Curva de custo**: secundária, compacta, com o custo médio (no 16:9, na base do painel).
 
 - Visual do site ("Arquivo noturno", redesenho de 2026-11-15): fundo grafite com brilho
-  dourado, arte do Champion de destaque ao fundo do cabeçalho (recorte da ilustração, como na
-  lista de decks), títulos e rótulos das zonas em Cinzel com filete dourado, emblema do app no
+  dourado, arte do Champion de destaque ao fundo do cabeçalho (recorte da ilustração, desfocado,
+  como na lista de decks), títulos e rótulos das zonas em Cinzel com filete dourado, emblema do app no
   topo e no rodapé, quantidade no estilo do editor e painel de estatísticas com as superfícies
   e a curva dourada do site. **Tema da imagem**: escuro ou claro, começando pelo tema em uso
   no site.
