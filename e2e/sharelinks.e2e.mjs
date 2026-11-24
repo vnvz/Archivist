@@ -86,6 +86,8 @@ const uploads = [];
 const removed = [];
 const unexpected = [];
 let limitReached = false;
+/** Tabela sem privilégios para `authenticated` (o que aconteceu na 0.10.0). */
+let permissionDenied = false;
 let nextId = 0;
 const newId = () => `Lk${String(++nextId).padStart(8, '0')}`;
 
@@ -153,6 +155,11 @@ async function fakeSupabase(route) {
       return json(200, rows.slice(0, limit).map(pick));
     }
     if (method === 'POST') {
+      if (permissionDenied)
+        return json(403, {
+          code: '42501',
+          message: 'permission denied for table shared_links',
+        });
       if (limitReached)
         return json(400, {
           code: 'P0001',
@@ -311,10 +318,17 @@ try {
     const dialog = await openLinkTab(page);
     ok(
       'sem conta: pede para entrar',
-      (await dialog
-        .getByText('Entre na sua conta para criar um link curto com prévia.')
-        .isVisible()) && (await dialog.getByRole('button', { name: 'Criar link' }).count()) === 0,
+      (await dialog.getByText(/Entre na sua conta para ter um link curto/).isVisible()) &&
+        (await dialog.getByRole('button', { name: 'Criar link curto' }).count()) === 0,
     );
+    ok(
+      'sem conta: o link longo é o link (à vista, sem seção recolhida)',
+      (await dialog.locator('textarea.export-link').isVisible()) &&
+        (await dialog.locator('details.short-link__more').count()) === 0,
+    );
+    if (process.env.E2E_SHOT) {
+      await dialog.screenshot({ path: `${process.env.E2E_SHOT}/link-signed-out.png` });
+    }
     await context.close();
   }
 
@@ -322,10 +336,23 @@ try {
   const errors = collectErrors(page, 'links');
   await importSilvie(page);
   let dialog = await openLinkTab(page);
-  await dialog.getByRole('button', { name: 'Criar link' }).click();
+  await dialog.getByRole('button', { name: 'Criar link curto' }).click();
   const url = dialog.locator('.short-link__url');
   await url.waitFor({ timeout: 30000 });
   const short = await url.inputValue();
+  // Para conferir o visual à mão: E2E_SHOT=<pasta> salva prints da aba com o link.
+  if (process.env.E2E_SHOT) {
+    await page.waitForTimeout(400);
+    await dialog.screenshot({ path: `${process.env.E2E_SHOT}/link-top.png` });
+    await dialog.locator('.short-link').scrollIntoViewIfNeeded();
+    await dialog.screenshot({ path: `${process.env.E2E_SHOT}/link.png` });
+  }
+  ok(
+    'com conta: link curto principal; link longo recolhido em "Link sem conta"',
+    !(await dialog.locator('textarea.export-link').isVisible()) &&
+      (await dialog.locator('details.short-link__more summary').allTextContents()).join('|') ===
+        'Código para embutir|Link sem conta (longo)',
+  );
   const [row] = [...links.values()];
   ok('criar: link curto /s/<id>', short === `${APP}s/${row.id}`, short);
   ok(
@@ -348,6 +375,7 @@ try {
     JSON.stringify(uploads[0]),
   );
 
+  await dialog.locator('summary', { hasText: 'Código para embutir' }).click();
   await dialog.getByRole('tab', { name: 'Markdown' }).click();
   const markdown = await dialog.locator('.short-link__snippet').inputValue();
   ok(
@@ -418,13 +446,23 @@ try {
   // Limite de 200 links: o banco recusa e a tela explica.
   limitReached = true;
   dialog = await openLinkTab(page);
-  await dialog.getByRole('button', { name: 'Criar link' }).click();
+  await dialog.getByRole('button', { name: 'Criar link curto' }).click();
   await dialog.getByText(/limite de 200 links/).waitFor({ timeout: 30000 });
   ok('limite: mensagem clara e nenhuma imagem enviada', uploads.length === 2);
   limitReached = false;
 
+  // Banco sem permissão na tabela: a tela diz que o recurso não está disponível
+  // (o detalhe técnico vai só para o console).
+  permissionDenied = true;
+  await dialog.getByRole('button', { name: 'Criar link curto' }).click();
+  await dialog
+    .getByText('Os links curtos ainda não estão disponíveis neste site.')
+    .waitFor({ timeout: 30000 });
+  ok('sem permissão no banco: mensagem de recurso indisponível', uploads.length === 2);
+  permissionDenied = false;
+
   ok('só chamadas esperadas ao Supabase', unexpected.length === 0, unexpected.join(' | '));
-  const realErrors = errors.filter((e) => !/status of 400/.test(e));
+  const realErrors = errors.filter((e) => !/status of (400|403)/.test(e));
   ok('sem erros no console', realErrors.length === 0, realErrors.slice(0, 3).join(' | '));
   await context.close();
 } finally {

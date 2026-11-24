@@ -701,12 +701,14 @@ export const ptBR: Messages = {
   },
 
   shortLinks: {
-    title: 'Link com prévia',
+    title: 'Link curto com prévia',
     intro:
-      'Um link curto que mostra o nome do deck, um resumo e a imagem da decklist quando colado no Discord, WhatsApp, Telegram ou X. O link guarda uma foto do deck: atualize quando quiser.',
-    signInFirst: 'Entre na sua conta para criar um link curto com prévia.',
+      'Um link curto que mostra o nome do deck, um resumo e a imagem da decklist quando colado no Discord, WhatsApp, Telegram ou X. Ele guarda uma foto do deck: atualize quando quiser.',
+    signInFirst:
+      'Entre na sua conta para ter um link curto, com prévia do deck no Discord, WhatsApp e outros apps.',
+    longLink: 'Link sem conta (longo)',
     loading: 'Carregando…',
-    create: 'Criar link',
+    create: 'Criar link curto',
     creating: 'Criando o link…',
     created: 'Link criado.',
     linkLabel: 'Link curto',

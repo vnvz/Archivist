@@ -154,7 +154,9 @@ migração, quem estiver conectado vê erro de sincronização ao criar uma tier
 ## 2.3 Links curtos com prévia (0.10.0, 2026-11-24)
 
 1. No Supabase, *SQL Editor*: rodar `supabase/migrations/20261124000100_shared_links.sql` (tabela,
-   função `get_shared_link`, bucket `share-previews` e regras do Storage). Em *Storage*, conferir o
+   função `get_shared_link`, bucket `share-previews` e regras do Storage) e depois
+   `20261124000200_shared_links_grants.sql` (privilégios da tabela para quem está logado; sem ela,
+   criar um link falha com "permission denied", como aconteceu na 0.10.0). Em *Storage*, conferir o
    bucket público com o limite de 400 KB e só `image/jpeg`; se o limite não tiver entrado pelo SQL,
    ajustar no painel.
 2. Na Vercel, *Environment Variables*: `SUPABASE_URL` (já existe pelo formulário de contato) e

@@ -267,7 +267,11 @@ apontam mais para ele.
 
 ## 8. Links curtos com prévia (2026-11-24, versão 0.10.0)
 
-Migração `supabase/migrations/20261124000100_shared_links.sql`.
+Migrações `supabase/migrations/20261124000100_shared_links.sql` e
+`20261124000200_shared_links_grants.sql`. A segunda corrige a primeira (0.10.1): com RLS, a role
+`authenticated` ainda precisa dos privilégios da tabela (`grant`), como em `user_records` e
+`user_profiles`; sem eles o banco recusa tudo com "permission denied" (código 42501) antes de
+avaliar as políticas. O e2e simulado não pega esse tipo de falha: conferir no banco real.
 
 - **Tabela `shared_links`:** `id` (10 caracteres base62, gerado no banco a partir de
   `gen_random_uuid()`, com nova tentativa em colisão), `user_id`, `kind` (`'deck'`), `record_id`

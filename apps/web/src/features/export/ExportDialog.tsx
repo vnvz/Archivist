@@ -251,8 +251,8 @@ function CodeExport({
       locale,
       m,
     );
-  return (
-    <div className="export-panel">
+  const longLink = (
+    <>
       <p className="muted small">{t.linkIntro}</p>
       <label className="field">
         <span className="field__label">{t.linkTitle}</span>
@@ -273,6 +273,20 @@ function CodeExport({
           </button>
         )}
       </div>
+    </>
+  );
+  return (
+    <div className="export-panel">
+      {linkable ? (
+        <ShortLinkSection
+          deck={deck}
+          formatLabel={formatLabel}
+          previewInput={previewInput}
+          longLink={longLink}
+        />
+      ) : (
+        longLink
+      )}
       <hr className="export-divider" />
       <p className="muted small">
         {t.codeIntro}
@@ -286,9 +300,6 @@ function CodeExport({
       <div className="export-actions">
         <CopyButton text={code} label={t.copyCode} />
       </div>
-      {linkable && (
-        <ShortLinkSection deck={deck} formatLabel={formatLabel} previewInput={previewInput} />
-      )}
     </div>
   );
 }

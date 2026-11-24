@@ -829,8 +829,9 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   navegador** com o `renderDeckImage` existente (formato `link`, 1200×630) e enviada ao Storage:
   sem renderização no servidor nem dependência nova.
 - **App:** `account/shared-links.ts` (criar, atualizar, revogar, listar, apagar as imagens da
-  conta) com o cliente da conta (`accountClient()`); seção "Link com prévia" na aba "Link e
-  código" da exportação de um deck salvo (`features/share/ShortLinkSection.tsx`, com o código para
+  conta) com o cliente da conta (`accountClient()`); na aba "Link e código" da exportação de um deck salvo, um só link para compartilhar (0.10.1): com
+  conta, o link curto é o principal e o link longo fica recolhido em "Link sem conta"; sem conta, o
+  link longo continua à vista com o convite para entrar (`features/share/ShortLinkSection.tsx`, com o código para
   embutir); "Meus links" no menu da conta (`account/MyLinksDialog.tsx`: copiar, abrir o deck,
   revogar; "Atualizar" fica no deck, que tem o que é preciso para gerar a imagem). Excluir a conta
   apaga antes as imagens dos links. Sem conexão, os botões ficam desativados com o motivo.

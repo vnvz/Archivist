@@ -54,10 +54,15 @@ function failure(error: DbError | Error): SharedLinkError {
       ? 'limit'
       : hint === 'rate_limited'
         ? 'rate'
-        : // Tabela ou bucket inexistente: migração não aplicada.
-          code === 'PGRST205' || code === '42P01' || /bucket not found/i.test(message)
+        : // Tabela ou bucket inexistente, ou sem permissão: migração faltando.
+          code === 'PGRST205' ||
+            code === '42P01' ||
+            code === '42501' ||
+            /bucket not found|permission denied/i.test(message)
           ? 'not-set-up'
           : 'server';
+  // A tela mostra só o motivo traduzido; o detalhe técnico fica no console.
+  if (reason !== 'network') console.warn('[links curtos]', code ?? '', message);
   return new SharedLinkError(reason, message);
 }
 

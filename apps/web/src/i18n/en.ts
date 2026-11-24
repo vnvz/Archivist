@@ -703,12 +703,14 @@ export const en = {
   },
 
   shortLinks: {
-    title: 'Link with preview',
+    title: 'Short link with preview',
     intro:
-      'A short link that shows the deck name, a summary and the decklist image when pasted in Discord, WhatsApp, Telegram or X. The link keeps a snapshot of the deck: update it whenever you want.',
-    signInFirst: 'Sign in to create a short link with preview.',
+      'A short link that shows the deck name, a summary and the decklist image when pasted in Discord, WhatsApp, Telegram or X. It keeps a snapshot of the deck: update it whenever you want.',
+    signInFirst:
+      'Sign in to get a short link instead, with a preview of the deck in Discord, WhatsApp and other apps.',
+    longLink: 'Link without an account (long)',
     loading: 'Loading…',
-    create: 'Create link',
+    create: 'Create short link',
     creating: 'Creating link…',
     created: 'Link created.',
     linkLabel: 'Short link',
