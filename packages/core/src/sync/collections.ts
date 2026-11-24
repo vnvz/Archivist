@@ -4,6 +4,8 @@ import { parseStoredDeck } from '../domain/deck-schema';
 import type { Wantlist } from '../domain/wantlist';
 import type { WantlistRepository } from '../domain/wantlist-repository';
 import { parseStoredWantlist } from '../domain/wantlist-repository';
+import type { Tierlist } from '../domain/tierlist';
+import { parseStoredTierlist, type TierlistRepository } from '../domain/tierlist-repository';
 import type { SyncChange, SyncCollection } from './sync';
 
 /** Decks locais vistos pela sincronização (usa o mesmo repositório da interface). */
@@ -61,6 +63,37 @@ export function wantlistSyncCollection(
     parse(data) {
       const result = parseStoredWantlist(data);
       return result.ok ? result.wantlist : null;
+    },
+    changed,
+  };
+}
+
+/** Tierlists locais vistas pela sincronização. */
+export function tierlistSyncCollection(
+  repo: TierlistRepository,
+  changed: (change: SyncChange) => void = () => undefined,
+): SyncCollection<Tierlist> {
+  return {
+    kind: 'tierlist',
+    async list() {
+      return (await repo.list()).map((record) =>
+        record.kind === 'tierlist'
+          ? { ok: true as const, value: record.tierlist }
+          : { ok: false as const, id: record.id },
+      );
+    },
+    save: (tierlist, expectedRevision) => repo.save(tierlist, expectedRevision),
+    async delete(id, expectedRevision) {
+      const current = await repo.get(id);
+      if (current?.kind !== 'tierlist' || current.tierlist.revision !== expectedRevision) {
+        return false;
+      }
+      await repo.delete(id);
+      return true;
+    },
+    parse(data) {
+      const result = parseStoredTierlist(data);
+      return result.ok ? result.tierlist : null;
     },
     changed,
   };

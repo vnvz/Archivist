@@ -910,6 +910,141 @@ Documentação: `docs/PRICES.md` e `docs/ARCHITECTURE.md` §5.16.
 
 ------------------------------------------------------------------------
 
+## Fase 18 --- Agrupar e ordenar a lista do deck
+
+**Objetivo:** organizar a lista do deck por tipo, custo, elemento,
+classe, raridade ou coleção, e escolher a ordem das cartas, sem mudar o
+deck. *(Pedido do usuário; especificação em
+`docs/specs/05-AGRUPAR-ORDENAR.md`.)* Documentação:
+`docs/ARCHITECTURE.md` §5.17.
+
+-   [x] Domínio (`core/domain/deck-grouping.ts`): grupos pela
+    combinação exata (decisão do usuário, 2026-11-24), ordem das listas
+    oficiais, "Sem custo"/"Sem elemento" e "Sem informação" por último,
+    ordenação determinística.
+-   [x] Seletores "Agrupar por" e "Ordenar por" no editor e no deck
+    compartilhado, nas exibições Imagens e Lista e nos modos Editar e
+    Visualizar; no celular, botão "Organizar lista". Preferência única
+    do navegador.
+-   [x] Verificado (2026-11-24, versão 0.6.0): `bun run check`,
+    `e2e:agrupar` (20 verificações, axe nos três temas) e as demais
+    suítes e2e contra `bun run dev`.
+-   [x] Topo do deck enxuto (2026-11-24, mesma versão, pedido do
+    usuário; `docs/ARCHITECTURE.md` §5.18): faixa única de resumo
+    (validade, estatísticas, preço) e barra numa linha, com ícones,
+    "Organizar" suspenso e ajuda no (i).
+-   Fora desta entrega: wantlist e exportação em texto agrupadas;
+    exibição em "pilhas" por grupo no desktop.
+
+------------------------------------------------------------------------
+
+## Fase 19 --- Mão de exemplo e chances de compra
+
+**Objetivo:** simular a mão inicial pelo Spirit nível 0 do deck, comprar
+turno a turno e calcular a chance de ver cartas específicas ou um
+grupo de cartas relevantes. *(Pedido do usuário; especificação em
+`docs/specs/01-MAO-DE-EXEMPLO.md`.)* Documentação:
+`docs/ARCHITECTURE.md` §5.19 e `docs/GAME-RULES.md` §5.
+
+-   [x] Regras conferidas em rules.gatcg.com (2026-11-24): mão pelo On
+    Enter do Champion nível 0, sem mulligan; quem começa pula a compra
+    do turno 1 com 2 jogadores e compra no Pantheon.
+-   [x] Reconhecedor da mão inicial validado nos 31 Spirits nível 0 do
+    snapshot real (nenhum desconhecido), com fixture e tabela.
+-   [x] Probabilidade hipergeométrica exata e compras por turno
+    (Standard, Draft, Pantheon; decisão do usuário).
+-   [x] Painel na faixa de resumo do editor e do deck compartilhado:
+    nova mão, comprar, bloco de memória, tabela por carta e grupo de
+    cartas relevantes.
+-   [x] Mesa de teste (pedido do usuário; `docs/ARCHITECTURE.md`
+    §5.20): tela cheia com field, memória, mão, deck, cemitério,
+    banimento e Material Deck; movimento livre por arraste ou menu.
+-   [x] Verificado (2026-11-24, versão 0.7.0): `bun run check`,
+    `e2e:sample-hand` (45 verificações, axe nos três temas) e as
+    demais suítes e2e contra `bun run dev`.
+-   Fora: Glimpse e efeitos de compra e busca automáticos, regras na
+    mesa (custos, alvos, fases), salvar a partida, a mão ou as cartas
+    relevantes no deck.
+
+------------------------------------------------------------------------
+
+## Fase 20 --- Print & Play (proxies)
+
+**Objetivo:** imprimir as cartas do deck em tamanho real para testar
+antes de comprar e para usar as cartas do Proxia's Vault. *(Pedido do
+usuário; especificação em `docs/specs/06-PRINT-AND-PLAY.md`.)*
+Documentação: `docs/ARCHITECTURE.md` §5.21, `docs/IMPORT-EXPORT.md`
+§4.1 e `docs/GAME-RULES.md` §6.
+
+-   [x] Política conferida no TRG (2026-11-24): Vault com impressão em
+    cores e carta de apoio na capa; dupla-face não aceita proxy de
+    carta comum. Vault = set `PRXY` no catálogo.
+-   [x] Tamanho Standard (63 × 88 mm), confirmado pelo usuário; A4 ou
+    Carta, grade 3 × 3 com marcas de corte.
+-   [x] Página `#/print` (deck salvo e compartilhado): zonas, cópias,
+    só Vault, versos espelhados, escala de cinza (Vault em cores),
+    imagens pré-carregadas, avisos e prévia.
+-   [x] Verificado (2026-11-24, versão 0.8.0): `bun run check` e
+    `e2e:print` (24 verificações, carta medida em mm e PDF real).
+-   Pendente: impressão real medida com régua em A4 e Carta, em Chrome,
+    Firefox e Safari (`docs/QUALITY.md` §5).
+-   Fora: verso oficial das cartas e impressão de wantlists (decisão do
+    usuário, 2026-11-24).
+
+------------------------------------------------------------------------
+
+## Fase 21 --- Tierlists
+
+**Objetivo:** montar classificações de cartas de GA (Champions por
+padrão, ou qualquer conjunto de cartas), exportar como imagem e texto e
+compartilhar por link. *(Pedido do usuário; especificação em
+`docs/specs/04-TIERLISTS.md`.)* Documentação: `docs/ARCHITECTURE.md`
+§5.22, `docs/IMPORT-EXPORT.md` §6 e `docs/ACCOUNTS.md` §7.
+
+-   [x] Modelo e operações puras (cada carta uma vez), cores livres com
+    texto do rótulo pelo contraste, leitura segura dos registros.
+-   [x] Persistência (banco do usuário v4) e sincronização (`kind`
+    `tierlist`; app antigo ignora o tipo novo, com teste).
+-   [x] Lista, criação por assunto e filtro, editor com menu, teclado e
+    arrastar (mouse e toque), edição de tiers, desfazer/refazer, modos
+    Editar/Visualizar.
+-   [x] Imagem, texto, código `GATL1` e link com "Salvar uma cópia".
+-   [x] Verificado (2026-11-24, versão 0.9.0): `bun run check` e
+    `e2e:tierlists` (32 verificações) e as demais suítes e2e.
+-   **Pendente (antes do deploy):** rodar a migração
+    `supabase/migrations/20261124000000_user_records_tierlist.sql` no
+    Supabase (`docs/DEPLOYMENT.md` §2.2).
+-   Fora: votação, médias, comentários e itens que não são cartas
+    (arquétipos, decks).
+
+------------------------------------------------------------------------
+
+## Fase 22 --- Links curtos com prévia
+
+**Objetivo:** link curto `/s/<id>` com a prévia do deck (nome, resumo
+e imagem) nos apps de mensagem, e código para embutir. *(Pedido do
+usuário; especificação em `docs/specs/03-LINKS-COM-PREVIA.md`.)*
+Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
+§3.2, `docs/ACCOUNTS.md` §8 e `docs/DEPLOYMENT.md` §2.3.
+
+-   [x] Migração: tabela `shared_links` (RLS, id no banco, limite de 200
+    por conta, limite por minuto), função `get_shared_link`, bucket
+    `share-previews` e regras do Storage.
+-   [x] Imagem 1200×630 gerada no navegador; criar, atualizar e revogar
+    (imagem apagada pela API do Storage); "Meus links"; código para
+    embutir (HTML, Markdown, BBCode); privacidade atualizada.
+-   [x] Página `/s/:id` (função da Vercel) com metatags, `noindex`,
+    redirecionamento, 404 e 503.
+-   [x] Verificado (2026-11-24, versão 0.10.0): `bun run check`,
+    `e2e:sharelinks` (Supabase simulado) e as demais suítes e2e.
+-   **Pendente:** aplicar a migração e as variáveis na Vercel
+    (`docs/DEPLOYMENT.md` §2.3); conferir as políticas com dois
+    usuários e `anon` no banco real; colar um link real no Discord,
+    WhatsApp, Telegram e X e registrar o resultado.
+-   Fora: `<iframe>` e links de tierlist (decisão do usuário).
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -931,6 +1066,28 @@ priorizadas após a conclusão das funcionalidades fundamentais.
 -   Integrações externas adicionais.
 -   ~~Preço na wantlist (total por lista).~~ *(Feito em 2026-11-24,
     versão 0.5.3.)*
+
+Especificadas em 2026-11-24, a pedido do usuário, sem data para
+implementação (`docs/specs/`, com índice e ordem sugerida em
+`docs/specs/README.md`):
+
+-   ~~Mão de exemplo e probabilidades de compra (`01-MAO-DE-EXEMPLO.md`).~~
+    *(Feito em 2026-11-24, versão 0.7.0: Fase 19.)*
+-   ~~Contador de dano com Champion e vida restante, sem outros
+    contadores (`02-CONTADOR-CHAMPION.md`).~~ *(Descartado pelo usuário
+    em 2026-11-24: não é necessário. O contador atual continua como está.)*
+-   ~~Link curto com prévia e código para embutir; sem banco de decks
+    públicos (`03-LINKS-COM-PREVIA.md`).~~ *(Feito em 2026-11-24, versão
+    0.10.0: Fase 22; falta a conferência real.)*
+-   ~~Tierlists de GA (`04-TIERLISTS.md`).~~ *(Feito em 2026-11-24,
+    versão 0.9.0: Fase 21.)*
+-   ~~Agrupar e ordenar a lista do deck (`05-AGRUPAR-ORDENAR.md`).~~
+    *(Feito em 2026-11-24, versão 0.6.0: Fase 18.)*
+-   ~~Print & Play de proxies (`06-PRINT-AND-PLAY.md`).~~ *(Feito em
+    2026-11-24, versão 0.8.0: Fase 20.)*
+-   Descartados nesta rodada (2026-11-24): meta e torneios, compra
+    direta pelo site, montador de pool de Draft/Sealed, comparação
+    entre decks diferentes e contadores além do dano.
 
 ## Registro de decisões e bloqueios
 
@@ -1054,7 +1211,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.5.4, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.10.0, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1108,3 +1265,13 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 17 implementada** (2026-11-23, versão 0.5.0): preços do
     TCGplayer (via TCGCSV) no detalhe da carta e no deck, com moeda
     local. Pendente: conferir o primeiro deploy com preços na Vercel.
+-   **Fase 18 concluída** (2026-11-24, versão 0.6.0): agrupar e
+    ordenar a lista do deck, no editor e no deck compartilhado.
+-   **Fase 19 concluída** (2026-11-24, versão 0.7.0): mão de exemplo
+    e chances de compra.
+-   **Fase 20 concluída** (2026-11-24, versão 0.8.0): Print & Play
+    (impressão de proxies). Pendente: medição manual com régua.
+-   **Fase 21 concluída** (2026-11-24, versão 0.9.0): tierlists.
+    Pendente: migração do Supabase antes do deploy.
+-   **Fase 22 implementada** (2026-11-24, versão 0.10.0): links curtos
+    com prévia. Pendente: migração, variáveis e conferência nos apps.

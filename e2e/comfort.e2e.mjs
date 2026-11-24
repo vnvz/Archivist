@@ -181,7 +181,7 @@ for (const width of [360, 390]) {
         (await page.locator('.catalog-status__short').getAttribute('title')) ?? '',
       ),
   );
-  // Navegação: barra de abas fixa no rodapé (cápsula), com os quatro links lado a lado e à vista
+  // Navegação: barra de abas fixa no rodapé (cápsula), com os cinco links lado a lado e à vista
   // (decks, catálogo, wantlist e o contador de dano, que só aparece no celular).
   const tabBar = await page.locator('.app-nav').evaluate((nav) => {
     const r = nav.getBoundingClientRect();
@@ -201,9 +201,9 @@ for (const width of [360, 390]) {
       tabBar.gapToBottom >= 0 &&
       tabBar.gapToBottom <= 32 &&
       tabBar.inside &&
-      tabBar.links === 4 &&
+      tabBar.links === 5 &&
       tabBar.sideBySide &&
-      tabBar.icons === 4,
+      tabBar.icons === 5,
     JSON.stringify(tabBar),
   );
   ok(
@@ -399,18 +399,19 @@ for (const width of [360, 390]) {
     'deck vazio: aviso vem antes da validação',
     await page.evaluate(() => {
       const e = document.querySelector('.empty-deck');
-      const v = document.querySelector('.editor-deck details.validation');
+      const v = document.querySelector('.editor-deck .deck-summary');
       return !!e && !!v && !!(e.compareDocumentPosition(v) & Node.DOCUMENT_POSITION_FOLLOWING);
     }),
   );
 
-  // Dica de "Deck": recolhida por padrão.
-  const hint = page.locator('details.deck-toolbar__hint');
-  ok('dica das zonas começa recolhida', !(await hint.evaluate((d) => d.open)));
-  await hint.locator('summary').click();
+  // Dica de "Deck": no balão do (i), escondida por padrão.
+  const hint = page.locator('.deck-toolbar__help');
+  const bubble = hint.locator('.points-tip__bubble');
+  ok('dica das zonas começa escondida', !(await bubble.isVisible()));
+  await hint.getByRole('button', { name: 'Para onde vai cada carta?' }).click();
   ok(
     'dica das zonas abre ao clicar',
-    (await hint.evaluate((d) => d.open)) && (await hint.locator('p').isVisible()),
+    (await bubble.isVisible()) && /Material Deck/.test(await bubble.innerText()),
   );
 
   await page.locator('button.card-tile__add').first().click({ timeout: 30000 });

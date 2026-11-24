@@ -121,7 +121,7 @@ await page.getByRole('button', { name: 'Create deck' }).click();
 await page.locator('.deck-editor').waitFor();
 
 // Editor: validação, estatísticas, lista.
-await page.locator('details.deck-stats summary').click();
+await page.locator('.deck-summary__item--stats').click();
 await page.waitForTimeout(500);
 ok(
   'editor: validação em inglês',

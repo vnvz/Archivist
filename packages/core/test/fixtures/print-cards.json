@@ -1,0 +1,350 @@
+[
+  {
+    "id": "sphwpjsznn",
+    "slug": "stonescale-band",
+    "name": "Stonescale Band",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["TAMER", "ARTIFACT"],
+    "classes": ["TAMER"],
+    "elements": ["TERA"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Class Bonus] On Enter: Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n(2), REST: The next ally card you activate this turn can be activated as though it had fast activation.",
+    "effectMarkup": "[Class Bonus] **On Enter:** Discard up to three ally cards from your hand and/or memory, then draw that many cards.\n\n**(2), [REST]:** The next ally card you activate this turn can be activated as though it had **fast activation**.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "womivs8n48",
+    "editions": [
+      {
+        "id": "womivs8n48",
+        "slug": "stonescale-band-prxy",
+        "collectorNumber": "002B",
+        "rarity": 6,
+        "set": {
+          "id": "jg8mf9jqee",
+          "name": "Proxia's Vault",
+          "prefix": "PRXY",
+          "language": "EN",
+          "releaseDate": "2023-04-15T00:00:00"
+        },
+        "imagePath": "/cards/images/womivs8n48.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-04-20T08:55:48.924Z"
+  },
+  {
+    "id": "52u81v4c0z",
+    "slug": "insignia-of-the-corhazi",
+    "name": "Insignia of the Corhazi",
+    "types": ["REGALIA", "ITEM"],
+    "subtypes": ["ASSASSIN", "ARTIFACT"],
+    "classes": ["ASSASSIN"],
+    "elements": ["LUXEM"],
+    "cost": {
+      "kind": "memory",
+      "value": 0
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "(3), REST: Put a preparation counter on your champion.\n\n[Class Bonus] Whenever you activate a prepared card while your influence is six or less, draw a card into your memory.",
+    "effectMarkup": "**(3), [REST]:** Put a **preparation** counter on your champion.\n\n[Class Bonus] Whenever you activate a **prepared** card while your **influence** is six or less, draw a card into your memory.",
+    "flavor": "A reward for agents of brilliant skill and service.",
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "0idCizO0bT",
+    "editions": [
+      {
+        "id": "0idCizO0bT",
+        "slug": "insignia-of-the-corhazi-rdopd",
+        "collectorNumber": "035",
+        "rarity": 3,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/0idCizO0bT.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "oleslfovkj",
+        "slug": "insignia-of-the-corhazi-prxy",
+        "collectorNumber": "003",
+        "rarity": 6,
+        "set": {
+          "id": "jg8mf9jqee",
+          "name": "Proxia's Vault",
+          "prefix": "PRXY",
+          "language": "EN",
+          "releaseDate": "2023-04-15T00:00:00"
+        },
+        "imagePath": "/cards/images/oleslfovkj.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-21T00:46:32.653Z"
+  },
+  {
+    "id": "fc4ic5fmaa",
+    "slug": "zander-deft-executor",
+    "name": "Zander, Deft Executor",
+    "types": ["CHAMPION"],
+    "subtypes": ["ASSASSIN", "HUMAN"],
+    "classes": ["ASSASSIN"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 2
+    },
+    "level": 2,
+    "power": null,
+    "life": 22,
+    "durability": null,
+    "speed": null,
+    "effectText": "Zander Lineage\n\nOn Enter: Put two preparation counters on Zander. Then you may remove a preparation counter from him. If you do, return an Assassin action or an Assassin attack card from your graveyard to your hand.",
+    "effectMarkup": "**Zander Lineage**\n\n**On Enter:** Put two **preparation** counters on CARDNAME. Then you may remove a **preparation** counter from him. If you do, return an Assassin action or an Assassin attack card from your graveyard to your hand.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "EyN8zIszji",
+    "editions": [
+      {
+        "id": "EyN8zIszji",
+        "slug": "zander-deft-executor-rdopd",
+        "collectorNumber": "014",
+        "rarity": 1,
+        "set": {
+          "id": "f2c0af1699",
+          "name": "Radiant Origins Pantheon Decks",
+          "prefix": "RDOPD",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/EyN8zIszji.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "SDfn1902xM",
+        "slug": "zander-deft-executor-prxy",
+        "collectorNumber": "005",
+        "rarity": 6,
+        "set": {
+          "id": "jg8mf9jqee",
+          "name": "Proxia's Vault",
+          "prefix": "PRXY",
+          "language": "EN",
+          "releaseDate": "2023-04-15T00:00:00"
+        },
+        "imagePath": "/cards/images/SDfn1902xM.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "xvzpkpasit",
+        "slug": "zander-deft-executor-sp2-csr",
+        "collectorNumber": "025",
+        "rarity": 7,
+        "set": {
+          "id": "tqiwpjt0oo",
+          "name": "Supporter Pack 2",
+          "prefix": "SP2",
+          "language": "EN",
+          "releaseDate": "2024-07-01T00:00:00"
+        },
+        "imagePath": "/cards/images/xvzpkpasit.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "道漫",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-19T22:15:28.165Z"
+  },
+  {
+    "id": "izf4wdsbz9",
+    "slug": "companion-fatestone",
+    "name": "Companion Fatestone",
+    "types": ["ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Put a buff counter on Companion Fatestone or a Fatebound ally you control.\n\nWhenever a Fatebound ally you control dies, you may transform Companion Fatestone.",
+    "effectMarkup": "**On Enter**: Put a **buff** counter on Companion Fatestone or a Fatebound ally you control.\n\nWhenever a Fatebound ally you control dies, you may transform CARDNAME.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "l51jtpmz99",
+    "editions": [
+      {
+        "id": "l51jtpmz99",
+        "slug": "companion-fatestone-rec-hvf",
+        "collectorNumber": "013",
+        "rarity": 2,
+        "set": {
+          "id": "3qci8c2wz3",
+          "name": "Re:Collection Heaven's Favored",
+          "prefix": "ReC-HVF",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/l51jtpmz99.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "vb9xebivoe",
+            "name": "Fatebound Caracal",
+            "slug": "fatebound-caracal",
+            "editionId": "x8wc254ris",
+            "imagePath": "/cards/images/x8wc254ris.jpg"
+          }
+        ]
+      },
+      {
+        "id": "SXy6ujjCxB",
+        "slug": "companion-fatestone-p25",
+        "collectorNumber": "039",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/SXy6ujjCxB.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": false,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "vb9xebivoe",
+            "name": "Fatebound Caracal",
+            "slug": "fatebound-caracal",
+            "editionId": "r1nS4nDTyM",
+            "imagePath": "/cards/images/r1nS4nDTyM.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "x7t0vki9gy",
+    "slug": "beseeched-fatestone",
+    "name": "Beseeched Fatestone",
+    "types": ["ITEM"],
+    "subtypes": ["TAMER", "FATESTONE"],
+    "classes": ["TAMER"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 6
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Materialize a card from your material deck.\n\n[Guo Jia Bonus] (6), REST: Transform Beseeched Fatestone. This ability costs (2) less to activate for each card you've materialized this turn.",
+    "effectMarkup": "**On Enter**: Materialize a card from your material deck.\n\n[Guo Jia Bonus] (6), [REST]: Transform Beseeched Fatestone. This ability costs (2) less to activate for each card you've materialized this turn.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "1ad93vlnnp",
+    "editions": [
+      {
+        "id": "1ad93vlnnp",
+        "slug": "beseeched-fatestone-hvn",
+        "collectorNumber": "149",
+        "rarity": 4,
+        "set": {
+          "id": "67uvnnrprp",
+          "name": "Abyssal Heaven",
+          "prefix": "HVN",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/1ad93vlnnp.jpg",
+        "configuration": "flip",
+        "orientation": "front",
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": [
+          {
+            "cardId": "1qg2c7mfdj",
+            "name": "Daunting Panda",
+            "slug": "daunting-panda",
+            "editionId": "ilpxd1q0vp",
+            "imagePath": "/cards/images/ilpxd1q0vp.jpg"
+          }
+        ]
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  }
+]

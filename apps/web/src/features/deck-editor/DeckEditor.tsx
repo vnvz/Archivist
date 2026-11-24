@@ -27,15 +27,14 @@ import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
 import { ExportDialog } from '../export/ExportDialog';
-import { ValidationPanel, cardIssueBadges, useDeckValidation } from './validation';
-import { StatsPanel } from './stats';
-import { PricePanel } from '../prices/PricePanel';
+import { cardIssueBadges, useDeckValidation } from './validation';
+import { DeckSummary } from './DeckSummary';
 import { VersionsDialog } from './VersionsDialog';
 import { EditNoticeToast } from './EditNoticeToast';
 import { MoreMenu } from '../../ui/MoreMenu';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
-import { PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
+import { FINE_POINTER_QUERY, PHONE_QUERY, useMediaQuery } from '../../ui/useMediaQuery';
 import { CatalogPane } from '../../ui/CatalogPane';
 import { useCatalogCollapsed } from '../../ui/catalog-pane';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
@@ -44,6 +43,11 @@ import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
 import { beginCardDrag, type CardDrag } from './card-drag';
 import { EditModeToggle } from '../../ui/EditModeToggle';
 import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
+import { useListOrganization } from '../../ui/list-organization';
+import { ListOrganizationControl } from '../../ui/ListOrganizationControl';
+import { ViewModeToggle } from '../../ui/ViewModeToggle';
+import { InfoTip } from '../../ui/InfoTip';
+import { InfoIcon } from '../../ui/icons';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
 
@@ -113,6 +117,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const { apply, saveStatus, undo, redo } = editor;
   const [target, setTarget] = useState<AddTarget>('deck');
   const [mode, setMode] = useState<DeckViewMode>(readViewMode);
+  const [organization, setOrganization] = useListOrganization();
   // F01: deck novo (vazio) abre em Editar; os demais, no último modo usado.
   const [editMode, setEditMode] = useState<EditMode>(() =>
     initialEditMode(Object.values(deck.zones).every((entries) => entries.length === 0)),
@@ -229,6 +234,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   // No celular, Importar/Versões/Exportar ficam no menu "Mais" para a barra caber numa linha.
   // No celular as opções de formato mostram só o nome (o rótulo "Formato" fica para o leitor de tela).
   const phone = useMediaQuery(PHONE_QUERY);
+  // Com mouse/trackpad, o balão de ajuda também explica o arrastar.
+  const finePointer = useMediaQuery(FINE_POINTER_QUERY);
   const actionClass = phone ? 'more-menu__item' : 'button button--secondary';
   const deckActions = (
     <>
@@ -261,6 +268,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   // Ações sobre o deck inteiro: no menu "Mais" também no desktop (menos usadas).
   const manageActions = (
     <>
+      <a
+        className="more-menu__item"
+        href={routeHref({ name: 'print', source: { kind: 'deck', id: deck.id } })}
+      >
+        {m.print.action}
+      </a>
       <button
         type="button"
         className="more-menu__item"
@@ -364,6 +377,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         deck={deck}
         formatLabel={labelOf(deck.format)}
         validation={validation}
+        printHref={routeHref({ name: 'print', source: { kind: 'deck', id: deck.id } })}
+        linkable
       />
 
       <SendToWantlistDialog
@@ -466,14 +481,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
               )}
             </div>
           )}
-          <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
-          <StatsPanel deck={deck} />
-          <PricePanel deck={deck} />
+          <DeckSummary deck={deck} report={validation} formatLabel={labelOf(deck.format)} />
           <div className="deck-toolbar">
             <EditModeToggle mode={editMode} onChange={changeEditMode} />
             {!viewing && (
-              <div className="deck-toolbar__group">
-                <span className="field__label" id="add-target-label">
+              <div className="deck-toolbar__add">
+                <span className="deck-toolbar__label" id="add-target-label">
                   {t.addTo}
                 </span>
                 <div className="segmented" role="radiogroup" aria-labelledby="add-target-label">
@@ -491,38 +504,26 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
                     </button>
                   ))}
                 </div>
+                {/* Para onde vai cada carta e, com mouse, como arrastar: num balão, não na barra. */}
+                <InfoTip
+                  className="deck-toolbar__help"
+                  label={<InfoIcon />}
+                  ariaLabel={t.helpLabel}
+                  tip={
+                    <>
+                      {t.hint(deck.format === PANTHEON_FORMAT)}
+                      {finePointer && !readOnly && (
+                        <span className="deck-toolbar__help-drag">{m.deckView.dragHint}</span>
+                      )}
+                    </>
+                  }
+                />
               </div>
             )}
-            <div className="deck-toolbar__group">
-              <span className="field__label" id="view-mode-label">
-                {t.view}
-              </span>
-              <div className="segmented" role="radiogroup" aria-labelledby="view-mode-label">
-                {(
-                  [
-                    ['images', t.images],
-                    ['list', t.list],
-                  ] as const
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    role="radio"
-                    aria-checked={mode === value}
-                    className="segmented__item"
-                    onClick={() => changeMode(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+            <div className="deck-toolbar__end">
+              <ViewModeToggle mode={mode} onChange={changeMode} />
+              <ListOrganizationControl value={organization} onChange={setOrganization} />
             </div>
-            {target === 'deck' && !viewing && (
-              <details className="deck-toolbar__hint small">
-                <summary>{t.hintSummary}</summary>
-                <p className="muted">{t.hint(deck.format === PANTHEON_FORMAT)}</p>
-              </details>
-            )}
           </div>
           <DeckView
             deck={deck}
@@ -539,6 +540,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             viewing={viewing}
             drag={drag}
             onDragChange={setDrag}
+            organization={organization}
           />
         </section>
       </div>

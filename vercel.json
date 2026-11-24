@@ -9,6 +9,10 @@
     "api/feedback.ts": {
       "maxDuration": 10,
       "includeFiles": "{apps/server/src/feedback/**,packages/core/src/feedback/**}"
+    },
+    "api/share-page.ts": {
+      "maxDuration": 10,
+      "includeFiles": "{apps/server/src/share/**,packages/core/src/interchange/share-link.ts}"
     }
   },
   "rewrites": [
@@ -27,6 +31,10 @@
     {
       "source": "/api/prices/meta",
       "destination": "/prices/meta.json"
+    },
+    {
+      "source": "/s/:id",
+      "destination": "/api/share-page?id=:id"
     }
   ],
   "headers": [
@@ -65,6 +73,19 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/s/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, s-maxage=300, stale-while-revalidate=86400"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }

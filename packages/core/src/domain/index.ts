@@ -1,6 +1,7 @@
 export * from './card';
 export * from './zones';
 export * from './card-order';
+export * from './deck-grouping';
 export * from './deck';
 export * from './deck-ops';
 export * from './deck-organize';
@@ -9,3 +10,5 @@ export * from './deck-repository';
 export * from './wantlist';
 export * from './wantlist-repository';
 export * from './wantlist-sets';
+export * from './tierlist';
+export * from './tierlist-repository';

@@ -29,6 +29,14 @@ export function routePattern(route: Route): string {
       return '#/feedback';
     case 'counter':
       return '#/counter';
+    case 'tierlists':
+      return '#/tierlists';
+    case 'tierlist':
+      return '#/tierlists/:id';
+    case 'tierlist-share':
+      return '#/tierlists/share';
+    case 'print':
+      return route.source.kind === 'deck' ? '#/print/:id' : '#/print/share';
   }
 }
 

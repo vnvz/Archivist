@@ -164,6 +164,8 @@ async function fakeSupabase(route) {
       return json(201);
     }
   }
+  // Imagens dos links curtos (spec 03): a exclusão da conta lista a pasta e apaga o que houver.
+  if (url.pathname === '/storage/v1/object/list/share-previews') return json(200, []);
   if (url.pathname === '/rest/v1/rpc/delete_my_account') {
     if (rpcMode === 'missing') {
       return json(404, {
@@ -560,6 +562,10 @@ try {
     (await deckNames(b.page)).join(),
   );
 
+  ok(
+    'excluir a conta apaga antes as imagens dos links curtos (lista a pasta pelo Storage)',
+    requests.some((r) => r === 'POST /storage/v1/object/list/share-previews'),
+  );
   ok('só chamadas esperadas ao Supabase', unexpected.length === 0, unexpected.join(' | '));
   // O 404 da função ausente e o 400 do limite (simulados de propósito) aparecem no console.
   const errors = [...errorsA, ...errorsB].filter((e) => !/status of (404|400)/.test(e));

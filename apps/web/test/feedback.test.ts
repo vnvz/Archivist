@@ -68,6 +68,8 @@ describe('contexto técnico', () => {
     expect(routePattern(parseRoute('#/decks/3f2a-uuid'))).toBe('#/decks/:id');
     expect(routePattern(parseRoute('#/wants/abc'))).toBe('#/wants/:id');
     expect(routePattern(parseRoute('#/import/abc'))).toBe('#/import/:id');
+    expect(routePattern(parseRoute('#/print/3f2a-uuid'))).toBe('#/print/:id');
+    expect(routePattern(parseRoute('#/print/share/GADB1%3Bx'))).toBe('#/print/share');
     expect(routePattern(parseRoute('#/share/GADB1;STANDARD;Meu%20deck;abc,4'))).toBe('#/share');
     expect(routePattern(parseRoute('#/feedback'))).toBe('#/feedback');
     expect(routePattern(parseRoute(''))).toBe('#/');

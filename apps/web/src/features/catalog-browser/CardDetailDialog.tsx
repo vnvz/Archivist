@@ -15,6 +15,7 @@ import type { DeckAddOptions } from './CatalogBrowser';
 import { AddToMenu } from './AddToMenu';
 import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
 import { PriceBlock } from '../prices/PriceBlock';
+import { ownCloseHandler } from '../../ui/dialog-events';
 import {
   editionImageUrl,
   formatCost,
@@ -74,7 +75,7 @@ export function CardDetailDialog({
       ref={dialog}
       className="card-dialog"
       aria-labelledby="card-detail-title"
-      onClose={onClose}
+      onClose={ownCloseHandler(onClose)}
       onClick={(event) => {
         // Clique no fundo (fora do conteúdo) fecha o diálogo.
         if (event.target === event.currentTarget) event.currentTarget.close();

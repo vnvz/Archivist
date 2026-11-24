@@ -303,7 +303,7 @@ const addButton = (page, card, zoneLabel) =>
   ok('adicionar pelo diálogo de detalhe', (await zoneCount(page, 'main')) === 6, inDialog);
 
   // Validação pelo ruleset oficial
-  const validation = page.locator('.validation');
+  const validation = page.locator('.deck-summary');
   const issuesText = (await validation.locator('.validation__issues').textContent()) ?? '';
   ok(
     'painel de validação: inválido, com regra e cartas',
@@ -316,12 +316,12 @@ const addButton = (page, card, zoneLabel) =>
       ) === false,
     issuesText.slice(0, 300),
   );
+  const bannedTile = page.locator('#zone-main ~ .deck-tiles .deck-tile', { hasText: 'banida' });
+  // A imagem só carrega perto da tela (CardImage): traz o cartão à vista antes de ler.
+  await bannedTile.scrollIntoViewIfNeeded();
   ok(
     'carta banida marcada no deck',
-    (await page
-      .locator('#zone-main ~ .deck-tiles .deck-tile', { hasText: 'banida' })
-      .locator('img')
-      .getAttribute('alt')) === 'Lost in Thought',
+    (await bannedTile.locator('img').getAttribute('alt')) === 'Lost in Thought',
   );
 
   // Quantidades

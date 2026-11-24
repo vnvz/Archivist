@@ -74,7 +74,7 @@ const sideboardTitle = (page) =>
   // A validação aponta o mesmo total.
   ok(
     'F05: validação cita os mesmos 20 pontos',
-    (await page.locator('.validation').innerText()).includes('20'),
+    (await page.locator('.deck-summary__panel--validation').innerText()).includes('20'),
   );
 
   // Draft: sem limite de pontos ⇒ contagem de cartas.

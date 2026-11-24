@@ -13,11 +13,12 @@ import { createDatabaseOpener, promisifyRequest, transactionDone } from '../lib/
  * - 2: `wantlists` (2026-11-16).
  * - 3: `syncBases` (2026-11-18): estado da última sincronização de cada registro
  *   com a conta na nuvem (ver `sync-base-store.ts`). Não guarda dados do usuário.
+ * - 4: `tierlists` (2026-11-24). Os stores anteriores ficam intactos.
  */
 export const USER_DB_NAME = 'ga-deckbuilder-user';
-export const USER_DB_VERSION = 3;
+export const USER_DB_VERSION = 4;
 
-export type UserStore = 'decks' | 'wantlists';
+export type UserStore = 'decks' | 'wantlists' | 'tierlists';
 
 export const SYNC_BASES_STORE = 'syncBases';
 
@@ -28,6 +29,7 @@ export function upgradeUserDb(db: IDBDatabase, oldVersion: number): void {
     const bases = db.createObjectStore(SYNC_BASES_STORE, { keyPath: ['userId', 'kind', 'id'] });
     bases.createIndex('userId', 'userId');
   }
+  if (oldVersion < 4) db.createObjectStore('tierlists', { keyPath: 'id' });
 }
 
 export interface UserDbOptions {

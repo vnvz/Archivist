@@ -80,7 +80,7 @@ for (const scheme of ['dark', 'light']) {
   await page.locator('.deck-editor').waitFor();
 
   // Editor: imagens, validação e estatísticas abertas.
-  await page.locator('details.deck-stats summary').click();
+  await page.locator('.deck-summary__item--stats').click();
   await page.waitForTimeout(400);
   check(`${tag} editor (imagens, estatísticas)`, await audit(page));
   await page.getByRole('radio', { name: 'Lista' }).click();

@@ -178,6 +178,30 @@ navegador oferece (celular), "Compartilhar…" (folha de compartilhamento do sis
   compartilhado"; na importação do código, a prévia avisa e usa o nome padrão. Exportar exige um
   nome aceito.
 
+### 3.2 Link com prévia (2026-11-24, versão 0.10.0)
+
+Link curto `https://<site>/s/<id>` (id de 10 caracteres base62 gerado pelo banco) cuja prévia nos
+apps de mensagem mostra o nome do deck, um resumo ("Champion · Formato · Main N · Material N",
+`core/interchange/share-link.ts`) e a imagem da decklist (1200×630). Só com conta; não listado
+(sem busca, descoberta nem indexação: `noindex`). O link de §3.1, sem conta, continua igual.
+
+- **Foto do momento** (decisão do usuário): o link guarda o código `GADB1` e a imagem como
+  estavam ao criar; "Atualizar link" reenvia os dois e mantém o id. "Revogar" apaga a imagem
+  (API do Storage) e a linha.
+- **Imagem:** `renderDeckImage` no formato `link` (1200×630, layout largo; não aparece na escolha
+  de formato da exportação), zonas oficiais (sem Tokens e Maybeboard), tema escuro, escala 1, JPEG
+  com qualidade 0,85 reduzida até caber em 400 KB (no deck da fixture Silvie: ~137 KB).
+- **Página `/s/:id`** (`apps/server/src/share/handler.ts`, função `api/share-page.ts`): lê o link
+  pela função pública `get_shared_link`, responde HTML mínimo com `og:title`, `og:description`,
+  `og:image` (`?v=<updated_at>`, 1200×630), `twitter:card` `summary_large_image`, `og:url` e
+  `noindex`, e redireciona (`meta refresh` + link) para `/#/share/<código>`. Sem scripts, todo
+  texto escapado, CSP própria. Id malformado ou inexistente: 404 sem dizer se já existiu; erro do
+  banco: 503 sem cache. Cache: `s-maxage=300, stale-while-revalidate=86400`.
+- **Código para embutir:** HTML, Markdown e BBCode com a imagem apontando para o link curto (cada
+  formato com o próprio escape; no Markdown, parênteses da URL codificados).
+- **Pendente (manual, depois do deploy):** colar um link real no Discord, WhatsApp, Telegram e X e
+  registrar aqui o resultado e os limites de imagem de cada um. Não foi possível fazer daqui.
+
 ## 4. Imagem (`web/features/export/deck-image.ts`)
 
 Editor → **Exportar → Imagem**. Gerada com o `<canvas>` nativo (sem dependências) e baixada como
@@ -242,6 +266,31 @@ por deck (ex.: Fractal of Insight, "Card Counts" e "Elements"):
   imagens desenhadas, sem imagens faltando, celular sem rolagem horizontal, nos dois temas da
   imagem. Testado no Edge.
   Layout conferido visualmente nos 4 formatos (deck Silvie da fixture).
+
+## 4.1 Print & Play: proxies para imprimir (2026-11-24)
+
+Página `#/print/<id>` (e `#/print/share/<código>` para um deck compartilhado), aberta por
+Exportar → "Imprimir proxies" e pelo menu "Mais" do deck. Não gera arquivo: o navegador imprime ou
+salva em PDF (`window.print()`), decisão em `ARCHITECTURE.md` §5.21.
+
+- **Montagem** (`core/interchange/print-sheets.ts`, pura): zonas escolhidas (Main e Material por
+  padrão), todas as cópias ou uma de cada, ordem da lista do deck, edição escolhida em cada
+  entrada, páginas de 9 (grade 3 × 3). Marca cartas do Proxia's Vault (alguma edição `PRXY`) e
+  dupla-face. Opção de versos: página logo após a frente, com cada linha espelhada para alinhar na
+  impressão frente e verso (borda longa). Carta fora do catálogo entra com nome e quantidade.
+- **Folha:** cartas Standard de 63 × 88 mm (`GAME-RULES.md` §6), grade de 189 × 264 mm
+  centralizada em A4 (padrão em pt-BR) ou Carta (padrão em inglês), marcas de corte de 3 mm a
+  1 mm da grade, sem nada sobre a arte. Margens: A4 10,5 mm nas laterais e 16,5 mm em cima e
+  embaixo; Carta 13,45 mm e 7,7 mm. As marcas vão até 4 mm da grade; em Carta, ficam a 3,7 mm da
+  borda do papel, perto do limite de impressoras com margem mínima de ~5 mm (podem sair cortadas).
+  Rodapé "Proxy para playtest — Archivist" fora das cartas, exceto em páginas só com cartas do
+  Vault.
+- **Opções:** só cartas do Vault; versos de dupla-face (com o aviso da regra de torneio); escala
+  de cinza (cartas do Vault continuam em cores, como a regra exige); papel.
+- **Imagens:** as da API (500 × 700, ~200 dpi a 63 mm), pré-carregadas antes de liberar
+  "Imprimir"; as que falham são listadas e o espaço mostra nome e cópias.
+- **Avisos:** uso só para playtest e partidas casuais, exceto cartas do Vault; total de cartas e
+  páginas; aviso acima de 30 páginas.
 
 ## 5. Wantlist (2026-11-16)
 
@@ -338,3 +387,35 @@ arquivo leva o prefixo (`trocas-p24-4x5.png`). No texto, só o cabeçalho muda (
 linhas seguem o formato da §5.1 — `[…]` continua significando a versão fixada pelo usuário.
 Filtro sem nenhuma carta (ex.: a coleção escolhida deixou de atender a lista depois de uma
 edição) mostra um aviso no lugar da imagem e do texto, sem gerar imagem em branco.
+
+## 6. Tierlists (2026-11-24)
+
+### 6.1 Código `GATL1` (`core/interchange/tierlist-code.ts`)
+
+Texto compacto com a tierlist inteira, no estilo do código do deck (§3):
+
+    GATL1;{nome};{assunto};{tier};{tier}…[;U:{itens}]
+    assunto = "h" (Champions) ou "c" (Cartas)
+    tier    = "T" + cor (6 dígitos hex, sem "#") + rótulo + ":" + itens
+    itens   = uuid oficial da carta (10 caracteres) [+ "*" + uuid da edição], separados por ","
+
+Nome e rótulo usam `encodeURIComponent` (que codifica `;`, `,` e `:`); a cor tem tamanho fixo,
+então nenhum texto digitado quebra o código. Qualquer parte malformada invalida o código inteiro
+(nada é adivinhado). Ao montar: carta repetida fica só na primeira posição; edição que não é da
+carta vira a padrão; carta fora do catálogo fica, com o uuid como nome, e a tela avisa. O filtro
+do assunto e a descrição não entram. Ida e volta testada, inclusive com `;`, `,`, `:`, `*`, `~`,
+`%`, aspas e código truncado.
+
+**Link:** `#/tierlists/share/<código>`, visualização somente leitura com "Salvar uma cópia" e
+exportação. Nome ou rótulo recusado pelo filtro de nomes (`core/moderation`): o link não é
+exibido nem gerado.
+
+### 6.2 Texto e imagem
+
+- **Texto:** uma linha por tier, `S: Carta A, Carta B`, depois do nome; "Sem tier" só com a
+  opção marcada.
+- **Imagem** (`web/features/tierlists/tierlist-image.ts`): mesmos formatos, temas, escala 2× e
+  redução em etapas da imagem do deck (§4). Título, uma linha por tier (rótulo na cor do tier, texto
+  preto ou branco pelo contraste) e o rodapé do site. Tier com muitas cartas quebra em várias
+  linhas e o tamanho das cartas diminui até tudo caber, sem cortes; abaixo de 80 px, a tela
+  avisa. "Sem tier" fora por padrão.

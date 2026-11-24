@@ -7,6 +7,8 @@ import {
   PRESET_ORDER,
   renderDeckImage,
   type DeckImageInput,
+  type DeckImageResult,
+  type ImageFonts,
   type ImagePreset,
   type ImageTheme,
 } from './deck-image';
@@ -78,8 +80,18 @@ function currentSiteTheme(): ImageTheme {
 }
 
 interface ImageExportViewProps {
-  /** Conteúdo da imagem; a prévia é refeita quando muda. */
-  readonly input: DeckImageInput;
+  /** Conteúdo da imagem do deck; a prévia é refeita quando muda. */
+  readonly input?: DeckImageInput;
+  /**
+   * Desenho próprio no lugar do deck (ex.: tierlist). Memorize a função: a prévia
+   * é refeita quando ela muda.
+   */
+  readonly render?: (
+    canvas: HTMLCanvasElement,
+    preset: ImagePreset,
+    fonts: ImageFonts,
+    theme: ImageTheme,
+  ) => Promise<DeckImageResult>;
   /** Nome para o leitor de tela e para o compartilhamento. */
   readonly name: string;
   /** Início do nome do arquivo (sem extensão). */
@@ -96,6 +108,7 @@ interface ImageExportViewProps {
 
 export function ImageExportView({
   input,
+  render,
   name,
   fileName: base,
   catalogLoaded,
@@ -125,7 +138,11 @@ export function ImageExportView({
       display: style.getPropertyValue('--font-display').trim(),
     };
     document.fonts.ready
-      .then(() => renderDeckImage(element, input, preset, fonts, theme))
+      .then(() =>
+        render
+          ? render(element, preset, fonts, theme)
+          : renderDeckImage(element, input!, preset, fonts, theme),
+      )
       .then(
         (result) => {
           if (!cancelled) {
@@ -148,7 +165,7 @@ export function ImageExportView({
     return () => {
       cancelled = true;
     };
-  }, [input, preset, theme, t]);
+  }, [input, render, preset, theme, t]);
 
   const toBlob = () =>
     new Promise<Blob>((resolve, reject) => {

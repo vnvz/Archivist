@@ -60,7 +60,7 @@ for (const vp of VIEWPORTS) {
   await page.locator('.deck-editor').waitFor();
   const deckTab = page.getByRole('tab', { name: /^Deck/ });
   if (await deckTab.isVisible()) await deckTab.click();
-  await page.locator('details.deck-stats summary').click();
+  await page.locator('.deck-summary__item--stats').click();
   await fits('editor (deck e estatísticas)');
   await page.screenshot({ path: `${SHOTS}responsive-${vp.width}-editor.png`, fullPage: true });
   await editorAction(page, 'Versões');

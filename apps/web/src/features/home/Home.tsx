@@ -51,6 +51,9 @@ export function Home() {
           <a className="button button--secondary home__cta" href={routeHref({ name: 'catalog' })}>
             {t.browseCatalog}
           </a>
+          <a className="button button--secondary home__cta" href={routeHref({ name: 'tierlists' })}>
+            {t.tierlists}
+          </a>
           {canInstall && (
             <button
               type="button"

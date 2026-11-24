@@ -30,6 +30,12 @@ const BANNER_BLUR_FRACTION = 1 / 12;
 
 export type ImagePreset = 'stories' | 'feed' | 'square' | 'wide';
 
+/**
+ * Formatos que o desenho aceita: os da exportação e o da prévia de link curto
+ * (1200×630, Open Graph; spec 03), que não aparece na escolha do usuário.
+ */
+export type RenderPreset = ImagePreset | 'link';
+
 /** Tema da imagem: o mesmo par claro/escuro do site. */
 export type ImageTheme = 'dark' | 'light';
 
@@ -41,12 +47,13 @@ export interface ImageFonts {
 
 /** Dimensões de cada formato; os nomes ficam nas mensagens (`exporter.presets`). */
 export const IMAGE_PRESETS: Readonly<
-  Record<ImagePreset, { ratio: string; width: number; height: number }>
+  Record<RenderPreset, { ratio: string; width: number; height: number }>
 > = {
   stories: { ratio: '9:16', width: 1080, height: 1920 },
   feed: { ratio: '4:5', width: 1080, height: 1350 },
   square: { ratio: '1:1', width: 1080, height: 1080 },
   wide: { ratio: '16:9', width: 1600, height: 900 },
+  link: { ratio: '1.91:1', width: 1200, height: 630 },
 };
 
 export const PRESET_ORDER: readonly ImagePreset[] = ['stories', 'feed', 'square', 'wide'];
@@ -151,7 +158,7 @@ export interface DeckImageResult {
  * variáveis CSS de um tema que não está aplicado). Ao mudar os tokens,
  * atualize aqui.
  */
-interface Palette {
+export interface Palette {
   readonly bg: string;
   readonly glow: string;
   readonly surface: string;
@@ -172,7 +179,8 @@ interface Palette {
   readonly empty: string;
 }
 
-const PALETTES: Readonly<Record<ImageTheme, Palette>> = {
+/** Paletas da imagem (também usadas pela imagem da tierlist). */
+export const PALETTES: Readonly<Record<ImageTheme, Palette>> = {
   dark: {
     bg: '#10131b',
     glow: 'rgba(217, 184, 103, 0.12)',
@@ -213,7 +221,7 @@ const PALETTES: Readonly<Record<ImageTheme, Palette>> = {
 
 const imageCache = new Map<string, Promise<HTMLImageElement | null>>();
 
-function loadImage(url: string): Promise<HTMLImageElement | null> {
+export function loadImage(url: string): Promise<HTMLImageElement | null> {
   let cached = imageCache.get(url);
   if (!cached) {
     cached = new Promise((resolve) => {
@@ -233,7 +241,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
   return cached;
 }
 
-function roundRect(
+export function roundRect(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -246,12 +254,12 @@ function roundRect(
 }
 
 /** Espaçamento entre letras, onde o navegador oferece `letterSpacing` no canvas. */
-function setTracking(ctx: CanvasRenderingContext2D, px: number) {
+export function setTracking(ctx: CanvasRenderingContext2D, px: number) {
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`;
 }
 
 /** Texto numa linha: reduz a fonte até `minSize` e, se preciso, corta com "…". */
-function fitText(
+export function fitText(
   ctx: CanvasRenderingContext2D,
   text: string,
   maxWidth: number,
@@ -273,7 +281,7 @@ function fitText(
 }
 
 /** Emblema do app (o desenho de `ui/BrandMark.tsx`): carta com um losango, `size`×`size`. */
-function drawBrandMark(
+export function drawBrandMark(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -341,12 +349,12 @@ function drawBannerArt(
 }
 
 /** `#rrggbb` → `rgba(r, g, b, a)` (gradientes que somem na cor do fundo). */
-function withAlpha(hex: string, alpha: number): string {
+export function withAlpha(hex: string, alpha: number): string {
   const n = Number.parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
 
-const CARD_RATIO = 7 / 5; // imagens oficiais 500×700
+export const CARD_RATIO = 7 / 5; // imagens oficiais 500×700
 
 interface GridLayout {
   readonly tileW: number;
@@ -390,14 +398,15 @@ function fitGrid(
 export async function renderDeckImage(
   canvas: HTMLCanvasElement,
   input: DeckImageInput,
-  preset: ImagePreset,
+  preset: RenderPreset,
   fonts: ImageFonts,
   theme: ImageTheme = 'dark',
   scale: number = IMAGE_SCALE,
 ): Promise<DeckImageResult> {
   const { width: W, height: H } = IMAGE_PRESETS[preset];
   const colors = PALETTES[theme];
-  const wide = preset === 'wide';
+  // A prévia de link (1200×630) usa o layout largo, em escala menor.
+  const wide = preset === 'wide' || preset === 'link';
   const u = wide ? H / 900 : W / 1080;
   const pad = Math.round(56 * u);
   const family = fonts.body || 'system-ui, sans-serif';

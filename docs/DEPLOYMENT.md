@@ -142,6 +142,35 @@ continua estático.
 **Ler os relatos:** Supabase → *Table Editor → feedback* (coluna `status` para marcar `read`/
 `done`). Os contadores do limite (`feedback_rate`) se apagam sozinhos após 2 dias.
 
+## 2.2 Tierlists: migração antes do deploy da 0.9.0 (2026-11-24)
+
+A 0.9.0 sincroniza tierlists com a conta (novo `kind` `'tierlist'` em `user_records`). Antes do
+deploy, no Supabase, *SQL Editor*: rodar
+`supabase/migrations/20261124000000_user_records_tierlist.sql` (amplia o `check` de `kind`). Versões
+antigas do app continuam funcionando com a migração aplicada (ignoram o tipo novo). Sem a
+migração, quem estiver conectado vê erro de sincronização ao criar uma tierlist. Detalhes em
+`docs/ACCOUNTS.md` §7.
+
+## 2.3 Links curtos com prévia (0.10.0, 2026-11-24)
+
+1. No Supabase, *SQL Editor*: rodar `supabase/migrations/20261124000100_shared_links.sql` (tabela,
+   função `get_shared_link`, bucket `share-previews` e regras do Storage). Em *Storage*, conferir o
+   bucket público com o limite de 400 KB e só `image/jpeg`; se o limite não tiver entrado pelo SQL,
+   ajustar no painel.
+2. Na Vercel, *Environment Variables*: `SUPABASE_URL` (já existe pelo formulário de contato) e
+   `SUPABASE_PUBLISHABLE_KEY` (o mesmo valor de `VITE_SUPABASE_PUBLISHABLE_KEY`). A função também
+   aceita os nomes `VITE_SUPABASE_URL`/`VITE_SUPABASE_PUBLISHABLE_KEY`. Sem elas, `/s/:id` responde
+   503.
+3. O `vercel.json` já tem a função `api/share-page.ts`, a reescrita `/s/:id` e cabeçalhos próprios
+   para `/s/(.*)` (`Cache-Control` com `s-maxage` e `X-Robots-Tag: noindex`), depois da regra
+   geral. **Conferir no deploy:** se a ordem das regras de `headers` da Vercel aplica esses valores
+   por cima dos da regra geral (`curl -I https://<site>/s/<id>`).
+4. Depois do deploy: colar um link real no Discord, WhatsApp, Telegram e X e registrar o resultado
+   em `docs/IMPORT-EXPORT.md` §3.2.
+
+Na opção A (servidor Bun único, §3) a rota `/s/:id` não existe: o handler está pronto em
+`apps/server/src/share/`, mas só foi ligado à Vercel.
+
 ## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.

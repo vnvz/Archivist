@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   DeckOperationError,
+  encodeDeckCode,
   buildImportedDeck,
   checkName,
   createCardLookup,
@@ -14,9 +15,10 @@ import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { DeckView } from '../deck-editor/DeckView';
-import { StatsPanel } from '../deck-editor/stats';
-import { PricePanel } from '../prices/PricePanel';
-import { ValidationPanel, cardIssueBadges, useDeckValidation } from '../deck-editor/validation';
+import { useListOrganization } from '../../ui/list-organization';
+import { ListOrganizationControl } from '../../ui/ListOrganizationControl';
+import { cardIssueBadges, useDeckValidation } from '../deck-editor/validation';
+import { DeckSummary } from '../deck-editor/DeckSummary';
 import { useZoneTargeting } from '../deck-editor/zone-targeting';
 import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
 import { useFormatOptions } from '../decks/formats';
@@ -29,21 +31,20 @@ const NO_CHOICES = new Map<number, null>();
 const PREVIEW_ID = 'shared-deck-preview';
 const noApply = () => false;
 
-type Shared =
+export type Shared =
   | { readonly kind: 'ok'; readonly deck: Deck; readonly skipped: number }
   | { readonly kind: 'invalid' };
 
 /**
- * Deck aberto por um link de compartilhamento (`#/share/<código>`): mostra o
- * deck como no editor, só para leitura (validação, estatísticas, cartas), e
- * oferece salvar uma cópia nos decks de quem abriu. Nada é gravado sem o clique.
+ * Deck de um código de compartilhamento, montado com o catálogo (`null`
+ * enquanto o catálogo carrega). Usado pela tela do deck compartilhado e pela
+ * impressão de proxies de um deck compartilhado.
  */
-export function SharedDeck({ code }: { readonly code: string }) {
+export function useSharedDeck(code: string): Shared | null {
   const { data } = useCatalogContext();
   const { m, locale } = useI18n();
   const t = m.share;
-
-  const shared = useMemo<Shared | null>(() => {
+  return useMemo<Shared | null>(() => {
     if (!data) return null;
     if (!code) return { kind: 'invalid' };
     const preview = parseDeckCode(code, createCardLookup([...data.byId.values()]), locale);
@@ -67,6 +68,17 @@ export function SharedDeck({ code }: { readonly code: string }) {
       throw error;
     }
   }, [code, data, locale, t.label]);
+}
+
+/**
+ * Deck aberto por um link de compartilhamento (`#/share/<código>`): mostra o
+ * deck como no editor, só para leitura (validação, estatísticas, cartas), e
+ * oferece salvar uma cópia nos decks de quem abriu. Nada é gravado sem o clique.
+ */
+export function SharedDeck({ code }: { readonly code: string }) {
+  const { m } = useI18n();
+  const t = m.share;
+  const shared = useSharedDeck(code);
 
   useDocumentTitle(shared?.kind === 'ok' ? shared.deck.name : t.label);
 
@@ -102,6 +114,7 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const [organization, setOrganization] = useListOrganization();
 
   const save = async () => {
     setSaving(true);
@@ -145,6 +158,10 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
         deck={deck}
         formatLabel={labelOf(deck.format)}
         validation={validation}
+        printHref={routeHref({
+          name: 'print',
+          source: { kind: 'share', code: encodeDeckCode(deck) },
+        })}
       />
       {error && (
         <p className="alert alert--error" role="alert">
@@ -158,10 +175,12 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
       )}
       <p className="muted small">{t.notesNote}</p>
       <section className="editor-deck shared-deck__body" aria-label={deck.name}>
-        <ValidationPanel report={validation} formatLabel={labelOf(deck.format)} />
-        <StatsPanel deck={deck} />
-        <PricePanel deck={deck} />
+        <DeckSummary deck={deck} report={validation} formatLabel={labelOf(deck.format)} />
+        <div className="deck-toolbar">
+          <ListOrganizationControl value={organization} onChange={setOrganization} />
+        </div>
         <DeckView
+          organization={organization}
           deck={deck}
           data={data}
           mode="images"

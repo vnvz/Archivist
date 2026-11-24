@@ -15,3 +15,6 @@ export function useMediaQuery(query: string): boolean {
 
 /** Mesma largura do layout de celular em `theme.css`. */
 export const PHONE_QUERY = '(max-width: 599px)';
+
+/** Mouse ou trackpad: arrastar e soltar só faz sentido assim. */
+export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';

@@ -42,7 +42,12 @@ describe('IndexedDbSyncBaseStore', () => {
     const open = createUserDbOpener({ factory });
     expect(await new IndexedDbDeckRepository({ open }).get('d1')).toEqual({ kind: 'deck', deck });
     const db = await open();
-    expect([...db.objectStoreNames].sort()).toEqual(['decks', 'syncBases', 'wantlists']);
+    expect([...db.objectStoreNames].sort()).toEqual([
+      'decks',
+      'syncBases',
+      'tierlists',
+      'wantlists',
+    ]);
   });
 
   it('grava, lista por conta e exclui', async () => {
