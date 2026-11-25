@@ -1,4 +1,4 @@
-// Contador de dano (#/counter): item na navegação (rodapé no celular), toques nos dois lados das duas
+// Contador de dano (#/counter): item só no rodapé do celular, toques nos dois lados das duas
 // metades (a de cima girada), segurar (+5 repetido), indicador flutuante, anúncio aria-live,
 // teclado, menu central, nomes (com filtro), zerar segurando + desfazer, persistência após
 // recarregar, saída e acessibilidade (axe). Requer o app em execução. Uso: bun run e2e:counter
@@ -346,8 +346,8 @@ const deskErrors = collectErrors(desk, 'counter-desktop');
 await desk.goto(`${BASE}#/decks`);
 await desk.locator('.deck-list').waitFor({ timeout: 30000 });
 ok(
-  'desktop: item "Contador" também aparece na navegação',
-  await desk.locator('.app-nav').getByRole('link', { name: 'Contador' }).isVisible(),
+  'desktop: item "Contador" não aparece na navegação',
+  !(await desk.locator('.app-nav').getByRole('link', { name: 'Contador' }).isVisible()),
 );
 // Aberto direto pela URL (link ou favorito), numa aba nova: sem tela anterior no app.
 const direct = await browser.newPage({ viewport: { width: 1280, height: 800 } });

@@ -16,7 +16,6 @@ export const ptBR: Messages = {
   app: {
     skipLink: 'Pular para o conteúdo',
     navLabel: 'Principal',
-    tagline: 'para Grand Archive TCG',
     navDecks: 'Decks',
     navCatalog: 'Catálogo',
     navTierlists: 'Tierlists',
@@ -43,40 +42,143 @@ export const ptBR: Messages = {
 
   home: {
     title: 'Archivist',
-    tagline: 'Deckbuilder e wantlists para Grand Archive TCG',
-    lead: 'Monte, valide e compartilhe seus decks com o catálogo oficial de cartas. Gratuito, rápido e direto no navegador, sem instalar nada.',
-    tierlists: 'Tierlists',
+    eyebrow: 'Deckbuilder para Grand Archive TCG',
+    lead: 'Monte decks com o catálogo oficial de cartas, veja se estão legais no formato enquanto monta e leve a lista para onde precisar: Omnidex, imagem, link ou papel.',
+    facts: ['Gratuito', 'Sem cadastro necessário', 'Funciona offline'],
+    heroCardsLabel: 'Champions do catálogo',
+    heroCaption: (names: readonly string[]) => `Sorteados do catálogo: ${names.join(' · ')}`,
+    statsLabel: 'O catálogo hoje',
+    statCards: 'cartas',
+    statChampions: 'Champions',
+    statSets: 'coleções',
+    statElements: 'elementos',
+    statsNote: 'Contados no catálogo oficial, atualizado todo dia.',
     browseCatalog: 'Explorar o catálogo',
-    yourDecks: 'Seus decks',
-    recentTitle: 'Continue de onde parou',
-    updated: (when: string) => `Alterado em ${when}`,
-    featuresTitle: 'O que dá para fazer',
-    features: [
+    hubGreeting: 'Que bom ter você de volta',
+    hubGreetingName: (name: string) => `Olá, ${name}`,
+    hubLead: 'Continue de onde parou ou comece algo novo.',
+    importDeck: 'Importar um deck',
+    seeAllDecks: 'Todos os decks',
+    seeAllWantlists: 'Todas as wantlists',
+    seeAllTierlists: 'Todas as tierlists',
+    noDecks: 'Nenhum deck ainda.',
+    noWantlists: 'Nenhuma wantlist ainda.',
+    createWantlist: 'Criar uma wantlist',
+    noTierlists: 'Nenhuma tierlist ainda.',
+    createTierlist: 'Criar uma tierlist',
+    featuresTitle: 'Tudo o que o Archivist faz',
+    groups: [
       {
-        title: 'Catálogo oficial',
-        text: 'Busque qualquer carta com filtros por tipo, elemento, custo, raridade e coleção. Dados e imagens vêm das fontes oficiais de Grand Archive, atualizados todo dia.',
+        title: 'Montar',
+        intro: 'Do catálogo ao deck pronto, sem trocar de tela.',
+        items: [
+          {
+            title: 'Catálogo oficial',
+            text: 'Todas as cartas, com busca por nome, tipo e texto, filtros por elemento, classe, custo, raridade e coleção, e dados atualizados todo dia.',
+            link: 'catalog',
+            action: 'Explorar o catálogo',
+          },
+          {
+            title: 'Editor de deck',
+            text: 'Main Deck, Material Deck e Sideboard, mais um Maybeboard só seu. Adicione pelo catálogo ao lado, arraste entre as zonas e agrupe a lista por tipo, custo ou elemento.',
+          },
+          {
+            title: 'Validação por formato',
+            text: 'Erros e avisos aparecem enquanto você monta, com a regra e as cartas envolvidas, seguindo as regras oficiais do formato escolhido.',
+          },
+          {
+            title: 'Versões',
+            text: 'Guarde versões do deck e compare o que mudou entre elas.',
+          },
+          {
+            title: 'Pastas, tags e favoritos',
+            text: 'Seus decks em ordem quando a lista crescer.',
+            link: 'decks',
+            action: 'Meus decks',
+          },
+        ],
       },
       {
-        title: 'Montagem e validação',
-        text: 'Main Deck, Material Deck, Sideboard e um Maybeboard pessoal, conferidos pelas regras oficiais de cada formato enquanto você monta.',
+        title: 'Testar',
+        intro: 'Descubra como o deck joga antes do evento.',
+        items: [
+          {
+            title: 'Estatísticas',
+            text: 'Curva de custo e distribuição por elemento, tipo e raridade, atualizadas a cada carta.',
+          },
+          {
+            title: 'Mão de exemplo e chances de compra',
+            text: 'Tire mãos iniciais a partir do Spirit do deck e veja a chance exata de comprar cada carta até o turno que escolher.',
+          },
+          {
+            title: 'Mesa de teste',
+            text: 'Jogue a mão no seu lado da mesa, com field, memória, cemitério, banimento e Material Deck, arrastando as cartas.',
+          },
+          {
+            title: 'Preço do deck',
+            text: 'Preços do TCGplayer por carta e o total do deck, em dólar ou na sua moeda.',
+          },
+        ],
       },
       {
-        title: 'Importar e exportar',
-        text: 'Traga listas do Omnidex, compartilhe um código do deck ou exporte uma imagem pronta para redes sociais e grupos.',
+        title: 'Compartilhar',
+        intro: 'A lista vai para onde o seu grupo está.',
+        items: [
+          {
+            title: 'Importar',
+            text: 'Cole uma lista do Omnidex ou um código de deck e confira a prévia antes de salvar.',
+            link: 'import',
+            action: 'Importar um deck',
+          },
+          {
+            title: 'Exportar',
+            text: 'Texto para o Omnidex, lista simples ou imagem nos tamanhos de Stories, feed, quadrado e X.',
+          },
+          {
+            title: 'Link com prévia',
+            text: 'Com conta, um link curto que mostra a imagem do deck quando enviado em conversas e redes sociais.',
+          },
+          {
+            title: 'Print & Play',
+            text: 'Proxies em tamanho real, 3 × 3 por folha com marcas de corte, prontos para imprimir ou salvar em PDF.',
+          },
+        ],
       },
       {
-        title: 'Estatísticas do deck',
-        text: 'Curva de custo, elementos, tipos e raridade, atualizados a cada alteração.',
-      },
-      {
-        title: 'Wantlists',
-        text: 'Guarde listas das cartas que você procura, com edição e observações, e compartilhe como imagem ou texto.',
-      },
-      {
-        title: 'Seus dados, do seu jeito',
-        text: 'Funciona sem conta e offline. Entre com Google ou Discord para sincronizar decks e wantlists entre dispositivos.',
+        title: 'Além do deck',
+        intro: 'Para trocas, rankings e noite de jogo.',
+        items: [
+          {
+            title: 'Wantlists',
+            text: 'Listas das cartas que você procura, com edição, observações e o preço total.',
+            link: 'wantlists',
+            action: 'Wantlists',
+          },
+          {
+            title: 'Tierlists',
+            text: 'Classifique cartas ou Champions em tiers e exporte como imagem ou texto.',
+            link: 'tierlists',
+            action: 'Tierlists',
+          },
+          {
+            title: 'Contador de dano',
+            text: 'No celular, um contador em tela cheia para os dois jogadores.',
+            link: 'counter',
+            action: 'Abrir o contador',
+          },
+          {
+            title: 'App e offline',
+            text: 'Instale no celular ou no computador e use o catálogo e seus decks mesmo sem internet.',
+          },
+          {
+            title: 'Conta opcional',
+            text: 'Entre com Google ou Discord para sincronizar decks, wantlists e tierlists entre aparelhos. Sem conta, tudo fica salvo no navegador.',
+          },
+        ],
       },
     ],
+    closingTitle: 'Comece pelo primeiro deck',
+    closingText: 'Escolha o formato, adicione o Champion e o resto vem do catálogo.',
     fanNote:
       'O Archivist é um projeto de fã gratuito, sem vínculo com Grand Archive. Dados e imagens das cartas pertencem aos seus donos.',
   },

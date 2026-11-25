@@ -82,19 +82,33 @@ const addButton = (page, card, zoneLabel) =>
   // Tela inicial: apresentação do Archivist, com o caminho para os decks.
   await page.goto(BASE);
   await page.getByRole('heading', { name: 'Archivist', level: 2 }).waitFor();
+  // Apresentação: quatro grupos com todos os recursos, Champions reais do catálogo
+  // no topo e links para as seções.
+  await page.locator('.intro-cards__card img').first().waitFor({ timeout: 30000 });
   ok(
     'página inicial apresenta o site',
-    (await page.locator('.home__feature').count()) === 6 && (await page.title()) === 'Archivist',
+    (await page.locator('.intro-group').count()) === 4 &&
+      (await page.locator('.intro-feature').count()) === 18 &&
+      (await page.locator('.intro-cards__card img').count()) === 3 &&
+      (await page.title()) === 'Archivist',
   );
+  // Números contados do catálogo carregado (nada fixo no código).
+  const numbers = await page.locator('.intro-numbers__value').allInnerTexts();
   ok(
-    'sem decks: sem "Continue de onde parou"',
-    (await page.locator('.home__recent').count()) === 0,
+    'apresentação mostra os números do catálogo',
+    numbers.length === 4 && numbers.every((n) => Number(n.replace(/\D/g, '')) > 0),
+    numbers.join(' / '),
   );
-  ok(
-    'sem decks: o topo oferece "Novo deck" no lugar de "Seus decks"',
-    (await page.getByRole('link', { name: 'Seus decks' }).count()) === 0,
-  );
-  await page.locator('.home__actions').getByRole('button', { name: 'Novo deck' }).click();
+  ok('sem decks: sem o hub', (await page.locator('.hub__intro').count()) === 0);
+  await page.getByRole('link', { name: 'Abrir o contador' }).click();
+  await page.waitForURL(/#\/counter$/);
+  ok('links do índice levam às seções', true);
+  await page.goBack();
+  await page.locator('.intro-hero').waitFor();
+  await page
+    .locator('.intro-hero .home__actions')
+    .getByRole('button', { name: 'Novo deck' })
+    .click();
   const homeDialog = page.locator('dialog.modal[open]');
   ok(
     '"Novo deck" na página inicial abre o diálogo de criação',
@@ -442,6 +456,23 @@ const addButton = (page, card, zoneLabel) =>
         (await storedDeck(page, originalId)) !== null,
     );
   }
+
+  // Página inicial com decks salvos: o hub (sem a apresentação), com o deck recente.
+  await page
+    .getByRole('link', { name: /Archivist/ })
+    .first()
+    .click();
+  await page.locator('.hub-card').first().waitFor();
+  ok(
+    'com decks: a página inicial vira o hub, com o deck recente',
+    (await page.locator('.intro-feature').count()) === 0 &&
+      (await page.locator('.hub-card', { hasText: 'Silvie Slime v2' }).count()) === 1 &&
+      (await page.locator('#hub-wantlists').count()) === 1 &&
+      (await page.locator('#hub-tierlists').count()) === 1,
+  );
+  await page.locator('.hub-card', { hasText: 'Silvie Slime v2' }).locator('a').click();
+  await page.waitForURL(/#\/decks\/.+/);
+  ok('o cartão do hub abre o deck', true);
 
   // Lista: duplicar, renomear, excluir
   await page.getByRole('link', { name: 'Decks', exact: true }).click();
