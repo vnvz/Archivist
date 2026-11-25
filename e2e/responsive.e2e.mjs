@@ -78,7 +78,7 @@ for (const vp of VIEWPORTS) {
 
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-card').first().waitFor();
-  await page.getByRole('button', { name: 'Organizar' }).first().click();
+  await page.getByRole('button', { name: 'Pasta e tags' }).first().click();
   await page.locator('dialog.modal[open]').getByLabel('Pasta').fill('Uma pasta de torneios');
   await page.locator('dialog.modal[open]').getByLabel('Tags').fill('Slime, Aggro, Testando');
   await fits('diálogo Organizar');

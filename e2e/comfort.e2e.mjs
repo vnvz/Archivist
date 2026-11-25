@@ -138,23 +138,34 @@ async function countBecomes(page, zone, expected) {
   await ctx.close();
 }
 
-// ---------- Desktop: ações à vista; o menu "Mais" só guarda Duplicar e Excluir ----------
+// ---------- Desktop: Exportar em destaque; as demais ações do deck no menu "Mais" ----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
   await importDeck(page, DECK, 'Desktop sem menu');
   const desktopMenu = await page
-    .locator('main .more-menu__panel button') // painel fechado: getByRole ignoraria
+    .locator('main .more-menu__panel :is(a, button)') // painel fechado: getByRole ignoraria
     .evaluateAll((els) => els.map((e) => e.textContent));
   ok(
-    'desktop: menu "Mais" só com Duplicar e Excluir',
-    desktopMenu.join('|') === 'Duplicar|Excluir',
+    'desktop: menu "Mais" com Importar, Versões, Para a wantlist, Imprimir proxies, Duplicar e Excluir',
+    desktopMenu.join('|') === 'Importar|Versões|Para a wantlist|Imprimir proxies|Duplicar|Excluir',
     desktopMenu.join('|'),
   );
-  ok('desktop: Versões à vista', await page.getByRole('button', { name: 'Versões' }).isVisible());
   ok(
-    'desktop: status do catálogo completo à vista',
-    await page.locator('.catalog-status__full').isVisible(),
+    'desktop: Exportar à vista e em destaque (botão principal)',
+    await page.locator('.editor-header__export').isVisible(),
+  );
+  ok(
+    'desktop: Versões fica no menu',
+    !(await page.getByRole('button', { name: 'Versões' }).isVisible()),
+  );
+  await page.locator('.catalog-status--ok').waitFor({ timeout: 30000 });
+  ok(
+    'desktop: status do catálogo em dia mostra só o ponto (texto no balão)',
+    ((await page.locator('.catalog-status__full').boundingBox())?.width ?? 0) <= 1 &&
+      ((await page.locator('.catalog-status').getAttribute('title')) ?? '').includes(
+        'atualizado em',
+      ),
   );
   await ctx.close();
 }
@@ -243,7 +254,7 @@ for (const width of [360, 390]) {
     );
   ok(`${width}: menu abre`, (await toggle.getAttribute('aria-expanded')) === 'true');
   ok(
-    `${width}: menu tem Importar, Versões, Exportar, Duplicar e Excluir`,
+    `${width}: menu tem Exportar, Importar, Versões, Duplicar e Excluir`,
     (await panel.getByRole('link', { name: 'Importar' }).isVisible()) &&
       (await panel.getByRole('button', { name: 'Versões' }).isVisible()) &&
       (await panel.getByRole('button', { name: 'Exportar' }).isVisible()) &&

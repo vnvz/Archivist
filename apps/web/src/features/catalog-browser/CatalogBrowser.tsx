@@ -208,20 +208,6 @@ function Browser({
         >
           {sort.direction === 'asc' ? '↑' : '↓'}
         </button>
-        <label className="field card-size-select">
-          <span className="visually-hidden">{t.cardSize}</span>
-          <select
-            value={cardSize}
-            title={t.cardSize}
-            onChange={(e) => setCardSize(e.target.value as CardSize)}
-          >
-            {CARD_SIZES.map((size) => (
-              <option key={size} value={size}>
-                {t.cardSizes[size]}
-              </option>
-            ))}
-          </select>
-        </label>
         <button
           type="button"
           className="button button--secondary filters-toggle"
@@ -248,15 +234,32 @@ function Browser({
             <h2 id="results-title" aria-live="polite">
               {t.results(number(results.length), results.length)}
             </h2>
-            {(activeFilters > 0 || query.text !== '') && (
-              <button
-                type="button"
-                className="button button--ghost button--compact"
-                onClick={clearAll}
-              >
-                {t.clearAll}
-              </button>
-            )}
+            <div className="results-header__end">
+              {(activeFilters > 0 || query.text !== '') && (
+                <button
+                  type="button"
+                  className="button button--ghost button--compact"
+                  onClick={clearAll}
+                >
+                  {t.clearAll}
+                </button>
+              )}
+              {/* Tamanho das cartas junto da contagem: a barra de busca fica numa linha a menos. */}
+              <label className="field card-size-select">
+                <span className="visually-hidden">{t.cardSize}</span>
+                <select
+                  value={cardSize}
+                  title={t.cardSize}
+                  onChange={(e) => setCardSize(e.target.value as CardSize)}
+                >
+                  {CARD_SIZES.map((size) => (
+                    <option key={size} value={size}>
+                      {t.cardSizes[size]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
 
           {results.length === 0 ? (

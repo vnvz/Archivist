@@ -228,27 +228,7 @@ function CardDetail({
         {editionPicker}
         <PriceBlock edition={edition} />
 
-        <div className="card-detail__facts">
-          <p className="card-detail__types">
-            {formatList(card.types, facets.types)}
-            {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
-          </p>
-          <p className="muted small">
-            {card.elements.length > 0 && t.element(formatList(card.elements, facets.elements))}
-            {card.classes.length > 0 && ` · ${t.class(formatList(card.classes, facets.classes))}`}
-          </p>
-
-          <dl className="stat-list">
-            {stats
-              .filter(([, value]) => value !== null)
-              .map(([label, value]) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-          </dl>
-
+        <div className="card-detail__facts card-detail__legality">
           <section aria-labelledby="legality-title">
             <h3 id="legality-title" className="field__label">
               {t.legalityTitle}
@@ -272,15 +252,31 @@ function CardDetail({
       </div>
 
       <div className="card-detail__info">
+        {/* Linha de tipo, elemento/classe e atributos: o que se lê primeiro, junto do nome. */}
+        <div className="card-detail__facts card-detail__summary">
+          <p className="card-detail__types">
+            {formatList(card.types, facets.types)}
+            {card.subtypes.length > 0 && ` — ${card.subtypes.map(formatSubtype).join(' ')}`}
+          </p>
+          <p className="muted small">
+            {card.elements.length > 0 && t.element(formatList(card.elements, facets.elements))}
+            {card.classes.length > 0 && ` · ${t.class(formatList(card.classes, facets.classes))}`}
+          </p>
+
+          <dl className="stat-list">
+            {stats
+              .filter(([, value]) => value !== null)
+              .map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+
         {/* No editor de wantlist, o formulário da wantlist substitui o "Adicionar". */}
         {deck && want?.kind !== 'fixed' && <AddToDeck card={card} deck={deck} />}
-
-        {want && (
-          <details className="want-add-section" open={!deck || want.kind === 'fixed'}>
-            <summary>{want.kind === 'fixed' ? t.addToThisWantlist : t.addToWantlist}</summary>
-            <AddToWantlist card={card} edition={edition} mode={want} />
-          </details>
-        )}
 
         {card.effectText && <p className="card-text">{card.effectText}</p>}
         {printedText && (
@@ -291,6 +287,14 @@ function CardDetail({
         )}
         {(edition?.flavor ?? card.flavor) && (
           <p className="card-flavor">{edition?.flavor ?? card.flavor}</p>
+        )}
+
+        {/* Ação secundária: recolhida (aberta só no editor da própria wantlist). */}
+        {want && (
+          <details className="want-add-section" open={want.kind === 'fixed'}>
+            <summary>{want.kind === 'fixed' ? t.addToThisWantlist : t.addToWantlist}</summary>
+            <AddToWantlist card={card} edition={edition} mode={want} />
+          </details>
         )}
 
         {card.rulings.length > 0 && (

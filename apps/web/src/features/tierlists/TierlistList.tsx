@@ -62,11 +62,14 @@ export function TierlistList() {
     <section className="deck-list" aria-labelledby="tierlist-list-title">
       <div className="page-header">
         <h2 id="tierlist-list-title">{t.title}</h2>
-        <div className="page-header__actions">
-          <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
-            {t.newTierlist}
-          </button>
-        </div>
+        {/* Lista vazia: o convite do centro já cria a primeira (sem dois botões iguais). */}
+        {!(phase === 'ready' && records.length === 0) && (
+          <div className="page-header__actions">
+            <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
+              {t.newTierlist}
+            </button>
+          </div>
+        )}
       </div>
       <p className="muted small">{signedIn ? t.introSynced : t.intro}</p>
 

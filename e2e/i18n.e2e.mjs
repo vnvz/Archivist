@@ -5,7 +5,15 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { BASE, SHOTS, collectErrors, createReport, launchBrowser, waitFor } from './lib.mjs';
+import {
+  BASE,
+  SHOTS,
+  collectErrors,
+  createReport,
+  editorAction,
+  launchBrowser,
+  waitFor,
+} from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -135,7 +143,7 @@ await page.getByRole('radio', { name: 'List' }).click();
 await noPortuguese('editor (lista)');
 
 // Versões com comparação.
-await page.getByRole('button', { name: /^Versions/ }).click();
+await editorAction(page, /^Versions/);
 await page
   .locator('dialog.modal[open]')
   .getByRole('button', { name: 'Save current version' })
@@ -183,7 +191,7 @@ ok(
 // Lista com decks e diálogo Organizar.
 await page.goto(`${BASE}#/decks`);
 await page.locator('.deck-card').first().waitFor();
-await page.getByRole('button', { name: 'Organize' }).first().click();
+await page.getByRole('button', { name: 'Folder & tags' }).first().click();
 await noPortuguese('diálogo Organizar', 'dialog[open]');
 await page.locator('dialog.modal[open]').getByRole('button', { name: 'Cancel' }).click();
 await noPortuguese('lista de decks');

@@ -33,6 +33,34 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.0 (2026-11-24)
+
+Revisão de design e usabilidade.
+
+-   Editor de deck: o nome do deck vira o título da tela (dá para
+    renomear clicando nele); Exportar fica em destaque e Importar,
+    Versões e Para a wantlist foram para o menu "Mais"; o botão de
+    recolher o catálogo ocupa menos espaço; zonas vazias (Tokens,
+    Maybeboard) ocupam uma linha só; enquanto a imagem carrega, a
+    carta mostra o nome.
+-   Celular: menos controles antes das cartas no editor, sem menus
+    cortados; o detalhe da carta mostra uma imagem menor e o texto logo
+    em seguida.
+-   Detalhe da carta: tipo, atributos e texto vêm primeiro; "Adicionar a
+    uma wantlist" fica recolhido, abaixo do texto.
+-   Campos numéricos (como a quantidade da wantlist) com o visual do
+    site.
+-   Cabeçalho: o status do catálogo virou só o ponto verde (detalhes ao
+    passar o mouse); navegação com "Wantlists" e o Contador também no
+    computador.
+-   Página inicial: quem já tem decks vê uma apresentação compacta e os
+    decks recentes logo no topo.
+-   Meus decks: ações com ícones; "Organizar" passou a se chamar "Pasta
+    e tags". Tierlists vazias sem o botão repetido.
+-   Visual mais consistente: títulos de seção e rótulos com o mesmo
+    estilo em todas as telas; botões, seletores e grupos de opções com
+    as mesmas alturas.
+
 ## 0.10.1 (2026-11-24)
 
 -   Correção: criar um link com prévia falhava com "Não foi possível

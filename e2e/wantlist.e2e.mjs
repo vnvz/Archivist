@@ -68,8 +68,8 @@ async function closeDialog(page) {
   await page.goto(`${BASE}#/wants`);
   await page.getByRole('heading', { name: 'Nenhuma wantlist ainda' }).waitFor();
   ok(
-    'navegação: "Wantlist" no cabeçalho, marcada como atual',
-    (await page.locator('.app-nav__link[aria-current="page"]').textContent()) === 'Wantlist',
+    'navegação: "Wantlists" no cabeçalho, marcada como atual',
+    (await page.locator('.app-nav__link[aria-current="page"]').textContent()) === 'Wantlists',
   );
   ok('título da aba', (await page.title()).startsWith('Wantlists ·'), await page.title());
   await page.getByRole('button', { name: 'Nova wantlist' }).first().click();
@@ -308,6 +308,13 @@ async function closeDialog(page) {
   // ---------- Pelo catálogo ----------
   await page.goto(`${BASE}#/catalog`);
   const catalogDialog = await openCard(page, 'Lost in Thought');
+  // A wantlist é ação secundária no detalhe da carta: começa recolhida, depois do texto.
+  ok(
+    'catálogo: formulário da wantlist começa recolhido',
+    (await catalogDialog.locator('.want-add-section').count()) === 1 &&
+      (await catalogDialog.locator('.want-add-section[open]').count()) === 0,
+  );
+  await catalogDialog.getByText('Adicionar a uma wantlist').click();
   ok(
     'catálogo: formulário aberto e começa na última wantlist usada',
     (await catalogDialog.locator('.want-add-section[open]').count()) === 1 &&

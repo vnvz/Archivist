@@ -19,6 +19,7 @@ import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { navigate, routeHref } from '../../routing';
 import { BannerArt } from '../../ui/BannerArt';
 import { BrandMark } from '../../ui/BrandMark';
+import { CopyIcon, FolderIcon, PencilIcon, TrashIcon } from '../../ui/icons';
 import { deckChampion } from './deck-champion';
 import { elementAccent } from '../stats/element-colors';
 import { useDeckValidation } from '../deck-editor/validation';
@@ -361,12 +362,15 @@ function DeckCard(props: {
       </div>
       <div className="deck-card__actions">
         <button type="button" className="button button--ghost" onClick={props.onRename}>
+          <PencilIcon />
           {t.rename}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onOrganize}>
+          <FolderIcon />
           {t.organize}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
+          <CopyIcon />
           {t.duplicate}
         </button>
         <button
@@ -374,6 +378,7 @@ function DeckCard(props: {
           className="button button--ghost button--danger-text"
           onClick={props.onDelete}
         >
+          <TrashIcon />
           {t.delete}
         </button>
       </div>

@@ -33,7 +33,7 @@ async function importDeck(page, text, name) {
 async function organize(page, deckName, folder, tags) {
   await page
     .locator('.deck-card', { hasText: deckName })
-    .getByRole('button', { name: 'Organizar' })
+    .getByRole('button', { name: 'Pasta e tags' })
     .click();
   const dialog = page.locator('dialog.modal[open]');
   await dialog.getByLabel('Pasta').fill(folder);
@@ -90,7 +90,7 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   // Pasta existente sugerida; tags usadas como atalho.
   await page
     .locator('.deck-card', { hasText: 'Solto C' })
-    .getByRole('button', { name: 'Organizar' })
+    .getByRole('button', { name: 'Pasta e tags' })
     .click();
   const dialog = page.locator('dialog.modal[open]');
   ok(
@@ -114,7 +114,7 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   // ---------- Versões ----------
   await page.goto(deckAUrl);
   await page.locator('.deck-editor').waitFor();
-  await page.getByRole('button', { name: 'Versões' }).click();
+  await editorAction(page, 'Versões');
   const versions = page.locator('dialog.modal[open]');
   ok('sem versões salvas', await versions.getByText('Nenhuma versão salva ainda.').isVisible());
   await versions.getByLabel('Nome da versão (opcional)').fill('antes do torneio');
@@ -127,8 +127,8 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   );
   await versions.getByRole('button', { name: 'Fechar' }).click();
   ok(
-    'botão mostra a quantidade de versões',
-    await page.getByRole('button', { name: 'Versões (1)' }).isVisible(),
+    'menu mostra a quantidade de versões',
+    (await page.locator('main .more-menu__panel button', { hasText: 'Versões (1)' }).count()) === 1,
   );
 
   // Edita o deck: −1 Slime Eruption, depois compara e restaura.
@@ -140,7 +140,7 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
     page,
     () => document.querySelector('#zone-main .deck-zone__count')?.textContent === '6',
   );
-  await page.getByRole('button', { name: 'Versões (1)' }).click();
+  await editorAction(page, 'Versões (1)');
   await versions.getByRole('button', { name: 'Comparar' }).click();
   const diff = await versions.locator('.version-diff').textContent();
   ok(
@@ -167,7 +167,7 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   // Recarregar mantém a versão; excluir pede confirmação.
   await page.reload();
   await page.locator('.deck-editor').waitFor();
-  await page.getByRole('button', { name: 'Versões (1)' }).click();
+  await editorAction(page, 'Versões (1)');
   await versions.getByRole('button', { name: 'Excluir' }).click();
   await versions.locator('.version-confirm').getByRole('button', { name: 'Excluir' }).click();
   await versions.getByText('Nenhuma versão salva ainda.').waitFor();

@@ -1045,6 +1045,37 @@ Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
 
 ------------------------------------------------------------------------
 
+## Fase 23 --- Revisão de design e UX
+
+**Objetivo:** aplicar as melhorias da avaliação de design e UX
+(2026-11-24) que não dependem de designer, e padronizar títulos de
+seção e botões. *(Pedido do usuário; exportação para o Figma fica para
+depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
+
+-   [x] Campos digitáveis com um estilo só (inclusive `type="number"` e
+    sem `type`); nome da carta no espaço reservado enquanto a imagem
+    carrega.
+-   [x] Editor: nome do deck como título; Exportar em destaque e as
+    demais ações no "Mais"; recolher catálogo como ícone; tamanho das
+    cartas ao lado da contagem; zonas vazias compactas; celular com
+    "←", nome e "Salvo" na mesma linha.
+-   [x] Detalhe da carta: tipo, atributos e texto primeiro; wantlist
+    recolhida; no celular, imagem menor e blocos reordenados.
+-   [x] Cabeçalho (status só com o ponto; "Wantlists"; Contador no
+    desktop), página inicial compacta para quem já tem decks, ícones e
+    "Pasta e tags" em Meus decks, Tierlists vazias sem botão repetido.
+-   [x] Sistema visual: títulos em três níveis (página, seção, rótulo);
+    escala de controles (`--control-h`, `--control-h-sm`,
+    `--control-h-lg`); sombras e véus sobre a arte em variáveis (sobram
+    só o brilho foil e a folha de impressão, de propósito).
+-   [x] Verificado (2026-11-24, versão 0.11.0): `bun run check` e as
+    suítes e2e (atualizadas onde o comportamento mudou de propósito).
+-   Fica para o designer: redesenho mais profundo da mão de exemplo e
+    a biblioteca de componentes; próximo passo: exportar as telas e as
+    variáveis para o Figma.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1211,7 +1242,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.10.0, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.11.0, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1275,3 +1306,5 @@ Atualize esta seção conforme o desenvolvimento avançar.
     Pendente: migração do Supabase antes do deploy.
 -   **Fase 22 implementada** (2026-11-24, versão 0.10.0): links curtos
     com prévia. Pendente: migração, variáveis e conferência nos apps.
+-   **Fase 23 concluída** (2026-11-24, versão 0.11.0): revisão de design
+    e UX (sem designer). Próximo: exportação para o Figma.
