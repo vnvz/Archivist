@@ -33,6 +33,14 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.1 (2026-11-24)
+
+-   Correção: no Firefox e no Safari, o efeito de vidro (desfoque atrás
+    do cabeçalho, dos diálogos, dos menus e do contador) não aparecia e
+    as superfícies ficavam só transparentes. Agora o desfoque funciona em
+    todos os navegadores; com "reduzir transparência" ativado no
+    sistema, as superfícies continuam opacas.
+
 ## 0.11.0 (2026-11-24)
 
 Revisão de design e usabilidade.

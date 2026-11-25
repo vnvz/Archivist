@@ -1242,7 +1242,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.11.0, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.11.1, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

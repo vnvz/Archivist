@@ -36,6 +36,10 @@
   --glass-bg-strong: rgba(23, 27, 38, 0.9);
   --glass-rim: rgba(255, 255, 255, 0.1);
   --glass-shine: rgba(255, 255, 255, 0.07);
+  /*
+   * Repetido por extenso nas linhas `-webkit-backdrop-filter`: o Safari antigo (só com o
+   * prefixo) ignora o valor quando ele vem de uma variável.
+   */
   --glass-blur: blur(18px) saturate(160%);
   --backdrop-glass: rgba(6, 8, 14, 0.55);
   --glass-header: rgba(16, 19, 27, 0.62);
@@ -4473,54 +4477,84 @@ body::before {
     var(--shadow-2);
 }
 
+/*
+ * O vidro vale onde há `backdrop-filter`; "reduzir transparência" desliga logo abaixo.
+ * Não usar `@media not (prefers-reduced-transparency: reduce)`: o Firefox não conhece
+ * esse recurso de mídia, a condição dá falso e o blur some (só a transparência fica).
+ */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    /* Cabeçalho: o conteúdo passa por baixo, desfocado. */
-    .app-header {
-      background: var(--glass-header);
-      border-bottom-color: var(--glass-rim);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-      box-shadow:
-        inset 0 -1px 0 var(--glass-shine),
-        var(--shadow-header);
-    }
+  /* Cabeçalho: o conteúdo passa por baixo, desfocado. */
+  .app-header {
+    background: var(--glass-header);
+    border-bottom-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+    box-shadow:
+      inset 0 -1px 0 var(--glass-shine),
+      var(--shadow-header);
+  }
 
-    /* A página atrás de um diálogo fica levemente desfocada. */
-    .card-dialog::backdrop,
-    .modal::backdrop {
-      background: var(--backdrop-glass);
-      -webkit-backdrop-filter: blur(6px) saturate(120%);
-      backdrop-filter: blur(6px) saturate(120%);
-    }
+  /* A página atrás de um diálogo fica levemente desfocada. */
+  .card-dialog::backdrop,
+  .modal::backdrop {
+    background: var(--backdrop-glass);
+    -webkit-backdrop-filter: blur(6px) saturate(120%);
+    backdrop-filter: blur(6px) saturate(120%);
+  }
 
-    /* Diálogos: quase opacos (a leitura vem primeiro), com um véu de vidro. */
-    .card-dialog,
-    .modal {
-      background: var(--glass-bg-strong);
-      border-color: var(--glass-rim);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-    }
+  /* Diálogos: quase opacos (a leitura vem primeiro), com um véu de vidro. */
+  .card-dialog,
+  .modal {
+    background: var(--glass-bg-strong);
+    border-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
 
-    /* Superfícies flutuantes sobre o conteúdo: vidro de verdade. */
-    .more-menu__panel,
-    .edit-toast {
-      background: var(--glass-bg);
-      border-color: var(--glass-rim);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-      box-shadow:
-        inset 0 1px 0 var(--glass-shine),
-        var(--shadow-3);
-    }
+  /* Superfícies flutuantes sobre o conteúdo: vidro de verdade. */
+  .more-menu__panel,
+  .edit-toast {
+    background: var(--glass-bg);
+    border-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      var(--shadow-3);
   }
 }
 
-/* "Reduzir transparência": painéis voltam a ser opacos e o brilho ambiente some. */
+/* "Reduzir transparência": sem blur, superfícies opacas e sem o brilho ambiente. */
 @media (prefers-reduced-transparency: reduce) {
   body::before {
     display: none;
+  }
+
+  .app-header,
+  .card-dialog,
+  .modal,
+  .card-dialog::backdrop,
+  .modal::backdrop,
+  .more-menu__panel,
+  .edit-toast {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .app-header {
+    background: var(--header-bg);
+  }
+
+  .card-dialog::backdrop,
+  .modal::backdrop {
+    background: var(--backdrop);
+  }
+
+  .card-dialog,
+  .modal,
+  .more-menu__panel,
+  .edit-toast {
+    background: var(--surface);
   }
 
   .panel,
@@ -4984,24 +5018,30 @@ details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
   }
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    @media not (prefers-reduced-transparency: reduce) {
-      /*
-       * Sem blur no cabeçalho do celular: `backdrop-filter` faria dele o bloco de
-       * referência da barra fixa (que ficaria presa no cabeçalho). Ele rola junto e
-       * não tem nada passando por baixo, então o blur não faria diferença.
-       */
-      .app-header {
-        -webkit-backdrop-filter: none;
-        backdrop-filter: none;
-        background: var(--header-bg);
-      }
+    /*
+     * Sem blur no cabeçalho do celular: `backdrop-filter` faria dele o bloco de
+     * referência da barra fixa (que ficaria presa no cabeçalho). Ele rola junto e
+     * não tem nada passando por baixo, então o blur não faria diferença.
+     */
+    .app-header {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--header-bg);
+    }
 
-      .app-nav {
-        background: var(--glass-bg);
-        border-color: var(--glass-rim);
-        -webkit-backdrop-filter: var(--glass-blur);
-        backdrop-filter: var(--glass-blur);
-      }
+    .app-nav {
+      background: var(--glass-bg);
+      border-color: var(--glass-rim);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: var(--glass-blur);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .app-nav {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 }
@@ -6248,21 +6288,19 @@ html.counter-open body {
   white-space: nowrap;
 }
 
-/* Vidro de verdade (blur do que está atrás) onde há suporte e sem "reduzir transparência". */
+/* Vidro de verdade (blur do que está atrás) onde há suporte; "reduzir transparência" desliga abaixo. */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .counter__plate,
-    .counter__center,
-    .counter__undo,
-    .counter__glyph {
-      background: var(--glass-bg);
-      -webkit-backdrop-filter: var(--glass-blur);
-      backdrop-filter: var(--glass-blur);
-    }
+  .counter__plate,
+  .counter__center,
+  .counter__undo,
+  .counter__glyph {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
 
-    .counter__side:active .counter__glyph {
-      background: color-mix(in srgb, var(--player) 30%, var(--glass-bg));
-    }
+  .counter__side:active .counter__glyph {
+    background: color-mix(in srgb, var(--player) 30%, var(--glass-bg));
   }
 }
 
@@ -6273,6 +6311,8 @@ html.counter-open body {
   .counter__undo,
   .counter__glyph {
     background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 }
 
