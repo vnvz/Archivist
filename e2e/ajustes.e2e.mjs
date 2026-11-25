@@ -684,6 +684,8 @@ async function quickAdd(page, card, wantlist) {
     await page.goto(BASE);
     const line = page.locator('.app-footer__version');
     await line.waitFor({ timeout: 30000 });
+    // A página inicial só aparece depois de ler as listas salvas (a altura muda).
+    await page.locator('.home__hero, .hub__intro').first().waitFor();
     // Fim da página: o rodapé reserva espaço para a barra de abas fixa do celular.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(300);

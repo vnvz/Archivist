@@ -1061,8 +1061,7 @@ depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
     "←", nome e "Salvo" na mesma linha.
 -   [x] Detalhe da carta: tipo, atributos e texto primeiro; wantlist
     recolhida; no celular, imagem menor e blocos reordenados.
--   [x] Cabeçalho (status só com o ponto; "Wantlists"; Contador no
-    desktop), página inicial compacta para quem já tem decks, ícones e
+-   [x] Cabeçalho (status só com o ponto; "Wantlists"), página inicial compacta para quem já tem decks, ícones e
     "Pasta e tags" em Meus decks, Tierlists vazias sem botão repetido.
 -   [x] Sistema visual: títulos em três níveis (página, seção, rótulo);
     escala de controles (`--control-h`, `--control-h-sm`,
@@ -1070,6 +1069,14 @@ depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
     só o brilho foil e a folha de impressão, de propósito).
 -   [x] Verificado (2026-11-24, versão 0.11.0): `bun run check` e as
     suítes e2e (atualizadas onde o comportamento mudou de propósito).
+-   [x] Versão 0.11.2: cabeçalho fixo no topo com a marca centralizada
+    no desktop e sem o subtítulo (a versão flutuante e o subtítulo
+    embaixo da marca foram testados e descartados pelo usuário); página inicial vira um hub (decks, wantlists e
+    tierlists recentes) para quem já tem algo salvo; nova apresentação
+    para quem chega pela primeira vez (Champions do catálogo e índice
+    de todos os recursos em quatro grupos); Contador de volta
+    só no celular. Próximo, a pedido do usuário: reformulação geral da
+    página inicial.
 -   Fica para o designer: redesenho mais profundo da mão de exemplo e
     a biblioteca de componentes; próximo passo: exportar as telas e as
     variáveis para o Figma.
@@ -1242,7 +1249,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.11.1, beta).
+-   **Última atualização:** 2026-11-24 (versão do site: 0.11.2, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

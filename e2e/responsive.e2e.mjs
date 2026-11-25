@@ -86,6 +86,33 @@ for (const vp of VIEWPORTS) {
   await page.locator('.deck-filters').waitFor();
   await fits('lista de decks');
 
+  await page.goto(`${BASE}#/`);
+  await page.locator('.hub-card').first().waitFor();
+  await fits('página inicial (hub)');
+  const layout = await page.evaluate(() => {
+    const counter = [...document.querySelectorAll('.app-nav__link')].find((link) =>
+      link.getAttribute('href')?.endsWith('counter'),
+    );
+    const brand = document.querySelector('.app-header .brand')?.getBoundingClientRect();
+    return {
+      counterShown: counter ? counter.getBoundingClientRect().width > 0 : false,
+      tagline: document.querySelectorAll('.brand__tagline').length,
+      // Distância do centro da marca ao centro da página (sem a barra de rolagem).
+      offCenter: brand
+        ? Math.abs(brand.left + brand.width / 2 - document.documentElement.clientWidth / 2)
+        : 999,
+    };
+  });
+  ok(`${vp.name}: marca sem subtítulo no cabeçalho`, layout.tagline === 0);
+  if (vp.width >= 1100) {
+    ok(`${vp.name}: marca no centro do cabeçalho`, layout.offCenter <= 2, JSON.stringify(layout));
+  }
+  ok(
+    `${vp.name}: Contador na navegação só no celular`,
+    layout.counterShown === vp.width < 600,
+    JSON.stringify(layout),
+  );
+
   await page.goto(`${BASE}#/catalog`);
   await page.locator('.card-grid > li').first().waitFor({ timeout: 30000 });
   await fits('catálogo');

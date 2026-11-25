@@ -860,6 +860,27 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   blocos são reordenados com `order`.
 - **Testes:** e2e atualizados onde o comportamento mudou de propósito (`comfort`, `organize`,
   `a11y`, `i18n`, `counter`, `wantlist`).
+- **Cabeçalho (0.11.2):** barra fixa no topo, sem o subtítulo da marca. A partir de 1100 px, grade
+  `1fr auto 1fr` (navegação, marca, preferências): a marca fica no centro da página. Abaixo disso,
+  a disposição clássica (marca à esquerda). Testados e descartados pelo usuário: cápsula flutuante
+  e subtítulo embaixo da marca. O Contador é item da navegação só no celular
+  (`.app-nav__link--phone`); a rota abre em qualquer tela.
+- **Página inicial (0.11.2):** `Home.tsx` carrega as três listas (decks, wantlists, tierlists) e
+  escolhe entre a apresentação (nada salvo) e o hub. Enquanto as listas carregam, nada é mostrado,
+  para não piscar a apresentação para quem já tem dados.
+  - **Apresentação (`HomeIntro.tsx`):** texto e atalhos à esquerda; Champions (nível 2 ou mais)
+    sorteados uma vez por visita (`pickChampions`: ponto de partida aleatório, passo fixo) — três
+    em leque no topo (brilho na cor do elemento do Champion do meio; entrada "distribuída" e leque
+    que se abre no hover, só com `opacity`/`transform`; a carta apontada vem para a frente com o
+    brilho foil do catálogo, no mínimo o "rare" para ser visível), um na coluna de cada grupo e um no convite
+    final (arte que se dissolve antes do texto, para não afetar o contraste). Molduras vazias
+    enquanto o catálogo carrega. Números do catálogo contados das cartas carregadas (cartas,
+    Champions, coleções e elementos). Índice de recursos vindo de `m.home.groups` (grupo → itens;
+    `link` opcional mapeado para uma rota em `LINKS`). Estilo editorial: sem caixa de vidro, sem
+    texto em degradê e sem grade de ícones; grupos numerados separados por filetes.
+    Ao acrescentar um recurso ao site, acrescente o item nos dois dicionários.
+  - **Hub (`HomeHub.tsx`):** até 4 decks em cartões, sem ações, e até 3 wantlists e 3 tierlists
+    em linhas, mais recentes primeiro.
 
 ## 6. Execução e implantação
 

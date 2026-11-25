@@ -33,6 +33,26 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.2 (2026-11-24)
+
+-   Cabeçalho no desktop com a marca centralizada (navegação à
+    esquerda, idioma, tema e conta à direita); o subtítulo "para Grand
+    Archive TCG" saiu da marca.
+-   Página inicial para quem já tem decks, wantlists ou tierlists: um
+    painel com o que foi alterado por último em cada seção, links para
+    ver tudo e atalhos para criar um deck, importar ou explorar o
+    catálogo.
+-   Nova apresentação para quem chega pela primeira vez: o que é o
+    Archivist, Champions do catálogo em leque (sorteados a cada visita,
+    com um brilho na cor do elemento e o reflexo foil do catálogo ao
+    passar o mouse), os números do catálogo (cartas,
+    Champions, coleções e elementos) e um índice de tudo o que o site
+    faz, em quatro grupos (Montar, Testar, Compartilhar e Além do
+    deck), cada um com a arte de um Champion e links para as seções.
+    No fim, um convite para o primeiro deck.
+-   Correção: o Contador voltou a aparecer na navegação só no celular
+    (no desktop, ele abre pelo endereço).
+
 ## 0.11.1 (2026-11-24)
 
 -   Correção: no Firefox e no Safari, o efeito de vidro (desfoque atrás

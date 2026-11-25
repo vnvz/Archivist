@@ -111,7 +111,6 @@ export function App() {
             >
               <BrandMark className="brand__mark" />
               <span className="brand__text">Archivist</span>
-              <span className="brand__tagline">{m.app.tagline}</span>
             </a>
           </h1>
           <nav className="app-nav" aria-label={m.app.navLabel}>
@@ -152,10 +151,12 @@ export function App() {
             >
               {m.app.navTierlists}
             </NavLink>
+            {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
             <NavLink
               to={{ name: 'counter' }}
               active={route.name === 'counter'}
               icon={<CounterIcon />}
+              className="app-nav__link--phone"
             >
               {m.app.navCounter}
             </NavLink>
@@ -206,10 +207,16 @@ export function App() {
 }
 
 /** Link da navegação; o ícone só aparece na barra de abas do celular. */
-function NavLink(props: { to: Route; active: boolean; icon: ReactNode; children: string }) {
+function NavLink(props: {
+  to: Route;
+  active: boolean;
+  icon: ReactNode;
+  children: string;
+  className?: string;
+}) {
   return (
     <a
-      className="app-nav__link"
+      className={props.className ? `app-nav__link ${props.className}` : 'app-nav__link'}
       href={routeHref(props.to)}
       aria-current={props.active ? 'page' : undefined}
     >

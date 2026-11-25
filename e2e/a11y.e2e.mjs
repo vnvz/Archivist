@@ -68,6 +68,11 @@ for (const scheme of ['dark', 'light']) {
   const page = await ctx.newPage();
   const tag = `[${scheme === 'dark' ? 'escuro' : 'claro'}]`;
 
+  // Apresentação (nada salvo ainda neste contexto).
+  await page.goto(BASE);
+  await page.locator('.intro-cards__card img').first().waitFor({ timeout: 30000 });
+  check(`${tag} página inicial (apresentação)`, await audit(page));
+
   // Importação com prévia.
   await page.goto(`${BASE}#/import`);
   await page.locator('.import-textarea').waitFor({ timeout: 30000 });
@@ -126,9 +131,9 @@ for (const scheme of ['dark', 'light']) {
   await page.locator('.deck-filters').waitFor();
   check(`${tag} lista de decks (filtros, pasta, tags)`, await audit(page));
 
-  // Página inicial (com "Continue de onde parou", já que há decks).
+  // Página inicial: hub com os decks recentes, já que há decks.
   await page.goto(`${BASE}#/`);
-  await page.locator('.home__recent-item').first().waitFor();
+  await page.locator('.hub-card').first().waitFor();
   check(`${tag} página inicial`, await audit(page));
 
   // Catálogo com filtros abertos.

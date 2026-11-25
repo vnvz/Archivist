@@ -20,7 +20,6 @@ export const en = {
   app: {
     skipLink: 'Skip to content',
     navLabel: 'Main',
-    tagline: 'for Grand Archive TCG',
     navDecks: 'Decks',
     navCatalog: 'Catalog',
     navTierlists: 'Tierlists',
@@ -47,40 +46,143 @@ export const en = {
 
   home: {
     title: 'Archivist',
-    tagline: 'Deckbuilder & wantlists for Grand Archive TCG',
-    lead: 'Build, validate and share your decks with the official card catalog. Free, fast and right in your browser, no install needed.',
-    tierlists: 'Tierlists',
+    eyebrow: 'Deckbuilder for Grand Archive TCG',
+    lead: 'Build decks from the official card catalog, see whether they are legal in your format while you build, and take the list wherever you need it: Omnidex, an image, a link or paper.',
+    facts: ['Free', 'No sign-up required', 'Works offline'],
+    heroCardsLabel: 'Champions from the catalog',
+    heroCaption: (names: readonly string[]) => `Drawn from the catalog: ${names.join(' · ')}`,
+    statsLabel: 'The catalog today',
+    statCards: 'cards',
+    statChampions: 'Champions',
+    statSets: 'sets',
+    statElements: 'elements',
+    statsNote: 'Counted from the official catalog, refreshed daily.',
     browseCatalog: 'Browse the catalog',
-    yourDecks: 'Your decks',
-    recentTitle: 'Pick up where you left off',
-    updated: (when: string) => `Updated ${when}`,
-    featuresTitle: 'What you can do',
-    features: [
+    hubGreeting: 'Welcome back',
+    hubGreetingName: (name: string) => `Welcome back, ${name}`,
+    hubLead: 'Pick up where you left off or start something new.',
+    importDeck: 'Import a deck',
+    seeAllDecks: 'All decks',
+    seeAllWantlists: 'All wantlists',
+    seeAllTierlists: 'All tierlists',
+    noDecks: 'No decks yet.',
+    noWantlists: 'No wantlists yet.',
+    createWantlist: 'Create a wantlist',
+    noTierlists: 'No tierlists yet.',
+    createTierlist: 'Create a tierlist',
+    featuresTitle: 'Everything Archivist does',
+    groups: [
       {
-        title: 'Official catalog',
-        text: 'Search every card with filters by type, element, cost, rarity and set. Data and images come from official Grand Archive sources, refreshed daily.',
+        title: 'Build',
+        intro: 'From the catalog to a finished deck without changing screens.',
+        items: [
+          {
+            title: 'Official catalog',
+            text: 'Every card, searchable by name, type and rules text, with filters for element, class, cost, rarity and set. Data is refreshed daily.',
+            link: 'catalog',
+            action: 'Browse the catalog',
+          },
+          {
+            title: 'Deck editor',
+            text: 'Main Deck, Material Deck and Sideboard, plus a Maybeboard just for you. Add cards from the catalog beside the deck, drag them between zones and group the list by type, cost or element.',
+          },
+          {
+            title: 'Format validation',
+            text: 'Errors and warnings show up as you build, naming the rule and the cards involved, following the official rules of the format you pick.',
+          },
+          {
+            title: 'Versions',
+            text: 'Save versions of a deck and compare what changed between them.',
+          },
+          {
+            title: 'Folders, tags and favorites',
+            text: 'Keep your decks in order as the list grows.',
+            link: 'decks',
+            action: 'My decks',
+          },
+        ],
       },
       {
-        title: 'Build and validate',
-        text: 'Main Deck, Material Deck, Sideboard and a personal Maybeboard, checked against the official rules of each format as you build.',
+        title: 'Test',
+        intro: 'Find out how the deck plays before the event.',
+        items: [
+          {
+            title: 'Statistics',
+            text: 'Cost curve and breakdown by element, type and rarity, updated with every card.',
+          },
+          {
+            title: 'Sample hand and draw odds',
+            text: "Draw opening hands from the deck's Spirit and see the exact chance of drawing each card by the turn you choose.",
+          },
+          {
+            title: 'Test table',
+            text: 'Play the hand out on your side of the table, with field, memory, graveyard, banishment and Material Deck, by dragging cards.',
+          },
+          {
+            title: 'Deck price',
+            text: 'TCGplayer prices per card and for the whole deck, in dollars or your currency.',
+          },
+        ],
       },
       {
-        title: 'Import and export',
-        text: 'Bring lists from Omnidex, share a deck code, or export a ready-to-post image for social media and chats.',
+        title: 'Share',
+        intro: 'The list goes where your playgroup is.',
+        items: [
+          {
+            title: 'Import',
+            text: 'Paste an Omnidex list or a deck code and check the preview before saving.',
+            link: 'import',
+            action: 'Import a deck',
+          },
+          {
+            title: 'Export',
+            text: 'Omnidex text, a plain list, or an image sized for Stories, feed posts, square posts and X.',
+          },
+          {
+            title: 'Link with preview',
+            text: 'With an account, a short link that shows the deck image when posted in chats and social networks.',
+          },
+          {
+            title: 'Print & Play',
+            text: 'Real-size proxies, 3 × 3 per sheet with cut marks, ready to print or save as PDF.',
+          },
+        ],
       },
       {
-        title: 'Deck statistics',
-        text: 'Cost curve, elements, types and rarity, updated with every change.',
-      },
-      {
-        title: 'Wantlists',
-        text: 'Keep lists of the cards you are looking for, with edition and notes, and share them as an image or text.',
-      },
-      {
-        title: 'Your data, your way',
-        text: 'Works without an account and offline. Sign in with Google or Discord to sync your decks and wantlists across devices.',
+        title: 'Beyond the deck',
+        intro: 'For trading, ranking and game night.',
+        items: [
+          {
+            title: 'Wantlists',
+            text: 'Lists of the cards you are looking for, with edition, notes and the total price.',
+            link: 'wantlists',
+            action: 'Wantlists',
+          },
+          {
+            title: 'Tierlists',
+            text: 'Rank cards or Champions in tiers and export them as an image or text.',
+            link: 'tierlists',
+            action: 'Tierlists',
+          },
+          {
+            title: 'Damage counter',
+            text: 'On your phone, a full-screen counter for both players.',
+            link: 'counter',
+            action: 'Open the counter',
+          },
+          {
+            title: 'App and offline',
+            text: 'Install it on your phone or computer and use the catalog and your decks without a connection.',
+          },
+          {
+            title: 'Optional account',
+            text: 'Sign in with Google or Discord to sync decks, wantlists and tierlists across devices. Without an account, everything stays saved in your browser.',
+          },
+        ],
       },
     ],
+    closingTitle: 'Start with your first deck',
+    closingText: 'Pick the format, add your Champion and take the rest from the catalog.',
     fanNote:
       'Archivist is a free fan project, not affiliated with Grand Archive. Card data and images belong to their owners.',
   },
