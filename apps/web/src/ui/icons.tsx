@@ -280,3 +280,38 @@ export function TierlistIcon() {
     </svg>
   );
 }
+
+/* Ações dos cartões de deck (Renomear, Pasta e tags, Duplicar, Excluir). */
+
+function StrokeIcon({ d }: { readonly d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PencilIcon() {
+  return <StrokeIcon d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />;
+}
+
+export function FolderIcon() {
+  return (
+    <StrokeIcon d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-10z" />
+  );
+}
+
+export function CopyIcon() {
+  return <StrokeIcon d="M9 9h10v11H9zM5 15H4V4h11v1" />;
+}
+
+export function TrashIcon() {
+  return <StrokeIcon d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />;
+}

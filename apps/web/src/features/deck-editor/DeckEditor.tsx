@@ -231,32 +231,37 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
   const isEmpty = Object.values(deck.zones).every((entries) => entries.length === 0);
-  // No celular, Importar/Versões/Exportar ficam no menu "Mais" para a barra caber numa linha.
   // No celular as opções de formato mostram só o nome (o rótulo "Formato" fica para o leitor de tela).
   const phone = useMediaQuery(PHONE_QUERY);
   // Com mouse/trackpad, o balão de ajuda também explica o arrastar.
   const finePointer = useMediaQuery(FINE_POINTER_QUERY);
-  const actionClass = phone ? 'more-menu__item' : 'button button--secondary';
+  // Exportar é a ação principal (botão em destaque no desktop); as demais ficam no "Mais".
+  const exportButton = (
+    <button
+      type="button"
+      className={phone ? 'more-menu__item' : 'button editor-header__export'}
+      onClick={() => setExporting(true)}
+    >
+      {t.export}
+    </button>
+  );
   const deckActions = (
     <>
       {!readOnly && (
         <a
-          className={actionClass}
+          className="more-menu__item"
           href={routeHref({ name: 'import', into: deck.id })}
           title={t.importTitle}
         >
           {t.import}
         </a>
       )}
-      <button type="button" className={actionClass} onClick={() => setVersionsOpen(true)}>
+      <button type="button" className="more-menu__item" onClick={() => setVersionsOpen(true)}>
         {t.versions(deck.versions.length)}
-      </button>
-      <button type="button" className={actionClass} onClick={() => setExporting(true)}>
-        {t.export}
       </button>
       <button
         type="button"
-        className={actionClass}
+        className="more-menu__item"
         title={t.toWantlistTitle}
         disabled={isEmpty}
         onClick={() => setSendingWants(true)}
@@ -265,9 +270,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       </button>
     </>
   );
-  // Ações sobre o deck inteiro: no menu "Mais" também no desktop (menos usadas).
+  // Ações sobre o deck inteiro (menos usadas), separadas por um filete no menu.
   const manageActions = (
     <>
+      <hr className="more-menu__divider" />
       <a
         className="more-menu__item"
         href={routeHref({ name: 'print', source: { kind: 'deck', id: deck.id } })}
@@ -302,8 +308,12 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   return (
     <div className="deck-editor">
       <div className="editor-header">
-        <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
-          {t.myDecks}
+        <a
+          className="button button--ghost button--compact editor-header__back"
+          href={routeHref({ name: 'decks' })}
+        >
+          <span aria-hidden="true">←</span>{' '}
+          <span className="editor-header__back-text">{t.myDecks}</span>
         </a>
         <DeckNameInput
           key={deck.name}
@@ -341,19 +351,14 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
             onRedo={redo}
           />
         )}
-        {phone ? (
+        <div className="editor-header__actions">
+          {!phone && exportButton}
           <MoreMenu label={t.moreLabel} text={t.more}>
+            {phone && exportButton}
             {deckActions}
             {manageActions}
           </MoreMenu>
-        ) : (
-          <>
-            {deckActions}
-            <MoreMenu label={t.moreLabel} text={t.more}>
-              {manageActions}
-            </MoreMenu>
-          </>
-        )}
+        </div>
         <SaveIndicator
           status={saveStatus}
           onRetry={editor.retrySave}

@@ -6,6 +6,7 @@ import {
   BASE,
   collectErrors,
   createReport,
+  editorAction,
   horizontalOverflow,
   launchBrowser,
   SHOTS,
@@ -228,7 +229,7 @@ async function paste(page, text) {
   const deckUrl = page.url();
   const deckId = decodeURIComponent(deckUrl.split('#/decks/')[1]);
 
-  await page.getByRole('link', { name: 'Importar' }).click();
+  await editorAction(page, 'Importar', 'link');
   await page.locator('.import-textarea').waitFor({ timeout: 30000 });
   ok(
     'editor → Importar abre a importação para este deck',

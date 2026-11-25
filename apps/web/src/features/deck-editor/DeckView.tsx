@@ -236,11 +236,18 @@ export function DeckView({
             </ul>
           );
         const titleId = `zone-${zone}`;
+        const note = zone === 'maybeboard' ? t.maybeNote : zone === 'tokens' ? t.tokensNote : null;
         const target = dropTarget(zone);
         const blockedReason =
           target && hovered === zone && !target.check.ok ? target.check.reason : null;
         return (
-          <section key={zone} className="deck-zone" aria-labelledby={titleId} {...target?.props}>
+          <section
+            key={zone}
+            className="deck-zone"
+            aria-labelledby={titleId}
+            data-empty={groups.length === 0 ? true : undefined}
+            {...target?.props}
+          >
             <h3 id={titleId} className="deck-zone__title">
               {ZONES[zone].label}
               {zone === 'sideboard' && sideboardSummary ? (
@@ -254,29 +261,31 @@ export function DeckView({
                 {blockedReason}
               </p>
             )}
-            {zone === 'maybeboard' && <p className="muted small">{t.maybeNote}</p>}
-            {zone === 'tokens' && <p className="muted small">{t.tokensNote}</p>}
-            {groups.length === 0 ? (
-              <p className="muted small deck-zone__empty">{t.empty}</p>
-            ) : organization.groupBy === 'none' ? (
-              renderEntries(groups[0]!.entries)
+            {/* Zona vazia: uma linha só (a nota da zona ou "Vazio"); o "0" do título já diz o resto. */}
+            {note ? (
+              <p className="muted small deck-zone__note">{note}</p>
             ) : (
-              groups.map((group) => {
-                const title = groupTitle(group.label, data?.facets ?? null, m.listOrganization);
-                return (
-                  <div key={group.key} className="deck-group" data-group={group.key}>
-                    <h4 className="deck-group__title">
-                      <span>{title}</span>
-                      <span className="deck-group__count" aria-hidden="true">
-                        {group.copies}
-                      </span>
-                      <span className="visually-hidden">{t.copies(group.copies)}</span>
-                    </h4>
-                    {renderEntries(group.entries)}
-                  </div>
-                );
-              })
+              groups.length === 0 && <p className="muted small deck-zone__empty">{t.empty}</p>
             )}
+            {groups.length === 0
+              ? null
+              : organization.groupBy === 'none'
+                ? renderEntries(groups[0]!.entries)
+                : groups.map((group) => {
+                    const title = groupTitle(group.label, data?.facets ?? null, m.listOrganization);
+                    return (
+                      <div key={group.key} className="deck-group" data-group={group.key}>
+                        <h4 className="deck-group__title">
+                          <span>{title}</span>
+                          <span className="deck-group__count" aria-hidden="true">
+                            {group.copies}
+                          </span>
+                          <span className="visually-hidden">{t.copies(group.copies)}</span>
+                        </h4>
+                        {renderEntries(group.entries)}
+                      </div>
+                    );
+                  })}
           </section>
         );
       })}
@@ -494,10 +503,16 @@ function ImageTile(props: EntryProps) {
   const { view, apply, readOnly, viewing, onOpen } = props;
   const { card, name, imageUrl, entry } = view;
   // Brilho foil ao passar o mouse, pela raridade da edição usada no deck.
+  // O nome aparece sobre o espaço reservado só enquanto a imagem carrega (theme.css).
   const image = (
-    <span className="foil" data-foil={card ? cardFoilTier(card, entry.editionId) : 'base'}>
-      <CardImage src={imageUrl} alt={name} />
-    </span>
+    <>
+      <span className="foil" data-foil={card ? cardFoilTier(card, entry.editionId) : 'base'}>
+        <CardImage src={imageUrl} alt={name} />
+      </span>
+      <span className="deck-tile__loading-name" aria-hidden="true">
+        {name}
+      </span>
+    </>
   );
   const t = useI18n().m.deckView;
   return (

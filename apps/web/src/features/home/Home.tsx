@@ -12,9 +12,10 @@ import { installApp, usePwa } from '../../pwa/register';
 const RECENT = 3;
 
 /**
- * Página inicial: apresenta o Archivist em poucas linhas, com os dois caminhos
+ * Página inicial: apresenta o Archivist em poucas linhas, com os caminhos
  * principais (montar um deck, explorar o catálogo), um atalho para os decks
- * alterados por último (quando existem) e o que o site oferece.
+ * alterados por último (quando existem) e o que o site oferece. Para quem já
+ * tem decks, a apresentação encolhe e os decks recentes vêm logo no início.
  */
 export function Home() {
   const { m, dateTime } = useI18n();
@@ -29,15 +30,32 @@ export function Home() {
     .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0))
     .slice(0, RECENT);
 
+  // Quem já tem decks: apresentação compacta, decks recentes à vista e a lista do que o
+  // site oferece recolhida (ela é para quem chega pela primeira vez).
+  const returning = recent.length > 0;
+  const features = (
+    <ul className="home__features">
+      {t.features.map((feature, i) => (
+        <li key={feature.title} className="home__feature">
+          <span className="home__feature-icon" aria-hidden="true">
+            {FEATURE_ICONS[i]}
+          </span>
+          <h4>{feature.title}</h4>
+          <p>{feature.text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+
   return (
-    <div className="home">
+    <div className={returning ? 'home home--returning' : 'home'}>
       <section className="home__hero" aria-labelledby="home-title">
         <BrandMark className="home__mark" />
         <h2 id="home-title" className="home__title">
           {t.title}
         </h2>
         <p className="home__tagline">{t.tagline}</p>
-        <p className="home__lead">{t.lead}</p>
+        {!returning && <p className="home__lead">{t.lead}</p>}
         <div className="home__actions">
           {noDecks ? (
             <button type="button" className="button home__cta" onClick={() => setCreating(true)}>
@@ -84,22 +102,19 @@ export function Home() {
         </section>
       )}
 
-      <section aria-labelledby="home-features">
-        <h3 id="home-features" className="home__features-title">
-          {t.featuresTitle}
-        </h3>
-        <ul className="home__features">
-          {t.features.map((feature, i) => (
-            <li key={feature.title} className="home__feature">
-              <span className="home__feature-icon" aria-hidden="true">
-                {FEATURE_ICONS[i]}
-              </span>
-              <h4>{feature.title}</h4>
-              <p>{feature.text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {returning ? (
+        <details className="home__more">
+          <summary className="home__features-title">{t.featuresTitle}</summary>
+          {features}
+        </details>
+      ) : (
+        <section aria-labelledby="home-features">
+          <h3 id="home-features" className="home__features-title">
+            {t.featuresTitle}
+          </h3>
+          {features}
+        </section>
+      )}
 
       <p className="home__fan muted small">{t.fanNote}</p>
       <CreateDeckDialog open={creating} onClose={() => setCreating(false)} />

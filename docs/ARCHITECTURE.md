@@ -841,6 +841,26 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   `e2e/sharelinks.e2e.mjs` (Supabase simulado: sem conta, criar, imagem JPEG ≤ 400 KB, código para
   embutir, reabrir, atualizar, "Meus links", revogar, limite de 200, axe).
 
+### 5.24 Revisão de design e UX (Fase 23, 2026-11-24)
+
+- **Tema (`apps/web/src/theme.css`):** cores, sombras e véus sobre a arte só como variáveis no
+  `:root` (exceções documentadas: brilho foil e folha do Print & Play, iguais em qualquer tema).
+  Escala de controles: `--control-h` (40 px, padrão de botões, campos, seletores e trilho dos
+  grupos segmentados), `--control-h-sm` (32 px: compactos, "fantasma", chips) e `--control-h-lg`
+  (44 px: atalhos da página inicial); `--control-font` e `--control-font-sm`.
+- **Títulos em três níveis:** página/diálogo (fonte de exibição, 1,5rem), seção (fonte de
+  exibição, 1,125rem: zonas, seções da página inicial, rulings, prévia de impressão) e rótulo
+  (sem serifa, maiúsculas, apagado: `.field__label`, grupos, blocos de estatística, mão de
+  exemplo, mesa). Classe genérica `.section-title` para títulos de seção novos.
+- **Campos:** um seletor base cobre todo campo digitável (inclusive `type="number"` e `input`
+  sem `type`), para nenhum aparecer com o visual padrão do navegador.
+- **Editor:** Exportar é o botão principal; Importar, Versões, Para a wantlist, Imprimir, Duplicar
+  e Excluir ficam no "Mais" (separados por um filete). No detalhe da carta, tipo, atributos e
+  texto vêm antes das ações; no celular (`< 760px`) as colunas viram `display: contents` e os
+  blocos são reordenados com `order`.
+- **Testes:** e2e atualizados onde o comportamento mudou de propósito (`comfort`, `organize`,
+  `a11y`, `i18n`, `counter`, `wantlist`).
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

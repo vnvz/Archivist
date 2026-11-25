@@ -18,13 +18,18 @@ const MONEY = /(US\$|R\$)\s?\d/;
 
 async function audit(page, selector) {
   if (!(await page.evaluate('typeof window.axe !== "undefined"'))) await page.evaluate(AXE);
+  // Espera as animações acabarem, com limite: transições dentro de um <details> fechado
+  // (ex.: "Adicionar a uma wantlist") não rodam e nunca terminam.
   await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
+    Promise.race([
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => undefined)),
+      ),
+      new Promise((resolve) => setTimeout(resolve, 2000)),
+    ]),
   );
   return page.evaluate(async (ctx) => {
     const result = await window.axe.run(document.querySelector(ctx), {

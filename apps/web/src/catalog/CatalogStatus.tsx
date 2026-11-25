@@ -1,7 +1,10 @@
 import { useI18n } from '../i18n/store';
 import { useCatalogContext } from './CatalogContext';
 
-/** Linha de status do catálogo no cabeçalho: tamanho, data, origem e modo offline. */
+/**
+ * Status do catálogo no cabeçalho: tamanho, data, origem e modo offline. Em dia, aparece
+ * só o ponto verde (texto no balão e para leitor de tela); avisos aparecem por extenso.
+ */
 export function CatalogStatus() {
   const { phase, snapshot, source, verified, message, reload } = useCatalogContext();
   const offline = phase === 'ready' && !verified;
@@ -24,11 +27,14 @@ export function CatalogStatus() {
     text = t.unavailable;
   }
 
+  const ok = verified && !offline && phase === 'ready';
   return (
     <div
-      className={`catalog-status small${verified && !offline && phase === 'ready' ? ' catalog-status--ok' : ''}`}
+      className={`catalog-status small${ok ? ' catalog-status--ok' : ''}`}
       role="status"
       aria-live="polite"
+      // Em dia, só o ponto verde fica à vista; o resumo aparece no balão e no leitor de tela.
+      title={ok ? text : undefined}
     >
       <span className={`dot ${dot}`} aria-hidden="true" />
       {/* No celular aparece só o resumo curto; o texto completo segue para o leitor de tela. */}

@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { BASE, createReport, launchBrowser } from './lib.mjs';
+import { BASE, createReport, editorAction, launchBrowser } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -90,7 +90,7 @@ for (const scheme of ['dark', 'light']) {
   await page.locator('.catalog-collapse').click();
 
   // Diálogos do editor.
-  await page.getByRole('button', { name: 'Versões' }).click();
+  await editorAction(page, 'Versões');
   await page
     .locator('dialog.modal[open]')
     .getByRole('button', { name: 'Salvar versão atual' })
@@ -117,7 +117,7 @@ for (const scheme of ['dark', 'light']) {
   // Lista de decks organizada e diálogo Organizar.
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-card').first().waitFor();
-  await page.getByRole('button', { name: 'Organizar' }).first().click();
+  await page.getByRole('button', { name: 'Pasta e tags' }).first().click();
   const dialog = page.locator('dialog.modal[open]');
   await dialog.getByLabel('Pasta').fill('Torneios');
   await dialog.getByLabel('Tags').fill('Slime, Aggro');
@@ -143,6 +143,8 @@ for (const scheme of ['dark', 'light']) {
   await page.getByRole('searchbox', { name: 'Buscar cartas' }).fill('Slime Eruption');
   await page.locator('.card-tile', { hasText: 'Slime Eruption' }).first().click();
   const card = page.locator('dialog.card-dialog[open]');
+  // No catálogo o formulário começa recolhido (ação secundária, depois do texto da carta).
+  await card.locator('.want-add-section > summary').click();
   await card.locator('.want-add').waitFor();
   check(
     `${tag} detalhe da carta com "Adicionar a uma wantlist"`,

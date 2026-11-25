@@ -37,6 +37,7 @@ export function CatalogPane({
         className="catalog-collapse"
         aria-expanded={!collapsed}
         aria-controls={bodyId}
+        title={collapsed ? undefined : t.catalogHide}
         onClick={() => onCollapsedChange(!collapsed)}
       >
         <svg
