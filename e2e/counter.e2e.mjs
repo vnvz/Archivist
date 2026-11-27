@@ -277,7 +277,7 @@ await touchCtx.close();
 
 // ---------- Cores dos jogadores e vidro nos três temas ----------
 // Cada jogador tem uma cor (azulada e dourada) que aparece como "fumaça" atrás do número,
-// sobre o fundo do tema (no Midnight, o resto continua preto puro). Número numa placa de
+// sobre o fundo do tema (no Nightframe, o resto continua preto puro). Número numa placa de
 // vidro (blur real), botão do meio em lente de vidro. Contraste conferido pelo axe.
 {
   const themed = await browser.newPage({ viewport: { width: 390, height: 844 } });

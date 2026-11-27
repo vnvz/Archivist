@@ -212,7 +212,7 @@ for (const scheme of ['dark', 'light']) {
   await ctx.close();
 }
 
-// ---------- Botão de tema: claro → escuro → Midnight (preto puro) ----------
+// ---------- Menu de tema: Sistema, Claro, Escuro, Nightframe (preto puro) e Automático ----------
 {
   const ctx = await browser.newContext({
     viewport: { width: 1366, height: 900 },
@@ -225,64 +225,160 @@ for (const scheme of ['dark', 'light']) {
     page.evaluate(() =>
       [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content),
     );
+  const toggle = page.locator('.theme-toggle');
+  const choose = async (name) => {
+    await toggle.click();
+    await page.locator('.theme-menu__panel').getByRole('button', { name }).click();
+    // Espera as transições de cor (0,15 s) terminarem antes de medir contraste.
+    await page.waitForTimeout(400);
+  };
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   const darkBg = await background();
+  const systemBars = await barColor();
   ok(
-    'tema: sem escolha salva segue o sistema (escuro; desktop não usa o Midnight)',
-    (await dataTheme()) === undefined && darkBg === 'rgb(16, 19, 27)',
+    'tema: sem escolha salva segue o sistema (escuro; desktop não usa o Nightframe)',
+    (await dataTheme()) === undefined &&
+      darkBg === 'rgb(16, 19, 27)' &&
+      (await toggle.getAttribute('aria-label')) === 'Tema: Sistema',
     darkBg,
   );
-  await page.getByRole('button', { name: /^Usar tema Midnight/ }).click();
-  // Espera as transições de cor (0,15 s) terminarem antes de medir contraste.
-  await page.waitForTimeout(400);
+  await toggle.click();
+  await page.waitForTimeout(300);
+  const items = await page
+    .locator('.theme-menu__panel button')
+    .evaluateAll((buttons) =>
+      buttons.map(
+        (b) =>
+          `${b.querySelector('.theme-menu__text').textContent}:${b.getAttribute('aria-pressed')}`,
+      ),
+    );
   ok(
-    'tema: do escuro, o botão vai para o Midnight (fundo #000000, barra do navegador preta)',
+    'menu de tema: cinco opções com nome, a atual marcada',
+    items.join(',') === 'Sistema:true,Claro:false,Escuro:false,Nightframe:false,Automático:false',
+    items.join(','),
+  );
+  check('[menu de tema aberto] lista de decks', await audit(page));
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
+  ok(
+    'menu de tema: Esc fecha e devolve o foco ao botão',
+    (await page.locator('.theme-menu__panel').isHidden()) &&
+      (await toggle.evaluate((el) => el === document.activeElement)),
+  );
+  // Troca de tema animada: revelação circular curta, que termina e se desfaz sozinha.
+  const revealRunning = () =>
+    page.evaluate(() => document.getAnimations().some((a) => a.animationName === 'theme-reveal'));
+  await toggle.click();
+  await page
+    .locator('.theme-menu__panel')
+    .getByRole('button', { name: /^Nightframe/ })
+    .click();
+  // A animação começa um quadro depois do clique (a View Transition é assíncrona).
+  const animating = await page
+    .waitForFunction(
+      () => document.getAnimations().some((a) => a.animationName === 'theme-reveal'),
+      null,
+      { timeout: 500, polling: 'raf' },
+    )
+    .then(() => true)
+    .catch(() => false);
+  await page.waitForTimeout(600);
+  ok(
+    'troca de tema animada (revelação a partir do botão) e encerrada em menos de 0,6 s',
+    animating &&
+      !(await revealRunning()) &&
+      (await page.evaluate(() => !('themeSwitch' in document.documentElement.dataset))),
+  );
+  await choose(/^Escuro/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await toggle.click();
+  await page
+    .locator('.theme-menu__panel')
+    .getByRole('button', { name: /^Claro/ })
+    .click();
+  await page.waitForTimeout(100);
+  ok(
+    '"reduzir movimento": troca de tema sem animação',
+    !(await revealRunning()) && (await dataTheme()) === 'light',
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await choose(/^Nightframe/);
+  ok(
+    'tema: Nightframe pelo menu (fundo #000000, barra do navegador preta)',
     (await dataTheme()) === 'midnight' &&
       (await background()) === 'rgb(0, 0, 0)' &&
-      (await barColor()).every((c) => c === '#000000'),
+      (await barColor()).every((c) => c === '#000000') &&
+      (await toggle.getAttribute('aria-label')) === 'Tema: Nightframe',
     `${await background()} ${await barColor()}`,
   );
-  check('[Midnight pelo botão] lista de decks', await audit(page));
+  check('[Nightframe pelo menu] lista de decks', await audit(page));
   await page.goto(`${BASE}#/catalog`);
   await page.locator('.card-grid').waitFor({ timeout: 30000 });
   await page.waitForTimeout(300);
-  check('[Midnight pelo botão] catálogo', await audit(page));
+  check('[Nightframe pelo menu] catálogo', await audit(page));
   await page.reload();
   await page.locator('.card-grid').waitFor({ timeout: 30000 });
   ok(
-    'tema: Midnight mantido ao recarregar (aplicado antes do app, barra preta)',
+    'tema: Nightframe mantido ao recarregar (aplicado antes do app, barra preta)',
     (await dataTheme()) === 'midnight' &&
       (await background()) === 'rgb(0, 0, 0)' &&
       (await barColor()).every((c) => c === '#000000'),
   );
-  await page.getByRole('button', { name: 'Usar tema claro' }).click();
-  await page.waitForTimeout(400);
+  // Automático: claro das 7h às 19h; à noite, escuro (desktop não usa o Nightframe).
+  await choose(/^Automático/);
+  const byHour = () =>
+    page.evaluate(() => {
+      const hour = new Date().getHours();
+      return hour >= 7 && hour < 19 ? 'light' : 'dark';
+    });
+  ok(
+    'tema: Automático aplica o tema certo para a hora atual',
+    (await dataTheme()) === (await byHour()) &&
+      (await toggle.getAttribute('aria-label')) === 'Tema: Automático',
+    `${await dataTheme()} (esperado ${await byHour()})`,
+  );
+  await page.reload();
+  await page.locator('.card-grid').waitFor({ timeout: 30000 });
+  ok(
+    'tema: Automático mantido ao recarregar (aplicado antes do app)',
+    (await dataTheme()) === (await byHour()) &&
+      (await toggle.getAttribute('aria-label')) === 'Tema: Automático',
+  );
+  await choose(/^Claro/);
   const lightBg = await background();
   ok(
-    'tema: do Midnight, o botão vai para o claro',
+    'tema: Claro pelo menu',
     (await dataTheme()) === 'light' && lightBg !== darkBg && lightBg !== 'rgb(0, 0, 0)',
     lightBg,
   );
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   await page.waitForTimeout(300);
-  check('[claro pelo botão, sistema escuro] lista de decks', await audit(page));
+  check('[claro pelo menu, sistema escuro] lista de decks', await audit(page));
   await page.reload();
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   ok(
     'tema: escolha mantida ao recarregar (aplicada antes do app)',
     (await dataTheme()) === 'light' &&
       (await background()) === lightBg &&
-      (await page.getByRole('button', { name: 'Usar tema escuro' }).count()) === 1,
+      (await toggle.getAttribute('aria-label')) === 'Tema: Claro',
   );
-  await page.getByRole('button', { name: 'Usar tema escuro' }).click();
-  await page.waitForTimeout(400);
-  ok('tema: do claro, volta para o escuro', (await background()) === darkBg);
+  await choose(/^Escuro/);
+  ok('tema: Escuro pelo menu', (await background()) === darkBg);
+  await choose(/^Sistema/);
+  ok(
+    'tema: Sistema apaga a escolha e devolve as cores da barra do navegador',
+    (await dataTheme()) === undefined &&
+      (await background()) === darkBg &&
+      (await barColor()).join() === systemBars.join() &&
+      (await page.evaluate(() => localStorage.getItem('ga-theme'))) === null,
+    `${await barColor()}`,
+  );
   await ctx.close();
 }
 
-// ---------- Midnight como escuro padrão no celular ----------
+// ---------- Nightframe como escuro padrão no celular ----------
 for (const device of [
   { name: 'celular em pé', viewport: { width: 390, height: 844 }, touch: true, midnight: true },
   { name: 'celular deitado', viewport: { width: 844, height: 390 }, touch: true, midnight: true },
@@ -304,24 +400,31 @@ for (const device of [
   await page.goto(`${BASE}#/decks`);
   await page.locator('.deck-list').waitFor({ timeout: 30000 });
   const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const label = await page.locator('.theme-toggle').getAttribute('aria-label');
   ok(
-    `tema padrão (sistema escuro), ${device.name}: ${device.midnight ? 'Midnight' : 'escuro'}`,
-    device.midnight
-      ? bg === 'rgb(0, 0, 0)' && label === 'Usar tema claro'
-      : bg === 'rgb(16, 19, 27)' && /^Usar tema Midnight/.test(label),
-    `${bg} | botão: ${label}`,
+    `tema padrão (sistema escuro), ${device.name}: ${device.midnight ? 'Nightframe' : 'escuro'}`,
+    device.midnight ? bg === 'rgb(0, 0, 0)' : bg === 'rgb(16, 19, 27)',
+    bg,
   );
   if (device.name === 'celular em pé') {
-    check('[Midnight padrão, celular] lista de decks', await audit(page));
-    // Sistema claro no celular: tema claro (o Midnight só substitui o escuro).
+    check('[Nightframe padrão, celular] lista de decks', await audit(page));
+    // Menu de tema no celular: abre inteiro dentro da tela.
+    await page.locator('.theme-toggle').click();
+    await page.waitForTimeout(300);
+    const box = await page.locator('.theme-menu__panel').boundingBox();
+    ok(
+      'menu de tema no celular cabe na tela',
+      box !== null && box.x >= 0 && box.x + box.width <= 390 && box.y + box.height <= 844,
+      JSON.stringify(box),
+    );
+    check('[menu de tema aberto, celular] lista de decks', await audit(page));
+    await page.keyboard.press('Escape');
+    // Sistema claro no celular: tema claro (o Nightframe só substitui o escuro).
     await page.emulateMedia({ colorScheme: 'light' });
     await page.waitForTimeout(400);
     ok(
       'celular com o sistema claro: tema claro',
       (await page.evaluate(() => getComputedStyle(document.body).backgroundColor)) !==
-        'rgb(0, 0, 0)' &&
-        (await page.locator('.theme-toggle').getAttribute('aria-label')) === 'Usar tema escuro',
+        'rgb(0, 0, 0)',
     );
   }
   await ctx.close();

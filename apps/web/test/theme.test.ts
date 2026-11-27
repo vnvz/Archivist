@@ -2,12 +2,19 @@ import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  DAY_END_HOUR,
+  DAY_START_HOUR,
   PHONE_DEVICE_QUERY,
   THEMES,
+  THEME_CHOICES,
   THEME_COLORS,
+  THEME_OPTIONS,
+  isDaytime,
   isTheme,
-  nextTheme,
+  isThemeChoice,
+  msUntilNextThemeChange,
   resolveTheme,
+  systemBarColor,
 } from '../src/ui/theme';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -31,16 +38,54 @@ describe('resolveTheme', () => {
   });
 });
 
-describe('nextTheme', () => {
-  it('claro → escuro → Midnight → claro', () => {
-    expect(nextTheme('light')).toBe('dark');
-    expect(nextTheme('dark')).toBe('midnight');
-    expect(nextTheme('midnight')).toBe('light');
+describe('pelo horário', () => {
+  it('claro das 7h às 18h59; à noite, escuro (Midnight no celular)', () => {
+    for (let hour = 0; hour < 24; hour++) {
+      const day = hour >= 7 && hour < 19;
+      expect(isDaytime(hour)).toBe(day);
+      expect(resolveTheme('time', { prefersLight: false, isPhone: false, hour })).toBe(
+        day ? 'light' : 'dark',
+      );
+      expect(resolveTheme('time', { prefersLight: true, isPhone: true, hour })).toBe(
+        day ? 'light' : 'midnight',
+      );
+    }
   });
 
-  it('isTheme aceita só os três temas', () => {
+  it('próxima troca: às 7h ou às 19h, no fuso do aparelho', () => {
+    const at = (h: number, min = 0) => new Date(2026, 10, 27, h, min);
+    const hours = (ms: number) => ms / 3_600_000;
+    expect(hours(msUntilNextThemeChange(at(6, 30)))).toBe(0.5);
+    expect(hours(msUntilNextThemeChange(at(7)))).toBe(12);
+    expect(hours(msUntilNextThemeChange(at(18, 59)))).toBeCloseTo(1 / 60);
+    expect(hours(msUntilNextThemeChange(at(19)))).toBe(12);
+    expect(hours(msUntilNextThemeChange(at(23)))).toBe(8);
+    expect(hours(msUntilNextThemeChange(at(0)))).toBe(7);
+  });
+});
+
+describe('opções do menu', () => {
+  it('Sistema, Claro, Escuro, Nightframe e Automático, nessa ordem', () => {
+    expect(THEME_OPTIONS).toEqual(['system', 'light', 'dark', 'midnight', 'time']);
+  });
+
+  it('"Sistema" devolve a cada meta do index.html a cor da sua media query', () => {
+    const html = read('../index.html');
+    const metas = [
+      ...html.matchAll(/<meta\s+name="theme-color"\s+content="([^"]+)"\s+media="([^"]+)"/g),
+    ];
+    expect(metas.length).toBe(3);
+    for (const [, content, media] of metas) expect(systemBarColor(media!)).toBe(content!);
+  });
+
+  it('isTheme aceita só os três temas; isThemeChoice, também o horário', () => {
     expect(THEMES.every(isTheme)).toBe(true);
-    for (const value of ['system', '', null, 'Dark', 1]) expect(isTheme(value)).toBe(false);
+    expect(isTheme('time')).toBe(false);
+    expect(THEME_CHOICES.every(isThemeChoice)).toBe(true);
+    for (const value of ['system', '', null, 'Dark', 1]) {
+      expect(isTheme(value)).toBe(false);
+      expect(isThemeChoice(value)).toBe(false);
+    }
   });
 });
 
@@ -91,5 +136,12 @@ describe('Midnight no CSS e no HTML (mesmas regras de ui/theme.ts)', () => {
       expect(init).toContain(`${theme}: '${THEME_COLORS[theme]}'`);
       expect(init).toContain(`theme === '${theme}'`);
     }
+  });
+
+  it('prefs-init.js resolve o horário com as mesmas horas e a mesma query de celular', () => {
+    const init = read('../public/prefs-init.js').replace(/\s+/g, ' ');
+    expect(init).toContain(`theme === 'time'`);
+    expect(init).toContain(`hour >= ${DAY_START_HOUR} && hour < ${DAY_END_HOUR}`);
+    expect(init).toContain(`'${PHONE_DEVICE_QUERY}'`);
   });
 });

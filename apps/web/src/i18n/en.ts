@@ -35,9 +35,15 @@ export const en = {
     terms: 'Terms',
     feedback: 'Report a problem or suggest something',
     language: 'Language',
-    themeToLight: 'Use light theme',
-    themeToDark: 'Use dark theme',
-    themeToMidnight: 'Use Midnight theme (pure black, saves battery on OLED screens)',
+    theme: 'Theme',
+    themeButton: (name: string) => `Theme: ${name}`,
+    themeNames: {
+      system: 'System',
+      light: 'Light',
+      dark: 'Dark',
+      midnight: 'Nightframe',
+      time: 'Automatic',
+    },
   },
 
   pwa: {

@@ -27,7 +27,7 @@ import { TierlistEditor } from './features/tierlists/TierlistEditor';
 import { SharedTierlist } from './features/tierlists/SharedTierlist';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
-import { ThemeToggle } from './ui/ThemeToggle';
+import { ThemeMenu } from './ui/ThemeMenu';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
 import { CREDITS } from './credits';
@@ -165,7 +165,7 @@ export function App() {
           <div className="app-header__end">
             <CatalogStatus />
             <LanguageSelect />
-            <ThemeToggle />
+            <ThemeMenu />
             <AccountMenu />
           </div>
         </header>
