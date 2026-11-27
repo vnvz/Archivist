@@ -251,6 +251,34 @@ function Importer({
             {t.textTooLarge}
           </p>
         )}
+        {/* Ao lado da lista colada (coluna fixa no desktop): o botão fica à vista sem rolar a prévia. */}
+        {preview && (
+          <div className="import-summary" role="status" aria-live="polite">
+            <p>
+              <strong>{totalCards}</strong> {t.willImport(totalCards)}
+              {skipped.length > 0 && (
+                <>
+                  {' '}
+                  · <strong>{skipped.length}</strong> {t.willSkip(skipped.length)}:{' '}
+                  {skipped.map((c) => `${c.quantity} ${c.rawName}`).join(', ')}
+                </>
+              )}
+            </p>
+            {saveError && (
+              <p className="alert alert--error" role="alert">
+                {saveError}
+              </p>
+            )}
+            <button
+              type="button"
+              className="button"
+              disabled={!canCreate}
+              onClick={() => (target ? setConfirming(true) : void create())}
+            >
+              {saving ? (target ? t.replacing : t.creating) : target ? t.replaceDeck : t.createDeck}
+            </button>
+          </div>
+        )}
         <details className="small">
           <summary>{t.howTitle}</summary>
           <p>
@@ -409,38 +437,6 @@ function Importer({
                 setChoices((current) => new Map(current).set(line, cardId))
               }
             />
-
-            <div className="panel import-summary" role="status" aria-live="polite">
-              <p>
-                <strong>{totalCards}</strong> {t.willImport(totalCards)}
-                {skipped.length > 0 && (
-                  <>
-                    {' '}
-                    · <strong>{skipped.length}</strong> {t.willSkip(skipped.length)}:{' '}
-                    {skipped.map((c) => `${c.quantity} ${c.rawName}`).join(', ')}
-                  </>
-                )}
-              </p>
-              {saveError && (
-                <p className="alert alert--error" role="alert">
-                  {saveError}
-                </p>
-              )}
-              <button
-                type="button"
-                className="button"
-                disabled={!canCreate}
-                onClick={() => (target ? setConfirming(true) : void create())}
-              >
-                {saving
-                  ? target
-                    ? t.replacing
-                    : t.creating
-                  : target
-                    ? t.replaceDeck
-                    : t.createDeck}
-              </button>
-            </div>
           </>
         )}
         <Modal

@@ -3569,6 +3569,12 @@ a.button {
   margin: 0;
 }
 
+/* Resumo e botão de importar, abaixo da lista colada (coluna da esquerda). */
+.import-input .import-summary {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
 .import-textarea {
   font-family: var(--font-mono);
   font-size: 0.875rem;
@@ -4567,15 +4573,42 @@ body::before {
  * esse recurso de mídia, a condição dá falso e o blur some (só a transparência fica).
  */
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-  /* Cabeçalho: o conteúdo passa por baixo, desfocado. */
+  /*
+   * Cabeçalho: o conteúdo passa por baixo, desfocado. O vidro fica numa camada
+   * própria (`::before`), não no cabeçalho: um elemento com `backdrop-filter` só
+   * deixa os filhos desfocarem o que está dentro dele, e os menus do cabeçalho
+   * (tema, conta) ficariam só transparentes, sem desfocar a página atrás.
+   */
   .app-header {
-    background: var(--glass-header);
+    background: transparent;
     border-bottom-color: var(--glass-rim);
-    -webkit-backdrop-filter: blur(18px) saturate(160%);
-    backdrop-filter: var(--glass-blur);
     box-shadow:
       inset 0 -1px 0 var(--glass-shine),
       var(--shadow-header);
+  }
+
+  .app-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--glass-header);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /*
+   * Referência da camada de vidro onde o cabeçalho não é fixo (600–759 px; a partir
+   * de 760 px o `sticky` com z-index já faz isso). O z-index igual ao do desktop
+   * mantém os menus do cabeçalho acima da página. No celular (< 600 px) não há
+   * vidro, e o cabeçalho fica sem z-index para não prender a barra de abas fixa.
+   */
+  @media (min-width: 600px) and (max-width: 759px) {
+    .app-header {
+      position: relative;
+      z-index: 30;
+    }
   }
 
   /* A página atrás de um diálogo fica levemente desfocada. */
@@ -4627,6 +4660,10 @@ body::before {
 
   .app-header {
     background: var(--header-bg);
+  }
+
+  .app-header::before {
+    display: none;
   }
 
   .card-dialog::backdrop,
@@ -5149,6 +5186,10 @@ details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
       background: var(--header-bg);
     }
 
+    .app-header::before {
+      display: none;
+    }
+
     .app-nav {
       background: var(--glass-bg);
       border-color: var(--glass-rim);
@@ -5408,9 +5449,8 @@ button.card-tile__add:focus-visible {
 }
 
 /*
- * O painel nasce dentro do cabeçalho, que já tem vidro: um `backdrop-filter`
- * aninhado não desfoca o conteúdo da página, então o fundo precisa ser quase
- * opaco para o texto não disputar com os botões que ficam por baixo.
+ * Painel da conta: fundo quase opaco (de propósito, mais que os outros menus de
+ * vidro), para os textos longos não disputarem com o que fica por baixo.
  */
 .account__panel.more-menu__panel {
   width: min(320px, calc(100vw - 2 * var(--space-3)));

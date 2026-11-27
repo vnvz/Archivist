@@ -33,6 +33,17 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.5 (2026-11-27)
+
+-   Vidro nos menus do cabeçalho: o menu de tema ficava só
+    transparente, sem desfocar a página atrás. O desfoque do cabeçalho
+    passou para uma camada própria, e os menus dentro dele voltam a
+    desfocar o conteúdo de verdade.
+-   Importar decklist: o resumo ("N cartas serão importadas") e o
+    botão Criar/Substituir deck ficam logo abaixo da caixa de texto, na
+    coluna da esquerda (fixa na tela no desktop), em vez do fim da
+    prévia: não é mais preciso rolar a lista inteira para importar.
+
 ## 0.11.4 (2026-11-27)
 
 -   Menu de tema: o botão do cabeçalho que percorria os temas virou um
