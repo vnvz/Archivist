@@ -1077,6 +1077,10 @@ depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
     de todos os recursos em quatro grupos); Contador de volta
     só no celular. Próximo, a pedido do usuário: reformulação geral da
     página inicial.
+-   [x] Versão 0.11.3 (2026-11-26, spec `07-CREDITOS.md`): crédito do
+    lead dev (Hakkou) no rodapé, nas páginas de privacidade e termos,
+    nos metadados (`author`), no README, SECURITY e LICENSE. Imagem
+    exportada e folha de proxies ficam sem crédito, como recomendado.
 -   Fica para o designer: redesenho mais profundo da mão de exemplo e
     a biblioteca de componentes; próximo passo: exportar as telas e as
     variáveis para o Figma.

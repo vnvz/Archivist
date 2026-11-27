@@ -30,6 +30,7 @@ import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
+import { CREDITS } from './credits';
 
 /** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
@@ -190,6 +191,22 @@ export function App() {
         <footer className="app-footer muted small">
           <p>{m.app.footerData}</p>
           <p>{m.app.footerFan}</p>
+          <p className="app-footer__credit">
+            {m.app.footerCredit}{' '}
+            {CREDITS.profileUrl ? (
+              <a
+                href={CREDITS.profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={m.app.footerCreditProfile(CREDITS.name, CREDITS.platform)}
+              >
+                {CREDITS.name}
+              </a>
+            ) : (
+              CREDITS.name
+            )}{' '}
+            ({CREDITS.platform})
+          </p>
           <p className="app-footer__links">
             <a href="/privacy.html">{m.app.privacy}</a>
             <span aria-hidden="true"> · </span>

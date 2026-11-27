@@ -23,6 +23,9 @@ export const ptBR: Messages = {
     navCounter: 'Contador',
     footerData: 'Dados e imagens das cartas: fontes oficiais de Grand Archive.',
     footerFan: 'Projeto de fã, não oficial.',
+    footerCredit: 'Lead dev:',
+    footerCreditProfile: (name: string, platform: string) =>
+      `${name}, perfil no ${platform}, abre em nova aba`,
     version: (version: string) => `Versão ${version}`,
     privacy: 'Privacidade',
     terms: 'Termos',

@@ -20,6 +20,7 @@ confira o código atual (pode ter mudado desde 2026-11-24), apresente um plano b
 | 04 | [`04-TIERLISTS.md`](04-TIERLISTS.md) | Página para montar tierlists de GA (Champions e outros assuntos), exportar e compartilhar. **Implementado (0.9.0).** | — (03 opcional) |
 | 05 | [`05-AGRUPAR-ORDENAR.md`](05-AGRUPAR-ORDENAR.md) | Agrupar e ordenar a lista do deck por tipo, custo, elemento etc. **Implementado (0.6.0).** | — |
 | 06 | [`06-PRINT-AND-PLAY.md`](06-PRINT-AND-PLAY.md) | Página de impressão de proxies (playtest e cartas do Proxia's Vault). **Implementado (0.8.0).** | — |
+| 07 | [`07-CREDITOS.md`](07-CREDITOS.md) | Crédito do lead dev (Hakkou) no rodapé, páginas legais, metadados e docs. **Implementado (0.11.3).** | — |
 
 Ordem sugerida, da mais simples e independente para a mais ampla: 05 → 01 → 02 → 06 → 04 → 03.
 Cada uma é uma entrega separada (fase nova do ROADMAP, sobe o `y` da versão, ver `CHANGELOG.md`).
