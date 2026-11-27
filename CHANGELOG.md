@@ -33,6 +33,13 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.3 (2026-11-26)
+
+-   Créditos: o rodapé mostra "Lead dev: maintainer (Omnidex)", e as
+    páginas de privacidade e termos identificam o mantenedor (maintainer,
+    lead dev). Autor registrado nos metadados do site, no README, no
+    SECURITY e na LICENSE.
+
 ## 0.11.2 (2026-11-24)
 
 -   Cabeçalho no desktop com a marca centralizada (navegação à

@@ -81,3 +81,8 @@ Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Código sob a licença [MIT](LICENSE). Nomes, textos e imagens das cartas de Grand Archive TCG
 pertencem aos seus donos e não fazem parte da licença. Para reportar uma falha de segurança, veja
 [`SECURITY.md`](SECURITY.md).
+
+## Créditos
+
+Desenvolvimento: maintainer (lead dev; Omnidex). O Archivist é um projeto de fã, sem vínculo oficial
+com Grand Archive TCG.

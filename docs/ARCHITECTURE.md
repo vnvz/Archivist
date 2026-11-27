@@ -598,6 +598,10 @@ fica só para leitores de tela.
 - **Onde aparece:** última linha do rodapé ("Versão 0.4.6") e no contexto técnico do formulário
   de contato como `0.4.6 (abc1234)`.
 - **Testes:** `web/test/version.test.ts` (formato e entrada no CHANGELOG) e `e2e/ajustes.e2e.mjs`.
+- **Crédito do lead dev (0.11.3, `docs/specs/07-CREDITOS.md`):** nome, plataforma e link do perfil
+  ficam em `web/src/credits.ts`; o papel ("Lead dev:") é a chave `app.footerCredit` dos
+  dicionários. Páginas legais, `index.html`, `package.json`, README, SECURITY e LICENSE repetem o
+  nome à mão, e `web/test/credits.test.ts` confere que batem.
 
 ### 5.15 Catálogo recolhível (2026-11-19)
 

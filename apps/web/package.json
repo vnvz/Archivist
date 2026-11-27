@@ -1,8 +1,9 @@
 {
   "name": "@ga-deckbuilder/web",
-  "version": "0.11.2",
+  "version": "0.11.3",
   "private": true,
   "description": "Frontend do deckbuilder (React + Vite).",
+  "author": "maintainer",
   "type": "module",
   "scripts": {
     "dev": "bunx --bun vite",
