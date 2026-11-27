@@ -328,22 +328,37 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
 
 ### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
 - Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Três
-  temas: **claro**, **escuro** e **Midnight** (2026-11-19). O botão do cabeçalho
-  (`src/ui/ThemeToggle.tsx`) percorre claro → escuro → Midnight, grava `ga-theme` no
-  `localStorage` e define `<html data-theme="light|dark|midnight">`. Regras em
-  `src/ui/theme.ts` (`resolveTheme`, `nextTheme`, `chooseTheme`).
+  temas: **claro**, **escuro** e **Nightframe** (2026-11-19, chamado de Midnight até
+  2026-11-27; o nome homenageia a carta Nightframe, e o id interno continua `midnight` para
+  não perder escolhas já salvas). O **menu de tema** do cabeçalho (`src/ui/ThemeMenu.tsx`,
+  2026-11-27, no lugar do botão que percorria os temas) lista Sistema, Claro, Escuro,
+  Nightframe e Automático, só com o nome traduzido e um ícone, e a opção atual marcada
+  (`aria-pressed`); o botão mostra o ícone da opção e o nome dela no rótulo ("Tema: Claro").
+  Escolher um tema anima a troca: o tema novo se revela num círculo que nasce do botão
+  (420 ms, borda esfumada por máscara radial; View Transitions API como na troca de telas, só a máscara de uma foto da página,
+  sem layout; transições de cor desligadas durante a troca). Sem suporte, com "reduzir
+  movimento" ou na troca automática das 7h/19h, a mudança é imediata.
+  Grava `ga-theme` (`light|dark|midnight|time`) no `localStorage` e define
+  `<html data-theme="light|dark|midnight">`; **Sistema** apaga a chave, remove o `data-theme` e
+  devolve a cada `<meta name="theme-color">` a cor da sua media query (`systemBarColor`). Regras
+  em `src/ui/theme.ts` (`resolveTheme`, `THEME_OPTIONS`, `chooseTheme`).
+- **Automático** (`time`, 2026-11-27): claro das 7h às 19h (`DAY_START_HOUR`/`DAY_END_HOUR`,
+  fuso do aparelho); à noite, escuro — Nightframe no celular, como no padrão do sistema. O menu
+  agenda a troca para a próxima virada (`msUntilNextThemeChange`) e confere de novo quando a aba
+  volta a ficar visível (temporizadores atrasam com o aparelho suspenso). Horários fixos, sem
+  configuração, para manter o menu simples.
 - **Sem escolha salva**, o app segue o sistema: claro com o sistema claro; escuro com o sistema
-  escuro — **no celular, o escuro padrão é o Midnight**. "Celular" = toque como ponteiro
+  escuro — **no celular, o escuro padrão é o Nightframe**. "Celular" = toque como ponteiro
   principal e o menor lado da tela < 600 px (`PHONE_DEVICE_QUERY`): vale em pé e deitado, e
   tablets e janelas estreitas no desktop ficam no escuro.
-- **Midnight:** `--bg: #000000` (pixels apagados em OLED/AMOLED economizam bateria),
+- **Nightframe:** `--bg: #000000` (pixels apagados em OLED/AMOLED economizam bateria),
   superfícies quase pretas (`#0c0c0f`…), sem os brilhos ambientes; texto, destaque e estados
   iguais aos do escuro. A imagem exportada usa a variante escura. O bloco escolhido e o padrão
   do celular repetem os mesmos valores (CSS não une seletor e media query); `test/theme.test.ts`
   confere que são iguais e que CSS, `index.html` e `prefs-init.js` usam a mesma media query e
   as mesmas cores.
 - `public/prefs-init.js` aplica a escolha antes da primeira pintura (sem "piscar"), inclusive a
-  cor da barra do navegador (`<meta name="theme-color">`; o Midnight padrão do celular tem uma
+  cor da barra do navegador (`<meta name="theme-color">`; o Nightframe padrão do celular tem uma
   meta própria). É um arquivo externo, não inline, porque a CSP só permite scripts da própria
   origem.
 - Fonte dos títulos: **Cinzel** (OFL-1.1) via `@fontsource-variable/cinzel`, empacotada pelo
@@ -361,7 +376,7 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   como base. Medido com 14 decks em DPR 3 e CPU 4× mais lenta: rolagem igual (~7 ms por quadro)
   e ~20–30 ms a mais para a lista aparecer.
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos três temas, inclusive com o tema
-  trocado pelo botão e com o Midnight padrão do celular.
+  trocado pelo menu, com o menu aberto e com o Nightframe padrão do celular.
 - **Botões** (revisão de 2026-11-19): ação ou navegação de interface usa `.button` (principal),
   `.button--secondary` ou `.button--ghost` (discreta: ações em cartões, listas e diálogos;
   `.button--danger-text` para excluir); `.button--compact` reduz a altura para ações dentro de
@@ -557,7 +572,7 @@ Champion ou validação. Especificação do usuário (2026-11-19).
 - **Visual** (2026-11-19, pedido do usuário): cada jogador tem uma cor (`--player`: jogador 1
   `--focus`, azulado; jogador 2 `--accent`, dourado) que aparece como uma "fumaça" atrás do
   número — nuvens de `radial-gradient` desfocadas, como o brilho ambiente do site —, sobre o fundo
-  do tema (no Midnight, o resto da tela continua preto puro). Vidro na linguagem do site: o número
+  do tema (no Nightframe, o resto da tela continua preto puro). Vidro na linguagem do site: o número
   numa placa de vidro, − e + em lentes, botão do meio e "Desfazer" em vidro, com blur real onde há
   suporte; com "reduzir transparência", placas e lentes ficam opacas e a fumaça continua (é ela
   que identifica o jogador). Vale nos três temas; contraste conferido pelo axe em cada um.

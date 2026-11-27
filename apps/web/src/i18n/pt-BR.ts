@@ -31,9 +31,15 @@ export const ptBR: Messages = {
     terms: 'Termos',
     feedback: 'Reportar um problema ou sugerir algo',
     language: 'Idioma',
-    themeToLight: 'Usar tema claro',
-    themeToDark: 'Usar tema escuro',
-    themeToMidnight: 'Usar tema Midnight (preto puro, economiza bateria em telas OLED)',
+    theme: 'Tema',
+    themeButton: (name: string) => `Tema: ${name}`,
+    themeNames: {
+      system: 'Sistema',
+      light: 'Claro',
+      dark: 'Escuro',
+      midnight: 'Nightframe',
+      time: 'Automático',
+    },
   },
 
   pwa: {

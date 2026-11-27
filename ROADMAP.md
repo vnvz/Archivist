@@ -537,6 +537,18 @@ acessibilidade.
     `bun run check` (consistência CSS/HTML/script testada) e
     `e2e:a11y` (axe no Midnight; celular em pé e deitado, tablet e
     desktop).
+-   [x] Tema pelo horário (2026-11-27, pedido do usuário;
+    `docs/ARCHITECTURE.md` §5.6): opção Automático do tema, segue
+    o relógio do aparelho (claro das 7h às 19h, escuro à noite,
+    Nightframe no celular), troca sozinho na virada. Verificado:
+    `bun run check` (horas e query iguais no script de pré-pintura
+    testadas).
+-   [x] Menu de tema e nome Nightframe (2026-11-27, pedido do usuário;
+    `docs/ARCHITECTURE.md` §5.6): o botão de ciclo virou um menu com
+    Sistema, Claro, Escuro, Nightframe e Automático; o Midnight passa
+    a se chamar Nightframe (id interno mantido). Verificado:
+    `bun run check` e `e2e:a11y` (axe com o menu aberto, desktop e
+    celular).
 
 ## Fase 10 --- Idiomas
 

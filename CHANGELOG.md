@@ -33,6 +33,22 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.4 (2026-11-27)
+
+-   Menu de tema: o botão do cabeçalho que percorria os temas virou um
+    menu com todas as opções pelo nome (traduzido), um ícone e a atual
+    marcada: Sistema, Claro, Escuro, Nightframe e Automático. A troca
+    de tema ganha uma animação curta (o tema novo se revela, com a borda suave, a partir
+    do botão), desligada com "reduzir movimento".
+    "Sistema" volta a seguir a configuração do aparelho, o que antes
+    não tinha como desfazer depois de escolher um tema.
+-   Tema Automático: segue o relógio do aparelho --- claro das 7h às
+    19h e escuro à noite (Nightframe no celular). Troca sozinho na
+    virada, sem recarregar, e aplica o tema certo antes da primeira
+    pintura.
+-   O tema Midnight passa a se chamar Nightframe, em homenagem à carta
+    do jogo. Quem já tinha escolhido o tema continua com ele.
+
 ## 0.11.3 (2026-11-26)
 
 -   Créditos: o rodapé mostra "Lead dev: maintainer (Omnidex)", e as

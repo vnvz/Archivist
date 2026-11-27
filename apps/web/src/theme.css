@@ -2,8 +2,8 @@
  * Tokens de design — tema "Arquivo noturno".
  * Escuro por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
  * (`<html data-theme="light|dark|midnight">`, definido antes da pintura por
- * `public/prefs-init.js`). Midnight: fundo #000000 para telas OLED/AMOLED; é o escuro
- * padrão no celular (ver "Tema Midnight" abaixo e `src/ui/theme.ts`).
+ * `public/prefs-init.js`). Nightframe: fundo #000000 para telas OLED/AMOLED; é o escuro
+ * padrão no celular (ver "Tema Nightframe" abaixo e `src/ui/theme.ts`).
  * Mantenha cores apenas aqui para facilitar ajustes de identidade visual (exceções
  * documentadas: brilho foil e folha do Print & Play). Também aqui: escala de controles
  * (`--control-*`) e sombras sobre a arte das cartas.
@@ -179,7 +179,7 @@
 }
 
 /*
- * Tema Midnight: fundo preto puro (#000000) para telas OLED/AMOLED, onde pixel preto fica
+ * Tema Nightframe: fundo preto puro (#000000) para telas OLED/AMOLED, onde pixel preto fica
  * apagado e gasta menos bateria. Superfícies quase pretas, sem os brilhos ambientes; texto,
  * destaque e estados iguais ao escuro (contraste conferido pelo `e2e:a11y`).
  * Escolhido no botão, OU padrão no celular com o sistema escuro e sem escolha salva
@@ -427,6 +427,60 @@ code {
   height: 20px;
 }
 
+.theme-toggle[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Menu de tema: o painel (visual do menu "Mais") abre ancorado aqui, à direita. */
+.theme-menu {
+  position: relative;
+  flex: none;
+}
+
+.theme-menu__title {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.theme-menu__item {
+  gap: var(--space-3);
+}
+
+.theme-menu__item > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-muted);
+}
+
+.theme-menu__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.theme-menu__item[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+
+.theme-menu__item[aria-pressed='true'] > svg {
+  color: var(--accent);
+}
+
+.theme-menu__check {
+  visibility: hidden;
+}
+
+.theme-menu__item[aria-pressed='true'] .theme-menu__check {
+  visibility: visible;
+}
+
 /* Seletor de idioma: mesmo visual "pílula" do botão de tema, com ícone de globo. */
 .language-select {
   position: relative;
@@ -545,7 +599,7 @@ code {
     grid-area: lang;
   }
 
-  .theme-toggle {
+  .theme-menu {
     grid-area: theme;
   }
 
@@ -4965,6 +5019,47 @@ details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
   animation: view-in 160ms var(--ease-settle) both;
 }
 
+/* ---------- Troca de tema ---------- */
+
+/*
+ * `ThemeMenu.tsx`: o tema novo se revela num círculo que nasce do botão de tema
+ * (centro e raio em `--theme-switch-*`). A borda do círculo é esfumada: uma
+ * máscara em gradiente radial (opaca até 80% do raio, some até 100%) que cresce
+ * do botão; a faixa esfumada acompanha o tamanho do círculo. Só a máscara de uma
+ * foto da página é animada (sem layout nem filtro de blur, que custaria mais). O
+ * quadrado da máscara termina com 2,5× o raio, para a parte opaca (0,4 do lado)
+ * cobrir a tela inteira. As transições de cor ficam desligadas para a foto nova
+ * já sair pronta.
+ */
+:root[data-theme-switch] *,
+:root[data-theme-switch] *::before,
+:root[data-theme-switch] *::after {
+  transition: none !important;
+}
+
+@keyframes theme-reveal {
+  from {
+    mask-size: 0 0;
+    mask-position: var(--theme-switch-x) var(--theme-switch-y);
+  }
+
+  to {
+    mask-size: calc(var(--theme-switch-r) * 2.5) calc(var(--theme-switch-r) * 2.5);
+    mask-position: calc(var(--theme-switch-x) - var(--theme-switch-r) * 1.25)
+      calc(var(--theme-switch-y) - var(--theme-switch-r) * 1.25);
+  }
+}
+
+:root[data-theme-switch]::view-transition-old(root) {
+  animation: none;
+}
+
+:root[data-theme-switch]::view-transition-new(root) {
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  mask-repeat: no-repeat;
+  animation: theme-reveal 420ms var(--ease-settle) both;
+}
+
 /* ---------- Barra de abas no celular ---------- */
 
 .app-nav__icon {
@@ -6543,7 +6638,7 @@ html.counter-open body {
 /*
  * Cada jogador tem uma cor (--player): jogador 1 azulado (--focus), jogador 2 dourado
  * (--accent). Ela aparece como uma "fumaça" atrás do número, como o brilho ambiente do
- * site, sobre o fundo do tema — no Midnight o resto da tela continua preto puro.
+ * site, sobre o fundo do tema — no Nightframe o resto da tela continua preto puro.
  */
 .counter__half {
   position: relative;

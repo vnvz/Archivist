@@ -74,7 +74,7 @@ export function fileBase(name: string, fallback: string): string {
   return base || fallback;
 }
 
-/** Tema em uso no site (`ui/theme.ts`) como padrão da imagem; Midnight usa a imagem escura. */
+/** Tema em uso no site (`ui/theme.ts`) como padrão da imagem; Nightframe usa a imagem escura. */
 function currentSiteTheme(): ImageTheme {
   return currentTheme() === 'light' ? 'light' : 'dark';
 }
