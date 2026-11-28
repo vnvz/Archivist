@@ -31,16 +31,21 @@ import {
   renameExistingTierlist,
 } from './tierlist-actions';
 import { useTierlistList } from './useTierlistList';
+import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 
 type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
-  | { readonly kind: 'rename'; readonly tierlist: Tierlist }
-  | { readonly kind: 'delete'; readonly id: TierlistId; readonly name: string };
+  | { readonly kind: 'rename'; readonly tierlist: Tierlist };
 
 /** Seção Tierlists (`#/tierlists`): classificações salvas neste navegador. */
 export function TierlistList() {
-  const { phase, records, message, refresh } = useTierlistList();
+  const { phase, records: allRecords, message, refresh } = useTierlistList();
+  // Itens com exclusão pendente (aviso com "Desfazer") já somem da lista.
+  const hiddenByDeletion = useHiddenByDeletion();
+  const records = allRecords.filter(
+    (r) => !hiddenByDeletion.has(r.kind === 'tierlist' ? r.tierlist.id : r.id),
+  );
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const [actionError, setActionError] = useState<string | null>(null);
   const { m } = useI18n();
@@ -48,6 +53,14 @@ export function TierlistList() {
   const signedIn = useAccount().status === 'signed-in';
   const close = () => setDialog({ kind: 'none' });
 
+  /** Excluir: some na hora, com "Desfazer" no aviso (ui/pending-deletion.ts). */
+  const askDelete = (id: TierlistId, name: string) =>
+    requestDeletion({
+      id,
+      text: t.deletedNotice(name),
+      commit: () => deleteTierlist(id),
+      failedText: m.common.deleteFailed(name),
+    });
   const run = async (action: () => Promise<unknown>) => {
     setActionError(null);
     try {
@@ -114,9 +127,7 @@ export function TierlistList() {
               tierlist={record.tierlist}
               onRename={() => setDialog({ kind: 'rename', tierlist: record.tierlist })}
               onDuplicate={() => run(() => duplicateExistingTierlist(record.tierlist))}
-              onDelete={() =>
-                setDialog({ kind: 'delete', id: record.tierlist.id, name: record.tierlist.name })
-              }
+              onDelete={() => askDelete(record.tierlist.id, record.tierlist.name)}
             />
           ) : (
             <li key={record.id} className="deck-card deck-card--unreadable">
@@ -133,7 +144,7 @@ export function TierlistList() {
                 <button
                   type="button"
                   className="button button--ghost button--danger-text"
-                  onClick={() => setDialog({ kind: 'delete', id: record.id, name: t.unreadable })}
+                  onClick={() => askDelete(record.id, t.unreadable)}
                 >
                   {m.common.delete}
                 </button>
@@ -162,30 +173,6 @@ export function TierlistList() {
               close();
             }}
           />
-        )}
-      </Modal>
-
-      <Modal open={dialog.kind === 'delete'} title={t.deleteTitle} onClose={close}>
-        {dialog.kind === 'delete' && (
-          <>
-            <p>{m.deckList.deleteConfirm(dialog.name)}</p>
-            <div className="form-actions">
-              <button type="button" className="button button--secondary" onClick={close}>
-                {m.common.cancel}
-              </button>
-              <button
-                type="button"
-                className="button button--danger"
-                onClick={() => {
-                  const { id } = dialog;
-                  close();
-                  void run(() => deleteTierlist(id));
-                }}
-              >
-                {m.common.delete}
-              </button>
-            </div>
-          </>
         )}
       </Modal>
     </section>

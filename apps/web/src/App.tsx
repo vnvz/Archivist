@@ -27,6 +27,7 @@ import { ThemeMenu } from './ui/ThemeMenu';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
 import { CREDITS } from './credits';
+import { DeletionToast } from './ui/DeletionToast';
 
 // Telas pouco usadas em arquivos separados: só baixam quando a pessoa abre a rota.
 const DamageCounter = lazyNamed(
@@ -209,6 +210,7 @@ export function App() {
           </Suspense>
         </main>
         <UpdateToast />
+        <DeletionToast />
         <FeedbackDialog route={route} />
         <footer className="app-footer muted small">
           <p>{m.app.footerData}</p>

@@ -10,6 +10,7 @@ export const en = {
   common: {
     retry: 'Try again',
     loading: 'Loading…',
+    deleteFailed: (name: string) => `Couldn't delete “${name}”. It's back in the list.`,
     cancel: 'Cancel',
     close: 'Close',
     save: 'Save',
@@ -413,9 +414,7 @@ export const en = {
     delete: 'Delete',
     renameTitle: 'Rename deck',
     organizeTitle: 'Deck folder & tags',
-    deleteTitle: 'Delete deck?',
-    deleteConfirm: (name: string) =>
-      `“${name}” will be deleted from this browser. This cannot be undone.`,
+    deletedNotice: (name: string) => `Deck “${name}” deleted.`,
     nameLabel: 'Name',
     formatLabel: 'Format',
     createDeck: 'Create deck',
@@ -712,7 +711,7 @@ export const en = {
     emptyTitle: 'No tierlists yet',
     emptyText: 'Create a tierlist to rank Champions or any other cards.',
     renameTitle: 'Rename tierlist',
-    deleteTitle: 'Delete tierlist',
+    deletedNotice: (name: string) => `Tierlist “${name}” deleted.`,
     counts: (ranked: number, total: number) =>
       `${ranked} of ${plural(total, 'card', 'cards')} ranked`,
     subject: 'Subject',
@@ -1267,7 +1266,7 @@ export const en = {
     untitled: 'My wants',
     create: 'Create wantlist',
     renameTitle: 'Rename wantlist',
-    deleteTitle: 'Delete wantlist?',
+    deletedNotice: (name: string) => `Wantlist “${name}” deleted.`,
     badge: 'Wantlist',
     emptyList: 'No cards yet',
     counts: (total: number, distinct: number) =>

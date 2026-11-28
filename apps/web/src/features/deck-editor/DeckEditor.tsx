@@ -21,7 +21,6 @@ import { navigate, routeHref } from '../../routing';
 import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogBrowser';
 import { useFormatOptions } from '../decks/formats';
 import { deleteDeck, describeDeckError, duplicateExistingDeck } from '../decks/deck-actions';
-import { Modal } from '../../ui/Modal';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
@@ -47,6 +46,7 @@ import { ListOrganizationControl } from '../../ui/ListOrganizationControl';
 import { ViewModeToggle } from '../../ui/ViewModeToggle';
 import { InfoTip } from '../../ui/InfoTip';
 import { InfoIcon } from '../../ui/icons';
+import { requestDeletion } from '../../ui/pending-deletion';
 
 const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
 
@@ -134,7 +134,6 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const versionsReady = useOpenedOnce(versionsOpen);
   const [sendingWants, setSendingWants] = useState(false);
   const [drag, setDrag] = useState<CardDrag | null>(null);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [deckError, setDeckError] = useState<string | null>(null);
   const targeting = useZoneTargeting(deck);
@@ -216,11 +215,18 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       const copy = await duplicateExistingDeck(deck);
       navigate({ name: 'deck', id: copy.id });
     });
+  // Excluir: salva o que falta (o "Desfazer" devolve a versão mais recente), deixa a
+  // exclusão pendente com aviso e volta para a lista (ui/pending-deletion.ts).
   const remove = () =>
     runDeckAction(async () => {
-      setConfirmDelete(false);
-      await editor.stopSaving();
-      await deleteDeck(deck.id);
+      await editor.saveNow();
+      const { id, name } = deck;
+      requestDeletion({
+        id,
+        text: m.deckList.deletedNotice(name),
+        failedText: m.common.deleteFailed(name),
+        commit: () => deleteDeck(id),
+      });
       navigate({ name: 'decks' });
     });
 
@@ -298,7 +304,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           type="button"
           className="more-menu__item more-menu__item--danger"
           disabled={busy}
-          onClick={() => setConfirmDelete(true)}
+          onClick={() => void remove()}
         >
           {m.deckList.delete}
         </button>
@@ -404,31 +410,6 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
         onClose={() => setSendingWants(false)}
         deck={deck}
       />
-
-      <Modal
-        open={confirmDelete}
-        title={m.deckList.deleteTitle}
-        onClose={() => setConfirmDelete(false)}
-      >
-        <p>{m.deckList.deleteConfirm(deck.name)}</p>
-        <div className="form-actions">
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => setConfirmDelete(false)}
-          >
-            {m.common.cancel}
-          </button>
-          <button
-            type="button"
-            className="button button--danger"
-            disabled={busy}
-            onClick={() => void remove()}
-          >
-            {m.deckList.delete}
-          </button>
-        </div>
-      </Modal>
 
       {deckError && (
         <p className="alert alert--error" role="alert">
