@@ -42,7 +42,13 @@ export interface TournamentExportLabels {
   readonly list: { readonly decklist: string; readonly photo: string };
   readonly format: (id: string) => string;
   /** "4-1-0" / "4-1-0, com 1 bye". */
-  readonly record: (wins: number, losses: number, draws: number, byes: number) => string;
+  readonly record: (
+    wins: number,
+    losses: number,
+    draws: number,
+    byes: number,
+    noShows: number,
+  ) => string;
   /** Sufixo de colocação no texto ("3º lugar"). */
   readonly placement: (value: string) => string;
 }
@@ -132,7 +138,7 @@ export function tournamentText(
 ): string {
   const record = matchRecord(tournament.rounds);
   const head = [
-    `${tournament.name} — ${labels.record(record.wins, record.losses, record.draws, record.byes)}`,
+    `${tournament.name} — ${labels.record(record.wins, record.losses, record.draws, record.byes, record.noShows)}`,
     tournament.placement ? labels.placement(tournament.placement) : '',
   ]
     .filter(Boolean)
@@ -147,7 +153,7 @@ export function tournamentText(
     const parts = [
       `${roundLabel(round, index, labels)}:`,
       labels.result[round.result],
-      round.result !== 'bye' ? score(round) : '',
+      round.result !== 'bye' && round.result !== 'noShow' ? score(round) : '',
       round.opponentChampion ? `vs ${round.opponentChampion.name}` : '',
       round.opponentDeckName ? `(${round.opponentDeckName})` : '',
       options.includeOpponentNames && round.opponentName ? `— ${round.opponentName}` : '',

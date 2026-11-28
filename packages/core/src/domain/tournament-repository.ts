@@ -97,7 +97,7 @@ function parseRound(raw: unknown, path: string): TournamentRound {
     matchType: oneOf<MatchType>(raw, 'matchType', ['bo1', 'bo3'], path),
     games: parseGames(raw['games'], `${path}.games`),
     firstGameStart: parseStart(raw['firstGameStart'], `${path}.firstGameStart`),
-    result: oneOf<RoundResult>(raw, 'result', ['win', 'loss', 'draw', 'bye'], path),
+    result: oneOf<RoundResult>(raw, 'result', ['win', 'loss', 'draw', 'bye', 'noShow'], path),
     comment: optional(raw, 'comment'),
   };
 }
@@ -193,12 +193,14 @@ export function parseStoredTournament(value: unknown): ParseStoredTournamentResu
       playerCount,
       notes: optional(value, 'notes'),
       rounds,
+      // Versão 1 não tinha o campo: todo torneio começa aberto.
+      finished: version >= 2 ? value['finished'] === true : false,
       createdAt: str(value, 'createdAt', 'tournament'),
       updatedAt: str(value, 'updatedAt', 'tournament'),
       revision,
     };
     if (tournament.id === '') fail('tournament.id: empty');
-    return { ok: true, tournament, migrated: false };
+    return { ok: true, tournament, migrated: version < TOURNAMENT_SCHEMA_VERSION };
   } catch (error) {
     if (error instanceof ParseError)
       return { ok: false, problem: 'invalid', message: error.message };

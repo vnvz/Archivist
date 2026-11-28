@@ -324,5 +324,8 @@ ordem, antes do deploy da 0.13.0.**
   `with check`) e se o `insert` do bucket aplica `file_size_limit` e `allowed_mime_types`. Conferir no
   painel depois de aplicar. Se a função na política não for aceita pelo Storage, a alternativa é tirar
   o limite por minuto da política e manter só a cota (o app já espaça os envios pela sincronização).
+- **Esquema v2 (0.13.1):** os torneios passaram a ter `noShow` e `finished`. Um aparelho ainda na
+  0.13.0 vê esses registros como "salvos por uma versão mais nova": não os altera nem os apaga, e a
+  sincronização não os substitui (registro ilegível nunca é enviado nem sobrescrito).
 - **Limitação:** fotos locais que deixaram de ser usadas por um torneio vindo de outro aparelho (foto
   trocada lá) ficam no navegador até "apagar os dados deste navegador".

@@ -88,10 +88,16 @@ export function createTournament(input: NewTournamentInput): Tournament {
     playerCount: null,
     notes: '',
     rounds: [],
+    finished: false,
     createdAt: input.now,
     updatedAt: input.now,
     revision: 0,
   };
+}
+
+/** Finaliza (só leitura) ou reabre o torneio. */
+export function setTournamentFinished(tournament: Tournament, finished: boolean): Tournament {
+  return tournament.finished === finished ? tournament : { ...tournament, finished };
 }
 
 /** Campos do cabeçalho do torneio editáveis de uma vez. */
@@ -195,6 +201,7 @@ export function duplicateTournament(
     // A foto é um arquivo da conta: a cópia não aponta para o mesmo arquivo.
     list: copy.list?.kind === 'photo' ? null : copy.list,
     rounds: input.withRounds ? copy.rounds : [],
+    finished: false,
     createdAt: input.now,
     updatedAt: input.now,
     revision: 0,
@@ -247,7 +254,7 @@ export function gamesProblem(matchType: MatchType, games: GameScore | null): Gam
  * fim de tempo, punição e concessão produzem casos reais assim (spec 09 §4).
  */
 export function scoreMismatch(round: TournamentRound): boolean {
-  if (round.result === 'bye' || !round.games) return false;
+  if (round.result === 'bye' || round.result === 'noShow' || !round.games) return false;
   const { wins, losses } = round.games;
   if (wins === 0 && losses === 0 && round.games.draws === 0) return false;
   const implied: RoundResult = wins > losses ? 'win' : losses > wins ? 'loss' : 'draw';
@@ -279,7 +286,8 @@ export function normalizeRound(round: TournamentRound): TournamentRound {
       ? { ...round.firstGameStart, decidedBy: decidedByFor(round.stage) }
       : null,
   };
-  return base.result === 'bye' ? clearForBye(base) : base;
+  if (base.result === 'bye') return clearForBye(base);
+  return base.result === 'noShow' ? clearForNoShow(base) : base;
 }
 
 const decidedByFor = (stage: RoundStage): FirstGameStart['decidedBy'] =>
@@ -296,6 +304,19 @@ export function clearForBye(round: TournamentRound): TournamentRound {
     firstGameStart: null,
     games: null,
   };
+}
+
+/**
+ * No show: sem placar nem quem começou (a partida não foi jogada). Nome, Champion e deck do
+ * oponente ficam, se o jogador souber; o comentário também.
+ */
+export function clearForNoShow(round: TournamentRound): TournamentRound {
+  return { ...round, result: 'noShow', firstGameStart: null, games: null };
+}
+
+/** Mudar para no show apagaria algo já preenchido? */
+export function noShowWouldClear(round: TournamentRound): boolean {
+  return round.games !== null || round.firstGameStart !== null;
 }
 
 /** Mudar para bye apagaria algo já preenchido? (a interface avisa antes, com desfazer). */

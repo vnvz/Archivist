@@ -5,6 +5,9 @@ import {
   addRound,
   byeWouldClear,
   clearForBye,
+  clearForNoShow,
+  noShowWouldClear,
+  setTournamentFinished,
   createTournament,
   duplicateTournament,
   gamesProblem,
@@ -183,5 +186,36 @@ describe('rodadas', () => {
     expect(
       normalizeRound(round({ opponentChampion: { cardId: null, name: '   ' } })).opponentChampion,
     ).toBeNull();
+  });
+});
+
+describe('no show e finalizar (2026-11-28)', () => {
+  it('no show limpa placar e quem começou, mas guarda o oponente', () => {
+    const filled = round({
+      opponentName: 'Ana',
+      opponentChampion: { cardId: 'c1', name: 'Silvie' },
+      games: { wins: 2, losses: 0, draws: 0 },
+      firstGameStart: { decidedBy: 'random', iStarted: true },
+    });
+    expect(noShowWouldClear(filled)).toBe(true);
+    const ns = clearForNoShow(filled);
+    expect(ns).toMatchObject({
+      result: 'noShow',
+      games: null,
+      firstGameStart: null,
+      opponentName: 'Ana',
+    });
+    expect(ns.opponentChampion?.name).toBe('Silvie');
+    expect(normalizeRound({ ...filled, result: 'noShow' }).games).toBeNull();
+    expect(scoreMismatch({ ...filled, result: 'noShow' })).toBe(false);
+  });
+
+  it('torneio novo começa aberto; finalizar e reabrir; a cópia sai aberta', () => {
+    const t = base();
+    expect(t.finished).toBe(false);
+    const done = setTournamentFinished(t, true);
+    expect(done.finished).toBe(true);
+    expect(setTournamentFinished(done, true)).toBe(done);
+    expect(duplicateTournament(done, { id: 'x', name: 'C', now: NOW }).finished).toBe(false);
   });
 });

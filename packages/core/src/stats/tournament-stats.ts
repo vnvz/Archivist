@@ -16,6 +16,8 @@ export interface MatchRecord {
   readonly draws: number;
   /** Quantos dos `wins` foram byes (mostrados à parte: "4-1-0, com 1 bye"). */
   readonly byes: number;
+  /** Quantos dos `wins` foram no show (o oponente não apareceu), também à parte. */
+  readonly noShows: number;
   /** Partidas no total (vitórias + derrotas + empates). */
   readonly matches: number;
   /** Vitórias ÷ partidas (bye contado como vitória; empates no total). `null` sem partidas. */
@@ -69,16 +71,28 @@ export function matchRecord(rounds: readonly TournamentRound[]): MatchRecord {
   let losses = 0;
   let draws = 0;
   let byes = 0;
+  let noShows = 0;
   for (const round of rounds) {
     if (round.result === 'win') wins++;
     else if (round.result === 'bye') {
       wins++;
       byes++;
+    } else if (round.result === 'noShow') {
+      wins++;
+      noShows++;
     } else if (round.result === 'loss') losses++;
     else draws++;
   }
   const matches = wins + losses + draws;
-  return { wins, losses, draws, byes, matches, winRate: matches ? wins / matches : null };
+  return {
+    wins,
+    losses,
+    draws,
+    byes,
+    noShows,
+    matches,
+    winRate: matches ? wins / matches : null,
+  };
 }
 
 export function gameRecord(rounds: readonly TournamentRound[]): GameRecord {
@@ -97,7 +111,9 @@ export function gameRecord(rounds: readonly TournamentRound[]): GameRecord {
   return { wins, losses, draws, rounds: counted };
 }
 
-const played = (rounds: readonly TournamentRound[]) => rounds.filter((r) => r.result !== 'bye');
+/** Rodadas em que houve partida (sem bye nem no show). */
+const played = (rounds: readonly TournamentRound[]) =>
+  rounds.filter((r) => r.result !== 'bye' && r.result !== 'noShow');
 
 function championKey(
   round: TournamentRound,

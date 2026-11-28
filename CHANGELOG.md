@@ -33,6 +33,29 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.13.1 (2026-11-28)
+
+Redesign do log de torneios, a partir de referências de layout enviadas pelo usuário.
+
+-   Lista com cartões maiores: arte do Champion usado, data, etiquetas
+    (formato, local, finalizado), retrospecto e colocação ("5º / 24").
+    No celular, "Novo torneio" vira um botão "+" flutuante.
+-   Torneio com o deck em destaque (arte grande e retrospecto),
+    rodadas em cartões com a arte do Champion do oponente e selos de
+    dado, quem começou e resultado, comentário recolhível e uma barra
+    fixa com foto da lista, "Adicionar rodada" e exportar.
+-   Nova rodada numa folha que sobe de baixo, em duas etapas: o tipo
+    (normal, playoff, bye ou no show) e os dados, com Champions em
+    carrossel com arte e botões grandes para dado e resultado.
+-   **No show** (o oponente não apareceu): conta como vitória e aparece
+    à parte, como o bye.
+-   **Finalizar torneio**: fica só leitura até reabrir (substitui o
+    seletor Editar/Visualizar nesta tela).
+-   Os dados do evento (nome, data, local, colocação…) foram para
+    "Editar dados do torneio", no menu "⋮".
+-   Torneios gravados por esta versão não abrem na 0.13.0 (aparecem
+    como "salvos por uma versão mais nova", sem perda).
+
 ## 0.13.0 (2026-11-27)
 
 Fase 25 do `ROADMAP.md`: log pessoal de torneios (spec 09).

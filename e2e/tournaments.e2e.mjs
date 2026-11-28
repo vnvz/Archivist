@@ -1,7 +1,8 @@
-// Log de torneios (spec 09): criar torneio, rodadas (vitória, derrota com placar incoerente,
-// bye que limpa campos), Champion do catálogo, dado, estatísticas, persistência, exportação
-// sem nomes de oponentes por padrão, foto da lista (só neste navegador), excluir com desfazer,
-// celular (barra de abas, alvos de toque) e axe.
+// Log de torneios (spec 09; redesign de 2026-11-28): criar torneio; rodadas pela folha em duas
+// etapas (tipo e dados): vitória, derrota com placar incoerente, bye, no show; Champion do
+// catálogo pelo carrossel; dado; estatísticas; persistência; finalizar e reabrir; exportação sem
+// nomes de oponentes por padrão; foto da lista; excluir com desfazer; celular (barra de abas,
+// botão "+", alvos de toque) e axe.
 // Requer `bun run dev` em execução. Uso: bun run e2e:tournaments
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -34,6 +35,7 @@ async function audit(page, selector) {
 }
 
 const dialog = (page) => page.locator('dialog.modal[open]');
+const roundCards = (page) => page.locator('.round-card');
 
 async function createTournament(page, name) {
   await page.goto(`${BASE}#/tournaments`);
@@ -43,13 +45,26 @@ async function createTournament(page, name) {
   await page.locator('.tournament-editor').waitFor({ timeout: 30000 });
 }
 
-async function openNewRound(page) {
+/** Abre a folha de rodada nova e escolhe o tipo (Normal, Playoff, Bye, No show). */
+async function openNewRound(page, kind = 'Normal') {
   await page.getByRole('button', { name: 'Adicionar rodada' }).click();
+  await dialog(page).locator('.round-kind').waitFor();
+  await dialog(page)
+    .getByRole('button', { name: new RegExp(`^${kind}`) })
+    .click();
   await dialog(page).locator('.round-form').waitFor();
   return dialog(page);
 }
 
-const roundRows = (page) => page.locator('.round-row');
+async function openScore(form) {
+  const details = form.locator('.round-form__more');
+  if (!(await details.evaluate((d) => d.open))) await details.locator('summary').click();
+}
+
+async function save(page, form, count) {
+  await form.getByRole('button', { name: 'Salvar rodada' }).click();
+  await waitFor(page, (n) => document.querySelectorAll('.round-card').length === n, count);
+}
 
 // ---------- Desktop ----------
 {
@@ -69,50 +84,69 @@ const roundRows = (page) => page.locator('.round-row');
 
   await createTournament(page, 'Liga da loja');
   ok(
-    'criar abre o editor',
-    (await page.locator('.deck-name-input').inputValue()) === 'Liga da loja',
+    'criar abre o torneio (título no topo)',
+    (await page.locator('.tournament-top__name').textContent()) === 'Liga da loja',
   );
 
-  // Rodada 1: vitória 2-1-0, Champion do catálogo, ganhou o dado, nome do oponente.
-  let form = await openNewRound(page);
+  // Etapa 1 da folha: o tipo da rodada.
+  await page.getByRole('button', { name: 'Adicionar rodada' }).click();
+  await dialog(page).locator('.round-kind').waitFor();
+  ok(
+    'folha da rodada: escolher o tipo (Normal, Playoff, Bye, No show)',
+    (await dialog(page).locator('.round-kind__option').count()) === 4,
+  );
+  const kindViolations = await audit(page, 'dialog[open]');
+  ok('axe: escolha do tipo', kindViolations.length === 0, kindViolations.join(' | '));
+  await dialog(page)
+    .getByRole('button', { name: /^Normal/ })
+    .click();
+
+  // Rodada 1: vitória 2-1-0, Champion do carrossel, ganhou o dado, nome do oponente.
+  let form = dialog(page);
+  await form.locator('.round-form').waitFor();
   ok(
     'rodada nova: vitória e Bo3 por padrão',
     (await form.getByRole('radio', { name: 'Vitória' }).getAttribute('aria-checked')) === 'true' &&
-      (await form.getByRole('radio', { name: 'Bo3' }).getAttribute('aria-checked')) === 'true',
+      (await form
+        .locator('.round-form__more [role="radio"]', { hasText: 'Bo3' })
+        .getAttribute('aria-checked')) === 'true',
   );
-  await waitFor(page, () => document.querySelectorAll('datalist option').length > 0);
-  const champion = await page.evaluate(
-    () => document.querySelector('dialog[open] datalist option')?.getAttribute('value') ?? '',
-  );
-  await form.getByLabel('Champion do oponente').fill(champion);
+  await waitFor(page, () => document.querySelectorAll('.champion-picker__option').length > 0);
+  const firstChampion = form.locator('.champion-picker__option').first();
+  const champion = (await firstChampion.locator('.champion-picker__name').textContent()) ?? '';
+  await firstChampion.click();
   ok(
-    'Champion do catálogo reconhecido (sem aviso de "digitado")',
-    champion.length > 0 && (await form.getByText(/\(digitado\)/).count()) === 0,
+    'Champion pelo carrossel (com arte), sem aviso de "digitado"',
+    (await firstChampion.getAttribute('aria-pressed')) === 'true' &&
+      (await form.locator('.champion-picker__option img').count()) > 0 &&
+      (await form.getByText(/\(digitado\)/).count()) === 0,
     champion,
   );
+  await form.getByRole('radio', { name: 'Ganhei' }).click();
+  await openScore(form);
   await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).click();
   await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).click();
   await form.getByRole('button', { name: 'Jogos perdidos: mais um' }).click();
-  ok(
-    'Bo3: ninguém passa de 2 jogos (aviso)',
-    (await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).isEnabled()) &&
-      (await form.getByText('Num Bo3 ninguém ganha mais de 2 jogos.').count()) === 0,
-  );
-  await form.getByRole('radio', { name: 'Sim' }).click();
   await form.getByLabel('Nome do oponente (opcional)').fill('Bruno Teste');
   const formViolations = await audit(page, 'dialog[open]');
   ok('axe: formulário de rodada', formViolations.length === 0, formViolations.join(' | '));
-  await form.getByRole('button', { name: 'Salvar rodada' }).click();
-  await waitFor(page, () => document.querySelectorAll('.round-row').length === 1);
+  await save(page, form, 1);
+  const first = await roundCards(page).first().innerText();
   ok(
-    'rodada 1 na lista: vitória, placar e dado',
-    /Rodada 1.*Vitória.*2-1-0.*ganhou o dado/s.test(await roundRows(page).first().innerText()),
-    await roundRows(page).first().innerText(),
+    'rodada 1: Champion, oponente, placar e selos (dado, 1º, V)',
+    first.includes(champion) &&
+      first.includes('Bruno Teste') &&
+      first.includes('2-1-0') &&
+      first.includes('Ganhou o dado') &&
+      first.includes('1º') &&
+      first.includes('Vitória'),
+    first.replace(/\s+/g, ' '),
   );
 
-  // Rodada 2: derrota com placar 2-0 → só avisa.
+  // Rodada 2: derrota com placar 2-0 → só avisa; Champion digitado.
   form = await openNewRound(page);
   await form.getByRole('radio', { name: 'Derrota' }).click();
+  await openScore(form);
   await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).click();
   await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).click();
   ok(
@@ -125,30 +159,42 @@ const roundRows = (page) => page.locator('.round-row');
     'Champion sem correspondência: usa o nome digitado',
     (await form.getByText('Usar “Campeão inventado” (digitado)').count()) === 1,
   );
-  await form.getByRole('radio', { name: 'Não', exact: true }).click();
-  await form.getByRole('button', { name: 'Salvar rodada' }).click();
-  await waitFor(page, () => document.querySelectorAll('.round-row').length === 2);
+  await form.getByRole('radio', { name: 'Perdi' }).click();
+  await save(page, form, 2);
 
-  // Rodada 3: preenche e muda para bye → campos limpos (avisado).
+  // Trocar o tipo antes de salvar: bye esconde o oponente; voltar devolve o que estava.
   form = await openNewRound(page);
   await form.getByLabel('Nome do oponente (opcional)').fill('Ninguém');
-  await form.getByRole('radio', { name: 'Bye' }).click();
+  await form.getByRole('button', { name: /Trocar o tipo/ }).click();
+  await form.getByRole('button', { name: /^Bye/ }).click();
   ok(
-    'bye: avisa que limpou e esconde oponente/placar/dado',
-    (await form.locator('[aria-live="polite"]').first().textContent()).includes('Mudou para bye') &&
-      (await form.getByLabel('Nome do oponente (opcional)').count()) === 0,
+    'bye: sem oponente, placar nem dado',
+    (await form.getByLabel('Nome do oponente (opcional)').count()) === 0 &&
+      (await form.getByText('Ganhou o dado?').count()) === 0,
   );
-  await form.getByRole('radio', { name: 'Vitória' }).click();
+  await form.getByRole('button', { name: /Trocar o tipo/ }).click();
+  await form.getByRole('button', { name: /^Normal/ }).click();
   ok(
     'voltar do bye antes de salvar devolve o que estava preenchido',
     (await form.getByLabel('Nome do oponente (opcional)').inputValue()) === 'Ninguém',
   );
-  await form.getByRole('radio', { name: 'Bye' }).click();
-  await form.getByRole('button', { name: 'Salvar rodada' }).click();
-  await waitFor(page, () => document.querySelectorAll('.round-row').length === 3);
+  await form.getByRole('button', { name: /Trocar o tipo/ }).click();
+  await form.getByRole('button', { name: /^Bye/ }).click();
+  await save(page, form, 3);
+
+  // Rodada 4: no show, guardando o nome do oponente.
+  form = await openNewRound(page, 'No show');
+  ok(
+    'no show: oponente fica, sem dado nem resultado',
+    (await form.getByLabel('Nome do oponente (opcional)').count()) === 1 &&
+      (await form.getByRole('radio', { name: 'Derrota' }).count()) === 0,
+  );
+  await form.getByLabel('Nome do oponente (opcional)').fill('Carla');
+  await save(page, form, 4);
 
   // Bo1: no máximo 1 jogo.
   form = await openNewRound(page);
+  await openScore(form);
   await form.getByRole('radio', { name: 'Bo1' }).click();
   await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).click();
   ok(
@@ -156,14 +202,20 @@ const roundRows = (page) => page.locator('.round-row');
     !(await form.getByRole('button', { name: 'Jogos ganhos: mais um' }).isEnabled()),
   );
   await form.getByRole('button', { name: 'Cancelar' }).click();
-  ok('cancelar não grava a rodada', (await roundRows(page).count()) === 3);
+  ok('cancelar não grava a rodada', (await roundCards(page).count()) === 4);
 
-  // Estatísticas: 2 vitórias (1 é bye), 1 derrota.
-  const stats = await page.locator('.tournament-editor__stats').innerText();
+  // Topo: retrospecto com bye e no show.
+  const hero = await page.locator('.tournament-hero').innerText();
   ok(
-    'estatísticas: retrospecto com bye, % com a fórmula e o dado',
-    stats.includes('2-1-0, com 1 bye') &&
-      stats.includes('67% · 3 partidas') &&
+    'topo: retrospecto 3-1, com 1 bye e 1 no show',
+    hero.includes('3-1') && hero.includes('3-1-0, com 1 bye e 1 no show'),
+    hero.replace(/\s+/g, ' '),
+  );
+  await page.locator('.tournament-stats-details > summary').click();
+  const stats = await page.locator('.tournament-stats-details').innerText();
+  ok(
+    'estatísticas: % com a fórmula e o dado',
+    stats.includes('75% · 4 partidas') &&
       stats.includes('Vitórias ÷ partidas') &&
       stats.includes('50% · 2 partidas'),
     stats.replace(/\s+/g, ' ').slice(0, 400),
@@ -203,29 +255,45 @@ const roundRows = (page) => page.locator('.round-row');
   await page.locator('.tournament-editor').waitFor({ timeout: 30000 });
   ok(
     'recarregar mantém rodadas e foto',
-    (await roundRows(page).count()) === 3 &&
+    (await roundCards(page).count()) === 4 &&
       (await page.getByRole('img', { name: 'Foto da lista usada' }).count()) === 1,
   );
   const editorViolations = await audit(page, 'main');
-  ok('axe: editor do torneio', editorViolations.length === 0, editorViolations.join(' | '));
+  ok('axe: torneio', editorViolations.length === 0, editorViolations.join(' | '));
 
-  // Visualizar: sem controles de edição.
-  await page.getByRole('radio', { name: 'Visualizar' }).click();
+  // Finalizar: só leitura até reabrir.
+  await page.getByRole('button', { name: 'Mais ações do torneio' }).click();
+  await page.getByRole('button', { name: 'Finalizar torneio' }).click();
   ok(
-    'Visualizar esconde "Adicionar rodada"',
+    'finalizado: sem "Adicionar rodada" e rodadas sem edição',
+    (await page.getByRole('button', { name: 'Adicionar rodada' }).count()) === 0 &&
+      (await page.locator('button.round-card__main').count()) === 0 &&
+      (await page.getByRole('button', { name: /Finalizado\. Reabra para editar/ }).count()) === 1,
+  );
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.locator('.tournament-editor').waitFor({ timeout: 30000 });
+  ok(
+    'finalizado continua após recarregar',
     (await page.getByRole('button', { name: 'Adicionar rodada' }).count()) === 0,
   );
-  await page.getByRole('radio', { name: 'Editar' }).click();
+  const finishedViolations = await audit(page, 'main');
+  ok('axe: torneio finalizado', finishedViolations.length === 0, finishedViolations.join(' | '));
+  await page.getByRole('button', { name: /Finalizado\. Reabra para editar/ }).click();
+  ok(
+    'reabrir volta a permitir edição',
+    (await page.getByRole('button', { name: 'Adicionar rodada' }).count()) === 1,
+  );
 
   // Exportação: nomes dos oponentes fora por padrão.
-  await page.getByRole('button', { name: 'Exportar' }).click();
+  await page.locator('.tournament-bar').getByRole('button', { name: 'Exportar' }).click();
   const exp = dialog(page);
   const names = exp.getByLabel('Incluir nomes dos oponentes');
   ok('exportar: "Incluir nomes dos oponentes" desmarcado', !(await names.isChecked()));
   const text = await exp.locator('textarea').inputValue();
   ok(
     'texto sem o nome do oponente; com retrospecto',
-    !text.includes('Bruno') && text.includes('2-1-0, com 1 bye'),
+    !text.includes('Bruno') && text.includes('3-1-0, com 1 bye e 1 no show'),
     text.slice(0, 200),
   );
   const [download] = await Promise.all([
@@ -235,7 +303,10 @@ const roundRows = (page) => page.locator('.round-row');
   const csv = readFileSync(await download.path(), 'utf8');
   ok(
     'CSV: BOM, uma linha por rodada, sem nomes de oponentes',
-    csv.startsWith('﻿') && csv.trimEnd().split('\r\n').length === 4 && !csv.includes('Bruno'),
+    csv.startsWith('﻿') &&
+      csv.trimEnd().split('\r\n').length === 5 &&
+      !csv.includes('Bruno') &&
+      csv.includes('no show'),
     download.suggestedFilename(),
   );
   await names.check();
@@ -247,15 +318,20 @@ const roundRows = (page) => page.locator('.round-row');
   ok('axe: exportação', exportViolations.length === 0, exportViolations.join(' | '));
   await exp.getByRole('button', { name: 'Fechar' }).last().click();
 
-  // Lista: cartão com retrospecto; excluir com desfazer.
+  // Lista: cartão com retrospecto; excluir (menu do cartão) com desfazer.
   await page.getByRole('link', { name: 'Torneios' }).first().click();
   await page.locator('.tournament-card').waitFor();
-  ok(
-    'cartão mostra o retrospecto',
-    (await page.locator('.tournament-card').innerText()).includes('2-1-0, com 1 bye'),
-  );
+  const card = await page.locator('.tournament-card').innerText();
+  ok('cartão mostra o retrospecto', card.includes('3-1') && card.includes('1 no show'), card);
+  await page.locator('.tournament-stats-panel > summary').click();
   const listStats = await page.locator('.tournament-stats-panel').innerText();
-  ok('estatísticas gerais na lista', listStats.includes('67% · 3 partidas'));
+  ok('estatísticas gerais na lista', listStats.includes('75% · 4 partidas'));
+  const cardViolations = await audit(page, 'main');
+  ok('axe: lista com cartões', cardViolations.length === 0, cardViolations.join(' | '));
+  await page
+    .locator('.tournament-card')
+    .getByRole('button', { name: 'Mais ações do torneio' })
+    .click();
   await page.locator('.tournament-card').getByRole('button', { name: 'Excluir' }).click();
   await page.locator('.deletion-toast-region').getByRole('button', { name: 'Desfazer' }).click();
   ok('excluir tem desfazer', (await page.locator('.tournament-card').count()) === 1);
@@ -284,17 +360,43 @@ const roundRows = (page) => page.locator('.round-row');
     tabs.join(', '),
   );
   await createTournament(page, 'Celular');
-  const form = await openNewRound(page);
-  const small = await form.locator('.segmented__item, .tournament-stepper__button').evaluateAll(
-    (els) =>
-      // Tamanho de layout (a animação de abertura do diálogo escala o conteúdo).
-      els.filter((el) => el.offsetWidth > 0 && (el.offsetWidth < 44 || el.offsetHeight < 44))
-        .length,
+  await page.getByRole('link', { name: 'Torneios' }).first().click();
+  await page.locator('.tournament-card').waitFor();
+  const fab = await page
+    .locator('.tournament-list__new')
+    .evaluate((b) => ({ position: getComputedStyle(b).position, w: b.offsetWidth }));
+  ok('celular: "Novo torneio" é o botão flutuante "+"', fab.position === 'fixed' && fab.w >= 56);
+  await page.locator('.tournament-card__name').click();
+  await page.locator('.tournament-editor').waitFor();
+  await page.getByRole('button', { name: 'Adicionar rodada' }).tap();
+  await dialog(page).locator('.round-kind').waitFor();
+  await page.waitForTimeout(400);
+  const sheet = await dialog(page).evaluate((d) => {
+    const r = d.getBoundingClientRect();
+    return { bottom: Math.round(innerHeight - r.bottom), width: Math.round(r.width) };
+  });
+  ok(
+    'celular: a rodada abre numa folha presa ao rodapé',
+    sheet.bottom <= 1 && sheet.width >= 389,
+    JSON.stringify(sheet),
   );
+  await dialog(page)
+    .getByRole('button', { name: /^Normal/ })
+    .tap();
+  const form = dialog(page);
+  await form.locator('.round-form').waitFor();
+  const small = await form
+    .locator('.round-choice__option, .round-form__kind, .champion-picker__option')
+    .evaluateAll(
+      // Tamanho de layout (a animação de abertura move o conteúdo).
+      (els) =>
+        els.filter((el) => el.offsetWidth > 0 && (el.offsetWidth < 44 || el.offsetHeight < 44))
+          .length,
+    );
   ok('celular: alvos de toque com pelo menos 44 px', small === 0, `${small} menores`);
   await form.getByRole('radio', { name: 'Derrota' }).tap();
   await form.getByRole('button', { name: 'Salvar rodada' }).tap();
-  await waitFor(page, () => document.querySelectorAll('.round-row').length === 1);
+  await waitFor(page, () => document.querySelectorAll('.round-card').length === 1);
   ok('celular: registrar rodada pelo toque', true);
   const overflow = await horizontalOverflow(page);
   ok(
@@ -302,8 +404,13 @@ const roundRows = (page) => page.locator('.round-row');
     overflow.scrollWidth <= overflow.width,
     JSON.stringify(overflow),
   );
+  const bar = await page.locator('.tournament-bar').evaluate((b) => {
+    const nav = document.querySelector('.app-nav').getBoundingClientRect();
+    return Math.round(nav.top - b.getBoundingClientRect().bottom);
+  });
+  ok('celular: barra do torneio acima da barra de abas', bar >= 0, `${bar}px`);
   const violations = await audit(page, 'main');
-  ok('axe: editor no celular', violations.length === 0, violations.join(' | '));
+  ok('axe: torneio no celular', violations.length === 0, violations.join(' | '));
   ok('celular: sem erros no console', errors.length === 0, errors.join(' | '));
   await ctx.close();
 }

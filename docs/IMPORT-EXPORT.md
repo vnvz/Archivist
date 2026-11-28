@@ -428,7 +428,7 @@ exibido nem gerado.
   placar, quem começou o jogo 1, decidido por, Champion do oponente, deck do oponente, comentário,
   lista). Com BOM UTF-8 e quebras CRLF (abre direto em planilhas); campos com vírgula, aspas ou
   quebra de linha vão entre aspas, com aspas dobradas. O bye sai com o placar derivado (2-0-0 no Bo3,
-  1-0-0 no Bo1).
+  1-0-0 no Bo1). O no show (0.13.1) sai como "no show", sem placar.
 - **Texto:** cabeçalho com retrospecto e colocação, data, formato e deck, a lista usada e uma linha
   por rodada.
 - **Privacidade:** os nomes dos oponentes são de outras pessoas e ficam **fora por padrão**; entram só

@@ -11,6 +11,7 @@ import { useI18n } from '../../i18n/store';
 import { navigate, routeHref } from '../../routing';
 import { BrandMark } from '../../ui/BrandMark';
 import { Modal } from '../../ui/Modal';
+import { MoreMenu } from '../../ui/MoreMenu';
 import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 import { ReportProblemButton } from '../feedback/ReportProblemButton';
 import { useFormatOptions } from '../decks/formats';
@@ -22,6 +23,7 @@ import {
   formatEventDate,
   todayLocal,
 } from './tournament-actions';
+import { ChampionTile } from './ChampionTile';
 import { TournamentExportDialog } from './TournamentExportDialog';
 import { TournamentStatsPanel } from './TournamentStats';
 import { useTournamentList } from './useTournamentList';
@@ -84,8 +86,22 @@ export function TournamentList() {
                 {t.exportButton}
               </button>
             )}
-            <button type="button" className="button" onClick={() => setCreating(true)}>
-              {t.newTournament}
+            {/* No celular vira o botão flutuante "+" (styles/tournaments.css). */}
+            <button
+              type="button"
+              className="button tournament-list__new"
+              onClick={() => setCreating(true)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path
+                  d="M12 5v14M5 12h14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+              </svg>
+              <span className="tournament-list__new-text">{t.newTournament}</span>
             </button>
           </div>
         )}
@@ -142,7 +158,7 @@ export function TournamentList() {
         </>
       )}
 
-      <ul className="deck-cards">
+      <ul className="tournament-cards">
         {visible.map((tournament) => (
           <TournamentCard
             key={tournament.id}
@@ -201,37 +217,67 @@ function TournamentCard(props: {
   const { labelOf } = useFormatOptions();
   const record = matchRecord(tournament.rounds);
   const deck = [tournament.deck?.name, tournament.deck?.champion].filter(Boolean).join(' — ');
+  const champion = tournament.deck?.champion
+    ? { cardId: null, name: tournament.deck.champion }
+    : null;
+  const extra = record.byes + record.noShows > 0;
   return (
-    <li className="deck-card tournament-card">
-      <div className="deck-card__body">
-        <a className="deck-card__name" href={routeHref({ name: 'tournament', id: tournament.id })}>
+    <li className={`tournament-card${tournament.finished ? ' tournament-card--finished' : ''}`}>
+      <ChampionTile champion={champion} size="md" />
+      <div className="tournament-card__body">
+        <a
+          className="tournament-card__name"
+          href={routeHref({ name: 'tournament', id: tournament.id })}
+        >
           {tournament.name}
         </a>
-        <p className="deck-card__champion small">{deck || t.noDeck}</p>
-        <p className="tournament-card__record">
-          <span className="visually-hidden">{t.recordLabel}: </span>
-          {t.record(record.wins, record.losses, record.draws, record.byes)}
-          {tournament.placement && (
-            <span className="tournament-card__placement"> · {tournament.placement}</span>
-          )}
+        <p className="tournament-card__date muted small">
+          {formatEventDate(tournament.date, locale)}
+          {deck && <span className="tournament-card__deck"> · {deck}</span>}
         </p>
-        <div className="deck-card__meta">
-          <span className="small">{formatEventDate(tournament.date, locale)}</span>
-          <span className="small">{labelOf(tournament.format)}</span>
-          <span className="muted small">{t.rounds(tournament.rounds.length)}</span>
-        </div>
+        <ul className="tournament-tags">
+          <li className="tournament-tag">{labelOf(tournament.format)}</li>
+          {tournament.location && (
+            <li className="tournament-tag tournament-tag--place">{tournament.location}</li>
+          )}
+          {tournament.finished && (
+            <li className="tournament-tag tournament-tag--lock">{t.finishedTag}</li>
+          )}
+        </ul>
       </div>
-      <div className="deck-card__actions">
-        <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
-          {t.duplicate}
-        </button>
-        <button
-          type="button"
-          className="button button--ghost button--danger-text"
-          onClick={props.onDelete}
-        >
-          {t.delete}
-        </button>
+      <p className="tournament-card__result">
+        <span className="visually-hidden">
+          {t.recordLabel}:{' '}
+          {t.record(record.wins, record.losses, record.draws, record.byes, record.noShows)}
+        </span>
+        <span className="tournament-card__score" aria-hidden="true">
+          {record.wins}-{record.losses}
+          {record.draws ? `-${record.draws}` : ''}
+        </span>
+        {tournament.placement && (
+          <span className="tournament-card__placement">
+            {t.placementOf(tournament.placement, tournament.playerCount)}
+          </span>
+        )}
+        {extra && (
+          <span className="tournament-card__extra muted" aria-hidden="true">
+            {t.record(record.wins, record.losses, record.draws, record.byes, record.noShows)}
+          </span>
+        )}
+      </p>
+      <div className="tournament-card__menu">
+        <MoreMenu label={t.moreActions} text={m.editor.more}>
+          <button type="button" className="more-menu__item" onClick={props.onDuplicate}>
+            {t.duplicate}
+          </button>
+          <button
+            type="button"
+            className="more-menu__item more-menu__item--danger"
+            onClick={props.onDelete}
+          >
+            {t.delete}
+          </button>
+        </MoreMenu>
       </div>
     </li>
   );

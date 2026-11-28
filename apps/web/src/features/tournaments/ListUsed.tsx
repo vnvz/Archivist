@@ -31,12 +31,15 @@ export function ListUsed(props: {
   readonly tournament: Tournament;
   readonly editable: boolean;
   readonly apply: Apply;
+  /** Seletor de decklist aberto (o editor também o abre pelo botão "Adicionar deck"). */
+  readonly picking: boolean;
+  readonly onPickingChange: (open: boolean) => void;
 }) {
   const { tournament, editable, apply } = props;
   const { m, locale } = useI18n();
   const t = m.tournaments;
   const list = tournament.list;
-  const [picking, setPicking] = useState(false);
+  const { picking, onPickingChange: setPicking } = props;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
@@ -98,7 +101,11 @@ export function ListUsed(props: {
     new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(new Date(iso));
 
   return (
-    <section className="panel tournament-section" aria-labelledby="tournament-list-used-title">
+    <section
+      id="tournament-list-used"
+      className="panel tournament-section"
+      aria-labelledby="tournament-list-used-title"
+    >
       <h3 id="tournament-list-used-title">{t.listTitle}</h3>
       <p className="visually-hidden" aria-live="polite">
         {notice}
