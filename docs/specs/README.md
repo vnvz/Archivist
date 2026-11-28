@@ -1,7 +1,7 @@
 # Especificações de features futuras
 
 Documentos técnicos para implementação pelo Claude Code. **Implementados: 05** (0.6.0), **01** (0.7.0), **06**
-(0.8.0), **04** (0.9.0) **e 03** (0.10.0, falta a verificação real), em 2026-11-24. **02 descartado** pelo usuário (não é
+(0.8.0), **04** (0.9.0) **e 03** (0.10.0; links conferidos nas redes sociais em 2026-11-27), em 2026-11-24. **02 descartado** pelo usuário (não é
 necessário). Cada
 documento é autocontido: objetivo, decisões do usuário, fatos verificados (com fonte e data),
 arquitetura proposta, interface, testes, documentação e ordem de implementação.
@@ -16,7 +16,7 @@ confira o código atual (pode ter mudado desde 2026-11-24), apresente um plano b
 | --- | --- | --- | --- |
 | 01 | [`01-MAO-DE-EXEMPLO.md`](01-MAO-DE-EXEMPLO.md) | Mão inicial simulada pelo Spirit do deck, compras por turno e probabilidade de ver cartas relevantes. **Implementado (0.7.0).** | — |
 | 02 | [`02-CONTADOR-CHAMPION.md`](02-CONTADOR-CHAMPION.md) | Contador de dano com Champion escolhido: vida restante sincronizada com o dano. **Descartado (2026-11-24).** | — |
-| 03 | [`03-LINKS-COM-PREVIA.md`](03-LINKS-COM-PREVIA.md) | Link curto com prévia (imagem e título) no Discord/WhatsApp e código para embutir. **Implementado (0.10.0); falta a verificação real.** | Contas (já no ar) |
+| 03 | [`03-LINKS-COM-PREVIA.md`](03-LINKS-COM-PREVIA.md) | Link curto com prévia (imagem e título) no Discord/WhatsApp e código para embutir. **Implementado (0.10.0); links conferidos nas redes sociais (2026-11-27).** | Contas (já no ar) |
 | 04 | [`04-TIERLISTS.md`](04-TIERLISTS.md) | Página para montar tierlists de GA (Champions e outros assuntos), exportar e compartilhar. **Implementado (0.9.0).** | — (03 opcional) |
 | 05 | [`05-AGRUPAR-ORDENAR.md`](05-AGRUPAR-ORDENAR.md) | Agrupar e ordenar a lista do deck por tipo, custo, elemento etc. **Implementado (0.6.0).** | — |
 | 06 | [`06-PRINT-AND-PLAY.md`](06-PRINT-AND-PLAY.md) | Página de impressão de proxies (playtest e cartas do Proxia's Vault). **Implementado (0.8.0).** | — |
