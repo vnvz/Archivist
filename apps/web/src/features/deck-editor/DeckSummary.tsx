@@ -34,7 +34,12 @@ export function DeckSummary({
   const priceSummary = usePriceSummary(price);
   const panelId = useId();
   const status = report.status;
-  const [open, setOpen] = useState<Section | null>(status !== 'valid' ? 'validation' : null);
+  // Deck recém-criado (vazio): o convite "Este deck está vazio" já orienta; os erros
+  // esperados ficam na faixa, sem abrir sozinhos. Com cartas, um deck inválido abre a validação.
+  const empty = Object.values(deck.zones).every((zone) => zone.length === 0);
+  const [open, setOpen] = useState<Section | null>(
+    status !== 'valid' && !empty ? 'validation' : null,
+  );
 
   const previous = useRef(status);
   useEffect(() => {

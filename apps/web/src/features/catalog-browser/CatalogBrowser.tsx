@@ -269,7 +269,13 @@ function Browser({
           </div>
 
           {results.length === 0 ? (
-            <p className="empty-state">{t.empty}</p>
+            <div className="empty-state">
+              <p>
+                {activeFilters === 0 && query.text.trim() !== ''
+                  ? t.emptyText(query.text.trim(), query.searchEffect)
+                  : t.empty}
+              </p>
+            </div>
           ) : (
             <CardGrid
               results={results}

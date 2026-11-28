@@ -316,6 +316,10 @@ export const en = {
     approximate: (text: string) => `Nothing exactly matches “${text}”. Showing similar names.`,
     clearAll: 'Clear search and filters',
     empty: 'No cards match these criteria. Try removing some filters.',
+    emptyText: (text: string, inEffect: boolean) =>
+      inEffect
+        ? `No card has “${text}” in its name or text. Check the spelling.`
+        : `No card has “${text}” in its name. Check the spelling or turn on “Also search card text”.`,
     showMore: (n: number) => `Show more (${n} left)`,
     inZone: (n: number, zone: string) => `${n} in ${zone}`,
     addCardTo: (card: string, zone: string) => `Add ${card} to ${zone}`,

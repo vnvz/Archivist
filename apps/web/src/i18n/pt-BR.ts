@@ -313,6 +313,10 @@ export const ptBR: Messages = {
     approximate: (text) => `Nada com exatamente “${text}”. Mostrando nomes parecidos.`,
     clearAll: 'Limpar busca e filtros',
     empty: 'Nenhuma carta encontrada com esses critérios. Tente remover alguns filtros.',
+    emptyText: (text, inEffect) =>
+      inEffect
+        ? `Nenhuma carta tem “${text}” no nome ou no texto. Confira a grafia.`
+        : `Nenhuma carta tem “${text}” no nome. Confira a grafia ou marque “Buscar também no texto”.`,
     showMore: (n) => `Mostrar mais (${n} restantes)`,
     inZone: (n, zone) => `${n} em ${zone}`,
     addCardTo: (card, zone) => `Adicionar ${card} em ${zone}`,
