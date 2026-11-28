@@ -57,13 +57,13 @@
     background-color 0.135s;
 }
 
-.theme-toggle,
+.theme-toggle:hover,
 .shortcuts-toggle:hover {
   color: var(--accent);
   border-color: var(--accent-line);
 }
 
-.theme-toggle,
+.theme-toggle svg,
 .shortcuts-toggle svg {
   width: 20px;
   height: 20px;

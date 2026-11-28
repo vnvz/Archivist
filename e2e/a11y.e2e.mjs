@@ -250,6 +250,16 @@ for (const scheme of ['dark', 'light']) {
       (await toggle.getAttribute('aria-label')) === 'Tema: Sistema',
     darkBg,
   );
+  // Botão redondo de 40 px com ícone de 20 px (regra compartilhada com o de atalhos).
+  const toggleBox = await toggle.boundingBox();
+  const iconBox = await toggle.locator('svg').boundingBox();
+  ok(
+    'tema: botão de 40 px com ícone de 20 px',
+    Math.round(toggleBox.width) === 40 &&
+      Math.round(toggleBox.height) === 40 &&
+      Math.round(iconBox.width) === 20,
+    `${toggleBox.width}x${toggleBox.height}, ícone ${iconBox.width}`,
+  );
   await toggle.click();
   await page.waitForTimeout(300);
   const items = await page
