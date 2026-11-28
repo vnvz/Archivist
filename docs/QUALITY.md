@@ -17,6 +17,12 @@ produção (`E2E_BASE_URL=http://localhost:3000/`), que inclui a Content-Securit
 passam. As esperas usam `waitFor` (`e2e/lib.mjs`) em vez de `page.waitForFunction`, que é
 bloqueado pela CSP.
 
+Na CI (`.github/workflows/ci.yml`, job `e2e`, desde 2026-11-27), depois do `bun run check`, um
+subconjunto rápido roda contra o build de produção (`bun run start`, porta 3000) no Chrome do
+runner: `e2e:import`, `e2e:decks`, `e2e:export` e `e2e:a11y`. O job espera o servidor
+sincronizar o catálogo com a API oficial (até 10 min) e mostra o log do servidor se falhar. A
+suíte completa continua local.
+
 ## 2. Carregamento (`bun run perf`)
 
 | | Primeira visita (sem cache) | Retorno (recarregar) |

@@ -1,0 +1,313 @@
+/* ---------- Vidro (inspirado no Liquid Glass) ---------- */
+
+/*
+ * Linguagem visual de vidro, mínima e sem custo perceptível:
+ * - brilho ambiente fixo no fundo (o "algo" que o vidro reflete);
+ * - cabeçalho fixo no topo (desktop) em vidro, com o conteúdo passando desfocado;
+ * - navegação e seletores segmentados como "cápsulas" com uma lente elevada no item ativo;
+ * - botões em pílula; painéis levemente translúcidos com um filete de luz no topo;
+ * - blur real (`backdrop-filter`) só em poucas camadas: cabeçalho, fundo dos diálogos,
+ *   diálogos, menu "Mais", aviso de "Desfazer" e as placas e lentes do contador de dano.
+ * Sem suporte a `backdrop-filter` ou com "reduzir transparência" no sistema, as
+ * superfícies voltam a ser opacas (regras acima).
+ */
+
+:root {
+  /* 0 no celular (cabeçalho rola junto); a altura medida no desktop (cabeçalho fixo). */
+  --header-offset: 0px;
+}
+
+html {
+  scroll-padding-top: calc(var(--header-offset) + var(--space-4));
+}
+
+/* Brilho ambiente: camada fixa atrás de tudo (composta pela GPU; não repinta ao rolar). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 640px at 88% 8%, var(--ambient-a), transparent 70%),
+    radial-gradient(820px 700px at 4% 96%, var(--ambient-b), transparent 70%);
+}
+
+@media (min-width: 760px) {
+  :root {
+    --header-offset: var(--header-h, 0px);
+  }
+
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+}
+
+/*
+ * Desktop largo: cabeçalho em três colunas — navegação à esquerda, marca no centro
+ * da página e preferências à direita. As laterais têm a mesma largura (`1fr`), então
+ * a marca fica centralizada. Abaixo de 1100 px, a disposição clássica (marca à esquerda).
+ */
+@media (min-width: 1100px) {
+  .app-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas: 'nav brand end';
+    column-gap: var(--space-4);
+  }
+
+  .app-header .brand {
+    grid-area: brand;
+    justify-self: center;
+  }
+
+  .app-header .app-nav {
+    grid-area: nav;
+    justify-self: start;
+    margin-right: 0;
+  }
+
+  .app-header .app-header__end {
+    grid-area: end;
+    justify-self: end;
+  }
+}
+
+/* Cápsula da navegação: trilho translúcido e lente elevada no item ativo. */
+.app-nav {
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--glass-track);
+}
+
+.app-nav__link {
+  border-radius: 999px;
+  padding: 6px var(--space-4);
+}
+
+.app-nav__link[aria-current='page'] {
+  background:
+    linear-gradient(180deg, var(--glass-shine), transparent 70%),
+    linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-lens);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+/* Seletores segmentados: mesma cápsula. */
+.segmented {
+  border-radius: 999px;
+  background: var(--glass-track);
+}
+
+.segmented__item {
+  border-radius: 999px;
+}
+
+.segmented .segmented__item[aria-checked='true'],
+.segmented .segmented__item[aria-selected='true'] {
+  background: linear-gradient(180deg, var(--glass-shine), transparent 70%), var(--glass-lens);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 1px var(--accent-line),
+    var(--shadow-1);
+}
+
+/* Botões em pílula, com reflexo no topo (botões "fantasma" ficam de fora do reflexo). */
+.button {
+  border-radius: 999px;
+  padding-inline: 18px;
+}
+
+.button--icon {
+  padding: 0;
+}
+
+.button:not(.button--ghost) {
+  background-image: linear-gradient(180deg, var(--glass-shine), transparent 55%);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-1);
+}
+
+.theme-toggle,
+.shortcuts-toggle {
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+}
+
+/* Painéis: vidro leve (translúcido sobre o brilho ambiente) e filete de luz no topo. */
+.panel,
+.filter-panel,
+.welcome,
+.deck-card,
+.editor-deck,
+.validation,
+.deck-summary,
+.deck-stats,
+.deck-price {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, var(--glass-shine), transparent 96px), var(--surface-glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-1);
+}
+
+.deck-card:hover,
+.deck-card:focus-within {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-2);
+}
+
+/* Brilho especular em diálogos e na moldura da carta. */
+.card-dialog,
+.modal {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-3);
+}
+
+.card-frame {
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--accent-soft),
+    var(--shadow-2);
+}
+
+/*
+ * O vidro vale onde há `backdrop-filter`; "reduzir transparência" desliga logo abaixo.
+ * Não usar `@media not (prefers-reduced-transparency: reduce)`: o Firefox não conhece
+ * esse recurso de mídia, a condição dá falso e o blur some (só a transparência fica).
+ */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  /*
+   * Cabeçalho: o conteúdo passa por baixo, desfocado. O vidro fica numa camada
+   * própria (`::before`), não no cabeçalho: um elemento com `backdrop-filter` só
+   * deixa os filhos desfocarem o que está dentro dele, e os menus do cabeçalho
+   * (tema, conta) ficariam só transparentes, sem desfocar a página atrás.
+   */
+  .app-header {
+    background: transparent;
+    border-bottom-color: var(--glass-rim);
+    box-shadow:
+      inset 0 -1px 0 var(--glass-shine),
+      var(--shadow-header);
+  }
+
+  .app-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--glass-header);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /*
+   * Referência da camada de vidro onde o cabeçalho não é fixo (600–759 px; a partir
+   * de 760 px o `sticky` com z-index já faz isso). O z-index igual ao do desktop
+   * mantém os menus do cabeçalho acima da página. No celular (< 600 px) não há
+   * vidro, e o cabeçalho fica sem z-index para não prender a barra de abas fixa.
+   */
+  @media (min-width: 600px) and (max-width: 759px) {
+    .app-header {
+      position: relative;
+      z-index: 30;
+    }
+  }
+
+  /* A página atrás de um diálogo fica levemente desfocada. */
+  .card-dialog::backdrop,
+  .modal::backdrop {
+    background: var(--backdrop-glass);
+    -webkit-backdrop-filter: blur(6px) saturate(120%);
+    backdrop-filter: blur(6px) saturate(120%);
+  }
+
+  /* Diálogos: quase opacos (a leitura vem primeiro), com um véu de vidro. */
+  .card-dialog,
+  .modal {
+    background: var(--glass-bg-strong);
+    border-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  /* Superfícies flutuantes sobre o conteúdo: vidro de verdade. */
+  .more-menu__panel,
+  .edit-toast {
+    background: var(--glass-bg);
+    border-color: var(--glass-rim);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      var(--shadow-3);
+  }
+}
+
+/* "Reduzir transparência": sem blur, superfícies opacas e sem o brilho ambiente. */
+@media (prefers-reduced-transparency: reduce) {
+  body::before {
+    display: none;
+  }
+
+  .app-header,
+  .card-dialog,
+  .modal,
+  .card-dialog::backdrop,
+  .modal::backdrop,
+  .more-menu__panel,
+  .edit-toast {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .app-header {
+    background: var(--header-bg);
+  }
+
+  .app-header::before {
+    display: none;
+  }
+
+  .card-dialog::backdrop,
+  .modal::backdrop {
+    background: var(--backdrop);
+  }
+
+  .card-dialog,
+  .modal,
+  .more-menu__panel,
+  .edit-toast {
+    background: var(--surface);
+  }
+
+  .panel,
+  .filter-panel,
+  .welcome,
+  .deck-card,
+  .editor-deck,
+  .validation,
+  .deck-summary,
+  .deck-stats,
+  .deck-price {
+    background: var(--surface);
+  }
+}
+
+/* Marca: "Archivist" ao lado do ícone. */
+.brand__text {
+  color: var(--text);
+  /* A Cinzel só tem maiúsculas/versaletes (sem descendentes): a tinta fica no
+     alto da caixa da linha. Desce ~2px para centrar com o ícone e alinhar a
+     linha de base com os rótulos da navegação. */
+  translate: 0 0.1em;
+}

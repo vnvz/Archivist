@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { BASE, createReport, editorAction, launchBrowser } from './lib.mjs';
+import { BASE, createReport, editorAction, launchBrowser, waitFor } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -72,6 +72,13 @@ for (const scheme of ['dark', 'light']) {
   await page.goto(BASE);
   await page.locator('.intro-cards__card img').first().waitFor({ timeout: 30000 });
   check(`${tag} página inicial (apresentação)`, await audit(page));
+
+  // Atalhos de teclado: "?" abre a lista (desktop), Esc fecha.
+  await page.keyboard.press('Shift+Slash');
+  await page.locator('dialog.modal[open] .shortcuts-table').waitFor();
+  check(`${tag} atalhos de teclado`, await audit(page));
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
 
   // Importação com prévia.
   await page.goto(`${BASE}#/import`);
@@ -243,6 +250,16 @@ for (const scheme of ['dark', 'light']) {
       (await toggle.getAttribute('aria-label')) === 'Tema: Sistema',
     darkBg,
   );
+  // Botão redondo de 40 px com ícone de 20 px (regra compartilhada com o de atalhos).
+  const toggleBox = await toggle.boundingBox();
+  const iconBox = await toggle.locator('svg').boundingBox();
+  ok(
+    'tema: botão de 40 px com ícone de 20 px',
+    Math.round(toggleBox.width) === 40 &&
+      Math.round(toggleBox.height) === 40 &&
+      Math.round(iconBox.width) === 20,
+    `${toggleBox.width}x${toggleBox.height}, ícone ${iconBox.width}`,
+  );
   await toggle.click();
   await page.waitForTimeout(300);
   const items = await page
@@ -275,12 +292,13 @@ for (const scheme of ['dark', 'light']) {
     .getByRole('button', { name: /^Nightframe/ })
     .click();
   // A animação começa um quadro depois do clique (a View Transition é assíncrona).
-  const animating = await page
-    .waitForFunction(
-      () => document.getAnimations().some((a) => a.animationName === 'theme-reveal'),
-      null,
-      { timeout: 500, polling: 'raf' },
-    )
+  // `waitFor` (lib.mjs) e não `page.waitForFunction`, que a CSP do build de produção bloqueia.
+  const animating = await waitFor(
+    page,
+    () => document.getAnimations().some((a) => a.animationName === 'theme-reveal'),
+    null,
+    { timeout: 500 },
+  )
     .then(() => true)
     .catch(() => false);
   await page.waitForTimeout(600);

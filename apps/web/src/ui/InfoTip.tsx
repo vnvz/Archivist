@@ -5,7 +5,7 @@ import { useId, useState, type ReactNode } from 'react';
  * ao tocar; fecha ao perder o foco. Esc esconde o balão que estiver à vista
  * (também o aberto pelo foco do teclado) sem fechar o diálogo em volta
  * (WCAG 1.4.13). O balão é ligado ao botão por
- * `aria-describedby`. Classes `points-tip*` (theme.css); usado pelo contador
+ * `aria-describedby`. Classes `points-tip*` (styles/editor.css); usado pelo contador
  * de pontos do Sideboard e pelos preços.
  */
 export function InfoTip({

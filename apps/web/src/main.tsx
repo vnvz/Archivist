@@ -4,9 +4,13 @@ import { App } from './App';
 import { registerServiceWorker } from './pwa/register';
 // Fonte dos títulos (Cinzel, OFL-1.1), servida pelo próprio site: ~26 KB, só quando usada.
 import '@fontsource-variable/cinzel';
-import './theme.css';
+// Folha de estilo por área, na ordem da cascata (styles/index.css).
+import './styles/index.css';
+import { installErrorReporting } from './errors/report-errors';
 
 registerServiceWorker();
+// Erros não tratados em produção: relatório técnico, sem dados pessoais (errors/report-errors.ts).
+if (import.meta.env.PROD) installErrorReporting();
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Elemento #app não encontrado em index.html');

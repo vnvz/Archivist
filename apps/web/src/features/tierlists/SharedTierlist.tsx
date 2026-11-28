@@ -12,7 +12,7 @@ import { navigate, routeHref } from '../../routing';
 import { nowIso } from '../../services';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { CardDetailDialog } from '../catalog-browser/CardDetailDialog';
-import { CopyButton } from '../export/export-ui';
+import { CopyButton } from '../export/copy-button';
 import { TierBoard } from './TierBoard';
 import { TierlistExportDialog, tierlistShareUrl } from './TierlistExportDialog';
 import { describeTierlistError, saveTierlistCopy } from './tierlist-actions';

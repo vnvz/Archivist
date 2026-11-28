@@ -109,11 +109,12 @@ describe('atualização do banco do usuário (v3 → v4)', () => {
     expect(await new IndexedDbTierlistRepository({ open }).list()).toEqual([]);
     const db = await open();
     expect(db.version).toBe(USER_DB_VERSION);
-    expect(USER_DB_VERSION).toBe(4);
     expect([...db.objectStoreNames].sort()).toEqual([
       'decks',
       'syncBases',
       'tierlists',
+      'tournamentPhotos',
+      'tournaments',
       'wantlists',
     ]);
     const kept = await new Promise((resolve) => {

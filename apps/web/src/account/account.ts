@@ -5,7 +5,9 @@ import {
   syncAll,
   wantlistSyncCollection,
   tierlistSyncCollection,
+  tournamentSyncCollection,
   type SyncChange,
+  type Tournament,
 } from '@ga-deckbuilder/core';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { messages } from '../i18n/store';
@@ -14,15 +16,26 @@ import { IndexedDbSyncBaseStore } from '../persistence/sync-base-store';
 import { publishWantlistEvent, subscribeWantlistEvents } from '../persistence/wantlist-events';
 import { publishTierlistEvent, subscribeTierlistEvents } from '../persistence/tierlist-events';
 import {
+  publishTournamentEvent,
+  subscribeTournamentEvents,
+} from '../persistence/tournament-events';
+import {
   deckRepository,
   newDeckId,
   openUserDb,
   tierlistRepository,
+  tournamentPhotos,
+  tournamentRepository,
   wantlistRepository,
 } from '../services';
 import { AUTH_STORAGE_KEY, RETURN_HASH_KEY, accountConfig, type Provider } from './config';
 import { sharedLinks } from './shared-links';
 import { SupabaseSyncRemote } from './supabase-remote';
+import {
+  enablePhotoDownloads,
+  syncTournamentPhotos,
+  tournamentPhotoStorage,
+} from './tournament-photos';
 import { accountUserFrom, type AccountUser } from './user';
 
 /**
@@ -334,6 +347,10 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
     await sharedLinks(client, user.id)
       .removeAllImages()
       .catch(() => false);
+    // Fotos das listas dos torneios (bucket privado), também só pela API do Storage.
+    await tournamentPhotoStorage(client, user.id)
+      .removeAll()
+      .catch(() => false);
     const { error } = await client.rpc('delete_my_account');
     if (!error) return;
     const offline = navigator.onLine === false || /fetch|network/i.test(error.message);
@@ -365,7 +382,10 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
   applySession(null);
 }
 
-/** Apaga todos os decks, wantlists e tierlists deste navegador (inclusive os ilegíveis). */
+/**
+ * Apaga todos os decks, wantlists, tierlists e torneios deste navegador (inclusive os
+ * ilegíveis), com as fotos das listas.
+ */
 async function wipeLocalData(): Promise<void> {
   for (const record of await deckRepository.list()) {
     const id = record.kind === 'deck' ? record.deck.id : record.id;
@@ -382,6 +402,19 @@ async function wipeLocalData(): Promise<void> {
     await tierlistRepository.delete(id);
     publishTierlistEvent({ type: 'deleted', id });
   }
+  for (const record of await tournamentRepository.list()) {
+    const id = record.kind === 'tournament' ? record.tournament.id : record.id;
+    await tournamentRepository.delete(id);
+    publishTournamentEvent({ type: 'deleted', id });
+  }
+  await tournamentPhotos.clear();
+}
+
+/** Torneios legíveis deste navegador (para saber quais fotos estão em uso). */
+async function localTournaments(): Promise<Tournament[]> {
+  return (await tournamentRepository.list()).flatMap((r) =>
+    r.kind === 'tournament' ? [r.tournament] : [],
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -435,6 +468,13 @@ function startSync(userId: string): void {
   const unsubscribeDecks = subscribeDeckEvents(onLocalChange);
   const unsubscribeWantlists = subscribeWantlistEvents(onLocalChange);
   const unsubscribeTierlists = subscribeTierlistEvents(onLocalChange);
+  const unsubscribeTournaments = subscribeTournamentEvents(onLocalChange);
+  const disablePhotoDownloads = enablePhotoDownloads({
+    client: loadClient,
+    userId,
+    photos: tournamentPhotos,
+    tournaments: localTournaments,
+  });
   document.addEventListener('visibilitychange', onVisible);
   window.addEventListener('online', onOnline);
   const poll = setInterval(() => {
@@ -450,6 +490,8 @@ function startSync(userId: string): void {
       unsubscribeDecks();
       unsubscribeWantlists();
       unsubscribeTierlists();
+      unsubscribeTournaments();
+      disablePhotoDownloads();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
       clearInterval(poll);
@@ -499,9 +541,20 @@ async function runSync(current: SyncSession): Promise<void> {
           deckSyncCollection(deckRepository, own(publishDeckEvent)),
           wantlistSyncCollection(wantlistRepository, own(publishWantlistEvent)),
           tierlistSyncCollection(tierlistRepository, own(publishTierlistEvent)),
+          tournamentSyncCollection(tournamentRepository, own(publishTournamentEvent)),
         ],
         newId: newDeckId,
         copyName: (name) => messages().account.conflictCopy(name),
+      }).then(async (result) => {
+        // Fotos das listas: depois dos registros (só sobem as de torneios já salvos).
+        // Falha numa foto não derruba a sincronização: fica marcada e volta na próxima.
+        await syncTournamentPhotos({
+          client,
+          userId: current.userId,
+          photos: tournamentPhotos,
+          tournaments: localTournaments,
+        }).catch(() => 0);
+        return result;
       });
     // Uma aba por vez (Web Locks): duas abas enviando o mesmo registro gerariam conflito falso.
     const summary = navigator.locks

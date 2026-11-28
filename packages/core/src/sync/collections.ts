@@ -6,6 +6,8 @@ import type { WantlistRepository } from '../domain/wantlist-repository';
 import { parseStoredWantlist } from '../domain/wantlist-repository';
 import type { Tierlist } from '../domain/tierlist';
 import { parseStoredTierlist, type TierlistRepository } from '../domain/tierlist-repository';
+import type { Tournament } from '../domain/tournament';
+import { parseStoredTournament, type TournamentRepository } from '../domain/tournament-repository';
 import type { SyncChange, SyncCollection } from './sync';
 
 /** Decks locais vistos pela sincronização (usa o mesmo repositório da interface). */
@@ -94,6 +96,40 @@ export function tierlistSyncCollection(
     parse(data) {
       const result = parseStoredTierlist(data);
       return result.ok ? result.tierlist : null;
+    },
+    changed,
+  };
+}
+
+/**
+ * Torneios locais vistos pela sincronização (spec 09 §9). A foto da lista não vai no
+ * registro: só os metadados; o arquivo segue pelo Storage (`account/tournament-photos.ts`).
+ */
+export function tournamentSyncCollection(
+  repo: TournamentRepository,
+  changed: (change: SyncChange) => void = () => undefined,
+): SyncCollection<Tournament> {
+  return {
+    kind: 'tournament',
+    async list() {
+      return (await repo.list()).map((record) =>
+        record.kind === 'tournament'
+          ? { ok: true as const, value: record.tournament }
+          : { ok: false as const, id: record.id },
+      );
+    },
+    save: (tournament, expectedRevision) => repo.save(tournament, expectedRevision),
+    async delete(id, expectedRevision) {
+      const current = await repo.get(id);
+      if (current?.kind !== 'tournament' || current.tournament.revision !== expectedRevision) {
+        return false;
+      }
+      await repo.delete(id);
+      return true;
+    },
+    parse(data) {
+      const result = parseStoredTournament(data);
+      return result.ok ? result.tournament : null;
     },
     changed,
   };

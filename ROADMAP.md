@@ -323,8 +323,8 @@ contra exemplos oficiais confiáveis.
     cartas ficam pequenas; diálogo sem rolagem horizontal no celular.)*
 -   [x] Evitar cortes, distorções e conteúdo omitido silenciosamente.
 -   [x] Implementar geração e download de um arquivo de imagem.
--   [ ] Testar a exportação nos navegadores suportados. *(Testado no
-    Edge; Firefox e Safari pendentes.)*
+-   [x] Testar a exportação nos navegadores suportados. *(Edge nos
+    testes; Firefox e Safari conferidos pelo usuário em 2026-11-27.)*
 -   [x] Qualidade das imagens (2026-11-24, versão 0.5.4;
     `docs/IMPORT-EXPORT.md` §4): exportação sempre em 2× (decisão do
     usuário), cartas reduzidas em etapas com suavização alta (sem
@@ -335,8 +335,8 @@ contra exemplos oficiais confiáveis.
     descartada pelo usuário por ficar menos bonita. Verificado com testes de
     `planDownscale`, comparação antes/depois em 100% nos 4 formatos × 2
     temas (deck de 64 cartas distintas), DPR 1–3 na lista e e2e
-    (`export`, `wantlist`, `decks`, `a11y`, `responsive`). Pendente:
-    conferir no Firefox.
+    (`export`, `wantlist`, `decks`, `a11y`, `responsive`). Firefox
+    conferido pelo usuário em 2026-11-27.
 
 ### Importação
 
@@ -793,9 +793,8 @@ independentes dos decks. *(Pedido do usuário em 2026-11-19.)*
     sair), segurar o centro zera com Desfazer, tela sempre acesa (Wake
     Lock), nomes e valores salvos no navegador. Item na barra de abas só
     no celular. Verificado: `bun run check`, `e2e:counter` (celular e
-    desktop, axe) e `bun run e2e`. Pendente: conferir em celular real
-    (iOS Safari e Android Chrome), principalmente o toque longo e o Wake
-    Lock.
+    desktop, axe) e `bun run e2e`. Conferido em celulares reais, em
+    partidas, pelo usuário (2026-11-27).
 
 ------------------------------------------------------------------------
 
@@ -1049,10 +1048,11 @@ Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
     redirecionamento, 404 e 503.
 -   [x] Verificado (2026-11-24, versão 0.10.0): `bun run check`,
     `e2e:sharelinks` (Supabase simulado) e as demais suítes e2e.
--   **Pendente:** aplicar a migração e as variáveis na Vercel
-    (`docs/DEPLOYMENT.md` §2.3); conferir as políticas com dois
-    usuários e `anon` no banco real; colar um link real no Discord,
-    WhatsApp, Telegram e X e registrar o resultado.
+-   [x] Conferência real (2026-11-27, pelo usuário): links colados nas
+    redes sociais mostram a prévia (migração e variáveis aplicadas em
+    produção).
+-   **Pendente:** conferir as políticas com dois usuários e `anon` no
+    banco real.
 -   Fora: `<iframe>` e links de tierlist (decisão do usuário).
 
 ------------------------------------------------------------------------
@@ -1099,6 +1099,60 @@ depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
 
 ------------------------------------------------------------------------
 
+## Fase 24 --- Polimento de produto
+
+**Objetivo:** deixar o site mais fluido, leve e confiável no uso diário,
+a partir da lista de sugestões aprovada pelo usuário em 2026-11-27.
+Versões 0.11.6 e 0.12.0.
+
+-   [x] Microinterações curtas (fade, pulo, pop, entrada de itens,
+    barras que crescem, botões que afundam), desligadas com "reduzir
+    movimento"; filtro de favoritos sempre à vista.
+-   [x] CSS dividido por área em `apps/web/src/styles/` (cascata
+    idêntica; CSS do build igual byte a byte).
+-   [x] Telas e diálogos pouco usados carregados sob demanda (JS
+    principal 730 → 615 KB).
+-   [x] Excluir deck, wantlist ou tierlist com "Desfazer" em vez de
+    confirmação (a exclusão só é gravada quando o aviso fecha).
+-   [x] Janela de atalhos de teclado (tecla "?" e botão no desktop).
+-   [x] Busca do catálogo tolerante a erros de digitação.
+-   [x] Revisão dos estados vazios.
+-   [x] e2e na CI: importar, editar, exportar e acessibilidade contra o
+    build de produção.
+-   [x] Relatórios de erro de produção nos logs da Vercel, sem dados
+    pessoais; política de privacidade atualizada.
+-   Adiado: miniaturas das cartas na grade (a API oficial só oferece
+    500×700; decisão do usuário, 2026-11-27).
+
+------------------------------------------------------------------------
+
+## Fase 25 --- Log de torneios
+
+**Objetivo:** diário pessoal e privado de torneios e rodadas, com
+estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
+0.13.0.
+
+-   [x] Modelo, regras (bye, fase e dado conforme o TRG, placar),
+    esquema com versão e estatísticas no `core`, com testes.
+-   [x] Persistência local (banco do usuário v5, com as fotos à parte)
+    e sincronização com a conta (novo tipo `tournament`).
+-   [x] Lista (`#/tournaments`) com busca, filtros e estatísticas
+    gerais; editor com salvamento automático, desfazer e
+    Editar/Visualizar; formulário de rodada acessível e com alvos de
+    toque de 44 px. No celular, Torneios ocupa o lugar de Tierlists na
+    barra de abas.
+-   [x] Lista usada: decklist salva (cópia congelada) ou foto
+    (redimensionada, sem metadados), com bucket privado na conta.
+-   [x] Exportação em CSV e texto, sem nomes de oponentes por padrão.
+-   [x] e2e (`e2e/tournaments.e2e.mjs`, desktop e celular, axe).
+-   Pendente: aplicar as migrações
+    `20261127000000_user_records_tournament.sql` e
+    `20261127000100_tournament_photos.sql` no Supabase antes do deploy
+    e conferir as políticas do bucket com dois usuários e `anon`
+    (`docs/ACCOUNTS.md` §9).
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1132,7 +1186,7 @@ implementação (`docs/specs/`, com índice e ordem sugerida em
     em 2026-11-24: não é necessário. O contador atual continua como está.)*
 -   ~~Link curto com prévia e código para embutir; sem banco de decks
     públicos (`03-LINKS-COM-PREVIA.md`).~~ *(Feito em 2026-11-24, versão
-    0.10.0: Fase 22; falta a conferência real.)*
+    0.10.0: Fase 22; links conferidos nas redes sociais em 2026-11-27.)*
 -   ~~Tierlists de GA (`04-TIERLISTS.md`).~~ *(Feito em 2026-11-24,
     versão 0.9.0: Fase 21.)*
 -   ~~Agrupar e ordenar a lista do deck (`05-AGRUPAR-ORDENAR.md`).~~
@@ -1142,6 +1196,17 @@ implementação (`docs/specs/`, com índice e ordem sugerida em
 -   Descartados nesta rodada (2026-11-24): meta e torneios, compra
     direta pelo site, montador de pool de Draft/Sealed, comparação
     entre decks diferentes e contadores além do dano.
+
+Especificadas em 2026-11-27, a pedido do usuário, sem data para
+implementação:
+
+-   Testar o deck em simuladores online de GA por um botão
+    (`08-SIMULADORES.md`). *(Mantido no backlog pelo usuário em
+    2026-11-27.)*
+-   ~~Log pessoal de resultados de torneios, com rodadas
+    (`09-LOG-DE-TORNEIOS.md`). Diferente do "meta e torneios"
+    descartado acima: é privado, sem estatísticas públicas.~~
+    *(Feito na Fase 25, versão 0.13.0, 2026-11-27.)*
 
 ## Registro de decisões e bloqueios
 
@@ -1265,7 +1330,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.11.2, beta).
+-   **Última atualização:** 2026-11-27 (versão do site: 0.13.0, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1278,7 +1343,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 5 concluída** (2026-11-13): exportação Omnidex
     (conferida no validador oficial), código do deck com importação,
     importação substituindo um deck existente e imagem em 4 formatos.
-    Pendente: testar a imagem em Firefox/Safari (só Edge disponível).
+    Imagem conferida em Firefox e Safari pelo usuário (2026-11-27).
 -   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
     editor (curva, elementos, tipos, raridade, cópias por carta,
     Floating Memory), por zona, atualizado a cada alteração.
@@ -1328,6 +1393,14 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 21 concluída** (2026-11-24, versão 0.9.0): tierlists.
     Pendente: migração do Supabase antes do deploy.
 -   **Fase 22 implementada** (2026-11-24, versão 0.10.0): links curtos
-    com prévia. Pendente: migração, variáveis e conferência nos apps.
+    com prévia. Links conferidos nas redes sociais (2026-11-27).
 -   **Fase 23 concluída** (2026-11-24, versão 0.11.0): revisão de design
     e UX (sem designer). Próximo: exportação para o Figma.
+-   **Fase 24 concluída** (2026-11-27, versões 0.11.6 e 0.12.0):
+    polimento de produto (microinterações, carregamento sob demanda,
+    desfazer exclusões, atalhos, busca tolerante, estados vazios, e2e
+    na CI e relatórios de erro).
+
+-   **Fase 25 concluída** (2026-11-27, versão 0.13.0): log pessoal
+    de torneios (spec 09). Migrações do Supabase escritas, ainda não
+    aplicadas (ver Fase 25).

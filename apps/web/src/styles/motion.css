@@ -1,0 +1,148 @@
+/* ---------- Animações de abrir e fechar ---------- */
+
+/*
+ * Leves e rápidas: só `opacity` e `transform`, que a GPU compõe sem recalcular layout.
+ * Abrir: animação com desaceleração forte (começa rápido e "assenta", como vidro
+ * pousando). Fechar: o mesmo movimento ao contrário, ~40% mais rápido, como transição
+ * do estado fechado; `transition-behavior: allow-discrete` mantém o elemento à vista
+ * até o fim. Navegadores sem esse suporte fecham na hora, como antes.
+ * Com "reduzir movimento" no sistema, nada anima (regra global acima + pseudo-elementos aqui).
+ */
+:root {
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@keyframes glass-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes menu-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ----- Abrir ----- */
+
+/* Diálogos (carta, exportar, importar, confirmações) e o fundo atrás deles. */
+.card-dialog[open],
+.modal[open] {
+  animation: glass-pop 180ms var(--ease-settle);
+}
+
+.card-dialog[open]::backdrop,
+.modal[open]::backdrop {
+  animation: fade-in 180ms ease-out;
+}
+
+/* Menu "Mais" do editor: cresce a partir do botão (canto superior direito). */
+.more-menu__panel {
+  transform-origin: top right;
+}
+
+.more-menu__panel:not([hidden]) {
+  animation: menu-pop 135ms var(--ease-settle);
+}
+
+/* Painel de filtros no celular (no desktop ele fica sempre à vista, sem animar). */
+@media (max-width: 959px) {
+  .catalog-layout[data-filters-open='true'] .catalog-filters {
+    animation: drop-in 162ms var(--ease-settle);
+  }
+}
+
+/* Seções recolhíveis abertas pelo usuário (painéis que já abrem prontos ficam de fora). */
+details:not(.deck-stats, .deck-price, .validation)[open] > :not(summary) {
+  animation: drop-in 144ms var(--ease-settle);
+}
+
+/* ----- Fechar (a transição fica no estado fechado: só vale ao fechar) ----- */
+
+/* Diálogos: `overlay` mantém o diálogo e o fundo na camada do topo durante a saída. */
+@supports (overlay: auto) {
+  .card-dialog:not([open]),
+  .modal:not([open]) {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+    transition:
+      opacity 110ms var(--ease-leave),
+      transform 110ms var(--ease-leave),
+      overlay 110ms allow-discrete,
+      display 110ms allow-discrete;
+  }
+
+  .card-dialog:not([open])::backdrop,
+  .modal:not([open])::backdrop {
+    opacity: 0;
+    transition:
+      opacity 110ms var(--ease-leave),
+      overlay 110ms allow-discrete,
+      display 110ms allow-discrete;
+  }
+}
+
+@supports (transition-behavior: allow-discrete) {
+  .more-menu__panel[hidden] {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+    transition:
+      opacity 80ms var(--ease-leave),
+      transform 80ms var(--ease-leave),
+      display 80ms allow-discrete;
+  }
+
+  @media (max-width: 959px) {
+    .catalog-layout:not([data-filters-open='true']) .catalog-filters {
+      opacity: 0;
+      transform: translateY(-6px);
+      transition:
+        opacity 100ms var(--ease-leave),
+        transform 100ms var(--ease-leave),
+        display 100ms allow-discrete;
+    }
+  }
+}
+
+/* Seções recolhíveis: o conteúdo some num fade curto (onde há `::details-content`). */
+@supports selector(::details-content) {
+  details:not(.deck-stats, .deck-price, .validation):not([open])::details-content {
+    opacity: 0;
+    transition:
+      opacity 90ms var(--ease-leave),
+      content-visibility 90ms allow-discrete;
+  }
+}
+
+/* A regra global de "reduzir movimento" (`*`) não alcança pseudo-elementos. */
+@media (prefers-reduced-motion: reduce) {
+  .card-dialog::backdrop,
+  .modal::backdrop,
+  .card-dialog[open]::backdrop,
+  .modal[open]::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Em regra separada: onde `::details-content` não existe, só esta é descartada. */
+  details::details-content {
+    transition: none !important;
+  }
+}

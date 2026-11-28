@@ -25,16 +25,21 @@ import {
   renameExistingWantlist,
 } from './wantlist-actions';
 import { useWantlistList } from './useWantlistList';
+import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 
 type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
-  | { readonly kind: 'rename'; readonly wantlist: Wantlist }
-  | { readonly kind: 'delete'; readonly id: WantlistId; readonly name: string };
+  | { readonly kind: 'rename'; readonly wantlist: Wantlist };
 
 /** Seção Wantlist: listas de cartas procuradas salvas neste navegador. */
 export function WantlistList() {
-  const { phase, records, message, refresh } = useWantlistList();
+  const { phase, records: allRecords, message, refresh } = useWantlistList();
+  // Itens com exclusão pendente (aviso com "Desfazer") já somem da lista.
+  const hiddenByDeletion = useHiddenByDeletion();
+  const records = allRecords.filter(
+    (r) => !hiddenByDeletion.has(r.kind === 'wantlist' ? r.wantlist.id : r.id),
+  );
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const [actionError, setActionError] = useState<string | null>(null);
   const { m } = useI18n();
@@ -42,6 +47,14 @@ export function WantlistList() {
   const signedIn = useAccount().status === 'signed-in';
   const close = () => setDialog({ kind: 'none' });
 
+  /** Excluir: some na hora, com "Desfazer" no aviso (ui/pending-deletion.ts). */
+  const askDelete = (id: WantlistId, name: string) =>
+    requestDeletion({
+      id,
+      text: t.deletedNotice(name),
+      commit: () => deleteWantlist(id),
+      failedText: m.common.deleteFailed(name),
+    });
   const run = async (action: () => Promise<unknown>) => {
     setActionError(null);
     try {
@@ -56,11 +69,14 @@ export function WantlistList() {
     <section className="deck-list" aria-labelledby="wantlist-list-title">
       <div className="page-header">
         <h2 id="wantlist-list-title">{t.title}</h2>
-        <div className="page-header__actions">
-          <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
-            {t.newWantlist}
-          </button>
-        </div>
+        {/* Lista vazia: o convite do centro já cria a primeira (sem dois botões iguais). */}
+        {!(phase === 'ready' && records.length === 0) && (
+          <div className="page-header__actions">
+            <button type="button" className="button" onClick={() => setDialog({ kind: 'create' })}>
+              {t.newWantlist}
+            </button>
+          </div>
+        )}
       </div>
       <p className="muted small">{signedIn ? t.introSynced : t.intro}</p>
 
@@ -110,9 +126,7 @@ export function WantlistList() {
               wantlist={record.wantlist}
               onRename={() => setDialog({ kind: 'rename', wantlist: record.wantlist })}
               onDuplicate={() => run(() => duplicateExistingWantlist(record.wantlist))}
-              onDelete={() =>
-                setDialog({ kind: 'delete', id: record.wantlist.id, name: record.wantlist.name })
-              }
+              onDelete={() => askDelete(record.wantlist.id, record.wantlist.name)}
             />
           ) : (
             <li key={record.id} className="deck-card deck-card--unreadable">
@@ -129,7 +143,7 @@ export function WantlistList() {
                 <button
                   type="button"
                   className="button button--ghost button--danger-text"
-                  onClick={() => setDialog({ kind: 'delete', id: record.id, name: t.unreadable })}
+                  onClick={() => askDelete(record.id, t.unreadable)}
                 >
                   {m.common.delete}
                 </button>
@@ -166,30 +180,6 @@ export function WantlistList() {
               close();
             }}
           />
-        )}
-      </Modal>
-
-      <Modal open={dialog.kind === 'delete'} title={t.deleteTitle} onClose={close}>
-        {dialog.kind === 'delete' && (
-          <>
-            <p>{m.deckList.deleteConfirm(dialog.name)}</p>
-            <div className="form-actions">
-              <button type="button" className="button button--secondary" onClick={close}>
-                {m.common.cancel}
-              </button>
-              <button
-                type="button"
-                className="button button--danger"
-                onClick={() => {
-                  const { id } = dialog;
-                  close();
-                  void run(() => deleteWantlist(id));
-                }}
-              >
-                {m.common.delete}
-              </button>
-            </div>
-          </>
         )}
       </Modal>
     </section>

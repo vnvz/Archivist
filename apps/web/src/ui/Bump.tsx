@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 
 /**
  * Microinteração "pulo": quando `value` muda depois de montado, o conteúdo é recriado com
- * a classe `bump` e a animação (theme.css, "Microinterações") roda uma vez. Na primeira
+ * a classe `bump` e a animação (styles/microinteractions.css) roda uma vez. Na primeira
  * renderização nada anima, para a tela não "pular" inteira ao abrir. Com "reduzir
  * movimento", a regra global do CSS desliga a animação.
  */

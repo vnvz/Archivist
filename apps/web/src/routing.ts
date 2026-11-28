@@ -37,7 +37,9 @@ export type Route =
   | { readonly name: 'print'; readonly source: PrintSource }
   | { readonly name: 'tierlists' }
   | { readonly name: 'tierlist'; readonly id: string }
-  | { readonly name: 'tierlist-share'; readonly code: string };
+  | { readonly name: 'tierlist-share'; readonly code: string }
+  | { readonly name: 'tournaments' }
+  | { readonly name: 'tournament'; readonly id: string };
 
 /** De onde vem o deck a imprimir: um deck salvo ou o código de um link compartilhado. */
 export type PrintSource =
@@ -50,6 +52,14 @@ export function parseRoute(hash: string): Route {
   if (first === 'catalog') return { name: 'catalog' };
   if (first === 'feedback') return { name: 'feedback' };
   if (first === 'counter') return { name: 'counter' };
+  if (first === 'tournaments') {
+    if (!second) return { name: 'tournaments' };
+    try {
+      return { name: 'tournament', id: decodeURIComponent(second) };
+    } catch {
+      return { name: 'tournaments' };
+    }
+  }
   if (first === 'print') {
     // `#/print/share/<código>` (o código pode conter "/" codificado) ou `#/print/<id>`.
     const rest = path.slice('print/'.length);
@@ -116,6 +126,10 @@ export function routeHref(route: Route): string {
       return '#/feedback';
     case 'counter':
       return '#/counter';
+    case 'tournaments':
+      return '#/tournaments';
+    case 'tournament':
+      return `#/tournaments/${encodeURIComponent(route.id)}`;
     case 'tierlists':
       return '#/tierlists';
     case 'tierlist':
@@ -155,7 +169,7 @@ export function navigate(route: Route): void {
 /**
  * Troca de tela com a View Transitions API: o navegador fotografa a tela antiga,
  * o React desenha a nova (`flushSync`, dentro do callback) e as duas se cruzam
- * num fade curto (`theme.css`, "Transição entre telas"). Sem suporte, com
+ * num fade curto (`styles/transitions.css`). Sem suporte, com
  * "reduzir movimento" ou com a aba em segundo plano, a troca é imediata.
  */
 function withViewTransition(update: () => void) {

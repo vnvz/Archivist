@@ -1,0 +1,493 @@
+/* ---------- Mão de exemplo (spec 01) ---------- */
+
+.sample-hand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sample-hand p,
+.sample-hand ul {
+  margin: 0;
+}
+
+.sample-hand__config,
+.sample-hand__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+}
+
+.sample-hand__config .segmented {
+  margin: 0;
+}
+
+.sample-hand__actions {
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sample-hand__turn {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sample-hand__manual input {
+  width: 6rem;
+}
+
+.sample-hand__effect {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--border);
+  white-space: pre-line;
+}
+
+.sample-hand__notes {
+  padding-left: var(--space-4);
+}
+
+.sample-hand__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.sample-hand__cards {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-2);
+}
+
+.sample-hand__card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+  border-radius: var(--radius-sm);
+}
+
+.sample-hand__card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .sample-hand__cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.draw-odds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.draw-odds__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.draw-odds__head .sample-hand__title {
+  margin: 0;
+}
+
+.draw-odds__horizon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Tabela larga: rola dentro do próprio bloco, nunca a página. */
+.draw-odds__scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.draw-odds__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.draw-odds__table th,
+.draw-odds__table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--surface-2);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.draw-odds__table thead th {
+  font-weight: 600;
+  vertical-align: bottom;
+}
+
+.draw-odds__table tbody th {
+  font-weight: 400;
+}
+
+.draw-odds__table .draw-odds__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.draw-odds__seen {
+  display: block;
+  font-weight: 400;
+}
+
+.draw-odds__table tr[data-relevant] {
+  background: var(--accent-soft);
+}
+
+.draw-odds__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.draw-odds__shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* ---------- Mesa de teste (Mão de exemplo) ---------- */
+
+.sample-hand__table-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.play-table {
+  --play-card-w: 88px;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.play-table::backdrop {
+  background: var(--backdrop);
+}
+
+.play-table__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  overflow: auto;
+}
+
+.play-table__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.play-table__title {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.play-table__turn {
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-table__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.play-table__note {
+  margin: 0;
+}
+
+/* Lado do jogador: pilhas nas laterais, field ao centro; memória e mão embaixo. */
+.play-mat {
+  --play-side: calc(var(--play-card-w) + 2 * var(--space-3));
+  flex: 1 0 auto;
+  display: grid;
+  grid-template-columns: var(--play-side) minmax(0, 1fr) var(--play-side);
+  grid-template-areas:
+    'left field right'
+    'memory memory memory'
+    'hand hand hand';
+  gap: var(--space-3);
+}
+
+.play-mat__left,
+.play-mat__right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.play-mat__left {
+  grid-area: left;
+}
+
+.play-mat__right {
+  grid-area: right;
+}
+
+.play-zone--field {
+  grid-area: field;
+  min-height: calc(var(--play-card-w) * 2.2);
+}
+
+.play-zone--memory {
+  grid-area: memory;
+}
+
+.play-zone--hand {
+  grid-area: hand;
+}
+
+.play-zone,
+.play-pile {
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-glass);
+  transition: border-color 0.135s;
+}
+
+.play-zone[data-over],
+.play-pile[data-over] {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.play-zone__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.play-zone__count {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-zone__empty {
+  margin: 0;
+}
+
+.play-zone__cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.play-zone--field .play-zone__cards {
+  justify-content: center;
+}
+
+.play-card-slot {
+  position: relative;
+}
+
+/* Em repouso: girada; o espaço extra evita sobrepor a vizinha. */
+.play-card-slot[data-rested] {
+  margin-inline: calc(var(--play-card-w) * 0.2);
+}
+
+.play-card-slot[data-rested] .play-card {
+  transform: rotate(90deg);
+}
+
+.play-card-slot[draggable='true'] {
+  cursor: grab;
+}
+
+.play-card {
+  display: block;
+  width: var(--play-card-w);
+  border-radius: 6px;
+  transition: transform 0.135s;
+}
+
+.play-card--button {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.play-card--button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Verso neutro (deck e Material Deck), sem imitar o verso oficial; a contagem fica no título da pilha. */
+.play-card--back,
+.play-card--empty {
+  aspect-ratio: 5 / 7;
+}
+
+.play-card--back {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--accent-line);
+  background:
+    repeating-linear-gradient(45deg, transparent 0 6px, var(--accent-soft) 6px 12px),
+    var(--surface-2);
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.play-card--empty {
+  border: 1px dashed var(--border);
+}
+
+.play-pile__button {
+  display: block;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.play-pile__button:disabled {
+  cursor: default;
+}
+
+.play-pile__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Menu de ações da carta: fixo na tela, posicionado pelo componente junto da carta. */
+.play-card-menu {
+  position: fixed;
+  z-index: 30;
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-2);
+}
+
+.play-card-menu[hidden] {
+  display: none;
+}
+
+.play-card-menu button {
+  padding: var(--space-1) var(--space-2);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.play-card-menu button:hover,
+.play-card-menu button:focus-visible {
+  background: var(--surface-2);
+}
+
+.play-zone-list .play-zone__cards {
+  margin-bottom: var(--space-4);
+}
+
+/* Celular: field em cima, as quatro pilhas numa linha, memória e mão embaixo. */
+@media (max-width: 599px) {
+  .play-table {
+    --play-card-w: 60px;
+  }
+
+  .play-table__body {
+    padding: var(--space-2);
+  }
+
+  .play-table__actions {
+    margin-left: 0;
+    gap: var(--space-1);
+  }
+
+  .play-table__actions .button {
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+  }
+
+  .play-mat {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      'field field field field'
+      'banishment graveyard material deck'
+      'memory memory memory memory'
+      'hand hand hand hand';
+    gap: var(--space-2);
+  }
+
+  .play-mat__left,
+  .play-mat__right {
+    display: contents;
+  }
+
+  .play-pile--banishment {
+    grid-area: banishment;
+  }
+
+  .play-pile--graveyard {
+    grid-area: graveyard;
+  }
+
+  .play-pile--material {
+    grid-area: material;
+  }
+
+  .play-pile--deck {
+    grid-area: deck;
+  }
+
+  .play-pile .play-zone__title {
+    flex-wrap: wrap;
+    font-size: 0.75rem;
+  }
+}

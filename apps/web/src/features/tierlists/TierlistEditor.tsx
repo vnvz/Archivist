@@ -42,6 +42,7 @@ import {
   describeTierlistError,
 } from './tierlist-actions';
 import { useTierlistEditor, type TierlistEditor as Editor } from './useTierlistEditor';
+import { requestDeletion } from '../../ui/pending-deletion';
 
 /** Editor de tierlist (`#/tierlists/:id`), com salvamento automático como o deck. */
 export function TierlistEditor({ id }: { readonly id: TierlistId }) {
@@ -105,7 +106,7 @@ function EditorView({
   );
   const viewing = editMode === 'view';
   const editable = !readOnly && !viewing;
-  const [dialog, setDialog] = useState<'none' | 'tiers' | 'export' | 'reset' | 'delete'>('none');
+  const [dialog, setDialog] = useState<'none' | 'tiers' | 'export' | 'reset'>('none');
   const [selected, setSelected] = useState<{ card: CatalogCard; item: TierItem } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const close = () => setDialog('none');
@@ -202,7 +203,16 @@ function EditorView({
             <button
               type="button"
               className="more-menu__item more-menu__item--danger"
-              onClick={() => setDialog('delete')}
+              onClick={() => {
+                const { id, name } = tierlist;
+                requestDeletion({
+                  id,
+                  text: t.deletedNotice(name),
+                  failedText: m.common.deleteFailed(name),
+                  commit: () => deleteTierlist(id),
+                });
+                navigate({ name: 'tierlists' });
+              }}
             >
               {m.common.delete}
             </button>
@@ -297,26 +307,6 @@ function EditorView({
             }}
           >
             {t.reset}
-          </button>
-        </div>
-      </Modal>
-      <Modal open={dialog === 'delete'} title={t.deleteTitle} onClose={close}>
-        <p>{m.deckList.deleteConfirm(tierlist.name)}</p>
-        <div className="form-actions">
-          <button type="button" className="button button--secondary" onClick={close}>
-            {m.common.cancel}
-          </button>
-          <button
-            type="button"
-            className="button button--danger"
-            onClick={() => {
-              close();
-              void deleteTierlist(tierlist.id)
-                .then(() => navigate({ name: 'tierlists' }))
-                .catch((error: unknown) => setActionError(describeTierlistError(error)));
-            }}
-          >
-            {m.common.delete}
           </button>
         </div>
       </Modal>

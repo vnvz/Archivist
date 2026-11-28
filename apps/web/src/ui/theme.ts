@@ -7,7 +7,7 @@
  * A escolha `time` segue o relógio do aparelho: claro de dia, escuro à noite
  * (Nightframe no celular).
  *
- * O CSS (`theme.css`) e `public/prefs-init.js` (antes da primeira pintura)
+ * O CSS (`styles/tokens.css`) e `public/prefs-init.js` (antes da primeira pintura)
  * aplicam as mesmas regras; este módulo é a fonte para a interface.
  */
 
@@ -46,7 +46,7 @@ export const PREFERS_LIGHT_QUERY = '(prefers-color-scheme: light)';
 /**
  * Celular: toque como ponteiro principal e o menor lado da tela abaixo de 600 px
  * (mesmo limite do layout de celular). Vale em pé e deitado; tablets ficam de
- * fora. Igual à media query do Nightframe padrão em `theme.css`.
+ * fora. Igual à media query do Nightframe padrão em `styles/tokens.css`.
  */
 export const PHONE_DEVICE_QUERY =
   '(pointer: coarse) and (max-width: 599px), (pointer: coarse) and (max-height: 599px)';

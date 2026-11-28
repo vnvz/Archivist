@@ -46,6 +46,8 @@ describe('IndexedDbSyncBaseStore', () => {
       'decks',
       'syncBases',
       'tierlists',
+      'tournamentPhotos',
+      'tournaments',
       'wantlists',
     ]);
   });

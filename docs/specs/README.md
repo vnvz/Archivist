@@ -1,7 +1,7 @@
 # Especificações de features futuras
 
 Documentos técnicos para implementação pelo Claude Code. **Implementados: 05** (0.6.0), **01** (0.7.0), **06**
-(0.8.0), **04** (0.9.0) **e 03** (0.10.0, falta a verificação real), em 2026-11-24. **02 descartado** pelo usuário (não é
+(0.8.0), **04** (0.9.0) **e 03** (0.10.0; links conferidos nas redes sociais em 2026-11-27), em 2026-11-24. **02 descartado** pelo usuário (não é
 necessário). Cada
 documento é autocontido: objetivo, decisões do usuário, fatos verificados (com fonte e data),
 arquitetura proposta, interface, testes, documentação e ordem de implementação.
@@ -16,14 +16,25 @@ confira o código atual (pode ter mudado desde 2026-11-24), apresente um plano b
 | --- | --- | --- | --- |
 | 01 | [`01-MAO-DE-EXEMPLO.md`](01-MAO-DE-EXEMPLO.md) | Mão inicial simulada pelo Spirit do deck, compras por turno e probabilidade de ver cartas relevantes. **Implementado (0.7.0).** | — |
 | 02 | [`02-CONTADOR-CHAMPION.md`](02-CONTADOR-CHAMPION.md) | Contador de dano com Champion escolhido: vida restante sincronizada com o dano. **Descartado (2026-11-24).** | — |
-| 03 | [`03-LINKS-COM-PREVIA.md`](03-LINKS-COM-PREVIA.md) | Link curto com prévia (imagem e título) no Discord/WhatsApp e código para embutir. **Implementado (0.10.0); falta a verificação real.** | Contas (já no ar) |
+| 03 | [`03-LINKS-COM-PREVIA.md`](03-LINKS-COM-PREVIA.md) | Link curto com prévia (imagem e título) no Discord/WhatsApp e código para embutir. **Implementado (0.10.0); links conferidos nas redes sociais (2026-11-27).** | Contas (já no ar) |
 | 04 | [`04-TIERLISTS.md`](04-TIERLISTS.md) | Página para montar tierlists de GA (Champions e outros assuntos), exportar e compartilhar. **Implementado (0.9.0).** | — (03 opcional) |
 | 05 | [`05-AGRUPAR-ORDENAR.md`](05-AGRUPAR-ORDENAR.md) | Agrupar e ordenar a lista do deck por tipo, custo, elemento etc. **Implementado (0.6.0).** | — |
 | 06 | [`06-PRINT-AND-PLAY.md`](06-PRINT-AND-PLAY.md) | Página de impressão de proxies (playtest e cartas do Proxia's Vault). **Implementado (0.8.0).** | — |
 | 07 | [`07-CREDITOS.md`](07-CREDITOS.md) | Crédito do lead dev (maintainer) no rodapé, páginas legais, metadados e docs. **Implementado (0.11.3).** | — |
+| 08 | [`08-SIMULADORES.md`](08-SIMULADORES.md) | Botão "Testar em simulador": copia o deck e abre simuladores online de GA (Clarent, Untap, etc.); link de deck legível por simuladores. **No backlog (2026-11-27):** não implementar sem novo pedido. | 03 (só o nível B) |
+| 09 | [`09-LOG-DE-TORNEIOS.md`](09-LOG-DE-TORNEIOS.md) | Diário pessoal de torneios: rodadas com Champion/deck do oponente, nome, Bo1/Bo3 e placar, dado (regra do TRG), resultado (com bye) e comentário; lista usada por foto ou decklist salva; estatísticas e CSV. **Implementada (2026-11-27, versão 0.13.0).** | Contas (sincronização) |
 
 Ordem sugerida, da mais simples e independente para a mais ampla: 05 → 01 → 02 → 06 → 04 → 03.
 Cada uma é uma entrega separada (fase nova do ROADMAP, sobe o `y` da versão, ver `CHANGELOG.md`).
+
+## Decisões do usuário (2026-11-27)
+
+- Integração com simuladores online por um botão (08): especificada e mantida **no backlog**.
+- Log de torneios (09): bye é um resultado que o jogador escolhe e conta como vitória; empate
+  intencional é empate; dado conforme o TRG (só no jogo 1; no playoff, decide a colocação);
+  Champion adversário como o jogador registrou; lista usada opcional, por foto ou decklist salva.
+- Log de resultados de torneios (09). É um diário pessoal e privado, diferente do "meta e
+  torneios" descartado em 2026-11-24 (estatísticas públicas de eventos).
 
 ## Decisões do usuário (2026-11-24)
 

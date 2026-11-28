@@ -50,7 +50,7 @@ function observe(element: Element, listener: Listener): () => void {
  */
 export function CardImage({ src, alt, loading = 'lazy', className = '' }: CardImageProps) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  // Enquanto a imagem baixa, o fundo mostra um brilho passando (skeleton, `theme.css`).
+  // Enquanto a imagem baixa, o fundo mostra um brilho passando (skeleton, `styles/cards.css`).
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [near, setNear] = useState(loading === 'eager');
   const placeholder = useRef<HTMLDivElement>(null);

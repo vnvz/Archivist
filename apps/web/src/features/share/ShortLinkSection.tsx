@@ -13,8 +13,8 @@ import {
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
-import { renderDeckImage, type DeckImageInput } from '../export/deck-image';
-import { CopyButton } from '../export/export-ui';
+import type { DeckImageInput } from '../export/deck-image';
+import { CopyButton } from '../export/copy-button';
 
 type EmbedTab = 'html' | 'markdown' | 'bbcode';
 
@@ -97,6 +97,8 @@ export function ShortLinkSection({
       display: getComputedStyle(document.documentElement).getPropertyValue('--font-display').trim(),
     };
     await document.fonts.ready;
+    // O gerador de imagem só baixa quando a pessoa cria o link.
+    const { renderDeckImage } = await import('../export/deck-image');
     await renderDeckImage(canvas, input, 'link', fonts, 'dark', 1);
     const summary = shareSummary(deck, (id) => data?.byId.get(id), formatLabel);
     return {
