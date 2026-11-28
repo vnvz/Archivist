@@ -12,6 +12,10 @@ oponente se o jogador souber; sem dado, placar nem quem começou; fora das estat
 Champion) e **torneio finalizado** (só leitura até reabrir, no lugar do seletor
 Editar/Visualizar). Esquema do torneio na versão 2.
 
+**Acréscimo de 2026-11-28 (versão 0.13.2):** exportar o torneio como **imagem** (referência do
+usuário), com nomes dos oponentes desligados por padrão, como no §7. Detalhes em
+`docs/IMPORT-EXPORT.md` §7.
+
 ## 1. Objetivo
 
 Uma seção nova, **Torneios**, em que o jogador registra os torneios que jogou e, dentro de cada um,

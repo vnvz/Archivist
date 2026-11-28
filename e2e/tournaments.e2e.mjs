@@ -285,9 +285,43 @@ async function save(page, form, count) {
     (await page.getByRole('button', { name: 'Adicionar rodada' }).count()) === 1,
   );
 
-  // Exportação: nomes dos oponentes fora por padrão.
+  // Exportação: abre na imagem; nomes dos oponentes fora por padrão.
   await page.locator('.tournament-bar').getByRole('button', { name: 'Exportar' }).click();
   const exp = dialog(page);
+  const sizeNote = exp.locator('.tournament-image .muted.small', { hasText: 'px, PNG' });
+  await sizeNote.waitFor({ timeout: 20000 });
+  const firstSize = await sizeNote.innerText();
+  ok(
+    'imagem: gerada em 2160 px de largura, chaves no padrão',
+    firstSize.startsWith('2160×') &&
+      (await exp.getByRole('switch', { name: 'Nome do torneio' }).isChecked()) &&
+      (await exp.getByRole('switch', { name: 'Comentários das rodadas' }).isChecked()) &&
+      !(await exp.getByRole('switch', { name: 'Nomes dos oponentes' }).isChecked()) &&
+      (await exp.getByRole('switch', { name: 'Decklist' }).isDisabled()),
+    firstSize,
+  );
+  const [pngDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    exp.getByRole('button', { name: 'Baixar imagem' }).click(),
+  ]);
+  const pngBytes = readFileSync(await pngDownload.path());
+  ok(
+    'imagem: baixa um PNG com o nome do torneio',
+    pngBytes.subarray(1, 4).toString() === 'PNG' &&
+      pngDownload.suggestedFilename().endsWith('.png'),
+    pngDownload.suggestedFilename(),
+  );
+  await exp.getByRole('switch', { name: 'Nome do torneio' }).uncheck();
+  await exp.getByText('Gerando imagem…').waitFor({ state: 'detached', timeout: 20000 });
+  ok(
+    'imagem: desligar uma chave refaz a prévia sem erro',
+    !(await exp.getByRole('switch', { name: 'Nome do torneio' }).isChecked()) &&
+      (await exp.locator('.alert--error').count()) === 0 &&
+      (await sizeNote.isVisible()),
+  );
+  const imageViolations = await audit(page, 'dialog[open]');
+  ok('axe: exportar imagem', imageViolations.length === 0, imageViolations.join(' | '));
+  await exp.getByRole('tab', { name: 'Texto e CSV' }).click();
   const names = exp.getByLabel('Incluir nomes dos oponentes');
   ok('exportar: "Incluir nomes dos oponentes" desmarcado', !(await names.isChecked()));
   const text = await exp.locator('textarea').inputValue();

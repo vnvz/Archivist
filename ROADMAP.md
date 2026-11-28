@@ -1149,6 +1149,9 @@ estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
     2026-11-28): cartões com a arte do Champion, rodadas com selos,
     barra fixa, rodada nova em folha de duas etapas; resultado "no show"
     e torneio finalizado (esquema v2).
+-   [x] Exportar o torneio como imagem (0.13.2, 2026-11-28), a partir de
+    referência do usuário: rodadas com selos e comentários, decklist
+    opcional, nomes dos oponentes desligados por padrão.
 -   Pendente: aplicar as migrações
     `20261127000000_user_records_tournament.sql` e
     `20261127000100_tournament_photos.sql` no Supabase antes do deploy
