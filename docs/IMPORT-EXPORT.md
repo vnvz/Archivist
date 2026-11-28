@@ -434,4 +434,10 @@ exibido nem gerado.
 - **Privacidade:** os nomes dos oponentes são de outras pessoas e ficam **fora por padrão**; entram só
   com "Incluir nomes dos oponentes". O código da decklist entra só com a opção própria. A foto nunca é
   exportada.
-- Na lista, exporta os torneios filtrados; no editor, só o torneio aberto. Não há importação.
+- **Imagem (0.13.2):** só no editor (um torneio), aba padrão de "Exportar". PNG de 2160 px de
+  largura (1080 lógicos em 2×) e altura pelo conteúdo: deck e retrospecto, uma faixa por rodada
+  (Champion do oponente, dado, 1º/2º, resultado) e os comentários. Chaves: nome do torneio, decklist
+  (só com decklist salva; Tokens e Maybeboard ficam fora), comentários e nomes dos oponentes
+  (**desligados por padrão**, como no CSV). Baixar ou, onde o navegador permite, compartilhar.
+- Na lista, exporta os torneios filtrados (CSV e texto); no editor, só o torneio aberto. Não há
+  importação.

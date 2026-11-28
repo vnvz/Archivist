@@ -172,6 +172,9 @@ export interface Palette {
   readonly accentLine: string;
   readonly ok: string;
   readonly okSoft: string;
+  /** Derrota e empate na imagem do torneio (`--error`, `--warn`). */
+  readonly error: string;
+  readonly warn: string;
   /** Opacidade da arte do Champion ao fundo do cabeçalho. */
   readonly artAlpha: number;
   readonly shadow: string;
@@ -195,6 +198,8 @@ export const PALETTES: Readonly<Record<ImageTheme, Palette>> = {
     accentLine: 'rgba(217, 184, 103, 0.45)',
     ok: '#5ccb97',
     okSoft: 'rgba(92, 203, 151, 0.14)',
+    error: '#f27f7f',
+    warn: '#e7bd52',
     artAlpha: 0.34,
     shadow: 'rgba(0, 0, 0, 0.6)',
     empty: 'rgba(236, 230, 214, 0.16)',
@@ -213,6 +218,8 @@ export const PALETTES: Readonly<Record<ImageTheme, Palette>> = {
     accentLine: 'rgba(120, 91, 14, 0.4)',
     ok: '#167347',
     okSoft: 'rgba(22, 115, 71, 0.1)',
+    error: '#b42f2f',
+    warn: '#7a5c00',
     artAlpha: 0.2,
     shadow: 'rgba(40, 30, 10, 0.3)',
     empty: 'rgba(33, 30, 24, 0.16)',

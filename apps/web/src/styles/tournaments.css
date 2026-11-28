@@ -1175,3 +1175,157 @@ button.round-card__main:hover {
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.85rem;
 }
+
+/* ----- Exportar como imagem (2026-11-28) ----- */
+
+.tournament-image__canvas {
+  inline-size: 100%;
+  max-inline-size: 520px;
+  max-block-size: none;
+}
+
+@media (min-width: 860px) {
+  .tournament-image__canvas {
+    inline-size: auto;
+    max-block-size: 70vh;
+  }
+}
+
+.image-switches {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.image-switches__title {
+  margin-block-end: var(--space-2);
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.image-switch {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.image-switch + .image-switch {
+  border-block-start: 0;
+}
+
+.image-switch:first-of-type {
+  border-start-start-radius: var(--radius);
+  border-start-end-radius: var(--radius);
+}
+
+.image-switch:last-of-type {
+  border-end-start-radius: var(--radius);
+  border-end-end-radius: var(--radius);
+}
+
+.image-switch[data-disabled] .image-switch__text,
+.image-switch[data-disabled] .image-switch__icon {
+  opacity: 0.6;
+}
+
+.image-switch__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.image-switch__icon svg {
+  inline-size: 20px;
+  block-size: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.image-switch__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.image-switch__text label {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Chave: a caixa de seleção nativa (role="switch") com o visual de trilho e botão. */
+.image-switch__input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 48px;
+  block-size: 28px;
+  margin: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-3);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.image-switch__input::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.15s;
+}
+
+.image-switch__input:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.image-switch__input:checked::after {
+  background: var(--accent-contrast);
+  transform: translateX(20px);
+}
+
+.image-switch__input:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Alvo de toque de 44 px sem mudar o desenho da chave. */
+.image-switch__input::before {
+  content: '';
+  position: absolute;
+  inset: -9px -4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-switch__input,
+  .image-switch__input::after {
+    transition: none;
+  }
+}
+
+@media (min-width: 600px) {
+  .modal--sheet.tournament-export-modal {
+    inline-size: min(1000px, calc(100vw - 2 * var(--space-4)));
+  }
+}

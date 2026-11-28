@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { Suspense, lazy, useId, useMemo, useState } from 'react';
 import {
   tournamentText,
   tournamentsCsv,
@@ -10,6 +10,11 @@ import { useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
 import { CopyButton } from '../export/copy-button';
 import { useFormatOptions } from '../decks/formats';
+
+/* A imagem carrega o desenho em canvas (e o da imagem do deck): só quando a aba abre. */
+const TournamentImageExport = lazy(() =>
+  import('./TournamentImageExport').then((module) => ({ default: module.TournamentImageExport })),
+);
 
 /** Rótulos do CSV e do texto no idioma atual. */
 export function exportLabels(
@@ -56,8 +61,9 @@ function fileName(tournaments: readonly Tournament[], fallback: string): string 
 }
 
 /**
- * Exportação (spec 09 §8): CSV (uma linha por rodada) e texto. Os nomes dos oponentes são
- * de outras pessoas: ficam fora, a não ser que o usuário marque a opção.
+ * Exportação (spec 09 §8): CSV (uma linha por rodada) e texto; um torneio só também sai
+ * como imagem (aba padrão, 2026-11-28). Os nomes dos oponentes são de outras pessoas: ficam
+ * fora, a não ser que o usuário marque a opção.
  */
 export function TournamentExportDialog(props: {
   readonly tournaments: readonly Tournament[];
@@ -79,65 +85,98 @@ export function TournamentExportDialog(props: {
     [tournaments, labels, includeOpponentNames],
   );
   const hasCode = tournaments.some((x) => x.list?.kind === 'decklist');
+  const single = props.single && tournaments.length === 1 ? tournaments[0]! : null;
+  const [tab, setTab] = useState<'image' | 'data'>(single ? 'image' : 'data');
 
   return (
     <Modal
       open
-      title={props.single && tournaments[0] ? t.exportOne(tournaments[0].name) : t.exportTitle}
+      title={single ? t.exportOne(single.name) : t.exportTitle}
       onClose={props.onClose}
+      {...(single ? { className: 'modal--wide modal--sheet tournament-export-modal' } : {})}
     >
-      <div className="form tournament-export">
-        <div className="field field--check">
-          <input
-            id={ids.names}
-            type="checkbox"
-            checked={includeOpponentNames}
-            aria-describedby={ids.namesHelp}
-            onChange={(e) => setNames(e.target.checked)}
-          />
-          <label htmlFor={ids.names}>{t.includeOpponents}</label>
-          <p id={ids.namesHelp} className="muted small">
-            {t.includeOpponentsHelp}
-          </p>
+      {single && (
+        <div className="segmented export-tabs" role="tablist" aria-label={t.exportTabsLabel}>
+          {(['image', 'data'] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={tab === value}
+              className="segmented__item"
+              onClick={() => setTab(value)}
+            >
+              {value === 'image' ? t.tabImage : t.tabData}
+            </button>
+          ))}
         </div>
-        {hasCode && (
+      )}
+      {single && tab === 'image' && (
+        <>
+          <Suspense fallback={<p className="muted small">{m.exporter.rendering}</p>}>
+            <TournamentImageExport tournament={single} />
+          </Suspense>
+          <div className="form-actions">
+            <button type="button" className="button button--secondary" onClick={props.onClose}>
+              {m.common.close}
+            </button>
+          </div>
+        </>
+      )}
+      {tab === 'data' && (
+        <div className="form tournament-export">
           <div className="field field--check">
             <input
-              id={ids.code}
+              id={ids.names}
               type="checkbox"
-              checked={includeListCode}
-              onChange={(e) => setCode(e.target.checked)}
+              checked={includeOpponentNames}
+              aria-describedby={ids.namesHelp}
+              onChange={(e) => setNames(e.target.checked)}
             />
-            <label htmlFor={ids.code}>{t.includeListCode}</label>
+            <label htmlFor={ids.names}>{t.includeOpponents}</label>
+            <p id={ids.namesHelp} className="muted small">
+              {t.includeOpponentsHelp}
+            </p>
           </div>
-        )}
+          {hasCode && (
+            <div className="field field--check">
+              <input
+                id={ids.code}
+                type="checkbox"
+                checked={includeListCode}
+                onChange={(e) => setCode(e.target.checked)}
+              />
+              <label htmlFor={ids.code}>{t.includeListCode}</label>
+            </div>
+          )}
 
-        <h3 className="tournament-export__title">{t.exportCsv}</h3>
-        <button
-          type="button"
-          className="button"
-          onClick={() =>
-            download(tournamentsCsv(tournaments, labels, options), fileName(tournaments, t.title))
-          }
-        >
-          {t.downloadCsv}
-        </button>
-
-        <h3 className="tournament-export__title">{t.exportText}</h3>
-        <textarea
-          className="tournament-export__text"
-          readOnly
-          value={text}
-          rows={8}
-          aria-label={t.exportText}
-        />
-        <div className="form-actions">
-          <CopyButton text={text} label={t.copyText} secondary />
-          <button type="button" className="button button--secondary" onClick={props.onClose}>
-            {m.common.close}
+          <h3 className="tournament-export__title">{t.exportCsv}</h3>
+          <button
+            type="button"
+            className="button"
+            onClick={() =>
+              download(tournamentsCsv(tournaments, labels, options), fileName(tournaments, t.title))
+            }
+          >
+            {t.downloadCsv}
           </button>
+
+          <h3 className="tournament-export__title">{t.exportText}</h3>
+          <textarea
+            className="tournament-export__text"
+            readOnly
+            value={text}
+            rows={8}
+            aria-label={t.exportText}
+          />
+          <div className="form-actions">
+            <CopyButton text={text} label={t.copyText} secondary />
+            <button type="button" className="button button--secondary" onClick={props.onClose}>
+              {m.common.close}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </Modal>
   );
 }
