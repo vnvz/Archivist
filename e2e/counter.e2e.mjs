@@ -370,6 +370,16 @@ process.exit(report.finish());
 
 async function audit(selector) {
   if (!(await page.evaluate('typeof window.axe !== "undefined"'))) await page.evaluate(AXE);
+  // Como em a11y.e2e.mjs: espera as animações de abertura terminarem; no meio do fade a
+  // opacidade parcial faz o axe medir um contraste menor que o real (falha intermitente).
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   return page.evaluate(async (sel) => {
     const result = await window.axe.run(document.querySelector(sel), {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },

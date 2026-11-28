@@ -12,6 +12,7 @@ import {
   type ImagePreset,
   type ImageTheme,
 } from './deck-image';
+import { Bump } from '../../ui/Bump';
 
 /**
  * Peças de exportação compartilhadas pelo deck e pela wantlist: copiar texto,
@@ -49,7 +50,21 @@ export function CopyButton({
         );
       }}
     >
-      {state === 'done' ? t.copied : state === 'failed' ? t.copyFailed : label}
+      <Bump value={state} className="copy-label">
+        {state === 'done' && (
+          <svg className="copy-label__check" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="m5 12.5 4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
+        {state === 'done' ? t.copied : state === 'failed' ? t.copyFailed : label}
+      </Bump>
     </button>
   );
 }

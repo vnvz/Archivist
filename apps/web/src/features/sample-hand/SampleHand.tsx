@@ -266,6 +266,16 @@ function HandBlock({
 }) {
   const [selected, setSelected] = useState<CatalogCard | null>(null);
   const t = useI18n().m;
+  // Cartas novas (mão nova ou compra) entram "distribuídas", uma a cada 40 ms; as que já
+  // estavam na mão não animam de novo. `kept` = quantas do começo continuam iguais.
+  const [previous, setPrevious] = useState<readonly CardId[]>([]);
+  const [kept, setKept] = useState(0);
+  if (previous.join('|') !== cards.join('|')) {
+    let same = 0;
+    while (same < cards.length && same < previous.length && cards[same] === previous[same]) same++;
+    setPrevious(cards);
+    setKept(same);
+  }
   const editionOf = (card: CatalogCard) => {
     const chosen = deck.zones.main.find((e) => e.cardId === card.id)?.editionId;
     return card.editions.find((e) => e.id === chosen) ?? getDefaultEdition(card);
@@ -280,7 +290,10 @@ function HandBlock({
         {cards.map((id, i) => {
           const card = data.byId.get(id);
           return (
-            <li key={`${id}:${i}`}>
+            <li
+              key={`${id}:${i}`}
+              style={i >= kept ? { ['--deal' as string]: i - kept } : undefined}
+            >
               {card ? (
                 <button
                   type="button"

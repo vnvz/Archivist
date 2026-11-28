@@ -59,7 +59,7 @@ function BarList({
                 <td className="stats-bars__bar" aria-hidden="true">
                   <span
                     style={{
-                      width: `${(row.count / max) * 100}%`,
+                      ['--fill' as string]: `${(row.count / max) * 100}%`,
                       ...(row.color ? { background: row.color } : {}),
                     }}
                   />
@@ -194,7 +194,7 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
                   <span className="stats-curve__track" aria-hidden="true">
                     <span
                       className="stats-curve__bar"
-                      style={{ height: `${(b.count / curveMax) * 100}%` }}
+                      style={{ ['--fill' as string]: `${(b.count / curveMax) * 100}%` }}
                       data-empty={b.count === 0 || undefined}
                     />
                   </span>

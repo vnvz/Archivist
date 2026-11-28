@@ -704,7 +704,8 @@ code {
     background-color 0.135s,
     border-color 0.135s,
     color 0.135s,
-    box-shadow 0.135s;
+    box-shadow 0.135s,
+    transform 0.1s ease-out;
 }
 
 .button:hover:not(:disabled) {
@@ -989,7 +990,7 @@ input[type='radio'] {
   font-weight: 600;
 }
 
-.segmented__item:hover {
+.segmented__item:hover:not(:disabled) {
   background: var(--surface-3);
 }
 
@@ -4128,12 +4129,17 @@ a.button {
   width: 100%;
 }
 
+/*
+ * A barra ocupa a linha toda e o valor é um recorte (`--fill`, no style): ao mudar o deck,
+ * o recorte transiciona e a barra "cresce" até o valor novo, sem recalcular o layout.
+ * Mínimo de 2 px para o zero continuar visível.
+ */
 .stats-bars__bar span {
   display: block;
   height: 8px;
-  min-width: 2px;
-  border-radius: 4px;
   background: var(--accent);
+  clip-path: inset(0 calc(100% - max(var(--fill, 0%), 2px)) 0 0 round 4px);
+  transition: clip-path 0.3s var(--ease-settle);
 }
 
 .stats-bars__value {
@@ -4191,9 +4197,10 @@ a.button {
 
 .stats-curve__bar {
   width: 100%;
-  min-height: 2px;
-  border-radius: 4px 4px 0 0;
+  height: 100%;
   background: var(--accent);
+  clip-path: inset(calc(100% - max(var(--fill, 0%), 2px)) 0 0 0 round 4px 4px 0 0);
+  transition: clip-path 0.3s var(--ease-settle);
 }
 
 .stats-curve__bar[data-empty] {
@@ -6483,7 +6490,10 @@ button.card-tile__add:focus-visible {
   border-radius: var(--radius);
   outline: 2px dashed transparent;
   outline-offset: 4px;
-  transition: outline-color 0.12s ease;
+  transition:
+    outline-color 0.12s ease,
+    background-color 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .deck-zone[data-drop='allowed'] {
@@ -8206,4 +8216,163 @@ html.counter-open body {
 .my-links__url {
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
+}
+
+/* ---------- Microinterações ---------- */
+
+/*
+ * Retornos curtos às ações mais comuns. Só `transform`, opacidade, cor e recorte (nada que
+ * recalcule o layout), entre 100 e 250 ms e sem nada contínuo. Com "reduzir movimento", a
+ * regra global (`*`, em "Validação"… ver `prefers-reduced-motion`) desliga tudo.
+ */
+
+/* Imagem da carta: entra em fade quando termina de carregar (em vez de surgir de uma vez). */
+.card-image:not(.card-image--loading, .card-image--pending, .card-image--missing) {
+  animation: card-image-in 0.2s ease-out;
+}
+
+@keyframes card-image-in {
+  from {
+    opacity: 0.3;
+  }
+}
+
+/* Quantidade da carta no deck: "pulo" quando muda (ui/Bump.tsx só anima depois de montado). */
+.deck-tile__qty .bump,
+.deck-entry__qty .bump {
+  display: inline-block;
+  animation: bump 0.22s var(--ease-settle);
+}
+
+@keyframes bump {
+  40% {
+    transform: scale(1.35);
+  }
+}
+
+/* Carta entrando numa zona do deck (ou na lista): fade com leve escala. */
+.deck-tile,
+.deck-entry,
+.want-entry,
+.tier-item,
+.version-item {
+  animation: entry-in 0.18s var(--ease-settle) backwards;
+}
+
+/* Cartões das listas (decks, wantlists, tierlists, início): fade ao aparecer. */
+.deck-card {
+  animation: entry-in 0.22s var(--ease-settle) backwards;
+}
+
+@keyframes entry-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Favoritar: a estrela dá um "pop". */
+.favorite-toggle .bump--pop.bump {
+  display: inline-block;
+  animation: star-pop 0.3s var(--ease-settle);
+}
+
+@keyframes star-pop {
+  35% {
+    transform: scale(1.45) rotate(-12deg);
+  }
+}
+
+/* Selo de validade do deck: troca de cor suave (válido ↔ inválido ↔ incompleto). */
+.deck-status,
+.deck-status::before {
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+/* "Copiado": o rótulo novo entra em fade, com ✓. */
+.copy-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-label.bump {
+  animation: fade-in 0.18s ease-out;
+}
+
+.copy-label__check {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+/* Mão de exemplo: cartas novas entram "distribuídas", uma a cada 40 ms (`--deal`, no style). */
+.sample-hand__cards > li {
+  animation: deal-in 0.24s var(--ease-settle) backwards;
+  animation-delay: calc(var(--deal, 0) * 40ms);
+}
+
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+}
+
+/* Pressionar: botões, chips e seletores afundam um pouco. */
+.button:active:not(:disabled),
+.chip:active,
+.segmented__item:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chip,
+.segmented__item {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: 0.135s, 0.135s, 0.135s, 0.135s, 0.1s;
+}
+
+/* Alvos de soltar da mesa de teste: realce suave ao passar com a carta. */
+.play-zone,
+.play-pile {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Dica (balão de ajuda): aparece com fade e um leve deslize. */
+.points-tip__bubble {
+  animation: tip-in 0.14s var(--ease-settle);
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+/* Troca de conteúdo sem navegar: abas do diálogo Exportar, Deck/Buscar no celular e preços
+   que acabaram de chegar entram com fade (cada troca monta ou mostra o bloco de novo). */
+.export-panel,
+.export-image,
+.editor-deck,
+.editor-catalog,
+.price-tiles,
+.price-table {
+  animation: fade-in 0.18s ease-out;
+}
+
+/* Números que mudam por ação da pessoa: total da importação. */
+.import-summary .bump {
+  display: inline-block;
+  animation: bump 0.22s var(--ease-settle);
+}
+
+/* Estado do salvamento ("Salvando…" → "Salvo"): troca em fade. */
+.save-indicator__state.bump {
+  animation: fade-in 0.2s ease-out;
 }

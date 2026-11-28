@@ -347,6 +347,17 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   agenda a troca para a próxima virada (`msUntilNextThemeChange`) e confere de novo quando a aba
   volta a ficar visível (temporizadores atrasam com o aparelho suspenso). Horários fixos, sem
   configuração, para manter o menu simples.
+- **Microinterações** (2026-11-27, seção "Microinterações" no fim de `theme.css`): fade da
+  imagem da carta ao carregar, "pulo" da quantidade no deck e "pop" da estrela de favorito
+  (`ui/Bump.tsx`: só anima quando o valor muda depois de montado, nunca ao abrir a tela),
+  entrada das cartas na zona, barras de estatística por recorte (`clip-path` com `--fill`,
+  transiciona sem recalcular layout), cor do selo de validade, "Copiado" com ✓, cartas da mão
+  de exemplo distribuídas (40 ms entre cartas, só as novas) e botões que afundam ao
+  pressionar. Segunda passagem: entrada de cartões das listas, cartas da wantlist e da
+  tierlist e versões salvas; fade nas abas do Exportar, na troca Deck/Buscar do celular e nos
+  preços que chegam; balão de ajuda; alvos de soltar com transição; "pulo" do total da
+  importação; fade no estado do salvamento. Só `transform`, opacidade, cor e recorte, de 100 a 300 ms, nada contínuo; a
+  regra global de "reduzir movimento" desliga todas.
 - **Sem escolha salva**, o app segue o sistema: claro com o sistema claro; escuro com o sistema
   escuro — **no celular, o escuro padrão é o Nightframe**. "Celular" = toque como ponteiro
   principal e o menor lado da tela < 600 px (`PHONE_DEVICE_QUERY`): vale em pé e deitado, e

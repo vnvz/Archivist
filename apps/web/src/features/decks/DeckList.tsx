@@ -38,6 +38,7 @@ import {
 import { useAccount } from '../../account/account';
 import { useFormatOptions } from './formats';
 import { useDeckList } from './useDeckList';
+import { Bump } from '../../ui/Bump';
 
 type DialogState =
   | { readonly kind: 'none' }
@@ -123,7 +124,11 @@ export function DeckList() {
         <Welcome onCreate={() => setDialog({ kind: 'create' })} />
       )}
 
-      {favorites > 0 && (
+      {/*
+        Sempre à vista quando há decks: favoritar o primeiro (ou tirar o último) não faz o
+        filtro surgir ou sumir e empurrar a lista. Sem favoritos, "Favoritos (0)" fica desabilitado.
+      */}
+      {records.length > 0 && (
         <div className="segmented deck-filter" role="radiogroup" aria-label={t.show}>
           <button
             type="button"
@@ -139,6 +144,7 @@ export function DeckList() {
             role="radio"
             aria-checked={showOnlyFavorites}
             className="segmented__item"
+            disabled={favorites === 0}
             onClick={() => setOnlyFavorites(true)}
           >
             {t.favorites(favorites)}
@@ -328,7 +334,11 @@ function DeckCard(props: {
           title={deck.favorite ? t.favoriteRemove : t.favoriteAdd}
           onClick={props.onFavorite}
         >
-          <span aria-hidden="true">{deck.favorite ? '★' : '☆'}</span>
+          <span aria-hidden="true">
+            <Bump value={deck.favorite} className="bump--pop">
+              {deck.favorite ? '★' : '☆'}
+            </Bump>
+          </span>
         </button>
       </div>
       <div className="deck-card__body">
