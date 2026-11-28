@@ -1,0 +1,330 @@
+/* ---------- Contador de dano (features/damage-counter) ---------- */
+
+@media (max-width: 599px) {
+  /* Cinco abas (com Tierlists) cabem em 360 px de largura. */
+  .app-nav__link {
+    min-width: 64px;
+    padding: 6px 5px 5px;
+  }
+}
+
+/* Tela cheia: nada rola nem "puxa para atualizar" atrás do contador. */
+html.counter-open,
+html.counter-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.counter {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  /* Sem zoom por duplo toque, rolagem, seleção de texto ou menu do toque longo. */
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * Cada jogador tem uma cor (--player): jogador 1 azulado (--focus), jogador 2 dourado
+ * (--accent). Ela aparece como uma "fumaça" atrás do número, como o brilho ambiente do
+ * site, sobre o fundo do tema — no Nightframe o resto da tela continua preto puro.
+ */
+.counter__half {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Jogador de cima (oponente): girado para quem está do outro lado da mesa. */
+.counter__half--p2 {
+  --player: var(--accent);
+  transform: rotate(180deg);
+}
+
+.counter__half--p1 {
+  --player: var(--focus);
+  border-top: 1px solid var(--border-strong);
+}
+
+/*
+ * Fumaça: nuvens sobrepostas e deslocadas (mais densa no centro, esgarçada nas bordas),
+ * desfocadas uma vez só na pintura. Camada estática, composta pela GPU.
+ */
+.counter__half::before {
+  content: '';
+  position: absolute;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      24% 19% at 45% 54%,
+      color-mix(in srgb, var(--player) 90%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(
+      20% 16% at 59% 44%,
+      color-mix(in srgb, var(--player) 75%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      28% 13% at 33% 39%,
+      color-mix(in srgb, var(--player) 45%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      32% 15% at 68% 63%,
+      color-mix(in srgb, var(--player) 42%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      18% 24% at 24% 58%,
+      color-mix(in srgb, var(--player) 30%, transparent),
+      transparent 75%
+    ),
+    radial-gradient(
+      52% 38% at 50% 50%,
+      color-mix(in srgb, var(--player) 26%, transparent),
+      transparent 78%
+    );
+  filter: blur(24px);
+}
+
+.counter__side {
+  display: flex;
+  align-items: center;
+  padding: 0 5vw;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.counter__side--plus {
+  justify-content: flex-end;
+}
+
+.counter__side:focus-visible,
+.counter__center:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -6px;
+}
+
+/* − e +: lentes de vidro (como o botão de adicionar carta); a área de toque é a metade inteira. */
+.counter__glyph {
+  display: grid;
+  place-items: center;
+  width: clamp(44px, 13vw, 56px);
+  height: clamp(44px, 13vw, 56px);
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--edge-shade),
+    var(--shadow-float);
+  font-size: clamp(1.5rem, 7vw, 2rem);
+  font-weight: 400;
+  line-height: 1;
+  opacity: 0.85;
+  transition:
+    transform 0.12s var(--ease-settle),
+    background-color 0.12s,
+    opacity 0.12s;
+}
+
+.counter__side:active .counter__glyph {
+  background: color-mix(in srgb, var(--player) 30%, var(--bg));
+  opacity: 1;
+  transform: scale(0.9);
+}
+
+.counter__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* Placa de vidro do número: a fumaça aparece desfocada através dela e em volta. */
+.counter__plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 62%;
+  padding: var(--space-2) clamp(18px, 6vw, 32px) var(--space-3);
+  border: 1px solid var(--glass-rim);
+  border-radius: 28px;
+  background: var(--glass-bg-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--edge-shade),
+    var(--shadow-2);
+}
+
+.counter__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4.6vw, 1.375rem);
+  color: var(--text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.counter__value {
+  font-size: clamp(4.5rem, 32vmin, 12rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text);
+}
+
+.counter__float {
+  position: absolute;
+  z-index: 1;
+  font-size: clamp(1.5rem, 7vw, 2.25rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  text-shadow: 0 0 18px var(--player);
+  pointer-events: none;
+  animation: counter-float 0.75s ease-out forwards;
+}
+
+@keyframes counter-float {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -170%);
+  }
+}
+
+@keyframes counter-fade {
+  from {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counter__float {
+    animation-name: counter-fade;
+  }
+}
+
+/* Botão do meio: lente de vidro sobre a divisa, refletindo as duas cores. */
+.counter__center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: var(--glass-bg-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--edge-shade),
+    var(--shadow-3);
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(-50%, -50%);
+}
+
+.counter__center svg {
+  width: 26px;
+  height: 26px;
+  color: var(--accent);
+  transition: transform 0.12s var(--ease-settle);
+}
+
+.counter__center:active svg {
+  transform: scale(0.85);
+}
+
+.counter__undo {
+  position: absolute;
+  top: calc(50% + 44px);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--glass-rim);
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-3);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* Vidro de verdade (blur do que está atrás) onde há suporte; "reduzir transparência" desliga abaixo. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .counter__plate,
+  .counter__center,
+  .counter__undo,
+  .counter__glyph {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    backdrop-filter: var(--glass-blur);
+  }
+
+  .counter__side:active .counter__glyph {
+    background: color-mix(in srgb, var(--player) 30%, var(--glass-bg));
+  }
+}
+
+/* "Reduzir transparência": placas e lentes opacas; a cor do jogador continua (identifica quem é quem). */
+@media (prefers-reduced-transparency: reduce) {
+  .counter__plate,
+  .counter__center,
+  .counter__undo,
+  .counter__glyph {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.counter-menu {
+  max-width: min(300px, calc(100vw - 32px));
+}
+
+.counter-menu__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}

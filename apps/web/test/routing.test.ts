@@ -33,3 +33,12 @@ describe('rotas de tierlists', () => {
     expect(routeHref(parseRoute('#/tierlists/abc-1'))).toBe('#/tierlists/abc-1');
   });
 });
+
+describe('rotas de torneios', () => {
+  it('lista e editor: ida e volta; endereço malformado volta para a lista', () => {
+    expect(parseRoute('#/tournaments')).toEqual({ name: 'tournaments' });
+    expect(parseRoute('#/tournaments/abc-1')).toEqual({ name: 'tournament', id: 'abc-1' });
+    expect(routeHref({ name: 'tournament', id: 'abc-1' })).toBe('#/tournaments/abc-1');
+    expect(parseRoute('#/tournaments/%E0%A4%A')).toEqual({ name: 'tournaments' });
+  });
+});

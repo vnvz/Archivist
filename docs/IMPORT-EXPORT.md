@@ -419,3 +419,19 @@ exibido nem gerado.
   preto ou branco pelo contraste) e o rodapé do site. Tier com muitas cartas quebra em várias
   linhas e o tamanho das cartas diminui até tudo caber, sem cortes; abaixo de 80 px, a tela
   avisa. "Sem tier" fora por padrão.
+
+## 7. Log de torneios (2026-11-27, versão 0.13.0)
+
+`core/interchange/tournament-export.ts`; rótulos no idioma da interface.
+
+- **CSV:** uma linha por rodada (torneio, data, formato, deck usado, rodada, fase, resultado, tipo,
+  placar, quem começou o jogo 1, decidido por, Champion do oponente, deck do oponente, comentário,
+  lista). Com BOM UTF-8 e quebras CRLF (abre direto em planilhas); campos com vírgula, aspas ou
+  quebra de linha vão entre aspas, com aspas dobradas. O bye sai com o placar derivado (2-0-0 no Bo3,
+  1-0-0 no Bo1).
+- **Texto:** cabeçalho com retrospecto e colocação, data, formato e deck, a lista usada e uma linha
+  por rodada.
+- **Privacidade:** os nomes dos oponentes são de outras pessoas e ficam **fora por padrão**; entram só
+  com "Incluir nomes dos oponentes". O código da decklist entra só com a opção própria. A foto nunca é
+  exportada.
+- Na lista, exporta os torneios filtrados; no editor, só o torneio aberto. Não há importação.

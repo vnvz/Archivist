@@ -116,6 +116,8 @@ const visibleDecks = (page) => page.locator('.deck-card__name').allTextContents(
   await page.locator('.deck-editor').waitFor();
   await editorAction(page, 'Versões');
   const versions = page.locator('dialog.modal[open]');
+  // O diálogo de versões carrega sob demanda: espera abrir antes de conferir.
+  await versions.waitFor();
   ok('sem versões salvas', await versions.getByText('Nenhuma versão salva ainda.').isVisible());
   await versions.getByLabel('Nome da versão (opcional)').fill('antes do torneio');
   await versions.getByRole('button', { name: 'Salvar versão atual' }).click();

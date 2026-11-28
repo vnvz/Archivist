@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Deck, ValidationReport } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { PriceDetails, useDeckPrice, usePriceSummary } from '../prices/PricePanel';
-import { SampleHandPanel } from '../sample-hand/SampleHand';
+import { lazyNamed } from '../../ui/lazy';
 import { StatsDetails, useStatsSummary } from './stats';
 import { ValidationDetails, useValidationHeadline } from './validation';
 
@@ -15,6 +15,9 @@ type Section = 'validation' | 'stats' | 'price' | 'hand';
  * validação abre sozinha quando o deck fica inválido e fecha quando fica
  * válido; a mudança é anunciada por uma região `role="status"`.
  */
+// Mão de exemplo e mesa de teste: código separado, baixa ao abrir o painel.
+const SampleHandPanel = lazyNamed(() => import('../sample-hand/SampleHand'), 'SampleHandPanel');
+
 export function DeckSummary({
   deck,
   report,
@@ -31,7 +34,12 @@ export function DeckSummary({
   const priceSummary = usePriceSummary(price);
   const panelId = useId();
   const status = report.status;
-  const [open, setOpen] = useState<Section | null>(status !== 'valid' ? 'validation' : null);
+  // Deck recém-criado (vazio): o convite "Este deck está vazio" já orienta; os erros
+  // esperados ficam na faixa, sem abrir sozinhos. Com cartas, um deck inválido abre a validação.
+  const empty = Object.values(deck.zones).every((zone) => zone.length === 0);
+  const [open, setOpen] = useState<Section | null>(
+    status !== 'valid' && !empty ? 'validation' : null,
+  );
 
   const previous = useRef(status);
   useEffect(() => {
@@ -121,7 +129,9 @@ export function DeckSummary({
           ) : open === 'stats' ? (
             <StatsDetails deck={deck} />
           ) : open === 'hand' ? (
-            <SampleHandPanel deck={deck} />
+            <Suspense fallback={<p className="muted small">{m.common.loading}</p>}>
+              <SampleHandPanel deck={deck} />
+            </Suspense>
           ) : (
             <PriceDetails deck={deck} result={price} />
           )}

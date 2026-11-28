@@ -12,62 +12,14 @@ import {
   type ImagePreset,
   type ImageTheme,
 } from './deck-image';
-import { Bump } from '../../ui/Bump';
+
+export { CopyButton } from './copy-button';
 
 /**
  * Peças de exportação compartilhadas pelo deck e pela wantlist: copiar texto,
  * baixar arquivo e a prévia/geração da imagem (formatos, tema, aviso de
  * imagens faltando, baixar e compartilhar).
  */
-
-/** Copia o texto; mostra "Copiado" por alguns segundos. */
-export function CopyButton({
-  text,
-  label,
-  secondary = false,
-}: {
-  readonly text: string;
-  readonly label: string;
-  /** Visual secundário, quando outra ação da tela é a principal. */
-  readonly secondary?: boolean;
-}) {
-  const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
-  const t = useI18n().m.exporter;
-  useEffect(() => {
-    if (state === 'idle') return;
-    const timer = setTimeout(() => setState('idle'), 2500);
-    return () => clearTimeout(timer);
-  }, [state]);
-  return (
-    <button
-      type="button"
-      className={secondary ? 'button button--secondary' : 'button'}
-      disabled={!text}
-      onClick={() => {
-        navigator.clipboard.writeText(text).then(
-          () => setState('done'),
-          () => setState('failed'),
-        );
-      }}
-    >
-      <Bump value={state} className="copy-label">
-        {state === 'done' && (
-          <svg className="copy-label__check" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="m5 12.5 4.5 4.5L19 7.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        )}
-        {state === 'done' ? t.copied : state === 'failed' ? t.copyFailed : label}
-      </Bump>
-    </button>
-  );
-}
 
 export function download(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);

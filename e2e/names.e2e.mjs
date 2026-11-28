@@ -101,7 +101,15 @@ await page.locator('.deck-name-input').fill('Silvie Slime');
 await page.locator('.deck-name-input').press('Enter');
 await page.waitForTimeout(500);
 await editorAction(page, 'Exportar');
-ok('renomeado: exportação liberada', await dialog.locator('.export-tabs').isVisible());
+// O diálogo Exportar carrega sob demanda: espera as abas aparecerem (até 5 s).
+ok(
+  'renomeado: exportação liberada',
+  await dialog
+    .locator('.export-tabs')
+    .waitFor({ timeout: 5000 })
+    .then(() => true)
+    .catch(() => false),
+);
 await page.keyboard.press('Escape');
 
 // ---------- Link compartilhado montado à mão ----------

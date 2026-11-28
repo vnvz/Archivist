@@ -90,7 +90,7 @@ describe('opções do menu', () => {
 });
 
 describe('Midnight no CSS e no HTML (mesmas regras de ui/theme.ts)', () => {
-  const css = read('../src/theme.css');
+  const css = read('../src/styles/tokens.css');
 
   /** Declarações de um bloco `seletor { … }` (sem espaços nem comentários). */
   function declarations(selector: string, from = 0): string[] {

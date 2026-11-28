@@ -1,0 +1,290 @@
+/* ---------- Conta (login opcional e sincronização) ---------- */
+
+/* O painel (visual do menu "Mais", `.more-menu__panel`) abre ancorado aqui. */
+.account {
+  position: relative;
+}
+
+/* Mesmo visual "pílula" de vidro do botão de tema; com texto "Entrar" sem conta. */
+.account__toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex: none;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 var(--space-3) 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 var(--glass-shine);
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color 0.135s,
+    border-color 0.135s,
+    background-color 0.135s;
+}
+
+.account__toggle:hover:not(:disabled),
+.account__toggle[aria-expanded='true'] {
+  color: var(--accent);
+  border-color: var(--accent-line);
+}
+
+.account__toggle:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.account__toggle svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.account__toggle--user {
+  width: 40px;
+  padding: 0;
+}
+
+.account__avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, var(--accent-strong), var(--accent));
+  color: var(--accent-contrast);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.account__avatar--large {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  font-size: 1.15rem;
+}
+
+/* Ponto de estado da sincronização no canto do avatar. */
+.account__toggle--user::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--text-muted);
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+
+.account__toggle--user[data-sync='ok']::after {
+  background: var(--ok);
+  opacity: 1;
+}
+
+.account__toggle--user[data-sync='syncing']::after {
+  background: var(--accent);
+  opacity: 1;
+  animation: account-pulse 1.1s ease-in-out infinite;
+}
+
+.account__toggle--user[data-sync='offline']::after {
+  background: var(--warn);
+  opacity: 1;
+}
+
+.account__toggle--user[data-sync='error']::after {
+  background: var(--error);
+  opacity: 1;
+}
+
+@keyframes account-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/*
+ * Painel da conta: fundo quase opaco (de propósito, mais que os outros menus de
+ * vidro), para os textos longos não disputarem com o que fica por baixo.
+ */
+.account__panel.more-menu__panel {
+  width: min(320px, calc(100vw - 2 * var(--space-3)));
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: linear-gradient(180deg, var(--glass-shine), transparent 96px), var(--surface);
+}
+
+.account__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.account__note {
+  margin: 0 0 var(--space-1);
+  line-height: 1.45;
+}
+
+.account__provider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: var(--space-1);
+}
+
+.account__provider-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.account__error {
+  margin: 0;
+  color: var(--error);
+}
+
+.account__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-2);
+  min-width: 0;
+}
+
+.account__who-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account__who-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account__sync {
+  padding: var(--space-2) var(--space-1);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-1);
+}
+
+.account__sync p {
+  margin: 0;
+}
+
+.account__sync p + p {
+  margin-top: var(--space-1);
+}
+
+.account__sync-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: var(--space-2);
+  border-radius: 50%;
+  background: var(--text-muted);
+  vertical-align: 1px;
+}
+
+.account__sync[data-phase='ok'] .account__sync-dot {
+  background: var(--ok);
+}
+
+.account__sync[data-phase='syncing'] .account__sync-dot {
+  background: var(--accent);
+  animation: account-pulse 1.1s ease-in-out infinite;
+}
+
+.account__sync[data-phase='offline'] .account__sync-dot {
+  background: var(--warn);
+}
+
+.account__sync[data-phase='error'] .account__sync-dot {
+  background: var(--error);
+}
+
+.account__panel .more-menu__item:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account__toggle--user[data-sync='syncing']::after,
+  .account__sync[data-phase='syncing'] .account__sync-dot {
+    animation: none;
+  }
+}
+
+/* Celular: só o ícone (o nome "Entrar" fica no rótulo acessível) e a conta entra na grade. */
+@media (max-width: 599px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas: 'brand status lang theme account';
+  }
+
+  .account {
+    grid-area: account;
+  }
+
+  .account__toggle {
+    width: 40px;
+    padding: 0;
+  }
+
+  .account__toggle-text {
+    display: none;
+  }
+}
+
+/* Excluir conta: ação destrutiva separada das demais, em vermelho. */
+.account__panel .account__delete {
+  margin-top: var(--space-1);
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  color: var(--error);
+}
+
+.account__panel .account__delete:hover {
+  background: color-mix(in srgb, var(--error) 12%, transparent);
+}
+
+.delete-account__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-3) 0;
+}
+
+.delete-account__options p {
+  margin: 0 0 var(--space-2) calc(18px + var(--space-2));
+}
+
+/* Rótulos longos quebram linha (o `.checkbox` padrão é de uma linha só). */
+.checkbox.delete-account__check {
+  align-items: flex-start;
+  white-space: normal;
+}
+
+.delete-account__check input {
+  margin-top: 0.25em;
+  flex: none;
+}

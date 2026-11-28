@@ -180,6 +180,8 @@ await page.getByRole('button', { name: 'New deck' }).click();
 await page.locator('dialog.modal[open]').getByLabel('Name').fill('Empty English');
 await page.locator('dialog.modal[open]').getByRole('button', { name: 'Create deck' }).click();
 await page.locator('.deck-editor').waitFor();
+// Deck vazio: a validação não abre sozinha (o convite "deck vazio" orienta); abre na faixa.
+await page.locator('.deck-summary__item--validation').click();
 await waitFor(page, () => document.querySelector('.validation__issues') !== null);
 ok(
   'deck vazio: regra do ruleset explicada em inglês',

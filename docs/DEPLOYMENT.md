@@ -120,9 +120,14 @@ endereço do site mudar, atualize `og:url` e `og:image`. As imagens são geradas
 
 ## 2.1 Formulário de contato na Vercel (2026-11-19)
 
-O formulário de contato (`docs/ARCHITECTURE.md` §5.11) é a única função serverless do projeto:
+O formulário de contato (`docs/ARCHITECTURE.md` §5.11) é uma função serverless:
 `api/feedback.ts`, no runtime Bun da Vercel (`"bunVersion": "1.x"` no `vercel.json`). O resto
-continua estático.
+continua estático, exceto `api/share-page.ts` (links curtos) e `api/client-error.ts`.
+
+**Relatórios de erro (2026-11-27):** `api/client-error.ts` não precisa de configuração nem de
+variável de ambiente. Para ver os erros do site em produção: painel da Vercel → projeto → Logs,
+filtrando por `client-error` (cada relatório é uma linha JSON com tipo, mensagem, arquivo e
+linha, rota, versão, idioma e navegador). O tempo de retenção é o do plano da Vercel.
 
 **Configuração (uma vez):**
 
@@ -172,6 +177,20 @@ migração, quem estiver conectado vê erro de sincronização ao criar uma tier
 
 Na opção A (servidor Bun único, §3) a rota `/s/:id` não existe: o handler está pronto em
 `apps/server/src/share/`, mas só foi ligado à Vercel.
+
+## 2.4 Log de torneios (0.13.0, 2026-11-27)
+
+Antes do deploy, no Supabase, *SQL Editor*, nesta ordem:
+
+1. `supabase/migrations/20261127000000_user_records_tournament.sql` (amplia o `check` de `kind`).
+2. `supabase/migrations/20261127000100_tournament_photos.sql` (bucket privado `tournament-photos`,
+   função `tournament_photo_upload_allowed` e as quatro políticas).
+
+Conferir no painel: em *Storage*, o bucket **privado** com limite de 1 MB e só `image/webp` e
+`image/jpeg` (se não entrou pelo SQL, ajustar ali); em *Storage → Policies*, as quatro políticas
+`tournament-photos: …`; com dois usuários, um não lê nem apaga a foto do outro e `anon` não lê nada.
+Sem as migrações, quem está conectado vê erro de sincronização ao criar um torneio e as fotos ficam
+pendentes no aparelho. Detalhes em `docs/ACCOUNTS.md` §9.
 
 ## 3. Opção A — um único serviço (com servidor Bun)
 

@@ -1,0 +1,118 @@
+/* ---------- Barra de abas no celular ---------- */
+
+.app-nav__icon {
+  display: none;
+}
+
+/* Itens só do celular (o Contador): no desktop a rota abre pela URL. */
+.app-nav__link--phone {
+  display: none;
+}
+
+@media (max-width: 599px) {
+  .app-nav .app-nav__link--phone {
+    display: flex;
+  }
+
+  /*
+   * A barra do celular tem 5 abas; Torneios ocupa o lugar de Tierlists (decisão do usuário,
+   * 2026-11-27). Tierlists continua pela página inicial e por #/tierlists.
+   */
+  .app-nav .app-nav__link--desktop {
+    display: none;
+  }
+}
+
+/*
+ * Celular: a navegação vira uma cápsula de vidro flutuando no rodapé, ao alcance do
+ * polegar (como as barras de abas do iOS); o cabeçalho fica numa linha só.
+ */
+@media (max-width: 599px) {
+  .app-header {
+    grid-template-columns: minmax(0, 1fr) auto auto auto;
+    grid-template-areas: 'brand status lang theme';
+    align-items: center;
+  }
+
+  .app-nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 40;
+    gap: 2px;
+    padding: 5px;
+    border-color: var(--border-strong);
+    background: var(--surface);
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      var(--shadow-3);
+  }
+
+  .app-nav__link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    /* Cinco abas (Decks, Catálogo, Wantlists, Torneios, Contador) cabem em 360 px. */
+    min-width: 66px;
+    padding: 6px 6px 5px;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+
+  .app-nav__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .app-nav__icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Espaço para a barra não cobrir o fim da página nem o aviso de "Desfazer". */
+  .app-footer {
+    padding-bottom: calc(var(--space-6) + 76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .edit-toast-region,
+  .deletion-toast-region,
+  .update-toast {
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    /*
+     * Sem blur no cabeçalho do celular: `backdrop-filter` faria dele o bloco de
+     * referência da barra fixa (que ficaria presa no cabeçalho). Ele rola junto e
+     * não tem nada passando por baixo, então o blur não faria diferença.
+     */
+    .app-header {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--header-bg);
+    }
+
+    .app-header::before {
+      display: none;
+    }
+
+    .app-nav {
+      background: var(--glass-bg);
+      border-color: var(--glass-rim);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: var(--glass-blur);
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .app-nav {
+      background: var(--surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}

@@ -313,3 +313,113 @@ export function searchCards(
 ): CatalogCard[] {
   return searchCatalog(index, query, sort).map((result) => result.card);
 }
+
+// ---------------------------------------------------------------------------
+// Busca tolerante a erros de digitação
+// ---------------------------------------------------------------------------
+
+/**
+ * Distância entre duas palavras (Damerau-Levenshtein restrita: inserção, remoção, troca e
+ * duas letras vizinhas invertidas contam 1 cada). Para cedo quando passa de `max`.
+ */
+export function editDistance(a: string, b: string, max = Infinity): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const rows: number[][] = [];
+  for (let i = 0; i <= a.length; i++) rows.push([i]);
+  for (let j = 1; j <= b.length; j++) rows[0]![j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    let best = Infinity;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let value = Math.min(rows[i - 1]![j]! + 1, rows[i]![j - 1]! + 1, rows[i - 1]![j - 1]! + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, rows[i - 2]![j - 2]! + 1);
+      }
+      rows[i]![j] = value;
+      best = Math.min(best, value);
+    }
+    if (best > max) return max + 1;
+  }
+  return rows[a.length]![b.length]!;
+}
+
+/** Erros tolerados por palavra digitada: nenhum até 3 letras, 1 até 7, 2 a partir de 8. */
+export function typoAllowance(token: string): number {
+  if (token.length < 4) return 0;
+  return token.length < 8 ? 1 : 2;
+}
+
+/**
+ * Quanto custa casar a palavra com o nome (soma dos erros), ou `null` se não casa nem com
+ * tolerância. Casa exato (pedaço do nome, como a busca normal) custa 0; senão, a palavra é
+ * comparada com cada palavra do nome e com o começo de cada uma (quem ainda está digitando).
+ */
+function fuzzyTokenCost(token: string, entry: IndexedCard): number | null {
+  if (entry.name.includes(token) || entry.tags.has(token)) return 0;
+  const allowance = typoAllowance(token);
+  if (allowance === 0) return null;
+  let best: number | null = null;
+  for (const word of entry.name.split(/[^a-z0-9']+/)) {
+    if (word.length === 0) continue;
+    const whole = editDistance(token, word, allowance);
+    const prefix =
+      word.length > token.length
+        ? editDistance(token, word.slice(0, token.length), allowance)
+        : whole;
+    const cost = Math.min(whole, prefix);
+    if (cost <= allowance && (best === null || cost < best)) best = cost;
+  }
+  return best;
+}
+
+/** Resultado da busca tolerante: `approximate` diz se veio da segunda tentativa. */
+export interface TolerantSearchResult {
+  readonly results: CardSearchResult[];
+  readonly approximate: boolean;
+}
+
+/**
+ * Busca normal (`searchCatalog`); se ela não achar nada e houver texto, tenta de novo
+ * tolerando erros de digitação no nome (`typoAllowance`), com os mesmos filtros. A ordem
+ * dos aproximados: menos erros primeiro, depois a ordenação escolhida. Buscas que já acham
+ * algo não mudam de resultado.
+ */
+export function searchCatalogTolerant(
+  index: CardIndex,
+  query: CardQuery,
+  sort: CardSort = DEFAULT_SORT,
+): TolerantSearchResult {
+  const exact = searchCatalog(index, query, sort);
+  const text = normalizeText(query.text);
+  if (exact.length > 0 || text === '') return { results: exact, approximate: false };
+  const tokens = text.split(' ');
+  if (!tokens.some((token) => typoAllowance(token) > 0))
+    return { results: exact, approximate: false };
+
+  const costs = new Map<string, number>();
+  for (const entry of index) {
+    if (!matchesFilters(entry, query)) continue;
+    let total = 0;
+    for (const token of tokens) {
+      const cost = fuzzyTokenCost(token, entry);
+      if (cost === null) {
+        total = -1;
+        break;
+      }
+      total += cost;
+    }
+    if (total > 0) costs.set(entry.card.id, total);
+  }
+  if (costs.size === 0) return { results: exact, approximate: false };
+  // Reaproveita filtros de edição e ordenação da busca normal, sem o texto.
+  const ordered = searchCatalog(index, { ...query, text: '' }, sort).filter((result) =>
+    costs.has(result.card.id),
+  );
+  const position = new Map(ordered.map((result, i) => [result.card.id, i]));
+  ordered.sort(
+    (a, b) =>
+      costs.get(a.card.id)! - costs.get(b.card.id)! ||
+      position.get(a.card.id)! - position.get(b.card.id)!,
+  );
+  return { results: ordered, approximate: true };
+}

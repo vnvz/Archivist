@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import {
   DeckOperationError,
   encodeDeckCode,
@@ -22,8 +22,8 @@ import { DeckSummary } from '../deck-editor/DeckSummary';
 import { useZoneTargeting } from '../deck-editor/zone-targeting';
 import { describeDeckError, saveNewDeck } from '../decks/deck-actions';
 import { useFormatOptions } from '../decks/formats';
-import { ExportDialog } from '../export/ExportDialog';
-import { CopyButton } from '../export/export-ui';
+import { lazyNamed, useOpenedOnce } from '../../ui/lazy';
+import { CopyButton } from '../export/copy-button';
 import { shareUrl } from './share-link';
 
 /** Sem escolhas manuais: no código, cada carta já vem pelo id oficial. */
@@ -40,6 +40,8 @@ export type Shared =
  * enquanto o catálogo carrega). Usado pela tela do deck compartilhado e pela
  * impressão de proxies de um deck compartilhado.
  */
+const ExportDialog = lazyNamed(() => import('../export/ExportDialog'), 'ExportDialog');
+
 export function useSharedDeck(code: string): Shared | null {
   const { data } = useCatalogContext();
   const { m, locale } = useI18n();
@@ -114,6 +116,7 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
+  const exportReady = useOpenedOnce(exporting);
   const [organization, setOrganization] = useListOrganization();
 
   const save = async () => {
@@ -152,17 +155,21 @@ function SharedDeckView({ deck, skipped }: { readonly deck: Deck; readonly skipp
         </div>
       </header>
       {/* Quem recebe o link pode levar a lista ao Omnidex ou gerar a imagem sem salvar o deck. */}
-      <ExportDialog
-        open={exporting}
-        onClose={() => setExporting(false)}
-        deck={deck}
-        formatLabel={labelOf(deck.format)}
-        validation={validation}
-        printHref={routeHref({
-          name: 'print',
-          source: { kind: 'share', code: encodeDeckCode(deck) },
-        })}
-      />
+      {exportReady && (
+        <Suspense fallback={null}>
+          <ExportDialog
+            open={exporting}
+            onClose={() => setExporting(false)}
+            deck={deck}
+            formatLabel={labelOf(deck.format)}
+            validation={validation}
+            printHref={routeHref({
+              name: 'print',
+              source: { kind: 'share', code: encodeDeckCode(deck) },
+            })}
+          />
+        </Suspense>
+      )}
       {error && (
         <p className="alert alert--error" role="alert">
           {error}

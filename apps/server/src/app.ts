@@ -2,6 +2,7 @@ import { Elysia } from 'elysia';
 import type { CatalogService, EncodedSnapshot } from './catalog/service';
 import type { PriceService } from './prices/service';
 import { clientIp, handleFeedback, type FeedbackDeps } from './feedback/handler';
+import { handleClientError } from './client-errors/report';
 
 /** Partes do serviço de catálogo usadas pelas rotas (facilita dublês em testes). */
 export type CatalogProvider = Pick<CatalogService, 'getMeta' | 'getEncoded' | 'status'>;
@@ -16,6 +17,8 @@ export interface AppOptions {
   readonly ipOf?: (request: Request) => string | null;
   /** Preços do TCGplayer; ausente = `/api/prices` responde 503. */
   readonly prices?: PriceProvider;
+  /** Destino da linha de log dos erros do navegador (padrão: `console.error`). */
+  readonly logClientError?: (line: string) => void;
 }
 
 const UNAVAILABLE = {
@@ -60,6 +63,8 @@ function serveEncoded(
  * - `GET /api/prices/meta`   → `PriceMeta`; 503 se indisponível ou desativado.
  * - `GET /api/prices`        → `PriceSnapshot` completo, com ETag e gzip; 503 se indisponível.
  * - `POST /api/feedback`     → formulário de contato (`feedback/handler.ts`).
+ * - `POST /api/client-error` → relatório técnico de erro do navegador, só no log
+ *   (`client-errors/report.ts`).
  */
 export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
   const feedback = options.feedback ?? { store: null, notifier: null, originSalt: '' };
@@ -70,6 +75,13 @@ export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
         '/feedback',
         ({ request }) =>
           handleFeedback(request, feedback, clientIp(request, options.ipOf?.(request) ?? null)),
+        { parse: 'none' },
+      )
+      // `parse: none`: o handler lê e limita o corpo (4 KB).
+      .post(
+        '/client-error',
+        ({ request }) =>
+          handleClientError(request, options.logClientError ?? ((line) => console.error(line))),
         { parse: 'none' },
       )
       .get('/health', () => ({

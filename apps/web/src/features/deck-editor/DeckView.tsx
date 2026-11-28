@@ -504,7 +504,7 @@ function ImageTile(props: EntryProps) {
   const { view, apply, readOnly, viewing, onOpen } = props;
   const { card, name, imageUrl, entry } = view;
   // Brilho foil ao passar o mouse, pela raridade da edição usada no deck.
-  // O nome aparece sobre o espaço reservado só enquanto a imagem carrega (theme.css).
+  // O nome aparece sobre o espaço reservado só enquanto a imagem carrega (styles/editor.css).
   const image = (
     <>
       <span className="foil" data-foil={card ? cardFoilTier(card, entry.editionId) : 'base'}>

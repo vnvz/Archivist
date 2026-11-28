@@ -5,6 +5,8 @@ import { ServerPriceRemote } from './prices/server-remote';
 import { IndexedDbDeckRepository } from './persistence/indexeddb-deck-repository';
 import { IndexedDbWantlistRepository } from './persistence/indexeddb-wantlist-repository';
 import { IndexedDbTierlistRepository } from './persistence/indexeddb-tierlist-repository';
+import { IndexedDbTournamentRepository } from './persistence/indexeddb-tournament-repository';
+import { TournamentPhotoStore } from './persistence/tournament-photo-store';
 import { createUserDbOpener } from './persistence/user-db';
 
 /**
@@ -22,6 +24,9 @@ export const openUserDb = createUserDbOpener();
 export const deckRepository = new IndexedDbDeckRepository({ open: openUserDb });
 export const wantlistRepository = new IndexedDbWantlistRepository({ open: openUserDb });
 export const tierlistRepository = new IndexedDbTierlistRepository({ open: openUserDb });
+export const tournamentRepository = new IndexedDbTournamentRepository({ open: openUserDb });
+/** Fotos das listas usadas nos torneios (arquivos; spec 09 §4.1). */
+export const tournamentPhotos = new TournamentPhotoStore(openUserDb);
 
 /** Identificador aleatório para novos decks (também fora de contexto seguro). */
 export function newDeckId(): string {

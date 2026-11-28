@@ -22,7 +22,7 @@ import { BrandMark } from './BrandMark';
  */
 
 /**
- * Enquadramento (igual ao `.deck-card__art` do theme.css): escala 1,24 com
+ * Enquadramento (igual ao `.deck-card__art` de styles/deck-list.css): escala 1,24 com
  * origem em 50% 30%. A antiga, 1,18, deixava filetes da moldura nas laterais.
  */
 const ZOOM = 1.24;

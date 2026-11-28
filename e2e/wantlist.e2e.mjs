@@ -407,7 +407,11 @@ async function closeDialog(page) {
     .locator('.deck-card', { hasText: 'Promos' })
     .getByRole('button', { name: 'Excluir' })
     .click();
-  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Excluir' }).click();
+  // Sem confirmação: some na hora; fechar o aviso grava a exclusão.
+  await page
+    .locator('.edit-toast', { hasText: 'excluída' })
+    .getByRole('button', { name: 'Fechar aviso' })
+    .click();
   await waitFor(page, () => !document.body.textContent.includes('Promos'));
   ok(
     'renomear, duplicar e excluir',

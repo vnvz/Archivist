@@ -1,0 +1,324 @@
+/* ---------- Diálogo de carta ---------- */
+
+.card-dialog {
+  width: min(1040px, calc(100vw - 2 * var(--space-4)));
+  max-height: calc(100vh - 2 * var(--space-4));
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-3);
+}
+
+.card-dialog::backdrop {
+  background: var(--backdrop);
+}
+
+.card-detail {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.card-detail__media {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 400px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Moldura da carta no diálogo: filete dourado duplo sobre o fundo do tema. */
+.card-frame {
+  padding: var(--space-3);
+  border: 1px solid var(--accent-line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--accent-soft), transparent 70%),
+    linear-gradient(160deg, var(--surface-2), var(--surface-3));
+  box-shadow:
+    inset 0 0 0 4px var(--surface),
+    inset 0 0 0 5px var(--accent-soft),
+    var(--shadow-2);
+}
+
+/*
+ * Desktop: o diálogo ocupa a altura da tela e não rola como um todo. À esquerda, a
+ * carta (que encolhe para caber), a edição e as informações curtas ficam paradas e
+ * centralizadas; só a coluna de informações longas, à direita, rola. O título fica
+ * fixo no topo dessa coluna. No celular (uma coluna) o diálogo inteiro rola.
+ */
+@media (min-width: 760px) {
+  .card-dialog {
+    overflow: hidden;
+  }
+
+  .card-detail {
+    height: calc(100dvh - 2 * var(--space-4) - 2px);
+    grid-template-columns: minmax(300px, 448px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'media header'
+      'media info';
+    gap: 0;
+    padding: 0;
+  }
+
+  .card-detail__header {
+    grid-area: header;
+    padding: var(--space-6) var(--space-6) var(--space-3) var(--space-2);
+  }
+
+  .card-detail__media {
+    grid-area: media;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: var(--space-6);
+    overflow-y: auto;
+    container-type: size;
+  }
+
+  /* Centraliza na altura sem esconder o topo se, por acaso, faltar espaço. */
+  .card-detail__media > :first-child {
+    margin-top: auto;
+  }
+
+  .card-detail__media > :last-child {
+    margin-bottom: auto;
+  }
+
+  /*
+   * Espaço da carta: o tamanho natural (largura da coluna) quando cabe; senão encolhe
+   * até 200px de altura, deixando lugar para as informações curtas logo abaixo.
+   * 26px = respiro (2 × 12px) + borda (2 × 1px) da moldura.
+   */
+  .card-detail__art {
+    flex: 0 1 calc((100cqw - 26px) * 7 / 5 + 26px);
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    container-type: size;
+  }
+
+  .card-detail__art .card-frame {
+    width: min(100cqw, calc((100cqh - 26px) * 5 / 7 + 26px));
+  }
+
+  .card-detail__info {
+    grid-area: info;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--space-6) var(--space-6) var(--space-2);
+  }
+}
+
+.card-detail__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.card-detail__header h2 {
+  font-size: 1.5rem;
+}
+
+.card-detail__info section {
+  margin-top: var(--space-6);
+}
+
+.card-detail__info > :first-child {
+  margin-top: 0;
+}
+
+.card-detail__editions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.edition-meta {
+  margin: 0;
+}
+
+.edition-use {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+}
+
+.card-detail__facts .stat-list {
+  margin: var(--space-2) 0;
+}
+
+.card-detail__facts p {
+  margin: 0;
+}
+
+/* Restrições por formato: os três formatos lado a lado, em uma linha. */
+.card-detail__facts .legality-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+}
+
+.card-detail__facts .legality-list div {
+  padding: var(--space-1) var(--space-2);
+}
+
+.card-detail__facts .legality-list dd {
+  font-size: 0.8125rem;
+}
+
+.card-detail__facts .legality-list + p {
+  font-size: 0.75rem;
+}
+
+.card-detail__facts section h3 {
+  margin: var(--space-3) 0 0;
+}
+
+.card-detail__types {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+/* Linha de tipo no topo da coluna de informações, logo abaixo do nome. */
+.card-detail__summary .card-detail__types {
+  font-size: 1.0625rem;
+}
+
+.card-detail__summary .stat-list {
+  margin-bottom: var(--space-3);
+}
+
+.card-detail__info > .card-detail__add {
+  margin-bottom: var(--space-3);
+}
+
+/*
+ * Celular (uma coluna): as duas colunas se desfazem e os blocos são reordenados para o
+ * texto da carta vir logo depois da imagem (menor); edição, preço e formatos vêm depois.
+ */
+@media (max-width: 759px) {
+  .card-detail__media,
+  .card-detail__info {
+    display: contents;
+  }
+
+  .card-detail {
+    gap: var(--space-3);
+  }
+
+  .card-detail__media > *,
+  .card-detail__info > * {
+    order: 5;
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .card-detail__art {
+    order: 1;
+    width: min(100%, 260px);
+    justify-self: center;
+  }
+
+  .card-detail__media > .button {
+    order: 2;
+    justify-self: center;
+  }
+
+  .card-detail__summary {
+    order: 3;
+  }
+
+  .card-detail__add {
+    order: 4;
+  }
+
+  .card-detail__editions {
+    order: 6;
+  }
+
+  .card-detail__media > .price-card {
+    order: 7;
+  }
+
+  .card-detail__info > .want-add-section {
+    order: 8;
+  }
+
+  .card-detail__legality {
+    order: 9;
+  }
+
+  .card-detail__info > section {
+    order: 10;
+  }
+
+  .card-detail__summary .stat-list {
+    margin-bottom: 0;
+  }
+}
+
+.stat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.stat-list div {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-1) var(--space-3);
+}
+
+.stat-list dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.stat-list dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.card-text {
+  white-space: pre-line;
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: var(--space-3);
+}
+
+.card-flavor {
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+.ruling-list {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.legality-list [data-banned='true'] dd {
+  color: var(--error);
+}
+
+.ruling-list li {
+  border-left: 2px solid var(--border);
+  padding-left: var(--space-3);
+}
+
+.ruling-list p {
+  margin: 0;
+}

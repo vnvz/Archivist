@@ -1,0 +1,75 @@
+/* ---------- Formulário de contato (features/feedback) ---------- */
+
+.field__error {
+  color: var(--error);
+}
+
+.feedback-form__counter {
+  align-self: flex-end;
+}
+
+.feedback-form__counter--over {
+  color: var(--error);
+}
+
+.feedback-form__context {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.feedback-form__context summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.feedback-form__context-list {
+  margin: var(--space-2) 0 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.feedback-form__context-list div {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: var(--space-2);
+}
+
+.feedback-form__context-list dt {
+  color: var(--text-muted);
+}
+
+.feedback-form__context-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* O rótulo da caixa do deck pode ser longo: quebra no celular. */
+.feedback-form .checkbox {
+  white-space: normal;
+}
+
+/* Armadilha para robôs: fora da tela (não `display: none`, que alguns robôs detectam). */
+.feedback-form__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.feedback-sent:focus {
+  outline: none;
+}
+
+.feedback-sent__title {
+  font-weight: 600;
+  font-size: 1.0625rem;
+}
+
+@media (max-width: 480px) {
+  .feedback-form__context-list div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

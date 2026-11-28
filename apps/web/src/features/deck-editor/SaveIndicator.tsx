@@ -15,7 +15,7 @@ export function SaveIndicator({ status, onRetry, onReload, onOverwrite }: SaveIn
   const t = useI18n().m.save;
   return (
     <div className="save-indicator small" role="status" aria-live="polite">
-      {/* Troca de estado ("Salvando…" → "Salvo") com um fade curto (theme.css, Microinterações). */}
+      {/* Troca de estado ("Salvando…" → "Salvo") com um fade curto (styles/microinteractions.css). */}
       <Bump value={state} className="save-indicator__state">
         {state === 'saved' && (
           <span>

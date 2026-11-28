@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { initAccount } from './account/account';
 import { AccountMenu } from './account/AccountMenu';
 import { CatalogProvider } from './catalog/CatalogContext';
@@ -19,18 +19,47 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
-import { CatalogIcon, CounterIcon, DecksIcon, TierlistIcon, WantlistIcon } from './ui/icons';
-import { DamageCounter } from './features/damage-counter/DamageCounter';
-import { PrintPage } from './features/print/PrintPage';
-import { TierlistList } from './features/tierlists/TierlistList';
-import { TierlistEditor } from './features/tierlists/TierlistEditor';
-import { SharedTierlist } from './features/tierlists/SharedTierlist';
+import {
+  CatalogIcon,
+  CounterIcon,
+  DecksIcon,
+  TierlistIcon,
+  TournamentIcon,
+  WantlistIcon,
+} from './ui/icons';
+import { lazyNamed } from './ui/lazy';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeMenu } from './ui/ThemeMenu';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
 import { CREDITS } from './credits';
+import { DeletionToast } from './ui/DeletionToast';
+import { ShortcutsButton } from './ui/ShortcutsDialog';
+
+// Telas pouco usadas em arquivos separados: só baixam quando a pessoa abre a rota.
+const DamageCounter = lazyNamed(
+  () => import('./features/damage-counter/DamageCounter'),
+  'DamageCounter',
+);
+const PrintPage = lazyNamed(() => import('./features/print/PrintPage'), 'PrintPage');
+const TournamentList = lazyNamed(
+  () => import('./features/tournaments/TournamentList'),
+  'TournamentList',
+);
+const TournamentEditor = lazyNamed(
+  () => import('./features/tournaments/TournamentEditor'),
+  'TournamentEditor',
+);
+const TierlistList = lazyNamed(() => import('./features/tierlists/TierlistList'), 'TierlistList');
+const TierlistEditor = lazyNamed(
+  () => import('./features/tierlists/TierlistEditor'),
+  'TierlistEditor',
+);
+const SharedTierlist = lazyNamed(
+  () => import('./features/tierlists/SharedTierlist'),
+  'SharedTierlist',
+);
 
 /** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
@@ -55,6 +84,8 @@ export function App() {
     counter: undefined, // a tela define o próprio título
     print: undefined, // a tela usa o nome do deck
     tierlists: m.tierlists.title,
+    tournaments: m.tournaments.title,
+    tournament: undefined, // a tela usa o nome do torneio
     tierlist: undefined, // a tela usa o nome da tierlist
     'tierlist-share': undefined,
   };
@@ -149,10 +180,19 @@ export function App() {
                 route.name === 'tierlist-share'
               }
               icon={<TierlistIcon />}
+              className="app-nav__link--desktop"
             >
               {m.app.navTierlists}
             </NavLink>
-            {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
+            {/* No celular, Torneios ocupa o lugar de Tierlists na barra de abas (mobile-nav.css). */}
+            <NavLink
+              to={{ name: 'tournaments' }}
+              active={route.name === 'tournaments' || route.name === 'tournament'}
+              icon={<TournamentIcon />}
+            >
+              {m.app.navTournaments}
+            </NavLink>
+            {/* Só no celular (styles/mobile-nav.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
             <NavLink
               to={{ name: 'counter' }}
               active={route.name === 'counter'}
@@ -165,28 +205,42 @@ export function App() {
           <div className="app-header__end">
             <CatalogStatus />
             <LanguageSelect />
+            <ShortcutsButton />
             <ThemeMenu />
             <AccountMenu />
           </div>
         </header>
         <main id="main" className="app-main" tabIndex={-1}>
-          {(route.name === 'home' || route.name === 'feedback') && <Home />}
-          {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
-          {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
-          {route.name === 'decks' && <DeckList />}
-          {route.name === 'import' && (
-            <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
-          )}
-          {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
-          {route.name === 'wantlists' && <WantlistList />}
-          {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
-          {route.name === 'counter' && <DamageCounter />}
-          {route.name === 'tierlists' && <TierlistList />}
-          {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
-          {route.name === 'tierlist-share' && <SharedTierlist key={route.code} code={route.code} />}
-          {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
+          <Suspense
+            fallback={
+              <p className="muted route-loading" role="status">
+                {m.common.loading}
+              </p>
+            }
+          >
+            {(route.name === 'home' || route.name === 'feedback') && <Home />}
+            {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
+            {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
+            {route.name === 'decks' && <DeckList />}
+            {route.name === 'import' && (
+              <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
+            )}
+            {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
+            {route.name === 'wantlists' && <WantlistList />}
+            {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
+            {route.name === 'counter' && <DamageCounter />}
+            {route.name === 'tierlists' && <TierlistList />}
+            {route.name === 'tournaments' && <TournamentList />}
+            {route.name === 'tournament' && <TournamentEditor key={route.id} id={route.id} />}
+            {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
+            {route.name === 'tierlist-share' && (
+              <SharedTierlist key={route.code} code={route.code} />
+            )}
+            {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
+          </Suspense>
         </main>
         <UpdateToast />
+        <DeletionToast />
         <FeedbackDialog route={route} />
         <footer className="app-footer muted small">
           <p>{m.app.footerData}</p>

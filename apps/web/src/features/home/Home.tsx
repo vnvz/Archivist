@@ -9,6 +9,7 @@ import { useWantlistList } from '../wantlists/useWantlistList';
 import { installApp, usePwa } from '../../pwa/register';
 import { HUB_DECKS, HUB_LISTS, HomeHub } from './HomeHub';
 import { HomeIntro } from './HomeIntro';
+import { useHiddenByDeletion } from '../../ui/pending-deletion';
 
 const byUpdated = (a: { updatedAt: string }, b: { updatedAt: string }) =>
   b.updatedAt.localeCompare(a.updatedAt);
@@ -25,17 +26,21 @@ export function Home() {
   const decks = useDeckList();
   const wantlists = useWantlistList();
   const tierlists = useTierlistList();
+  const hiddenByDeletion = useHiddenByDeletion();
   const { canInstall } = usePwa();
   const [creating, setCreating] = useState(false);
 
   const recentDecks = decks.records
+    .filter((r) => !hiddenByDeletion.has(r.kind === 'deck' ? r.deck.id : r.id))
     .flatMap((record): Deck[] => (record.kind === 'deck' ? [record.deck] : []))
     .sort(byUpdated)
     .slice(0, HUB_DECKS);
   const recentWantlists = wantlists.records
+    .filter((r) => !hiddenByDeletion.has(r.kind === 'wantlist' ? r.wantlist.id : r.id))
     .flatMap((record): Wantlist[] => (record.kind === 'wantlist' ? [record.wantlist] : []))
     .slice(0, HUB_LISTS);
   const recentTierlists = tierlists.records
+    .filter((r) => !hiddenByDeletion.has(r.kind === 'tierlist' ? r.tierlist.id : r.id))
     .flatMap((record): Tierlist[] => (record.kind === 'tierlist' ? [record.tierlist] : []))
     .slice(0, HUB_LISTS);
 

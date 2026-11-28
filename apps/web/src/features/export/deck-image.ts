@@ -7,7 +7,7 @@
  * Layouts inspirados nas referências do usuário (`referências/ref_exported_*`):
  * cabeçalho com a carta principal, grade por zona com ×N, painel de
  * estatísticas e rodapé. Visual do tema do site, "Arquivo noturno"
- * (`theme.css`): grafite com brilho dourado, títulos em Cinzel e a arte do
+ * (`styles/tokens.css`): grafite com brilho dourado, títulos em Cinzel e a arte do
  * Champion ao fundo do cabeçalho (como na lista de decks); há variante clara.
  *
  * Qualidade (2026-11-24): o canvas sai sempre em 2× (`IMAGE_SCALE`), com o
@@ -154,7 +154,7 @@ export interface DeckImageResult {
 }
 
 /**
- * Cores da imagem: cópia dos tokens de `theme.css` (o canvas não lê as
+ * Cores da imagem: cópia dos tokens de `styles/tokens.css` (o canvas não lê as
  * variáveis CSS de um tema que não está aplicado). Ao mudar os tokens,
  * atualize aqui.
  */

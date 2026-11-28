@@ -1,0 +1,321 @@
+/* ---------- Controles ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: inherit;
+  font-size: var(--control-font);
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: var(--radius-sm);
+  padding: var(--space-1) var(--space-4);
+  min-height: var(--control-h);
+  box-shadow: var(--shadow-1);
+  transition:
+    background-color 0.135s,
+    border-color 0.135s,
+    color 0.135s,
+    box-shadow 0.135s,
+    transform 0.1s ease-out;
+}
+
+.button:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.button--secondary {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.button--secondary:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: var(--accent-line);
+}
+
+.button--secondary[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* Botão discreto (ações secundárias em cartões e listas). */
+.button--ghost {
+  font-weight: 500;
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  box-shadow: none;
+  min-height: var(--control-h-sm);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--control-font-sm);
+}
+
+.button--ghost:hover:not(:disabled) {
+  background: var(--surface-3);
+  border-color: transparent;
+  color: var(--text);
+}
+
+.button--ghost.button--danger-text:hover:not(:disabled) {
+  color: var(--error);
+}
+
+.link-button,
+.icon-button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 0;
+}
+
+.link-button {
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 3px;
+}
+
+.link-button:hover {
+  color: var(--accent-strong);
+  text-decoration-color: currentColor;
+}
+
+.icon-button {
+  font-size: 1.75rem;
+  line-height: 1;
+  color: var(--text-muted);
+  min-width: 40px;
+  min-height: var(--control-h);
+}
+
+.icon-button:hover {
+  color: var(--text);
+}
+
+/*
+ * Campos de texto: um estilo só para todo campo digitável (inclusive `type="number"`
+ * e campos sem `type`), para nenhum aparecer cru, com o visual padrão do navegador.
+ */
+input:not([type]),
+input[type='search'],
+input[type='text'],
+input[type='email'],
+input[type='number'],
+input[type='url'],
+input[type='tel'],
+input[type='password'],
+textarea,
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-h);
+  width: 100%;
+  transition:
+    border-color 0.135s,
+    box-shadow 0.135s;
+}
+
+input:not([type]):hover,
+input[type='search']:hover,
+input[type='text']:hover,
+input[type='email']:hover,
+input[type='number']:hover,
+input[type='url']:hover,
+input[type='tel']:hover,
+input[type='password']:hover,
+textarea:hover,
+select:hover {
+  border-color: var(--border-strong);
+}
+
+input:not([type]):focus,
+input[type='search']:focus,
+input[type='text']:focus,
+input[type='email']:focus,
+input[type='number']:focus,
+input[type='url']:focus,
+input[type='tel']:focus,
+input[type='password']:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--accent);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.field--grow {
+  flex: 1 1 240px;
+}
+
+/*
+ * Títulos em três níveis (o mesmo em todas as telas):
+ * 1. Página e diálogo: fonte de exibição, 1,5rem (`.page-header h2`, no início do arquivo).
+ * 2. Seção: fonte de exibição, 1,125rem — zonas do deck e da wantlist, seções da página
+ *    inicial, rulings, prévia de impressão. Contagens ao lado ficam na fonte do texto.
+ * 3. Rótulo: sem serifa, pequeno, em maiúsculas e apagado — campos e grupos dentro de
+ *    uma seção (agrupamentos do deck, blocos de estatística, mão de exemplo, mesa).
+ */
+.section-title,
+.deck-zone__title,
+.print-preview-title,
+.card-detail__info section > h3 {
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.deck-zone__title .deck-zone__count {
+  font-family: var(--font);
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.field__label,
+.chip-group legend,
+.deck-group__title,
+.stats-block__title,
+.sample-hand__title,
+.play-zone__title {
+  font-family: var(--font);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.chip-group {
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.chip-group legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+
+.chip-group .chip-group legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.chip-group__items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 4px 12px;
+  min-height: var(--control-h-sm);
+  transition:
+    background-color 0.135s,
+    border-color 0.135s;
+}
+
+.chip:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-3);
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-bottom: var(--space-2);
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.segmented__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: var(--control-font-sm);
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  padding: 4px 12px;
+  /* Trilho (3 px de respiro e 1 px de borda) + item = altura de um botão. */
+  min-height: calc(var(--control-h) - 8px);
+  transition: background-color 0.135s;
+}
+
+.segmented__item[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.segmented__item:hover:not(:disabled) {
+  background: var(--surface-3);
+}
+
+/* Item escolhido: "pílula" elevada em vez de sublinhado. */
+.segmented .segmented__item[aria-checked='true'] {
+  background: var(--surface);
+  box-shadow:
+    var(--shadow-1),
+    inset 0 0 0 1px var(--accent-line);
+  color: var(--text);
+}
