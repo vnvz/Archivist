@@ -1,8 +1,8 @@
 # 03 — Links curtos com prévia e código para embutir
 
 Status: **implementado** em 2026-11-24, versão 0.10.0 (Fase 22 do `ROADMAP.md`;
-`docs/ARCHITECTURE.md` §5.23), **falta a verificação real** (migração aplicada, políticas
-conferidas no banco e links colados nos apps de mensagem). Dúvidas do §11 respondidas pelo usuário em
+`docs/ARCHITECTURE.md` §5.23), **links conferidos nas redes sociais pelo usuário em 2026-11-27** (falta só conferir as
+políticas no banco com dois usuários). Dúvidas do §11 respondidas pelo usuário em
 2026-11-24: (1) foto do momento com "Atualizar"; (2) limite de 200 links por conta; (3) sem
 `<iframe>`; links de tierlist também ficaram de fora. Diferenças: "Meus links" oferece copiar, abrir o
 deck e revogar ("Atualizar" fica no deck, que gera a imagem); a página só existe na Vercel (não na

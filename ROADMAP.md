@@ -323,8 +323,8 @@ contra exemplos oficiais confiáveis.
     cartas ficam pequenas; diálogo sem rolagem horizontal no celular.)*
 -   [x] Evitar cortes, distorções e conteúdo omitido silenciosamente.
 -   [x] Implementar geração e download de um arquivo de imagem.
--   [ ] Testar a exportação nos navegadores suportados. *(Testado no
-    Edge; Firefox e Safari pendentes.)*
+-   [x] Testar a exportação nos navegadores suportados. *(Edge nos
+    testes; Firefox e Safari conferidos pelo usuário em 2026-11-27.)*
 -   [x] Qualidade das imagens (2026-11-24, versão 0.5.4;
     `docs/IMPORT-EXPORT.md` §4): exportação sempre em 2× (decisão do
     usuário), cartas reduzidas em etapas com suavização alta (sem
@@ -335,8 +335,8 @@ contra exemplos oficiais confiáveis.
     descartada pelo usuário por ficar menos bonita. Verificado com testes de
     `planDownscale`, comparação antes/depois em 100% nos 4 formatos × 2
     temas (deck de 64 cartas distintas), DPR 1–3 na lista e e2e
-    (`export`, `wantlist`, `decks`, `a11y`, `responsive`). Pendente:
-    conferir no Firefox.
+    (`export`, `wantlist`, `decks`, `a11y`, `responsive`). Firefox
+    conferido pelo usuário em 2026-11-27.
 
 ### Importação
 
@@ -793,9 +793,8 @@ independentes dos decks. *(Pedido do usuário em 2026-11-19.)*
     sair), segurar o centro zera com Desfazer, tela sempre acesa (Wake
     Lock), nomes e valores salvos no navegador. Item na barra de abas só
     no celular. Verificado: `bun run check`, `e2e:counter` (celular e
-    desktop, axe) e `bun run e2e`. Pendente: conferir em celular real
-    (iOS Safari e Android Chrome), principalmente o toque longo e o Wake
-    Lock.
+    desktop, axe) e `bun run e2e`. Conferido em celulares reais, em
+    partidas, pelo usuário (2026-11-27).
 
 ------------------------------------------------------------------------
 
@@ -1049,10 +1048,11 @@ Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
     redirecionamento, 404 e 503.
 -   [x] Verificado (2026-11-24, versão 0.10.0): `bun run check`,
     `e2e:sharelinks` (Supabase simulado) e as demais suítes e2e.
--   **Pendente:** aplicar a migração e as variáveis na Vercel
-    (`docs/DEPLOYMENT.md` §2.3); conferir as políticas com dois
-    usuários e `anon` no banco real; colar um link real no Discord,
-    WhatsApp, Telegram e X e registrar o resultado.
+-   [x] Conferência real (2026-11-27, pelo usuário): links colados nas
+    redes sociais mostram a prévia (migração e variáveis aplicadas em
+    produção).
+-   **Pendente:** conferir as políticas com dois usuários e `anon` no
+    banco real.
 -   Fora: `<iframe>` e links de tierlist (decisão do usuário).
 
 ------------------------------------------------------------------------
@@ -1132,7 +1132,7 @@ implementação (`docs/specs/`, com índice e ordem sugerida em
     em 2026-11-24: não é necessário. O contador atual continua como está.)*
 -   ~~Link curto com prévia e código para embutir; sem banco de decks
     públicos (`03-LINKS-COM-PREVIA.md`).~~ *(Feito em 2026-11-24, versão
-    0.10.0: Fase 22; falta a conferência real.)*
+    0.10.0: Fase 22; links conferidos nas redes sociais em 2026-11-27.)*
 -   ~~Tierlists de GA (`04-TIERLISTS.md`).~~ *(Feito em 2026-11-24,
     versão 0.9.0: Fase 21.)*
 -   ~~Agrupar e ordenar a lista do deck (`05-AGRUPAR-ORDENAR.md`).~~
@@ -1278,7 +1278,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 5 concluída** (2026-11-13): exportação Omnidex
     (conferida no validador oficial), código do deck com importação,
     importação substituindo um deck existente e imagem em 4 formatos.
-    Pendente: testar a imagem em Firefox/Safari (só Edge disponível).
+    Imagem conferida em Firefox e Safari pelo usuário (2026-11-27).
 -   **Fase 6 concluída** (2026-11-13): painel "Estatísticas" no
     editor (curva, elementos, tipos, raridade, cópias por carta,
     Floating Memory), por zona, atualizado a cada alteração.
@@ -1328,6 +1328,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 21 concluída** (2026-11-24, versão 0.9.0): tierlists.
     Pendente: migração do Supabase antes do deploy.
 -   **Fase 22 implementada** (2026-11-24, versão 0.10.0): links curtos
-    com prévia. Pendente: migração, variáveis e conferência nos apps.
+    com prévia. Links conferidos nas redes sociais (2026-11-27).
 -   **Fase 23 concluída** (2026-11-24, versão 0.11.0): revisão de design
     e UX (sem designer). Próximo: exportação para o Figma.
