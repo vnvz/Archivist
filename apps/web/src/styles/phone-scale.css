@@ -1,0 +1,35 @@
+/* ---------- Escala do texto no celular (2026-11-28) ---------- */
+
+/*
+ * No celular o texto fica 10% menor (pedido do usuário: textos e elementos grandes demais).
+ * `--ui-scale` reduz a fonte raiz (`base.css`), e com ela tudo o que é medido em `rem`,
+ * inclusive o cabeçalho e os menus. Alturas de controles e alvos de toque são em px e não
+ * mudam (44 px continuam 44 px).
+ *
+ * Exceção: a barra de abas em pílula do rodapé fica do tamanho de antes (decisão do
+ * usuário) e divide a escala de volta. Por isso este arquivo vem por último.
+ */
+@media (max-width: 599px) {
+  :root {
+    --ui-scale: 0.9;
+  }
+
+  /* Campos de texto em 16 px: abaixo disso o Safari do iPhone amplia a página ao tocar. */
+  input:not([type]),
+  input[type='search'],
+  input[type='text'],
+  input[type='email'],
+  input[type='number'],
+  input[type='url'],
+  input[type='tel'],
+  input[type='password'],
+  textarea,
+  select {
+    font-size: max(16px, 1em);
+  }
+
+  /* Barra de abas do rodapé: tamanho de antes. */
+  .app-nav__link {
+    font-size: calc(0.6875rem / var(--ui-scale));
+  }
+}

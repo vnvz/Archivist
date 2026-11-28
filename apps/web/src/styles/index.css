@@ -38,3 +38,4 @@
 @import './tournaments.css'; /* Log de torneios */
 @import './share-links.css'; /* Links curtos com prévia */
 @import './microinteractions.css'; /* Microinterações */
+@import './phone-scale.css'; /* Texto menor no celular (por último: compensa os menus) */
