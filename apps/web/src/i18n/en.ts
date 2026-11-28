@@ -1412,6 +1412,18 @@ export const en = {
     rename: 'Rename',
   },
 
+  shortcuts: {
+    open: 'Keyboard shortcuts',
+    title: 'Keyboard shortcuts',
+    search: 'Go to the card search (catalog and deck editor)',
+    undo: 'Undo the last change (deck and wantlist editors)',
+    redo: 'Redo (also Ctrl+Y on Windows)',
+    escape: 'Close dialogs and menus; cancel a drag',
+    tier: 'In a tierlist card menu: move the card to that tier',
+    help: 'Show this list',
+    note: 'Except Esc, shortcuts don’t act while you type in a field or while a dialog is open.',
+  },
+
   feedback: {
     title: 'Contact',
     intro: 'Found a bug or have an idea? Tell us. Only the maintainer reads these messages.',

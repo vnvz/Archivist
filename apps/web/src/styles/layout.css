@@ -37,7 +37,8 @@
   margin-left: auto;
 }
 
-.theme-toggle {
+.theme-toggle,
+.shortcuts-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -56,12 +57,14 @@
     background-color 0.135s;
 }
 
-.theme-toggle:hover {
+.theme-toggle,
+.shortcuts-toggle:hover {
   color: var(--accent);
   border-color: var(--accent-line);
 }
 
-.theme-toggle svg {
+.theme-toggle,
+.shortcuts-toggle svg {
   width: 20px;
   height: 20px;
 }
@@ -318,4 +321,46 @@
 
 .dot--pending {
   background: var(--warn);
+}
+
+/* Atalhos de teclado (ui/ShortcutsDialog.tsx): só onde há teclado físico e espaço. */
+@media (hover: none), (max-width: 759px) {
+  .shortcuts-toggle {
+    display: none;
+  }
+}
+
+.shortcuts-table {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  border-collapse: collapse;
+}
+
+.shortcuts-table th,
+.shortcuts-table td {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.shortcuts-table th {
+  width: 9.5rem;
+  padding-right: var(--space-3);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.shortcuts-table kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 4px;
+  padding: 1px 6px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: center;
 }

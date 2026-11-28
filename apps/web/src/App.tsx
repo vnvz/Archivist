@@ -28,6 +28,7 @@ import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
 import { CREDITS } from './credits';
 import { DeletionToast } from './ui/DeletionToast';
+import { ShortcutsButton } from './ui/ShortcutsDialog';
 
 // Telas pouco usadas em arquivos separados: só baixam quando a pessoa abre a rota.
 const DamageCounter = lazyNamed(
@@ -178,6 +179,7 @@ export function App() {
           <div className="app-header__end">
             <CatalogStatus />
             <LanguageSelect />
+            <ShortcutsButton />
             <ThemeMenu />
             <AccountMenu />
           </div>

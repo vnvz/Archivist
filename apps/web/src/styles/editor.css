@@ -193,6 +193,7 @@
 
 /* Aviso breve após adicionar/remover carta, com "Desfazer". */
 .edit-toast-region,
+.deletion-toast-region,
 /* Aviso de versão nova do app (src/pwa/UpdateToast.tsx): mesma posição e visual. */
 .update-toast {
   position: fixed;

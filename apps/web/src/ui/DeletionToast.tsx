@@ -42,7 +42,7 @@ export function DeletionToast() {
   return (
     <div
       ref={region}
-      className="edit-toast-region"
+      className="deletion-toast-region"
       role="status"
       aria-live="polite"
       onMouseEnter={() => setPaused(true)}
