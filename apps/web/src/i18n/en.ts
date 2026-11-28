@@ -313,6 +313,7 @@ export const en = {
     filters: 'Filters',
     filtersButton: (active: number) => `Filters${active > 0 ? ` (${active})` : ''}`,
     results: (count: string, n: number) => `${count} ${n === 1 ? 'card' : 'cards'}`,
+    approximate: (text: string) => `Nothing exactly matches “${text}”. Showing similar names.`,
     clearAll: 'Clear search and filters',
     empty: 'No cards match these criteria. Try removing some filters.',
     showMore: (n: number) => `Show more (${n} left)`,

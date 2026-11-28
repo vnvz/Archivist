@@ -11,9 +11,12 @@ import {
   buildCardIndex,
   costBucketOf,
   countActiveFilters,
+  editDistance,
   normalizeText,
   searchCards,
   searchCatalog,
+  searchCatalogTolerant,
+  typoAllowance,
   type CardQuery,
   type CardSort,
 } from './search';
@@ -328,5 +331,60 @@ describe('busca por tipo, classe e subtipo (F02)', () => {
   it('ordenação escolhida pelo usuário é respeitada', () => {
     const spirit = found({ text: 'spirit' }, { key: 'name', direction: 'desc' });
     expect(spirit).toEqual([...spirit].sort((a, b) => b.localeCompare(a, 'en')));
+  });
+});
+
+describe('busca tolerante a erros de digitação', () => {
+  const tolerant = (text: string, query: Partial<CardQuery> = {}) => {
+    const { results, approximate } = searchCatalogTolerant(index, {
+      ...EMPTY_QUERY,
+      ...query,
+      text,
+    });
+    return { names: results.map((r) => r.card.name), approximate };
+  };
+
+  it('distância conta troca, inserção, remoção e letras vizinhas invertidas', () => {
+    expect(editDistance('slime', 'slime')).toBe(0);
+    expect(editDistance('slmie', 'slime')).toBe(1);
+    expect(editDistance('spirt', 'spirit')).toBe(1);
+    expect(editDistance('fyre', 'fire')).toBe(1);
+    expect(editDistance('eruptoin', 'eruption')).toBe(1);
+    expect(editDistance('abc', 'xyzabc', 2)).toBe(3);
+  });
+
+  it('tolerância: nada até 3 letras, 1 erro até 7, 2 a partir de 8', () => {
+    expect(typoAllowance('fir')).toBe(0);
+    expect(typoAllowance('fire')).toBe(1);
+    expect(typoAllowance('fatestone')).toBe(2);
+  });
+
+  it('acha com um erro de digitação e avisa que é aproximado', () => {
+    expect(tolerant('slmie eruption')).toEqual({ names: ['Slime Eruption'], approximate: true });
+    expect(tolerant('spirt of fyre')).toEqual({ names: ['Spirit of Fire'], approximate: true });
+    expect(tolerant('fabled azurtie fatsetone')).toEqual({
+      names: ['Fabled Azurite Fatestone'],
+      approximate: true,
+    });
+  });
+
+  it('acha quem ainda está digitando a palavra com erro (começo da palavra)', () => {
+    expect(tolerant('erupt1').names).toEqual(['Slime Eruption']);
+  });
+
+  it('busca que já acha algo não muda (nem fica aproximada)', () => {
+    const exact = searchCatalog(index, { ...EMPTY_QUERY, text: 'fire' }).map((r) => r.card.name);
+    expect(tolerant('fire')).toEqual({ names: exact, approximate: false });
+  });
+
+  it('palavras curtas não toleram erro; texto sem nada parecido não acha', () => {
+    expect(tolerant('fyr')).toEqual({ names: [], approximate: false });
+    expect(tolerant('zzzzzzzz')).toEqual({ names: [], approximate: false });
+  });
+
+  it('os filtros continuam valendo nos aproximados', () => {
+    const slime = cards.find((c) => c.name === 'Slime Eruption')!;
+    const otherType = cards.find((c) => !c.types.some((t) => slime.types.includes(t)))!;
+    expect(tolerant('slmie', { types: [otherType.types[0]!] }).names).toEqual([]);
   });
 });

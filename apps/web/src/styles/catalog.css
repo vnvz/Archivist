@@ -104,6 +104,13 @@
   margin: 0;
 }
 
+/* Busca tolerante: aviso de que os resultados são nomes parecidos (ocupa a linha toda). */
+.results-header__approximate {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .results-header__end {
   display: flex;
   align-items: center;
