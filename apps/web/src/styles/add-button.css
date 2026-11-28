@@ -1,0 +1,122 @@
+/* ---------- Botão de adicionar carta (lente de vidro) ---------- */
+
+/*
+ * Antes: um disco dourado sólido de 40px colado na arte. Agora: uma lente pequena e
+ * translúcida que deixa a carta aparecer; ganha força quando o mouse passa pela carta
+ * e vira uma lente dourada com blur real só quando apontada (uma camada de blur por
+ * vez, nunca a grade inteira). A área de toque continua com 40px (`::before`).
+ */
+.card-tile__add {
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--glass-rim);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  color: var(--text);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    inset 0 -1px 0 var(--edge-shade),
+    var(--shadow-float);
+  opacity: 0.88;
+  transition:
+    opacity 0.135s ease,
+    transform 0.135s var(--ease-settle),
+    background-color 0.135s ease,
+    color 0.135s ease,
+    border-color 0.135s ease;
+}
+
+.card-tile__add::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+}
+
+.card-tile__add svg {
+  width: 16px;
+  height: 16px;
+}
+
+.card-tile__add:hover {
+  filter: none;
+}
+
+/* Mouse sobre a carta: a lente sobe junto com ela e fica mais nítida. */
+@media (hover: hover) {
+  .card-grid__item:hover .card-tile__add,
+  .card-grid__item:focus-within .card-tile__add {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+
+  /* Lente apontada: dourada, com blur real do que está atrás. */
+  button.card-tile__add:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, white);
+    background: color-mix(in srgb, var(--accent) 80%, transparent);
+    color: var(--accent-contrast);
+    transform: translateY(-3px) scale(1.1);
+    -webkit-backdrop-filter: blur(10px) saturate(170%);
+    backdrop-filter: blur(10px) saturate(170%);
+  }
+}
+
+button.card-tile__add:active {
+  transform: translateY(-3px) scale(0.94);
+}
+
+button.card-tile__add:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Carta que não pode entrar no deck: a mesma lente, apagada. */
+.card-tile__add--blocked {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  border-color: var(--glass-rim);
+  background: color-mix(in srgb, var(--bg) 68%, transparent);
+  opacity: 0.75;
+}
+
+/*
+ * Cópias já no deck: a lente se alonga numa cápsula "2 (+)" no mesmo canto, em vez de
+ * outra pílula por cima do custo da carta. O botão fica por cima, na ponta direita.
+ */
+.card-tile__count {
+  top: 7px;
+  left: auto;
+  right: 7px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 34px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-rim);
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-float);
+  transition: transform 0.135s var(--ease-settle);
+}
+
+/* Dentro da cápsula, a lente perde a própria sombra e borda para parecerem uma peça só. */
+.card-tile__count + .card-tile__add {
+  border-color: transparent;
+  box-shadow: none;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .card-grid__item:hover .card-tile__count {
+    transform: translateY(-3px);
+  }
+}

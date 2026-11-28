@@ -1,0 +1,788 @@
+/* ---------- Página inicial ---------- */
+
+/* A marca do cabeçalho leva à página inicial; o visual continua o mesmo. */
+.brand__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.brand__link:hover .brand__text {
+  color: var(--accent);
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.home__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.home__cta {
+  min-height: var(--control-h-lg);
+  justify-content: center;
+  padding-inline: var(--space-6);
+  text-decoration: none;
+}
+
+.home__fan {
+  margin: 0;
+  text-align: center;
+}
+
+/*
+ * Apresentação (features/home/HomeIntro.tsx), para quem chega pela primeira vez.
+ * Editorial e direta: texto à esquerda sobre o fundo da página (sem caixa de vidro),
+ * Champions reais do catálogo em leque à direita, os números do catálogo, um índice
+ * de tudo o que o site faz em grupos numerados (com a arte de um Champion em cada) e
+ * um convite final com arte. Sem grade de ícones. Animações só de entrada e de
+ * hover, curtas, e desligadas com "reduzir movimento" (regra global).
+ */
+.intro-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding: clamp(24px, 5vw, 56px) 0 clamp(16px, 3vw, 32px);
+}
+
+.intro-hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  color: var(--accent);
+  font-size: var(--control-font-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.intro-hero__eyebrow::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+}
+
+.intro-hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.6rem, 7vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.intro-hero__lead {
+  max-width: 34em;
+  margin: var(--space-4) 0 0;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.intro-hero__actions {
+  margin-top: var(--space-6);
+}
+
+.intro-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: var(--control-font-sm);
+}
+
+/* Cada fato com um visto pequeno no dourado do tema. */
+.intro-hero__facts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.intro-hero__facts li::before {
+  content: '';
+  width: 6px;
+  height: 10px;
+  margin-top: -3px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+/* Leque de três cartas: a do meio na frente, as laterais giradas para fora. */
+.intro-cards {
+  position: relative;
+  margin: 0;
+}
+
+/* Brilho atrás do leque, na cor do elemento do Champion do meio (dourado sem elemento). */
+.intro-cards::before {
+  content: '';
+  position: absolute;
+  inset: 4% 8% 14%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--element-1, var(--accent)) 34%, transparent),
+    transparent
+  );
+  filter: blur(24px);
+  pointer-events: none;
+}
+
+.intro-cards__fan {
+  position: relative;
+  height: 380px;
+}
+
+.intro-cards__card {
+  --fan-x: -50%;
+  --fan-y: -50%;
+  --fan-r: 0deg;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 216px;
+  aspect-ratio: 5 / 7;
+  border-radius: 11px;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-3);
+  translate: var(--fan-x) var(--fan-y);
+  rotate: var(--fan-r);
+  transition:
+    translate 0.35s var(--ease-settle, ease-out),
+    rotate 0.35s var(--ease-settle, ease-out);
+}
+
+.intro-cards__card:nth-child(1) {
+  --fan-x: -96%;
+  --fan-y: -46%;
+  --fan-r: -9deg;
+}
+
+.intro-cards__card:nth-child(2) {
+  z-index: 1;
+}
+
+.intro-cards__card:nth-child(3) {
+  --fan-x: -4%;
+  --fan-y: -46%;
+  --fan-r: 9deg;
+}
+
+/* Ao passar o mouse, o leque se abre um pouco. */
+.intro-cards__fan:hover .intro-cards__card:nth-child(1) {
+  --fan-x: -110%;
+  --fan-r: -13deg;
+}
+
+.intro-cards__fan:hover .intro-cards__card:nth-child(2) {
+  --fan-y: -54%;
+}
+
+.intro-cards__fan:hover .intro-cards__card:nth-child(3) {
+  --fan-x: 10%;
+  --fan-r: 13deg;
+}
+
+/* A carta apontada sobe e vem para a frente, com o brilho foil (ver "Brilho foil"). */
+.intro-cards__fan .intro-cards__card:hover {
+  --fan-y: -58%;
+  z-index: 2;
+}
+
+.intro-cards__card .foil {
+  height: 100%;
+  border-radius: inherit;
+}
+
+/* Cartas "distribuídas" quando a arte chega (uma vez, em sequência). */
+.intro-cards__card[data-loaded] {
+  animation: intro-deal 0.6s var(--ease-settle, ease-out) backwards;
+}
+
+.intro-cards__card[data-loaded]:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.intro-cards__card[data-loaded]:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+@keyframes intro-deal {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.94);
+  }
+}
+
+.intro-cards__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.intro-cards__caption {
+  position: relative;
+  /* Duas linhas reservadas: a legenda chega com o catálogo sem empurrar a página. */
+  min-height: calc(2 * 1.5 * 0.75rem);
+  margin-top: var(--space-2);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Números do catálogo: uma faixa entre filetes, números grandes na fonte de exibição. */
+.intro-numbers {
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--border);
+}
+
+.intro-numbers__list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.intro-numbers__item {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  text-align: center;
+}
+
+.intro-numbers__item + .intro-numbers__item {
+  border-left: 1px solid var(--border);
+}
+
+.intro-numbers__value {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-numbers__label {
+  color: var(--text-muted);
+  font-size: var(--control-font-sm);
+}
+
+.intro-numbers__note {
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* Índice de recursos. */
+.intro-features {
+  padding-top: var(--space-4);
+}
+
+.intro-features__title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.intro-group {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+}
+
+.intro-group + .intro-group {
+  border-top: 1px solid var(--border);
+}
+
+.intro-group__number {
+  display: block;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.intro-group__title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.intro-group__intro {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Arte de um Champion na coluna do grupo: o mesmo recorte dos cartões de deck. */
+.intro-group__art {
+  position: relative;
+  height: 112px;
+  margin-top: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
+  box-shadow: var(--shadow-1);
+}
+
+.intro-group__art::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--element-1, var(--accent)),
+    var(--element-2, var(--accent))
+  );
+}
+
+.intro-group__items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Um filete dourado curto marca o início de cada recurso. */
+.intro-feature::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 2px;
+  margin-bottom: var(--space-3);
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0.7;
+}
+
+.intro-feature__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.intro-feature__text {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.intro-feature__link {
+  display: inline-block;
+  margin-top: var(--space-2);
+  color: var(--accent);
+  font-size: var(--control-font-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.intro-feature__link:hover {
+  text-decoration: underline;
+}
+
+.intro-feature__arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  transition: translate 0.15s ease;
+}
+
+.intro-feature__link:hover .intro-feature__arrow {
+  translate: 3px 0;
+}
+
+/*
+ * Convite final: um cartão com a arte de um Champion à direita, que se dissolve no
+ * fundo antes do texto (o texto fica sempre sobre a superfície lisa, sem perder contraste).
+ */
+.intro-closing {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.intro-closing::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--element-1, var(--accent)),
+    var(--element-2, var(--accent))
+  );
+}
+
+.intro-closing__art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 50%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 55%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+
+.intro-closing__body {
+  position: relative;
+  max-width: 56%;
+  padding: clamp(24px, 4vw, 40px);
+}
+
+.intro-closing__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.intro-closing__text {
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+}
+
+.intro-closing__actions {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 899px) {
+  .intro-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .intro-cards__fan {
+    height: 300px;
+  }
+
+  .intro-cards__card {
+    width: 168px;
+  }
+
+  .intro-group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .intro-group__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 160px;
+    grid-template-areas:
+      'number art'
+      'title art'
+      'intro art';
+    column-gap: var(--space-4);
+    align-content: start;
+  }
+
+  .intro-group__number {
+    grid-area: number;
+  }
+
+  .intro-group__title {
+    grid-area: title;
+  }
+
+  .intro-group__intro {
+    grid-area: intro;
+  }
+
+  .intro-group__art {
+    grid-area: art;
+    height: auto;
+    min-height: 96px;
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .home {
+    gap: var(--space-4);
+  }
+
+  .home__actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .intro-cards__fan {
+    height: 240px;
+  }
+
+  .intro-cards__card {
+    width: 132px;
+    border-radius: 7px;
+  }
+
+  .intro-numbers__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-4);
+  }
+
+  .intro-numbers__item:nth-child(3) {
+    border-left: 0;
+  }
+
+  .intro-group__head {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+
+  .intro-group__items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* No celular a arte do convite vira uma faixa no alto, acima do texto. */
+  .intro-closing__art {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 120px;
+    -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent);
+    mask-image: linear-gradient(180deg, #000 40%, transparent);
+  }
+
+  .intro-closing__body {
+    max-width: none;
+    padding-top: 0;
+  }
+}
+
+/*
+ * Hub (features/home/HomeHub.tsx): quem já tem algo salvo. Uma faixa baixa com a
+ * saudação e os atalhos; depois os decks recentes (os cartões da lista de decks, sem
+ * as ações) e, lado a lado, as wantlists e tierlists recentes em linhas.
+ */
+.hub__intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(520px 200px at 0% 0%, var(--accent-soft), transparent 70%),
+    linear-gradient(180deg, var(--glass-shine), transparent 120px), var(--surface-glass);
+  box-shadow:
+    inset 0 1px 0 var(--glass-shine),
+    var(--shadow-1);
+}
+
+.hub__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.hub__greeting p {
+  margin: var(--space-1) 0 0;
+}
+
+.hub__actions {
+  margin-top: 0;
+  justify-content: flex-end;
+}
+
+.hub__section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.hub__section-header h3 {
+  margin: 0;
+}
+
+.hub__all {
+  flex: none;
+  font-size: var(--control-font-sm);
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.hub__all:hover {
+  text-decoration: underline;
+}
+
+.hub__decks,
+.hub__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hub__decks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.hub-card .deck-card__banner {
+  height: 104px;
+}
+
+.hub-card .deck-card__body {
+  padding-bottom: var(--space-3);
+}
+
+.hub-card .deck-card__name {
+  font-size: 1.05rem;
+}
+
+.hub__lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: var(--space-6);
+}
+
+.hub__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hub-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition:
+    border-color 0.135s,
+    background-color 0.135s;
+}
+
+.hub-row:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-3);
+}
+
+.hub-row:hover .hub-row__name {
+  color: var(--accent);
+}
+
+/* Miniatura da arte: o mesmo recorte do cartão (ui/BannerArt.tsx), numa caixa pequena. */
+.hub-row__art {
+  position: relative;
+  flex: none;
+  width: 64px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
+}
+
+.hub-row__art .deck-card__placeholder {
+  width: 24px;
+  height: 24px;
+}
+
+.hub-row__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hub-row__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hub__empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+@media (max-width: 599px) {
+  .hub__intro {
+    padding: var(--space-4);
+  }
+
+  .home .hub__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .hub__actions .home__cta {
+    flex: 1 1 auto;
+    padding-inline: var(--space-4);
+  }
+
+  .hub__lists {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Foto de perfil: mesma moldura redonda da inicial. */
+.account__avatar--photo {
+  display: block;
+  object-fit: cover;
+  background: var(--surface-3);
+}
+
+.account__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: 0 var(--space-1) var(--space-2);
+}
+
+.account__photo .account__error {
+  flex-basis: 100%;
+}

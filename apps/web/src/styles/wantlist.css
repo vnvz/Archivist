@@ -1,0 +1,119 @@
+/* ---------- Wantlist ---------- */
+
+.want-entries {
+  list-style: none;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+}
+
+.want-entry {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.want-entry + .want-entry {
+  border-top: 1px solid var(--surface-2);
+}
+
+.want-entry__image .card-image,
+.want-entry__image img {
+  width: 56px;
+}
+
+.want-entry__image .text-button {
+  display: block;
+  padding: 0;
+}
+
+.want-entry__body {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.want-entry__name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.want-entry__version,
+.want-entry__note {
+  min-height: 32px;
+  padding: 2px var(--space-2);
+  font-size: 0.8125rem;
+}
+
+.want-entry__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* No celular, os controles descem para uma linha própria sob a carta. */
+@media (max-width: 480px) {
+  .want-entry {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .want-entry__image .card-image,
+  .want-entry__image img {
+    width: 48px;
+  }
+
+  .want-entry__controls {
+    grid-column: 2;
+  }
+}
+
+.want-add-section {
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.want-add-section > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.want-add {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.want-add__version {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.want-add__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.want-add__qty input {
+  width: 6rem;
+}
+
+.want-add__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.want-picker {
+  display: grid;
+  gap: var(--space-2);
+}

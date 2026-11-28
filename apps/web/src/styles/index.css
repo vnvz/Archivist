@@ -1,0 +1,39 @@
+/*
+ * Folha de estilo do app, dividida por área (antes um `theme.css` único). A ORDEM IMPORTA:
+ * é a mesma do arquivo original, para a cascata continuar idêntica. Arquivo novo entra no
+ * ponto certo da ordem; regras de uma área ficam no arquivo dela.
+ */
+@import './tokens.css'; /* Tokens de design e os três temas (claro, escuro, Nightframe) */
+@import './base.css'; /* Reset, tipografia, links, foco e utilitários */
+@import './layout.css'; /* Cabeçalho, marca, rodapé, painéis e estado do catálogo */
+@import './controls.css'; /* Botões, campos, chips e seletores segmentados */
+@import './catalog.css'; /* Catálogo e boas-vindas da lista de decks vazia */
+@import './card-dialog.css'; /* Diálogo de detalhe da carta */
+@import './forms.css'; /* Navegação, cabeçalhos de página, formulários e modais */
+@import './deck-list.css'; /* Lista de decks e catálogo em modo de adição */
+@import './editor.css'; /* Editor de deck, desfazer/refazer e menu "Mais" */
+@import './prices.css'; /* Preços do TCGplayer */
+@import './wantlist.css'; /* Wantlists */
+@import './import.css'; /* Importação */
+@import './validation.css'; /* Validação e faixa de resumo do deck */
+@import './export.css'; /* Exportação */
+@import './stats.css'; /* Estatísticas do deck */
+@import './organize.css'; /* Favoritos, pastas, tags e versões do deck */
+@import './glass.css'; /* Linguagem visual de vidro */
+@import './motion.css'; /* Animações de abrir e fechar */
+@import './cards.css'; /* Cartas: foil, carregamento, tamanhos e cores por elemento */
+@import './transitions.css'; /* Troca de tela e troca de tema */
+@import './mobile-nav.css'; /* Barra de abas do celular */
+@import './add-button.css'; /* Botão de adicionar carta */
+@import './account.css'; /* Conta e sincronização */
+@import './home.css'; /* Página inicial */
+@import './share.css'; /* Deck compartilhado por link */
+@import './drag.css'; /* Arrastar e soltar no editor */
+@import './feedback.css'; /* Formulário de contato */
+@import './counter.css'; /* Contador de dano */
+@import './add-menu.css'; /* Menu "Adicionar em…" e wantlist por zona */
+@import './sample-hand.css'; /* Mão de exemplo e mesa de teste */
+@import './print.css'; /* Print & Play */
+@import './tierlists.css'; /* Tierlists */
+@import './share-links.css'; /* Links curtos com prévia */
+@import './microinteractions.css'; /* Microinterações */

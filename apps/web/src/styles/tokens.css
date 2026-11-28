@@ -1,0 +1,234 @@
+/*
+ * Tokens de design — tema "Arquivo noturno".
+ * Escuro por padrão; claro pela preferência do sistema ou pelo botão do cabeçalho
+ * (`<html data-theme="light|dark|midnight">`, definido antes da pintura por
+ * `public/prefs-init.js`). Nightframe: fundo #000000 para telas OLED/AMOLED; é o escuro
+ * padrão no celular (ver "Tema Nightframe" abaixo e `src/ui/theme.ts`).
+ * Mantenha cores apenas aqui para facilitar ajustes de identidade visual (exceções
+ * documentadas: brilho foil e folha do Print & Play). Também aqui: escala de controles
+ * (`--control-*`) e sombras sobre a arte das cartas.
+ * Contraste conferido (≥ 4,5:1, WCAG AA) com `bun run e2e:a11y` nos dois temas.
+ */
+:root {
+  --bg: #10131b;
+  --bg-glow: rgba(217, 184, 103, 0.07);
+  --surface: #171b26;
+  --surface-2: #1f2432;
+  --surface-3: #282e3f;
+  --border: #2b3144;
+  --border-strong: #3d455c;
+  --text: #ece6d6;
+  --text-muted: #a9a293;
+  --accent: #d9b867;
+  --accent-strong: #ebcd82;
+  --accent-contrast: #1c1505;
+  --accent-soft: rgba(217, 184, 103, 0.14);
+  --accent-line: rgba(217, 184, 103, 0.45);
+  --ok: #5ccb97;
+  --warn: #e7bd52;
+  --error: #f27f7f;
+  --danger-fill: #b83a3a;
+  --focus: #8fb6ff;
+  --backdrop: rgba(6, 8, 14, 0.74);
+  --header-bg: rgba(16, 19, 27, 0.86);
+  /* Vidro (ver "Vidro" no fim do arquivo): fundo translúcido, filete de luz e brilho. */
+  --glass-bg: rgba(23, 27, 38, 0.72);
+  --glass-bg-strong: rgba(23, 27, 38, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.1);
+  --glass-shine: rgba(255, 255, 255, 0.07);
+  /*
+   * Repetido por extenso nas linhas `-webkit-backdrop-filter`: o Safari antigo (só com o
+   * prefixo) ignora o valor quando ele vem de uma variável.
+   */
+  --glass-blur: blur(18px) saturate(160%);
+  --backdrop-glass: rgba(6, 8, 14, 0.55);
+  --glass-header: rgba(16, 19, 27, 0.62);
+  --surface-glass: rgba(23, 27, 38, 0.8);
+  --glass-track: rgba(255, 255, 255, 0.04);
+  --glass-lens: rgba(255, 255, 255, 0.07);
+  --ambient-a: rgba(217, 184, 103, 0.09);
+  --ambient-b: rgba(96, 120, 210, 0.08);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 12px 28px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --shadow-3: 0 28px 64px -24px rgba(0, 0, 0, 0.85);
+  --card-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  /*
+   * Sombras e véus sobre imagens de carta e superfícies em relevo: iguais nos três temas
+   * (ficam sobre a arte, não sobre o fundo do tema).
+   */
+  --shadow-badge: 0 1px 4px rgba(0, 0, 0, 0.35);
+  --shadow-float: 0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.3);
+  --shadow-header: 0 8px 24px -18px rgba(0, 0, 0, 0.5);
+  --edge-shade: rgba(0, 0, 0, 0.18);
+  --art-scrim: rgba(0, 0, 0, 0.35);
+  --art-highlight: rgba(255, 255, 255, 0.06);
+  --danger-contrast: #ffffff;
+  /* Fundo da prévia da imagem exportada (o mesmo da imagem gerada, em qualquer tema). */
+  --export-bg: #0b1626;
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --radius-card: 4.5% / 3.2%;
+  --font-display: 'Cinzel Variable', 'Cinzel', Georgia, 'Times New Roman', serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  /*
+   * Escala de controles: botões em pílula, campos, seletores e grupos segmentados
+   * dividem as mesmas alturas e tamanhos de texto (40 px é o padrão; 32 px o compacto,
+   * em cartões, avisos e listas; 44 px só nos atalhos grandes da página inicial).
+   */
+  --control-h: 40px;
+  --control-h-sm: 32px;
+  --control-h-lg: 44px;
+  --control-font: 0.9375rem;
+  --control-font-sm: 0.875rem;
+  --font:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+}
+
+/* Tema claro: escolhido no botão OU vindo do sistema sem escolha explícita.
+ * Os dois blocos têm os mesmos valores (CSS não permite unir uma media query a um seletor). */
+:root[data-theme='light'] {
+  --bg: #f3efe6;
+  --bg-glow: rgba(120, 91, 14, 0.06);
+  --surface: #fffdf8;
+  --surface-2: #f2ecdf;
+  --surface-3: #e8e0cd;
+  --border: #ddd3bd;
+  --border-strong: #c2b597;
+  --text: #211e18;
+  --text-muted: #5b5547;
+  --accent: #785b0e;
+  --accent-strong: #614908;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(120, 91, 14, 0.11);
+  --accent-line: rgba(120, 91, 14, 0.4);
+  --ok: #167347;
+  --warn: #7a5c00;
+  --error: #b42f2f;
+  --danger-fill: #b42f2f;
+  --focus: #1f5fd1;
+  --backdrop: rgba(28, 24, 16, 0.5);
+  --header-bg: rgba(255, 253, 248, 0.88);
+  --glass-bg: rgba(255, 253, 248, 0.72);
+  --glass-bg-strong: rgba(255, 253, 248, 0.9);
+  --glass-rim: rgba(255, 255, 255, 0.8);
+  --glass-shine: rgba(255, 255, 255, 0.6);
+  --backdrop-glass: rgba(28, 24, 16, 0.32);
+  --glass-header: rgba(255, 253, 248, 0.66);
+  --surface-glass: rgba(255, 253, 248, 0.76);
+  --glass-track: rgba(33, 30, 24, 0.05);
+  --glass-lens: rgba(255, 255, 255, 0.85);
+  --ambient-a: rgba(200, 160, 60, 0.12);
+  --ambient-b: rgba(120, 150, 220, 0.1);
+  --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
+  --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
+  --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
+  --card-shadow: 0 4px 12px rgba(40, 30, 10, 0.25);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f3efe6;
+    --bg-glow: rgba(120, 91, 14, 0.06);
+    --surface: #fffdf8;
+    --surface-2: #f2ecdf;
+    --surface-3: #e8e0cd;
+    --border: #ddd3bd;
+    --border-strong: #c2b597;
+    --text: #211e18;
+    --text-muted: #5b5547;
+    --accent: #785b0e;
+    --accent-strong: #614908;
+    --accent-contrast: #ffffff;
+    --accent-soft: rgba(120, 91, 14, 0.11);
+    --accent-line: rgba(120, 91, 14, 0.4);
+    --ok: #167347;
+    --warn: #7a5c00;
+    --error: #b42f2f;
+    --danger-fill: #b42f2f;
+    --focus: #1f5fd1;
+    --backdrop: rgba(28, 24, 16, 0.5);
+    --header-bg: rgba(255, 253, 248, 0.88);
+    --glass-bg: rgba(255, 253, 248, 0.72);
+    --glass-bg-strong: rgba(255, 253, 248, 0.9);
+    --glass-rim: rgba(255, 255, 255, 0.8);
+    --glass-shine: rgba(255, 255, 255, 0.6);
+    --backdrop-glass: rgba(28, 24, 16, 0.32);
+    --glass-header: rgba(255, 253, 248, 0.66);
+    --surface-glass: rgba(255, 253, 248, 0.76);
+    --glass-track: rgba(33, 30, 24, 0.05);
+    --glass-lens: rgba(255, 255, 255, 0.85);
+    --ambient-a: rgba(200, 160, 60, 0.12);
+    --ambient-b: rgba(120, 150, 220, 0.1);
+    --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
+    --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
+    --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
+    --card-shadow: 0 4px 12px rgba(40, 30, 10, 0.25);
+    color-scheme: light;
+  }
+}
+
+/*
+ * Tema Nightframe: fundo preto puro (#000000) para telas OLED/AMOLED, onde pixel preto fica
+ * apagado e gasta menos bateria. Superfícies quase pretas, sem os brilhos ambientes; texto,
+ * destaque e estados iguais ao escuro (contraste conferido pelo `e2e:a11y`).
+ * Escolhido no botão, OU padrão no celular com o sistema escuro e sem escolha salva
+ * (toque como ponteiro principal e o menor lado da tela < 600 px: vale em pé e deitado,
+ * tablets ficam no escuro). Os dois blocos têm os mesmos valores (um teste confere).
+ */
+:root[data-theme='midnight'] {
+  --bg: #000000;
+  --bg-glow: transparent;
+  --surface: #0c0c0f;
+  --surface-2: #141418;
+  --surface-3: #1c1c22;
+  --border: #26262e;
+  --border-strong: #383842;
+  --backdrop: rgba(0, 0, 0, 0.8);
+  --header-bg: rgba(0, 0, 0, 0.88);
+  --glass-bg: rgba(12, 12, 15, 0.78);
+  --glass-bg-strong: rgba(12, 12, 15, 0.92);
+  --glass-rim: rgba(255, 255, 255, 0.09);
+  --glass-shine: rgba(255, 255, 255, 0.06);
+  --backdrop-glass: rgba(0, 0, 0, 0.6);
+  --glass-header: rgba(0, 0, 0, 0.7);
+  --surface-glass: rgba(12, 12, 15, 0.84);
+  --ambient-a: transparent;
+  --ambient-b: transparent;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) and (pointer: coarse) and (max-width: 599px),
+  (prefers-color-scheme: dark) and (pointer: coarse) and (max-height: 599px) {
+  :root:not([data-theme]) {
+    --bg: #000000;
+    --bg-glow: transparent;
+    --surface: #0c0c0f;
+    --surface-2: #141418;
+    --surface-3: #1c1c22;
+    --border: #26262e;
+    --border-strong: #383842;
+    --backdrop: rgba(0, 0, 0, 0.8);
+    --header-bg: rgba(0, 0, 0, 0.88);
+    --glass-bg: rgba(12, 12, 15, 0.78);
+    --glass-bg-strong: rgba(12, 12, 15, 0.92);
+    --glass-rim: rgba(255, 255, 255, 0.09);
+    --glass-shine: rgba(255, 255, 255, 0.06);
+    --backdrop-glass: rgba(0, 0, 0, 0.6);
+    --glass-header: rgba(0, 0, 0, 0.7);
+    --surface-glass: rgba(12, 12, 15, 0.84);
+    --ambient-a: transparent;
+    --ambient-b: transparent;
+    color-scheme: dark;
+  }
+}

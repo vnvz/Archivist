@@ -1,0 +1,183 @@
+/* ---------- Brilho foil nas cartas ---------- */
+
+/* Exceção às variáveis de tema: as cores do reflexo são do efeito, iguais em qualquer tema. */
+
+/*
+ * Ao passar o mouse, um reflexo diagonal atravessa a carta, como numa carta holográfica.
+ * A intensidade segue a raridade da edição exibida (`ui/foil.ts`): suave em
+ * Common/Uncommon, mais claro em Rare, dourado em Super/Ultra/Promo e arco-íris nas
+ * Collector. Só no hover (dispositivos com mouse); custo de pintura só na carta apontada.
+ */
+.foil {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.18) 46%,
+    transparent 58%
+  );
+  position: relative;
+  display: block;
+  border-radius: var(--radius-card);
+  transition: transform 0.135s ease;
+}
+
+.foil[data-foil='rare'] {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.32) 46%,
+    transparent 62%
+  );
+}
+
+.foil[data-foil='super'] {
+  --foil-sheen: linear-gradient(
+    115deg,
+    transparent 26%,
+    rgba(255, 222, 140, 0.32) 39%,
+    rgba(255, 246, 214, 0.5) 47%,
+    rgba(255, 210, 110, 0.3) 55%,
+    transparent 68%
+  );
+}
+
+/* Collector: faixa arco-íris + textura holográfica de listras finas. */
+.foil[data-foil='collector'] {
+  --foil-sheen:
+    repeating-linear-gradient(65deg, rgba(255, 255, 255, 0.07) 0 2px, transparent 2px 6px),
+    linear-gradient(
+      115deg,
+      transparent 14%,
+      rgba(255, 80, 150, 0.4) 27%,
+      rgba(255, 210, 80, 0.45) 36%,
+      rgba(100, 255, 160, 0.45) 45%,
+      rgba(80, 180, 255, 0.45) 54%,
+      rgba(180, 110, 255, 0.4) 63%,
+      transparent 78%
+    );
+}
+
+.foil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  /* "screen" clareia como um reflexo de luz (overlay quase não aparece em arte clara). */
+  mix-blend-mode: screen;
+  background: var(--foil-sheen);
+  background-size: 260% 260%;
+  background-position: 100% 100%;
+  transition:
+    opacity 0.162s ease-out,
+    background-position 0.63s var(--ease-settle);
+}
+
+@media (hover: hover) {
+  .card-tile:hover .foil,
+  .card-tile:focus-visible .foil {
+    transform: translateY(-3px);
+  }
+
+  .card-tile:hover .foil::after,
+  .card-tile:focus-visible .foil::after,
+  .deck-tile__image:hover .foil::after,
+  .deck-tile__image:focus-visible .foil::after,
+  .intro-cards__card:hover .foil::after {
+    opacity: 1;
+    /* Atravessa a carta e repousa com o reflexo à vista enquanto o mouse está em cima. */
+    background-position: 28% 28%;
+  }
+}
+
+/* ---------- Carregamento das imagens (skeleton) ---------- */
+
+/* Enquanto a imagem não chega: um brilho passando devagar sobre a superfície. */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.card-image--pending,
+.card-image--loading {
+  background: linear-gradient(
+      100deg,
+      var(--surface-2) 35%,
+      var(--surface-3) 50%,
+      var(--surface-2) 65%
+    )
+    var(--surface-2);
+  background-size: 250% 100%;
+  animation: shimmer 1.35s linear infinite;
+}
+
+/* ---------- Tamanho das cartas na grade ---------- */
+
+.card-grid[data-size='small'] {
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: var(--space-2);
+}
+
+.card-grid[data-size='small'] .card-tile__name {
+  font-size: 0.75rem;
+}
+
+.card-grid[data-size='large'] {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .card-grid[data-size='small'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .card-grid[data-size='large'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Acentos de cor por elemento ---------- */
+
+/* Moldura do detalhe da carta: brilho e borda com as cores dos elementos da carta. */
+.card-detail[style] .card-frame {
+  border-color: color-mix(in srgb, var(--element-1) 55%, var(--accent-line));
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--element-1) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--element-2) 16%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(160deg, var(--surface-2), var(--surface-3));
+}
+
+/* Cartões de deck: brilho do elemento do Champion subindo da base da arte e um filete. */
+.deck-card[style] .deck-card__banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--element-1), var(--element-2)) bottom / 100% 3px no-repeat,
+    radial-gradient(
+      120% 80% at 50% 115%,
+      color-mix(in srgb, var(--element-1) 38%, transparent),
+      transparent 65%
+    );
+}
+
+.deck-card[style]:hover,
+.deck-card[style]:focus-within {
+  border-color: color-mix(in srgb, var(--element-1) 55%, var(--border));
+}

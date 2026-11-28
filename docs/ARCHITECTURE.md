@@ -37,7 +37,8 @@ Dependências só de desenvolvimento com justificativa específica:
 ├── apps/
 │   ├── web/                     # @ga-deckbuilder/web — React + Vite (somente UI)
 │   │   ├── src/
-│   │   │   ├── main.tsx, App.tsx, theme.css
+│   │   │   ├── main.tsx, App.tsx
+│   │   │   ├── styles/          # CSS por área (tokens, base, layout, telas…); index.css importa na ordem da cascata
 │   │   │   ├── routing.ts       # navegação por hash (#/ início, #/decks, #/decks/:id, #/catalog, #/wants, #/wants/:id)
 │   │   │   ├── services.ts      # instâncias compartilhadas (cache, servidor, repositórios de decks e wantlists)
 │   │   │   ├── account/         # conta opcional (Supabase): login, menu, sincronização em segundo plano
@@ -319,7 +320,7 @@ Implementada e conferida contra o validador oficial com 26 decklists reais
 ### 5.5 Exportação de imagem (Fase 5)
 Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin = 'anonymous'`).
 Visual do tema do site (redesenho de 2026-11-15): as cores são uma cópia dos tokens de
-`theme.css` em `PALETTES` (`deck-image.ts`), em versão escura e clara, porque o canvas não lê
+`styles/tokens.css` em `PALETTES` (`deck-image.ts`), em versão escura e clara, porque o canvas não lê
 as variáveis CSS de um tema que não está aplicado. Ao mudar os tokens, atualize as duas.
 Qualidade (2026-11-24): canvas sempre em 2× (`IMAGE_SCALE`, layout em unidades lógicas com
 `setTransform`), cartas reduzidas em etapas com `imageSmoothingQuality = 'high'`
@@ -327,7 +328,13 @@ Qualidade (2026-11-24): canvas sempre em 2× (`IMAGE_SCALE`, layout em unidades 
 de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
 
 ### 5.6 Tema visual "Arquivo noturno" (2026-11-14)
-- Todas as cores, sombras e raios são tokens CSS em `apps/web/src/theme.css` (`:root`). Três
+- **CSS por área** (2026-11-27): o antigo `theme.css` único (~8.400 linhas) virou 34 arquivos
+  em `apps/web/src/styles/` (tokens, base, layout, controles, catálogo, editor, preços, conta,
+  página inicial, contador, mão de exemplo, impressão, tierlists, microinterações…), cada um com
+  um trecho contínuo do original. `styles/index.css` os importa **na mesma ordem**, então a
+  cascata não mudou (o CSS do build saiu idêntico byte a byte). Regra nova entra no arquivo da
+  área; arquivo novo entra no ponto certo da ordem em `index.css`.
+- Todas as cores, sombras e raios são tokens CSS em `apps/web/src/styles/tokens.css` (`:root`). Três
   temas: **claro**, **escuro** e **Nightframe** (2026-11-19, chamado de Midnight até
   2026-11-27; o nome homenageia a carta Nightframe, e o id interno continua `midnight` para
   não perder escolhas já salvas). O **menu de tema** do cabeçalho (`src/ui/ThemeMenu.tsx`,
@@ -347,7 +354,7 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   agenda a troca para a próxima virada (`msUntilNextThemeChange`) e confere de novo quando a aba
   volta a ficar visível (temporizadores atrasam com o aparelho suspenso). Horários fixos, sem
   configuração, para manter o menu simples.
-- **Microinterações** (2026-11-27, seção "Microinterações" no fim de `theme.css`): fade da
+- **Microinterações** (2026-11-27, `styles/microinteractions.css`): fade da
   imagem da carta ao carregar, "pulo" da quantidade no deck e "pop" da estrela de favorito
   (`ui/Bump.tsx`: só anima quando o valor muda depois de montado, nunca ao abrir a tela),
   entrada das cartas na zona, barras de estatística por recorte (`clip-path` com `--fill`,
@@ -873,7 +880,7 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
 
 ### 5.24 Revisão de design e UX (Fase 23, 2026-11-24)
 
-- **Tema (`apps/web/src/theme.css`):** cores, sombras e véus sobre a arte só como variáveis no
+- **Tema (`apps/web/src/styles/tokens.css`):** cores, sombras e véus sobre a arte só como variáveis no
   `:root` (exceções documentadas: brilho foil e folha do Print & Play, iguais em qualquer tema).
   Escala de controles: `--control-h` (40 px, padrão de botões, campos, seletores e trilho dos
   grupos segmentados), `--control-h-sm` (32 px: compactos, "fantasma", chips) e `--control-h-lg`

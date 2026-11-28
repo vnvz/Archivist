@@ -152,7 +152,7 @@ export function App() {
             >
               {m.app.navTierlists}
             </NavLink>
-            {/* Só no celular (theme.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
+            {/* Só no celular (styles/mobile-nav.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
             <NavLink
               to={{ name: 'counter' }}
               active={route.name === 'counter'}

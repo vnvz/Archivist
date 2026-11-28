@@ -1,0 +1,254 @@
+/* ---------- Validação ---------- */
+
+.badge--error {
+  color: var(--error);
+}
+
+.validation {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.validation[data-status='valid'] {
+  border-left-color: var(--ok);
+}
+
+.validation[data-status='invalid'] {
+  border-left-color: var(--error);
+}
+
+.validation__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  cursor: pointer;
+}
+
+.validation__status {
+  font-weight: 600;
+}
+
+.validation__icon {
+  display: inline-block;
+  width: 1.25em;
+}
+
+.validation[data-status='valid'] .validation__icon {
+  color: var(--ok);
+}
+
+.validation[data-status='invalid'] .validation__icon {
+  color: var(--error);
+}
+
+.validation[data-status='incomplete'] .validation__icon {
+  color: var(--warn);
+}
+
+.validation__issues {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.validation__issues li[data-severity='error']::marker {
+  color: var(--error);
+}
+
+.validation__issues li[data-severity='warning']::marker {
+  color: var(--warn);
+}
+
+.validation__issues li[data-severity='info'] {
+  color: var(--text-muted);
+}
+
+.validation__source {
+  margin: var(--space-2) 0 0;
+}
+
+.deck-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Faixa de resumo do deck: validade, estatísticas e preço numa linha; um painel abre abaixo. */
+.deck-summary {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--warn);
+  margin-bottom: var(--space-3);
+}
+
+.deck-summary[data-status='valid'] {
+  border-left-color: var(--ok);
+}
+
+.deck-summary[data-status='invalid'] {
+  border-left-color: var(--error);
+}
+
+.deck-summary[data-status='valid'] .validation__icon {
+  color: var(--ok);
+}
+
+.deck-summary[data-status='invalid'] .validation__icon {
+  color: var(--error);
+}
+
+.deck-summary[data-status='incomplete'] .validation__icon {
+  color: var(--warn);
+}
+
+/* Uma linha só: os itens encolhem e o texto quebra dentro deles (celular: grade, abaixo). */
+.deck-summary__bar {
+  display: flex;
+}
+
+.deck-summary__item {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.135s;
+}
+
+.deck-summary__item + .deck-summary__item {
+  border-left: 1px solid var(--border);
+}
+
+.deck-summary__item:hover,
+.deck-summary__item[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+
+.deck-summary__item:first-child {
+  border-top-left-radius: calc(var(--radius-lg) - 4px);
+}
+
+.deck-summary__item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.deck-summary__text {
+  flex: 1 1 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px var(--space-2);
+  min-width: 0;
+}
+
+.deck-summary__title {
+  font-weight: 600;
+}
+
+/* O ícone não se separa da palavra ("✓ Válido"). */
+.deck-summary__item--validation .deck-summary__title {
+  white-space: nowrap;
+}
+
+.deck-summary__price {
+  font-size: 0.875rem;
+}
+
+/* Seta: aponta para baixo fechado, para cima aberto. */
+.deck-summary__chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.deck-summary__chevron::before {
+  content: '▾';
+  display: inline-block;
+  transition: transform 0.135s;
+}
+
+.deck-summary__item[aria-expanded='true'] .deck-summary__chevron::before {
+  transform: rotate(180deg);
+}
+
+.deck-summary__panel {
+  padding: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.deck-summary__panel .validation__issues,
+.deck-summary__panel .deck-stats__zones {
+  margin-top: 0;
+}
+
+/* Celular: barra em duas linhas e faixa de resumo em grade 2×2. */
+@media (max-width: 599px) {
+  /* Barra: modo e exibição na primeira linha; o destino (sem o rótulo visível) na segunda. */
+  .deck-toolbar__add {
+    order: 2;
+    flex-basis: 100%;
+  }
+
+  .deck-toolbar__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  /* Grade 2×2: validade e mão de exemplo em cima; estatísticas e preço embaixo. */
+  .deck-summary__bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .deck-summary__item--validation {
+    order: 1;
+  }
+
+  .deck-summary__item--hand {
+    order: 2;
+  }
+
+  .deck-summary__item--stats {
+    order: 3;
+    border-left: none;
+  }
+
+  .deck-summary__item--price {
+    order: 4;
+  }
+
+  .deck-summary__item--stats,
+  .deck-summary__item--price {
+    border-top: 1px solid var(--border);
+  }
+}
+
+.deck-status--valid {
+  color: var(--ok);
+}
+
+.deck-status--invalid {
+  color: var(--error);
+}
+
+.deck-status--incomplete {
+  color: var(--warn);
+}
