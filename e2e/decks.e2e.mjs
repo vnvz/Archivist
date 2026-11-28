@@ -545,6 +545,24 @@ const addButton = (page, card, zoneLabel) =>
   await deleteCopy();
   await waitFor(page, () => document.querySelectorAll('.deck-card').length === 1);
   await listToast.getByRole('button', { name: 'Fechar aviso' }).click();
+  // A exclusão é gravada ao fechar o aviso (assíncrona): espera chegar ao banco antes de
+  // recarregar, senão o recarregamento pode chegar antes (visto na CI, mais lenta).
+  const storedCount = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve, reject) => {
+          const open = indexedDB.open('ga-deckbuilder-user');
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const req = open.result.transaction('decks').objectStore('decks').count();
+            req.onsuccess = () => {
+              open.result.close();
+              resolve(req.result);
+            };
+          };
+        }),
+    );
+  for (let i = 0; i < 50 && (await storedCount()) !== 1; i++) await page.waitForTimeout(100);
   await page.reload();
   await page.locator('.deck-card').first().waitFor();
   ok(
