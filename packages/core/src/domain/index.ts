@@ -12,3 +12,6 @@ export * from './wantlist-repository';
 export * from './wantlist-sets';
 export * from './tierlist';
 export * from './tierlist-repository';
+export * from './tournament';
+export * from './tournament-ops';
+export * from './tournament-repository';
