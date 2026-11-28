@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { Suspense, useEffect, useRef, type ReactNode } from 'react';
 import { initAccount } from './account/account';
 import { AccountMenu } from './account/AccountMenu';
 import { CatalogProvider } from './catalog/CatalogContext';
@@ -20,17 +20,29 @@ import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
 import { CatalogIcon, CounterIcon, DecksIcon, TierlistIcon, WantlistIcon } from './ui/icons';
-import { DamageCounter } from './features/damage-counter/DamageCounter';
-import { PrintPage } from './features/print/PrintPage';
-import { TierlistList } from './features/tierlists/TierlistList';
-import { TierlistEditor } from './features/tierlists/TierlistEditor';
-import { SharedTierlist } from './features/tierlists/SharedTierlist';
+import { lazyNamed } from './ui/lazy';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeMenu } from './ui/ThemeMenu';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
 import { CREDITS } from './credits';
+
+// Telas pouco usadas em arquivos separados: só baixam quando a pessoa abre a rota.
+const DamageCounter = lazyNamed(
+  () => import('./features/damage-counter/DamageCounter'),
+  'DamageCounter',
+);
+const PrintPage = lazyNamed(() => import('./features/print/PrintPage'), 'PrintPage');
+const TierlistList = lazyNamed(() => import('./features/tierlists/TierlistList'), 'TierlistList');
+const TierlistEditor = lazyNamed(
+  () => import('./features/tierlists/TierlistEditor'),
+  'TierlistEditor',
+);
+const SharedTierlist = lazyNamed(
+  () => import('./features/tierlists/SharedTierlist'),
+  'SharedTierlist',
+);
 
 /** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
@@ -170,21 +182,31 @@ export function App() {
           </div>
         </header>
         <main id="main" className="app-main" tabIndex={-1}>
-          {(route.name === 'home' || route.name === 'feedback') && <Home />}
-          {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
-          {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
-          {route.name === 'decks' && <DeckList />}
-          {route.name === 'import' && (
-            <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
-          )}
-          {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
-          {route.name === 'wantlists' && <WantlistList />}
-          {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
-          {route.name === 'counter' && <DamageCounter />}
-          {route.name === 'tierlists' && <TierlistList />}
-          {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
-          {route.name === 'tierlist-share' && <SharedTierlist key={route.code} code={route.code} />}
-          {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
+          <Suspense
+            fallback={
+              <p className="muted route-loading" role="status">
+                {m.common.loading}
+              </p>
+            }
+          >
+            {(route.name === 'home' || route.name === 'feedback') && <Home />}
+            {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
+            {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
+            {route.name === 'decks' && <DeckList />}
+            {route.name === 'import' && (
+              <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
+            )}
+            {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
+            {route.name === 'wantlists' && <WantlistList />}
+            {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
+            {route.name === 'counter' && <DamageCounter />}
+            {route.name === 'tierlists' && <TierlistList />}
+            {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
+            {route.name === 'tierlist-share' && (
+              <SharedTierlist key={route.code} code={route.code} />
+            )}
+            {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
+          </Suspense>
         </main>
         <UpdateToast />
         <FeedbackDialog route={route} />

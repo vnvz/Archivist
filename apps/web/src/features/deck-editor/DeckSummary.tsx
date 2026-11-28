@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Deck, ValidationReport } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { PriceDetails, useDeckPrice, usePriceSummary } from '../prices/PricePanel';
-import { SampleHandPanel } from '../sample-hand/SampleHand';
+import { lazyNamed } from '../../ui/lazy';
 import { StatsDetails, useStatsSummary } from './stats';
 import { ValidationDetails, useValidationHeadline } from './validation';
 
@@ -15,6 +15,9 @@ type Section = 'validation' | 'stats' | 'price' | 'hand';
  * validação abre sozinha quando o deck fica inválido e fecha quando fica
  * válido; a mudança é anunciada por uma região `role="status"`.
  */
+// Mão de exemplo e mesa de teste: código separado, baixa ao abrir o painel.
+const SampleHandPanel = lazyNamed(() => import('../sample-hand/SampleHand'), 'SampleHandPanel');
+
 export function DeckSummary({
   deck,
   report,
@@ -121,7 +124,9 @@ export function DeckSummary({
           ) : open === 'stats' ? (
             <StatsDetails deck={deck} />
           ) : open === 'hand' ? (
-            <SampleHandPanel deck={deck} />
+            <Suspense fallback={<p className="muted small">{m.common.loading}</p>}>
+              <SampleHandPanel deck={deck} />
+            </Suspense>
           ) : (
             <PriceDetails deck={deck} result={price} />
           )}

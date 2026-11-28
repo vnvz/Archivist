@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { Suspense, useEffect, useId, useMemo, useState } from 'react';
 import {
   WANT_NOTE_MAX_LENGTH,
   WANTLIST_NAME_MAX_LENGTH,
@@ -41,13 +41,18 @@ import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogB
 import { editionImageUrl, rarityLabel } from '../catalog-browser/format';
 import { SaveIndicator } from '../deck-editor/SaveIndicator';
 import type { WantAddMode } from './AddToWantlist';
-import { WantlistExportDialog } from './WantlistExportDialog';
+import { lazyNamed, useOpenedOnce } from '../../ui/lazy';
 import { WantPricePanel, WantPriceTag } from '../prices/WantPricePanel';
 import { useWantlistEditor, type WantlistEditor as Editor } from './useWantlistEditor';
 import { EditModeToggle } from '../../ui/EditModeToggle';
 import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
 
 /** Tela de uma wantlist: busca de cartas à esquerda, cartas procuradas à direita. */
+const WantlistExportDialog = lazyNamed(
+  () => import('./WantlistExportDialog'),
+  'WantlistExportDialog',
+);
+
 export function WantlistEditor({ id }: { readonly id: WantlistId }) {
   const editor = useWantlistEditor(id);
   const { state } = editor;
@@ -102,6 +107,7 @@ function EditorView({
   const [pane, setPane] = useState<'search' | 'list'>('search');
   const [catalogCollapsed, setCatalogCollapsed] = useCatalogCollapsed();
   const [exporting, setExporting] = useState(false);
+  const exportReady = useOpenedOnce(exporting);
   const [selected, setSelected] = useState<CatalogCard | null>(null);
   // F01: último modo usado (preferência única); wantlist vazia abre em Editar, como o deck novo.
   const [editMode, setEditMode] = useState<EditMode>(() =>
@@ -199,11 +205,15 @@ function EditorView({
         />
       </div>
 
-      <WantlistExportDialog
-        open={exporting}
-        onClose={() => setExporting(false)}
-        wantlist={wantlist}
-      />
+      {exportReady && (
+        <Suspense fallback={null}>
+          <WantlistExportDialog
+            open={exporting}
+            onClose={() => setExporting(false)}
+            wantlist={wantlist}
+          />
+        </Suspense>
+      )}
 
       {editor.operationError && (
         <p className="alert alert--error" role="alert">

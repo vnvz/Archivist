@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { Suspense, useEffect, useId, useState } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
@@ -26,10 +26,9 @@ import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
-import { ExportDialog } from '../export/ExportDialog';
 import { cardIssueBadges, useDeckValidation } from './validation';
 import { DeckSummary } from './DeckSummary';
-import { VersionsDialog } from './VersionsDialog';
+import { lazyNamed, useOpenedOnce } from '../../ui/lazy';
 import { EditNoticeToast } from './EditNoticeToast';
 import { MoreMenu } from '../../ui/MoreMenu';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
@@ -72,6 +71,10 @@ function saveViewMode(mode: DeckViewMode): void {
 }
 
 /** Tela de edição: catálogo à esquerda, deck (imagens por zona) à direita. */
+// Diálogos pesados e pouco usados: o código baixa na primeira vez que abrem.
+const ExportDialog = lazyNamed(() => import('../export/ExportDialog'), 'ExportDialog');
+const VersionsDialog = lazyNamed(() => import('./VersionsDialog'), 'VersionsDialog');
+
 export function DeckEditor({ id }: { readonly id: DeckId }) {
   const editor = useDeckEditor(id);
   const { state } = editor;
@@ -127,6 +130,8 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   const [catalogCollapsed, setCatalogCollapsed] = useCatalogCollapsed();
   const [exporting, setExporting] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
+  const exportReady = useOpenedOnce(exporting);
+  const versionsReady = useOpenedOnce(versionsOpen);
   const [sendingWants, setSendingWants] = useState(false);
   const [drag, setDrag] = useState<CardDrag | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -368,23 +373,31 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
       </div>
 
       {/* Fora das abas: no celular a aba do deck pode estar oculta (display: none). */}
-      <VersionsDialog
-        open={versionsOpen}
-        onClose={() => setVersionsOpen(false)}
-        deck={deck}
-        apply={apply}
-        readOnly={readOnly}
-        labelOf={labelOf}
-      />
-      <ExportDialog
-        open={exporting}
-        onClose={() => setExporting(false)}
-        deck={deck}
-        formatLabel={labelOf(deck.format)}
-        validation={validation}
-        printHref={routeHref({ name: 'print', source: { kind: 'deck', id: deck.id } })}
-        linkable
-      />
+      {versionsReady && (
+        <Suspense fallback={null}>
+          <VersionsDialog
+            open={versionsOpen}
+            onClose={() => setVersionsOpen(false)}
+            deck={deck}
+            apply={apply}
+            readOnly={readOnly}
+            labelOf={labelOf}
+          />
+        </Suspense>
+      )}
+      {exportReady && (
+        <Suspense fallback={null}>
+          <ExportDialog
+            open={exporting}
+            onClose={() => setExporting(false)}
+            deck={deck}
+            formatLabel={labelOf(deck.format)}
+            validation={validation}
+            printHref={routeHref({ name: 'print', source: { kind: 'deck', id: deck.id } })}
+            linkable
+          />
+        </Suspense>
+      )}
 
       <SendToWantlistDialog
         open={sendingWants}

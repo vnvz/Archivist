@@ -5,6 +5,7 @@ import type { Messages } from './en';
 export const ptBR: Messages = {
   common: {
     retry: 'Tentar novamente',
+    loading: 'Carregando…',
     cancel: 'Cancelar',
     close: 'Fechar',
     save: 'Salvar',
