@@ -206,6 +206,10 @@
   border-radius: var(--radius);
 }
 
+.empty-state > p:last-child {
+  margin-bottom: 0;
+}
+
 .card-grid {
   list-style: none;
   margin: 0;
