@@ -13,7 +13,7 @@ export function useMediaQuery(query: string): boolean {
   );
 }
 
-/** Mesma largura do layout de celular em `theme.css`. */
+/** Mesma largura do layout de celular em `styles/`. */
 export const PHONE_QUERY = '(max-width: 599px)';
 
 /** Mouse ou trackpad: arrastar e soltar só faz sentido assim. */

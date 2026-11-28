@@ -4,7 +4,7 @@ import { getDefaultEdition, type CatalogCard, type EditionId } from '@ga-deckbui
  * Intensidade do brilho "foil" ao passar o mouse sobre uma carta, pela raridade
  * oficial da edição exibida (`/option/search` → `rarity`): 1 Common, 2 Uncommon,
  * 3 Rare, 4 Super Rare, 5 Ultra Rare, 6 Promotional Rare, 7–9 Collector.
- * Só visual (`theme.css`, "Brilho foil").
+ * Só visual (`styles/cards.css`, "Brilho foil").
  */
 export type FoilTier = 'base' | 'rare' | 'super' | 'collector';
 

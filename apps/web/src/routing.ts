@@ -155,7 +155,7 @@ export function navigate(route: Route): void {
 /**
  * Troca de tela com a View Transitions API: o navegador fotografa a tela antiga,
  * o React desenha a nova (`flushSync`, dentro do callback) e as duas se cruzam
- * num fade curto (`theme.css`, "Transição entre telas"). Sem suporte, com
+ * num fade curto (`styles/transitions.css`). Sem suporte, com
  * "reduzir movimento" ou com a aba em segundo plano, a troca é imediata.
  */
 function withViewTransition(update: () => void) {

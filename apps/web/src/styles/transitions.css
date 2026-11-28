@@ -1,0 +1,63 @@
+/* ---------- Transição entre telas ---------- */
+
+/* `routing.ts` usa a View Transitions API: a tela antiga some rápido e a nova aparece. */
+@keyframes view-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: view-out 100ms var(--ease-leave) both;
+}
+
+::view-transition-new(root) {
+  animation: view-in 160ms var(--ease-settle) both;
+}
+
+/* ---------- Troca de tema ---------- */
+
+/*
+ * `ThemeMenu.tsx`: o tema novo se revela num círculo que nasce do botão de tema
+ * (centro e raio em `--theme-switch-*`). A borda do círculo é esfumada: uma
+ * máscara em gradiente radial (opaca até 80% do raio, some até 100%) que cresce
+ * do botão; a faixa esfumada acompanha o tamanho do círculo. Só a máscara de uma
+ * foto da página é animada (sem layout nem filtro de blur, que custaria mais). O
+ * quadrado da máscara termina com 2,5× o raio, para a parte opaca (0,4 do lado)
+ * cobrir a tela inteira. As transições de cor ficam desligadas para a foto nova
+ * já sair pronta.
+ */
+:root[data-theme-switch] *,
+:root[data-theme-switch] *::before,
+:root[data-theme-switch] *::after {
+  transition: none !important;
+}
+
+@keyframes theme-reveal {
+  from {
+    mask-size: 0 0;
+    mask-position: var(--theme-switch-x) var(--theme-switch-y);
+  }
+
+  to {
+    mask-size: calc(var(--theme-switch-r) * 2.5) calc(var(--theme-switch-r) * 2.5);
+    mask-position: calc(var(--theme-switch-x) - var(--theme-switch-r) * 1.25)
+      calc(var(--theme-switch-y) - var(--theme-switch-r) * 1.25);
+  }
+}
+
+:root[data-theme-switch]::view-transition-old(root) {
+  animation: none;
+}
+
+:root[data-theme-switch]::view-transition-new(root) {
+  mask-image: radial-gradient(closest-side, #000 80%, transparent);
+  mask-repeat: no-repeat;
+  animation: theme-reveal 420ms var(--ease-settle) both;
+}

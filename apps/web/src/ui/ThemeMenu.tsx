@@ -132,7 +132,7 @@ export function ThemeMenu() {
 
 /**
  * Troca de tema com um toque visual: o tema novo se revela num círculo que
- * nasce do botão, com a borda esfumada (~420 ms, `theme.css`, "Troca de tema"). Usa a View
+ * nasce do botão, com a borda esfumada (~420 ms, `styles/transitions.css`, "Troca de tema"). Usa a View
  * Transitions API, como a troca de telas (`routing.ts`): o navegador anima duas
  * fotos da página, sem recalcular o layout a cada quadro, e as transições de cor
  * dos elementos ficam desligadas durante a troca. Sem suporte, com "reduzir
