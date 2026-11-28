@@ -215,6 +215,7 @@ Protector entrava sem ter essa edição).
 | `web/persistence/sync-base-store.ts` | Bases da sincronização no banco do usuário (versão 3) | 13 |
 | `core/feedback` | Esquema, limites e saneamento dos relatos do formulário de contato (§5.11) | — |
 | `server/feedback`, `api/feedback.ts` | `POST /api/feedback`: validação, limite de envios, Supabase e e-mail ao mantenedor (§5.11) | — |
+| `server/client-errors`, `api/client-error.ts`, `web/errors/report-errors.ts` | `POST /api/client-error` (2026-11-27): erros não tratados do código do site, só em produção, no máximo 5 por visita, sem dados pessoais (rota sem ids, arquivo e linha, versão, idioma, navegador); viram uma linha `client-error` no log da Vercel, nada em banco. Política de privacidade atualizada | — |
 | `core/moderation` | Filtro de palavrões nos nomes (`checkName`, lista de termos, allowlist; `DECK-VALIDATION.md` §8) | — |
 | `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
 | `web/features/damage-counter`, `web/ui/useWakeLock.ts` | Contador de dano de dois jogadores (`#/counter`, §5.12): lógica pura, persistência local, tela cheia, tela sempre acesa | — |

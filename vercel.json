@@ -10,6 +10,10 @@
       "maxDuration": 10,
       "includeFiles": "{apps/server/src/feedback/**,packages/core/src/feedback/**}"
     },
+    "api/client-error.ts": {
+      "maxDuration": 5,
+      "includeFiles": "apps/server/src/client-errors/**"
+    },
     "api/share-page.ts": {
       "maxDuration": 10,
       "includeFiles": "{apps/server/src/share/**,packages/core/src/interchange/share-link.ts}"

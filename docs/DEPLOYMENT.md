@@ -120,9 +120,14 @@ endereço do site mudar, atualize `og:url` e `og:image`. As imagens são geradas
 
 ## 2.1 Formulário de contato na Vercel (2026-11-19)
 
-O formulário de contato (`docs/ARCHITECTURE.md` §5.11) é a única função serverless do projeto:
+O formulário de contato (`docs/ARCHITECTURE.md` §5.11) é uma função serverless:
 `api/feedback.ts`, no runtime Bun da Vercel (`"bunVersion": "1.x"` no `vercel.json`). O resto
-continua estático.
+continua estático, exceto `api/share-page.ts` (links curtos) e `api/client-error.ts`.
+
+**Relatórios de erro (2026-11-27):** `api/client-error.ts` não precisa de configuração nem de
+variável de ambiente. Para ver os erros do site em produção: painel da Vercel → projeto → Logs,
+filtrando por `client-error` (cada relatório é uma linha JSON com tipo, mensagem, arquivo e
+linha, rota, versão, idioma e navegador). O tempo de retenção é o do plano da Vercel.
 
 **Configuração (uma vez):**
 
