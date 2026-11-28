@@ -310,6 +310,7 @@ export const ptBR: Messages = {
     filters: 'Filtros',
     filtersButton: (active) => `Filtros${active > 0 ? ` (${active})` : ''}`,
     results: (count, n) => `${count} ${n === 1 ? 'carta' : 'cartas'}`,
+    approximate: (text) => `Nada com exatamente “${text}”. Mostrando nomes parecidos.`,
     clearAll: 'Limpar busca e filtros',
     empty: 'Nenhuma carta encontrada com esses critérios. Tente remover alguns filtros.',
     showMore: (n) => `Mostrar mais (${n} restantes)`,

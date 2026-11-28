@@ -11,7 +11,7 @@ import {
   DEFAULT_SORT,
   EMPTY_QUERY,
   countActiveFilters,
-  searchCatalog,
+  searchCatalogTolerant,
   type CardQuery,
   type CardSearchResult,
   type CardSort,
@@ -112,8 +112,9 @@ function Browser({
 
   // Mantém a digitação fluida: a filtragem usa o valor "adiado" da consulta.
   const deferredQuery = useDeferredValue(query);
-  const results = useMemo(
-    () => searchCatalog(data.index, deferredQuery, sort),
+  // Sem resultado exato, tenta tolerando erros de digitação no nome (core/catalog/search.ts).
+  const { results, approximate } = useMemo(
+    () => searchCatalogTolerant(data.index, deferredQuery, sort),
     [data.index, deferredQuery, sort],
   );
   const activeFilters = countActiveFilters(query);
@@ -234,6 +235,11 @@ function Browser({
             <h2 id="results-title" aria-live="polite">
               {t.results(number(results.length), results.length)}
             </h2>
+            {approximate && (
+              <p className="results-header__approximate muted small" role="status">
+                {t.approximate(deferredQuery.text.trim())}
+              </p>
+            )}
             <div className="results-header__end">
               {(activeFilters > 0 || query.text !== '') && (
                 <button
