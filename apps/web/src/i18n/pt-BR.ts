@@ -1402,6 +1402,18 @@ export const ptBR: Messages = {
     rename: 'Renomear',
   },
 
+  shortcuts: {
+    open: 'Atalhos de teclado',
+    title: 'Atalhos de teclado',
+    search: 'Ir para a busca de cartas (catálogo e editor de deck)',
+    undo: 'Desfazer a última alteração (editores de deck e wantlist)',
+    redo: 'Refazer (também Ctrl+Y no Windows)',
+    escape: 'Fechar diálogos e menus; cancelar um arrastar',
+    tier: 'No menu de uma carta da tierlist: mover a carta para aquela tier',
+    help: 'Mostrar esta lista',
+    note: 'Fora o Esc, os atalhos não agem enquanto você digita num campo ou com um diálogo aberto.',
+  },
+
   feedback: {
     title: 'Contato',
     intro: 'Achou um erro ou tem uma ideia? Conte para nós. Só o mantenedor lê estas mensagens.',

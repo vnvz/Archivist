@@ -73,6 +73,13 @@ for (const scheme of ['dark', 'light']) {
   await page.locator('.intro-cards__card img').first().waitFor({ timeout: 30000 });
   check(`${tag} página inicial (apresentação)`, await audit(page));
 
+  // Atalhos de teclado: "?" abre a lista (desktop), Esc fecha.
+  await page.keyboard.press('Shift+Slash');
+  await page.locator('dialog.modal[open] .shortcuts-table').waitFor();
+  check(`${tag} atalhos de teclado`, await audit(page));
+  await page.keyboard.press('Escape');
+  await page.locator('dialog.modal[open]').waitFor({ state: 'detached' });
+
   // Importação com prévia.
   await page.goto(`${BASE}#/import`);
   await page.locator('.import-textarea').waitFor({ timeout: 30000 });

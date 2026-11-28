@@ -71,6 +71,7 @@
   }
 
   .edit-toast-region,
+  .deletion-toast-region,
   .update-toast {
     bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   }
