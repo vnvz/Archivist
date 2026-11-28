@@ -64,6 +64,16 @@ jobs:
           echo "Catálogo não ficou pronto em 10 minutos."
           cat server.log
           exit 1
+      # Os preços só sincronizam depois do catálogo; até lá `/api/prices` responde 503 e o
+      # navegador registra o erro no console (que os e2e verificam). Se o TCGCSV não
+      # responder a tempo, segue assim mesmo e o log do servidor mostra o motivo.
+      - name: Esperar os preços
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/prices/meta > /dev/null; then exit 0; fi
+            sleep 5
+          done
+          echo "::warning::Preços não ficaram prontos em 5 minutos."
       - name: Ponta a ponta (importar, editar, exportar, acessibilidade)
         env:
           E2E_BASE_URL: http://localhost:3000/
