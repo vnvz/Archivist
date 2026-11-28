@@ -37,6 +37,7 @@ import { useFormatOptions } from '../decks/formats';
 import { useDeckList } from '../decks/useDeckList';
 import { Modal } from '../../ui/Modal';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
+import { Bump } from '../../ui/Bump';
 
 const DISPLAY_ORDER: readonly ZoneId[] = [
   'material',
@@ -255,7 +256,10 @@ function Importer({
         {preview && (
           <div className="import-summary" role="status" aria-live="polite">
             <p>
-              <strong>{totalCards}</strong> {t.willImport(totalCards)}
+              <strong>
+                <Bump value={totalCards}>{totalCards}</Bump>
+              </strong>{' '}
+              {t.willImport(totalCards)}
               {skipped.length > 0 && (
                 <>
                   {' '}

@@ -36,6 +36,7 @@ import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-dra
 import { SideboardPoints } from './SideboardPoints';
 
 import type { DeckViewMode } from '../../ui/ViewModeToggle';
+import { Bump } from '../../ui/Bump';
 export type { DeckViewMode };
 
 const WANT_PICK: WantAddMode = { kind: 'pick' };
@@ -450,7 +451,7 @@ function QuantityControls({ view, apply, readOnly }: ControlProps) {
         −
       </button>
       <span className="deck-entry__qty" aria-label={t.copies(entry.quantity)}>
-        {entry.quantity}
+        <Bump value={entry.quantity}>{entry.quantity}</Bump>
       </span>
       <button
         type="button"
@@ -532,7 +533,9 @@ function ImageTile(props: EntryProps) {
         )}
         <span className="deck-tile__qty" aria-hidden={viewing ? undefined : true}>
           {viewing && <span className="visually-hidden">{t.copies(entry.quantity)}</span>}
-          <span aria-hidden="true">{entry.quantity}</span>
+          <span aria-hidden="true">
+            <Bump value={entry.quantity}>{entry.quantity}</Bump>
+          </span>
         </span>
         {/* Com mouse, aparece sobre a imagem ao passar o cursor ou focar; no toque, abaixo dela. */}
         {!viewing && (
@@ -572,7 +575,7 @@ function ListRow(props: EntryProps & { readonly catalogLoaded: boolean }) {
       {viewing ? (
         <span className="deck-entry__controls">
           <span className="deck-entry__qty" aria-label={t.copies(entry.quantity)}>
-            {entry.quantity}
+            <Bump value={entry.quantity}>{entry.quantity}</Bump>
           </span>
         </span>
       ) : (

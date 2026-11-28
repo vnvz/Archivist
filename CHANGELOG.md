@@ -33,6 +33,28 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.11.6 (2026-11-27)
+
+-   Microinterações para o site ficar mais agradável de usar, todas
+    curtas e desligadas com "reduzir movimento" no sistema: imagens
+    das cartas entram em fade ao carregar; a quantidade da carta no
+    deck dá um "pulo" ao mudar; cartas novas entram na zona com fade;
+    a estrela de favorito dá um "pop"; as barras das estatísticas
+    crescem até o valor novo; o selo de validade troca de cor suave;
+    "Copiado" aparece com ✓; as cartas da mão de exemplo entram
+    distribuídas; botões, chips e seletores afundam um pouco ao
+    pressionar.
+-   Mais microinterações: cartões das listas (decks, wantlists,
+    tierlists, início), cartas da wantlist e da tierlist, versões
+    salvas e painéis de preço entram com fade; as abas do diálogo
+    Exportar e a troca Deck/Buscar no celular trocam em fade; o balão
+    de ajuda aparece suave; os alvos de soltar (zonas do deck e mesa de
+    teste) realçam com transição; o total da importação dá um "pulo"
+    ao mudar; "Salvando…" → "Salvo" troca em fade.
+-   Lista de decks: o filtro "Todos / Favoritos" fica sempre à vista
+    quando há decks ("Favoritos (0)" desabilitado sem favoritos). Antes
+    ele surgia ao favoritar o primeiro deck e empurrava a lista.
+
 ## 0.11.5 (2026-11-27)
 
 -   Vidro nos menus do cabeçalho: o menu de tema ficava só
