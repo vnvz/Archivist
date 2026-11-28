@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { BASE, createReport, editorAction, launchBrowser } from './lib.mjs';
+import { BASE, createReport, editorAction, launchBrowser, waitFor } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
@@ -282,12 +282,13 @@ for (const scheme of ['dark', 'light']) {
     .getByRole('button', { name: /^Nightframe/ })
     .click();
   // A animação começa um quadro depois do clique (a View Transition é assíncrona).
-  const animating = await page
-    .waitForFunction(
-      () => document.getAnimations().some((a) => a.animationName === 'theme-reveal'),
-      null,
-      { timeout: 500, polling: 'raf' },
-    )
+  // `waitFor` (lib.mjs) e não `page.waitForFunction`, que a CSP do build de produção bloqueia.
+  const animating = await waitFor(
+    page,
+    () => document.getAnimations().some((a) => a.animationName === 'theme-reveal'),
+    null,
+    { timeout: 500 },
+  )
     .then(() => true)
     .catch(() => false);
   await page.waitForTimeout(600);
