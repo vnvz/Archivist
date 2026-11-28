@@ -11,6 +11,14 @@ body {
   margin: 0;
 }
 
+/*
+ * Escala do texto: 1 no desktop; menor no celular (`phone-scale.css`). Os tamanhos em `rem`
+ * acompanham; o tamanho de fonte escolhido no navegador continua valendo (é um percentual).
+ */
+html {
+  font-size: calc(100% * var(--ui-scale, 1));
+}
+
 body {
   min-height: 100vh;
   /* Brilho dourado discreto no topo; gradiente estático, sem custo de animação. */
@@ -19,7 +27,7 @@ body {
   background-repeat: no-repeat;
   color: var(--text);
   font-family: var(--font);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   scrollbar-color: var(--border-strong) transparent;

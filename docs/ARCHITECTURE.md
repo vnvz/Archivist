@@ -394,6 +394,12 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   o bilinear do `<img>`; o canvas só existe perto da tela (memória) e o `<img>` fica por baixo
   como base. Medido com 14 decks em DPR 3 e CPU 4× mais lenta: rolagem igual (~7 ms por quadro)
   e ~20–30 ms a mais para a lista aparecer.
+- **Escala do texto no celular (0.13.2, 2026-11-28):** `--ui-scale` (0,9 abaixo de 600 px) reduz a
+  fonte raiz em percentual (`base.css`), e com ela tudo o que é medido em `rem`; alturas de
+  controles e alvos de toque são em px e não mudam. Cabeçalho e menus seguem a escala; só a barra
+  de abas em pílula do rodapé divide a escala de volta (`styles/phone-scale.css`, último da
+  cascata), a pedido do usuário. Os
+  campos de texto ficam em 16 px (o Safari do iPhone amplia a página ao focar campos menores).
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos três temas, inclusive com o tema
   trocado pelo menu, com o menu aberto e com o Nightframe padrão do celular.
 - **Botões** (revisão de 2026-11-19): ação ou navegação de interface usa `.button` (principal),
@@ -966,6 +972,13 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   numa coluna centralizada. **Esquema v2:** resultado `noShow` (vitória à parte, como o bye; sem
   dado, placar nem quem começou; fora das estatísticas por Champion) e `finished` (só leitura até
   reabrir; substitui Editar/Visualizar nesta tela). Decisões do usuário de 2026-11-28.
+- **Imagem do torneio (0.13.2, 2026-11-28)**, referência do usuário: `tournament-image.ts` desenha
+  no canvas com a paleta, as fontes e a escala 2× da imagem do deck (`export/deck-image.ts`, que
+  ganhou as cores de derrota e empate). Largura de 1080 px lógicos e altura pelo conteúdo
+  (comentários quebram em até 6 linhas). Cabeçalho com a arte do Champion usado (mesmo recorte do
+  `ChampionTile`), retrospecto, nome, data, etiquetas e "Feito com Archivist"; uma faixa por
+  rodada com selos e o tom do resultado; a decklist (código GADB1 congelado), se pedida.
+  `TournamentImageExport.tsx` é carregado só ao abrir a exportação de um torneio (aba padrão).
 - **Testes:** `core/domain/tournament-*.test.ts`, `core/stats/tournament-stats.test.ts`,
   `core/interchange/tournament-export.test.ts`, `core/sync/sync.test.ts` (tipo novo e app
   antigo), `web/test/indexeddb-tournament-repository.test.ts`, `tournament-photo*.test.ts`,

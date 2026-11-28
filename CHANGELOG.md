@@ -33,6 +33,21 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.13.2 (2026-11-28)
+
+-   **Torneio como imagem:** "Exportar" no torneio abre na imagem, pronta
+    para compartilhar. Mostra o deck com a arte do Champion e o
+    retrospecto, uma faixa por rodada com a arte do Champion do
+    oponente, os selos de dado, 1º/2º e resultado, e o comentário logo
+    abaixo. A altura acompanha o número de rodadas. Chaves para o nome
+    do torneio, a decklist, os comentários e os nomes dos oponentes
+    (estes desligados por padrão). CSV e texto continuam em "Texto e
+    CSV".
+-   **Celular:** textos 10% menores, inclusive no cabeçalho e nos menus.
+    Só a barra de abas em pílula do rodapé fica do tamanho de antes; os
+    campos de texto seguem em 16 px (abaixo disso o iPhone amplia a tela
+    ao tocar).
+
 ## 0.13.1 (2026-11-28)
 
 Redesign do log de torneios, a partir de referências de layout enviadas pelo usuário.
