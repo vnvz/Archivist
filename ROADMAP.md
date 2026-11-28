@@ -1099,6 +1099,33 @@ depois.)* Documentação: `docs/ARCHITECTURE.md` §5.24.
 
 ------------------------------------------------------------------------
 
+## Fase 24 --- Polimento de produto
+
+**Objetivo:** deixar o site mais fluido, leve e confiável no uso diário,
+a partir da lista de sugestões aprovada pelo usuário em 2026-11-27.
+Versões 0.11.6 e 0.12.0.
+
+-   [x] Microinterações curtas (fade, pulo, pop, entrada de itens,
+    barras que crescem, botões que afundam), desligadas com "reduzir
+    movimento"; filtro de favoritos sempre à vista.
+-   [x] CSS dividido por área em `apps/web/src/styles/` (cascata
+    idêntica; CSS do build igual byte a byte).
+-   [x] Telas e diálogos pouco usados carregados sob demanda (JS
+    principal 730 → 615 KB).
+-   [x] Excluir deck, wantlist ou tierlist com "Desfazer" em vez de
+    confirmação (a exclusão só é gravada quando o aviso fecha).
+-   [x] Janela de atalhos de teclado (tecla "?" e botão no desktop).
+-   [x] Busca do catálogo tolerante a erros de digitação.
+-   [x] Revisão dos estados vazios.
+-   [x] e2e na CI: importar, editar, exportar e acessibilidade contra o
+    build de produção.
+-   [x] Relatórios de erro de produção nos logs da Vercel, sem dados
+    pessoais; política de privacidade atualizada.
+-   Adiado: miniaturas das cartas na grade (a API oficial só oferece
+    500×700; decisão do usuário, 2026-11-27).
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1331,3 +1358,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     com prévia. Links conferidos nas redes sociais (2026-11-27).
 -   **Fase 23 concluída** (2026-11-24, versão 0.11.0): revisão de design
     e UX (sem designer). Próximo: exportação para o Figma.
+-   **Fase 24 concluída** (2026-11-27, versões 0.11.6 e 0.12.0):
+    polimento de produto (microinterações, carregamento sob demanda,
+    desfazer exclusões, atalhos, busca tolerante, estados vazios, e2e
+    na CI e relatórios de erro).
