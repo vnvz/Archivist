@@ -34,7 +34,15 @@ describe('retrospecto', () => {
       r({ result: 'loss' }),
       r({ result: 'draw' }),
     ]);
-    expect(rec).toEqual({ wins: 2, losses: 1, draws: 1, byes: 1, matches: 4, winRate: 0.5 });
+    expect(rec).toEqual({
+      wins: 2,
+      losses: 1,
+      draws: 1,
+      byes: 1,
+      noShows: 0,
+      matches: 4,
+      winRate: 0.5,
+    });
   });
 
   it('conjunto vazio: % nula', () => {
@@ -153,5 +161,19 @@ describe('filtros', () => {
     expect(
       filterTournaments(list, { ...EMPTY_TOURNAMENT_FILTER, text: 'acao' }).map((x) => x.id),
     ).toEqual(['c']);
+  });
+});
+
+describe('no show (2026-11-28)', () => {
+  it('conta como vitória, à parte; fora do dado, de começar e do Champion', () => {
+    const s = tournamentStats([
+      r({ result: 'noShow', opponentChampion: champ('Lorraine') }),
+      r({ result: 'loss', firstGameStart: dice(true), opponentChampion: champ('Lorraine') }),
+    ]);
+    expect(s.record).toMatchObject({ wins: 1, losses: 1, noShows: 1, byes: 0, matches: 2 });
+    expect(s.byChampion[0]!.record.matches).toBe(1);
+    expect(s.dice.excluded).toBe(0);
+    expect(s.start.excluded).toBe(0);
+    expect(s.byType.bo3.matches).toBe(1);
   });
 });

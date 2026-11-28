@@ -1,12 +1,14 @@
-import { useMemo, useState, useId } from 'react';
+import { useCallback, useId, useMemo, useState } from 'react';
 import {
   TOURNAMENT_LIMITS,
   addRound,
+  matchRecord,
   moveRound,
   newRound,
   normalizeRound,
   removeRound,
   roundNumber,
+  setTournamentFinished,
   updateRound,
   updateTournament,
   type OpponentChampion,
@@ -16,8 +18,6 @@ import {
 } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { navigate, routeHref } from '../../routing';
-import { EditModeToggle } from '../../ui/EditModeToggle';
-import { initialEditMode, saveEditMode, type EditMode } from '../../ui/edit-mode';
 import { HistoryButtons, useUndoShortcuts } from '../../ui/HistoryButtons';
 import { Modal } from '../../ui/Modal';
 import { MoreMenu } from '../../ui/MoreMenu';
@@ -26,6 +26,7 @@ import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { useFormatOptions } from '../decks/formats';
 import { SaveIndicator } from '../deck-editor/SaveIndicator';
 import { ReportProblemButton } from '../feedback/ReportProblemButton';
+import { ChampionTile } from './ChampionTile';
 import { ListUsed } from './ListUsed';
 import { RoundForm } from './RoundForm';
 import { TournamentExportDialog } from './TournamentExportDialog';
@@ -84,7 +85,30 @@ export function TournamentEditor({ id }: { readonly id: TournamentId }) {
 type Dialog =
   | { readonly kind: 'none' }
   | { readonly kind: 'export' }
+  | { readonly kind: 'details' }
   | { readonly kind: 'round'; readonly round: TournamentRound; readonly isNew: boolean };
+
+const svg = (d: string) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path
+      d={d}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+const ICONS = {
+  back: 'M19 12H5M11 6l-6 6 6 6',
+  plus: 'M12 5v14M5 12h14',
+  lock: 'M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z',
+  photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.5 9.5h.01',
+  share:
+    'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM8.6 13.5l6.8 4M15.4 6.5l-6.8 4',
+  chevron: 'M6 9l6 6 6-6',
+} as const;
 
 function EditorView({
   tournament,
@@ -93,25 +117,37 @@ function EditorView({
   readonly tournament: Tournament;
   readonly editor: Editor;
 }) {
-  const { apply, saveStatus, undo, redo } = editor;
+  const { apply, saveStatus } = editor;
   const { m, locale } = useI18n();
   const t = m.tournaments;
-  const { options: formatOptions, labelOf } = useFormatOptions();
-  const readOnly = saveStatus.state === 'read-only';
-  const [editMode, setEditMode] = useState<EditMode>(() =>
-    initialEditMode(tournament.rounds.length === 0),
-  );
-  const editable = !readOnly && editMode === 'edit';
+  const { labelOf } = useFormatOptions();
+  const storageReadOnly = saveStatus.state === 'read-only';
+  const finished = tournament.finished;
+  const editable = !storageReadOnly && !finished;
   const [dialog, setDialog] = useState<Dialog>({ kind: 'none' });
   const [roundError, setRoundError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [announce, setAnnounce] = useState('');
+  const [picking, setPicking] = useState(false);
   const close = () => {
     setDialog({ kind: 'none' });
     setRoundError(null);
   };
 
+  // Finalizado: nada muda até reabrir (nem pelo atalho de desfazer).
+  const undo = useCallback(() => {
+    if (!finished) editor.undo();
+  }, [editor, finished]);
+  const redo = useCallback(() => {
+    if (!finished) editor.redo();
+  }, [editor, finished]);
   useUndoShortcuts(undo, redo);
+
+  const setFinished = (value: boolean) => {
+    if (apply((x) => setTournamentFinished(x, value), { record: false })) {
+      setAnnounce(value ? t.finishedNotice : t.reopenedNotice);
+    }
+  };
 
   // Champions já registrados (em todos os torneios), para aparecerem primeiro na busca.
   const { records } = useTournamentList();
@@ -164,77 +200,104 @@ function EditorView({
       isNew: true,
     });
 
+  const record = matchRecord(tournament.rounds);
+  const deckChampion = tournament.deck?.champion
+    ? { cardId: null, name: tournament.deck.champion }
+    : null;
+  const placement = tournament.placement
+    ? t.placementOf(tournament.placement, tournament.playerCount)
+    : '';
+
   return (
     <div className="tournament-editor">
-      <div className="editor-header">
+      <div className="tournament-top">
         <a
-          className="button button--ghost button--compact"
+          className="icon-button tournament-top__back"
           href={routeHref({ name: 'tournaments' })}
+          aria-label={t.back}
+          title={t.back}
         >
-          {t.back}
+          {svg(ICONS.back)}
         </a>
-        <CommitInput
-          label={t.nameLabel}
-          className="deck-name-input"
-          value={tournament.name}
-          max={TOURNAMENT_LIMITS.name}
-          disabled={!editable}
-          required
-          onCommit={(name) => apply((x) => updateTournament(x, { name }))}
-        />
-        {!readOnly && (
-          <HistoryButtons
-            canUndo={editor.canUndo}
-            canRedo={editor.canRedo}
-            onUndo={undo}
-            onRedo={redo}
-          />
-        )}
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => setDialog({ kind: 'export' })}
-        >
-          {t.exportButton}
-        </button>
-        <MoreMenu label={m.editor.more} text={m.editor.more}>
-          <button
-            type="button"
-            className="more-menu__item"
-            onClick={() =>
-              void duplicateExistingTournament(tournament)
-                .then((copy) => navigate({ name: 'tournament', id: copy.id }))
-                .catch((error: unknown) => setActionError(describeTournamentError(error)))
-            }
-          >
-            {t.duplicate}
-          </button>
-          {!readOnly && (
+        <div className="tournament-top__title">
+          <h2 className="tournament-top__name">{tournament.name}</h2>
+          <p className="tournament-top__date muted small">
+            {formatEventDate(tournament.date, locale)}
+          </p>
+        </div>
+        <div className="tournament-top__actions">
+          {editable && (
+            <HistoryButtons
+              canUndo={editor.canUndo}
+              canRedo={editor.canRedo}
+              onUndo={undo}
+              onRedo={redo}
+            />
+          )}
+          <MoreMenu label={t.moreActions} text={m.editor.more}>
+            {editable && (
+              <button
+                type="button"
+                className="more-menu__item"
+                onClick={() => setDialog({ kind: 'details' })}
+              >
+                {t.editDetails}
+              </button>
+            )}
             <button
               type="button"
-              className="more-menu__item more-menu__item--danger"
-              onClick={() => {
-                const { id, name } = tournament;
-                requestDeletion({
-                  id,
-                  text: t.deletedNotice(name),
-                  failedText: m.common.deleteFailed(name),
-                  commit: () => deleteTournament(id),
-                });
-                navigate({ name: 'tournaments' });
-              }}
+              className="more-menu__item"
+              onClick={() => setDialog({ kind: 'export' })}
             >
-              {t.delete}
+              {t.exportButton}
             </button>
-          )}
-        </MoreMenu>
-        <SaveIndicator
-          status={saveStatus}
-          onRetry={editor.retrySave}
-          onReload={editor.reload}
-          onOverwrite={editor.overwrite}
-        />
+            <button
+              type="button"
+              className="more-menu__item"
+              onClick={() =>
+                void duplicateExistingTournament(tournament)
+                  .then((copy) => navigate({ name: 'tournament', id: copy.id }))
+                  .catch((error: unknown) => setActionError(describeTournamentError(error)))
+              }
+            >
+              {t.duplicate}
+            </button>
+            {!storageReadOnly && (
+              <button
+                type="button"
+                className="more-menu__item"
+                onClick={() => setFinished(!finished)}
+              >
+                {finished ? t.reopen : t.finish}
+              </button>
+            )}
+            {!storageReadOnly && (
+              <button
+                type="button"
+                className="more-menu__item more-menu__item--danger"
+                onClick={() => {
+                  const { id, name } = tournament;
+                  requestDeletion({
+                    id,
+                    text: t.deletedNotice(name),
+                    failedText: m.common.deleteFailed(name),
+                    commit: () => deleteTournament(id),
+                  });
+                  navigate({ name: 'tournaments' });
+                }}
+              >
+                {t.delete}
+              </button>
+            )}
+          </MoreMenu>
+        </div>
       </div>
+      <SaveIndicator
+        status={saveStatus}
+        onRetry={editor.retrySave}
+        onReload={editor.reload}
+        onOverwrite={editor.overwrite}
+      />
 
       {(editor.operationError || actionError) && (
         <p className="alert alert--error" role="alert">
@@ -245,212 +308,130 @@ function EditorView({
         {announce}
       </p>
 
-      {!readOnly && (
-        <div className="tournament-editor__mode">
-          <EditModeToggle
-            mode={editMode}
-            onChange={(mode) => {
-              setEditMode(mode);
-              saveEditMode(mode);
-            }}
-          />
+      <section className="tournament-hero" aria-label={t.deckLabel}>
+        <ChampionTile champion={deckChampion} size="lg" />
+        <div className="tournament-hero__info">
+          <p className="tournament-hero__deck">
+            {[tournament.deck?.name, tournament.deck?.champion].filter(Boolean).join(' — ') ||
+              t.noDeck}
+          </p>
+          <ul className="tournament-tags" aria-label={t.eventSection}>
+            <li className="tournament-tag">{labelOf(tournament.format)}</li>
+            {tournament.location && (
+              <li className="tournament-tag tournament-tag--place">{tournament.location}</li>
+            )}
+            {finished && (
+              <li className="tournament-tag tournament-tag--lock">
+                {svg(ICONS.lock)} {t.finishedTag}
+              </li>
+            )}
+          </ul>
+          <p className="tournament-hero__record">
+            <span className="visually-hidden">{t.recordLabel}: </span>
+            <span className="tournament-hero__score">
+              {record.wins}-{record.losses}
+              {record.draws ? `-${record.draws}` : ''}
+            </span>
+            {placement && <span className="tournament-hero__placement">{placement}</span>}
+          </p>
+          {(record.byes > 0 || record.noShows > 0) && (
+            <p className="muted small">
+              {t.record(record.wins, record.losses, record.draws, record.byes, record.noShows)}
+            </p>
+          )}
         </div>
+      </section>
+      {editable && !tournament.list && (
+        <button type="button" className="pill-button" onClick={() => setPicking(true)}>
+          {svg(ICONS.plus)} {t.addDeck}
+        </button>
       )}
+      {tournament.notes && <p className="tournament-notes">{tournament.notes}</p>}
 
-      <div className="tournament-editor__layout">
-        <div className="tournament-editor__main">
-          <section className="panel tournament-section" aria-labelledby="tournament-event-title">
-            <h3 id="tournament-event-title">{t.eventSection}</h3>
-            {editable ? (
-              <div className="tournament-fields">
-                <CommitInput
-                  label={t.dateLabel}
-                  type="date"
-                  value={tournament.date}
-                  required
-                  onCommit={(date) => apply((x) => updateTournament(x, { date }))}
-                />
-                <label className="field">
-                  <span className="field__label">{t.formatLabel}</span>
-                  <select
-                    value={tournament.format}
-                    onChange={(e) => apply((x) => updateTournament(x, { format: e.target.value }))}
-                  >
-                    {formatOptions.map((o) => (
-                      <option key={o.value} value={o.value}>
-                        {o.label}
-                      </option>
-                    ))}
-                    {!formatOptions.some((o) => o.value === tournament.format) && (
-                      <option value={tournament.format}>{labelOf(tournament.format)}</option>
-                    )}
-                  </select>
-                </label>
-                <CommitInput
-                  label={t.locationLabel}
-                  value={tournament.location}
-                  max={TOURNAMENT_LIMITS.location}
-                  placeholder={t.locationPlaceholder}
-                  onCommit={(location) => apply((x) => updateTournament(x, { location }))}
-                />
-                <CommitInput
-                  label={t.placementLabel}
-                  value={tournament.placement}
-                  max={TOURNAMENT_LIMITS.placement}
-                  placeholder={t.placementPlaceholder}
-                  onCommit={(placement) => apply((x) => updateTournament(x, { placement }))}
-                />
-                <CommitInput
-                  label={t.playersLabel}
-                  type="number"
-                  value={tournament.playerCount === null ? '' : String(tournament.playerCount)}
-                  onCommit={(v) =>
-                    apply((x) =>
-                      updateTournament(x, { playerCount: v.trim() === '' ? null : Number(v) }),
-                    )
-                  }
-                />
-                <CommitInput
-                  label={t.deckLabel}
-                  value={tournament.deck?.name ?? ''}
-                  max={TOURNAMENT_LIMITS.deckName}
-                  placeholder={t.deckNamePlaceholder}
-                  onCommit={(name) =>
-                    apply((x) => ({
-                      ...x,
-                      deck: {
-                        deckId: x.deck?.deckId ?? null,
-                        champion: x.deck?.champion ?? null,
-                        name: name.trim(),
-                      },
-                    }))
-                  }
-                />
-                <CommitInput
-                  label={t.deckChampionLabel}
-                  value={tournament.deck?.champion ?? ''}
-                  max={TOURNAMENT_LIMITS.championName}
-                  onCommit={(champion) =>
-                    apply((x) => ({
-                      ...x,
-                      deck: {
-                        deckId: x.deck?.deckId ?? null,
-                        name: x.deck?.name ?? '',
-                        champion: champion.trim() || null,
-                      },
-                    }))
-                  }
-                />
-                <CommitInput
-                  label={t.notesLabel}
-                  multiline
-                  value={tournament.notes}
-                  max={TOURNAMENT_LIMITS.notes}
-                  onCommit={(notes) => apply((x) => updateTournament(x, { notes }))}
-                />
-              </div>
-            ) : (
-              <dl className="tournament-summary">
-                <div>
-                  <dt>{t.dateLabel}</dt>
-                  <dd>{formatEventDate(tournament.date, locale)}</dd>
-                </div>
-                <div>
-                  <dt>{t.formatLabel}</dt>
-                  <dd>{labelOf(tournament.format)}</dd>
-                </div>
-                {tournament.location && (
-                  <div>
-                    <dt>{t.locationLabel}</dt>
-                    <dd>{tournament.location}</dd>
-                  </div>
-                )}
-                {tournament.placement && (
-                  <div>
-                    <dt>{t.placementLabel}</dt>
-                    <dd>{tournament.placement}</dd>
-                  </div>
-                )}
-                {tournament.playerCount !== null && (
-                  <div>
-                    <dt>{t.playersLabel}</dt>
-                    <dd>{tournament.playerCount}</dd>
-                  </div>
-                )}
-                <div>
-                  <dt>{t.deckLabel}</dt>
-                  <dd>
-                    {[tournament.deck?.name, tournament.deck?.champion]
-                      .filter(Boolean)
-                      .join(' — ') || t.noDeck}
-                  </dd>
-                </div>
-                {tournament.notes && (
-                  <div className="tournament-summary__wide">
-                    <dt>{t.notesLabel}</dt>
-                    <dd className="tournament-summary__notes">{tournament.notes}</dd>
-                  </div>
-                )}
-              </dl>
-            )}
-            {tournament.deck?.deckId && (
-              <a
-                className="button button--ghost button--compact"
-                href={routeHref({ name: 'deck', id: tournament.deck.deckId })}
-              >
-                {t.openDeck}
-              </a>
-            )}
-          </section>
+      <section className="tournament-rounds" aria-labelledby="tournament-rounds-title">
+        <h3 id="tournament-rounds-title">{t.roundsTitle}</h3>
+        {tournament.rounds.length === 0 ? (
+          <p className="muted">{t.noRounds}</p>
+        ) : (
+          <ol className="round-cards">
+            {tournament.rounds.map((round, index) => (
+              <RoundCard
+                key={round.id}
+                round={round}
+                number={index + 1}
+                label={labelOfRound(round)}
+                editable={editable}
+                onEdit={() => setDialog({ kind: 'round', round, isNew: false })}
+              />
+            ))}
+          </ol>
+        )}
+      </section>
 
-          <ListUsed tournament={tournament} editable={editable} apply={apply} />
+      <ListUsed
+        tournament={tournament}
+        editable={editable}
+        apply={apply}
+        picking={picking}
+        onPickingChange={setPicking}
+      />
 
-          <section className="panel tournament-section" aria-labelledby="tournament-rounds-title">
-            <div className="tournament-section__header">
-              <h3 id="tournament-rounds-title">{t.roundsTitle}</h3>
-              {editable && (
-                <button
-                  type="button"
-                  className="button"
-                  disabled={tournament.rounds.length >= TOURNAMENT_LIMITS.rounds}
-                  onClick={startNewRound}
-                >
-                  {t.addRound}
-                </button>
-              )}
-            </div>
-            {tournament.rounds.length === 0 ? (
-              <p className="muted">{t.noRounds}</p>
-            ) : (
-              <ol className="round-list">
-                {tournament.rounds.map((round, index) => (
-                  <RoundRow
-                    key={round.id}
-                    round={round}
-                    label={labelOfRound(round)}
-                    editable={editable}
-                    first={index === 0}
-                    last={index === tournament.rounds.length - 1}
-                    onEdit={() => setDialog({ kind: 'round', round, isNew: false })}
-                    onMove={(delta) => apply((x) => moveRound(x, round.id, index + delta))}
-                  />
-                ))}
-              </ol>
-            )}
-          </section>
-        </div>
+      <details className="tournament-stats-details">
+        <summary>
+          <h3>{t.statsShow}</h3>
+        </summary>
+        <TournamentStatsView rounds={tournament.rounds} />
+      </details>
 
-        <aside
-          className="panel tournament-section tournament-editor__stats"
-          aria-labelledby="tournament-stats-title"
+      <div className="tournament-bar" role="toolbar" aria-label={t.moreActions}>
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={t.photoButton}
+          title={t.photoButton}
+          onClick={() => {
+            const section = document.getElementById('tournament-list-used');
+            section?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            section?.querySelector<HTMLElement>('button, a, input')?.focus();
+          }}
         >
-          <h3 id="tournament-stats-title">{t.statsTitle}</h3>
-          <TournamentStatsView rounds={tournament.rounds} />
-        </aside>
+          {svg(ICONS.photo)}
+        </button>
+        {finished ? (
+          <button
+            type="button"
+            className="pill-button pill-button--muted"
+            disabled={storageReadOnly}
+            onClick={() => setFinished(false)}
+          >
+            {svg(ICONS.lock)} {t.finishedBar}
+          </button>
+        ) : (
+          editable && (
+            <button
+              type="button"
+              className="pill-button pill-button--primary"
+              disabled={tournament.rounds.length >= TOURNAMENT_LIMITS.rounds}
+              onClick={startNewRound}
+            >
+              {svg(ICONS.plus)} {t.addRound}
+            </button>
+          )
+        )}
+        <button
+          type="button"
+          className="icon-button"
+          aria-label={t.exportButton}
+          title={t.exportButton}
+          onClick={() => setDialog({ kind: 'export' })}
+        >
+          {svg(ICONS.share)}
+        </button>
       </div>
 
       <Modal
         open={dialog.kind === 'round'}
+        className="modal--sheet"
         title={
           dialog.kind === 'round'
             ? dialog.isNew
@@ -464,6 +445,7 @@ function EditorView({
           <RoundForm
             key={dialog.round.id}
             initial={dialog.round}
+            isNew={dialog.isNew}
             defaultLabel={
               dialog.isNew ? t.round(tournament.rounds.length + 1) : labelOfRound(dialog.round)
             }
@@ -472,8 +454,28 @@ function EditorView({
             onCancel={close}
             onSave={(round) => saveRound(round, dialog.isNew)}
             onDelete={dialog.isNew ? undefined : () => deleteRoundNow(dialog.round)}
+            onMove={
+              dialog.isNew
+                ? undefined
+                : (delta) => {
+                    const index = tournament.rounds.findIndex((r) => r.id === dialog.round.id);
+                    apply((x) => moveRound(x, dialog.round.id, index + delta));
+                  }
+            }
+            canMove={{
+              up: tournament.rounds[0]?.id !== dialog.round.id,
+              down: tournament.rounds.at(-1)?.id !== dialog.round.id,
+            }}
           />
         )}
+      </Modal>
+      <Modal
+        open={dialog.kind === 'details'}
+        className="modal--sheet"
+        title={t.detailsTitle}
+        onClose={close}
+      >
+        {dialog.kind === 'details' && <DetailsForm tournament={tournament} apply={apply} />}
       </Modal>
       {dialog.kind === 'export' && (
         <TournamentExportDialog tournaments={[tournament]} single onClose={close} />
@@ -482,80 +484,244 @@ function EditorView({
   );
 }
 
-function RoundRow(props: {
+/** Uma rodada: número, Champion do oponente, selos (dado, quem começou, resultado). */
+function RoundCard(props: {
   readonly round: TournamentRound;
+  readonly number: number;
   readonly label: string;
   readonly editable: boolean;
-  readonly first: boolean;
-  readonly last: boolean;
   readonly onEdit: () => void;
-  readonly onMove: (delta: -1 | 1) => void;
 }) {
   const { round, label } = props;
   const { m } = useI18n();
   const t = m.tournaments;
-  const s = t.startedLabels;
-  const started = round.firstGameStart
-    ? round.firstGameStart.decidedBy === 'random'
-      ? round.firstGameStart.iStarted
-        ? s.diceWon
-        : s.diceLost
-      : round.firstGameStart.iStarted
-        ? s.started
-        : s.notStarted
-    : null;
-  const details = [
-    round.games && `${round.games.wins}-${round.games.losses}-${round.games.draws}`,
-    t.matchTypes[round.matchType],
-    round.stage === 'playoff' && t.stages.playoff,
-    started,
-  ].filter(Boolean);
-  const opponent = [round.opponentChampion?.name, round.opponentDeckName]
-    .filter(Boolean)
-    .join(' · ');
+  const [open, setOpen] = useState(true);
+  const commentId = useId();
+  const start = round.firstGameStart;
+  const custom = round.label !== '';
+  const title =
+    round.opponentChampion?.name ??
+    (round.result === 'bye' ? t.results.bye : round.opponentDeckName || t.results[round.result]);
+
+  const content = (
+    <>
+      <span className="round-card__number" aria-hidden="true">
+        {props.number}
+      </span>
+      <ChampionTile champion={round.opponentChampion} size="sm" />
+      <span className="round-card__body">
+        <span className="visually-hidden">{label}: </span>
+        <span className="round-card__title">{title}</span>
+        <span className="round-card__sub">
+          {custom && <span className="round-card__label">{round.label}</span>}
+          {round.opponentName && (
+            <span className="round-card__vs">
+              <span className="round-card__vs-tag">vs</span> {round.opponentName}
+            </span>
+          )}
+          {round.opponentChampion && round.opponentDeckName && (
+            <span className="muted">{round.opponentDeckName}</span>
+          )}
+          {round.games && (
+            <span className="muted">
+              {round.games.wins}-{round.games.losses}-{round.games.draws}
+            </span>
+          )}
+          {round.stage === 'playoff' && round.result !== 'bye' && (
+            <span className="muted">{t.stages.playoff}</span>
+          )}
+        </span>
+      </span>
+      <span className="round-card__badges">
+        {start && start.decidedBy === 'random' && (
+          <span
+            className={`round-badge round-badge--die round-badge--${start.iStarted ? 'win' : 'loss'}`}
+            title={start.iStarted ? t.diceBadge.won : t.diceBadge.lost}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <rect x="4" y="4" width="16" height="16" rx="3.5" fill="currentColor" />
+              <g fill="var(--surface)">
+                <circle cx="9" cy="9" r="1.5" />
+                <circle cx="15" cy="15" r="1.5" />
+                <circle cx="12" cy="12" r="1.5" />
+              </g>
+            </svg>
+            <span className="visually-hidden">
+              {start.iStarted ? t.diceBadge.won : t.diceBadge.lost}
+            </span>
+          </span>
+        )}
+        {start && (
+          <span
+            className="round-badge"
+            title={start.iStarted ? t.startBadgeLabel.first : t.startBadgeLabel.second}
+          >
+            <span aria-hidden="true">
+              {start.iStarted ? t.startBadge.first : t.startBadge.second}
+            </span>
+            <span className="visually-hidden">
+              {start.iStarted ? t.startBadgeLabel.first : t.startBadgeLabel.second}
+            </span>
+          </span>
+        )}
+        <span className={`round-badge round-badge--result round-badge--${round.result}`}>
+          <span aria-hidden="true">{t.resultShort[round.result]}</span>
+          <span className="visually-hidden">{t.results[round.result]}</span>
+        </span>
+      </span>
+    </>
+  );
 
   return (
-    <li className={`round-row round-row--${round.result}`}>
-      <div className="round-row__main">
-        <span className="round-row__label">{label}</span>
-        <span className={`round-row__result round-row__result--${round.result}`}>
-          {t.results[round.result]}
-        </span>
-        {opponent && <span className="round-row__opponent">{t.vs(opponent)}</span>}
-        <span className="round-row__details muted small">{details.join(' · ')}</span>
-        {round.comment && <span className="round-row__comment small">{round.comment}</span>}
-      </div>
-      {props.editable && (
-        <div className="round-row__actions">
+    <li className={`round-card round-card--${round.result}`}>
+      {props.editable ? (
+        <button
+          type="button"
+          className="round-card__main"
+          aria-describedby={round.comment ? commentId : undefined}
+          onClick={props.onEdit}
+        >
+          {content}
+        </button>
+      ) : (
+        <div className="round-card__main">{content}</div>
+      )}
+      {round.comment && (
+        <div className="round-card__comment" data-open={open}>
+          <p id={commentId} className="round-card__comment-text" hidden={!open}>
+            {round.comment}
+          </p>
           <button
             type="button"
-            className="button button--ghost button--compact"
-            aria-label={t.moveUp(label)}
-            disabled={props.first}
-            onClick={() => props.onMove(-1)}
+            className="icon-button round-card__toggle"
+            aria-expanded={open}
+            aria-label={open ? t.hideComment(label) : t.showComment(label)}
+            onClick={() => setOpen(!open)}
           >
-            ↑
-          </button>
-          <button
-            type="button"
-            className="button button--ghost button--compact"
-            aria-label={t.moveDown(label)}
-            disabled={props.last}
-            onClick={() => props.onMove(1)}
-          >
-            ↓
-          </button>
-          <button
-            type="button"
-            className="button button--secondary button--compact"
-            aria-label={t.editRoundTitle(label)}
-            onClick={props.onEdit}
-          >
-            {t.editRound}
+            {svg(ICONS.chevron)}
           </button>
         </div>
       )}
     </li>
+  );
+}
+
+type Apply = Editor['apply'];
+
+/** Dados do evento num diálogo (o topo da tela fica com o deck e o retrospecto). */
+function DetailsForm({
+  tournament,
+  apply,
+}: {
+  readonly tournament: Tournament;
+  readonly apply: Apply;
+}) {
+  const { m } = useI18n();
+  const t = m.tournaments;
+  const { options: formatOptions, labelOf } = useFormatOptions();
+  const formatId = useId();
+  return (
+    <div className="tournament-fields">
+      <CommitInput
+        label={t.nameLabel}
+        value={tournament.name}
+        max={TOURNAMENT_LIMITS.name}
+        required
+        onCommit={(name) => apply((x) => updateTournament(x, { name }))}
+      />
+      <CommitInput
+        label={t.dateLabel}
+        type="date"
+        value={tournament.date}
+        required
+        onCommit={(date) => apply((x) => updateTournament(x, { date }))}
+      />
+      <label className="field" htmlFor={formatId}>
+        <span className="field__label">{t.formatLabel}</span>
+        <select
+          id={formatId}
+          value={tournament.format}
+          onChange={(e) => apply((x) => updateTournament(x, { format: e.target.value }))}
+        >
+          {formatOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+          {!formatOptions.some((o) => o.value === tournament.format) && (
+            <option value={tournament.format}>{labelOf(tournament.format)}</option>
+          )}
+        </select>
+      </label>
+      <CommitInput
+        label={t.locationLabel}
+        value={tournament.location}
+        max={TOURNAMENT_LIMITS.location}
+        placeholder={t.locationPlaceholder}
+        onCommit={(location) => apply((x) => updateTournament(x, { location }))}
+      />
+      <CommitInput
+        label={t.placementLabel}
+        value={tournament.placement}
+        max={TOURNAMENT_LIMITS.placement}
+        placeholder={t.placementPlaceholder}
+        onCommit={(placement) => apply((x) => updateTournament(x, { placement }))}
+      />
+      <CommitInput
+        label={t.playersLabel}
+        type="number"
+        value={tournament.playerCount === null ? '' : String(tournament.playerCount)}
+        onCommit={(v) =>
+          apply((x) => updateTournament(x, { playerCount: v.trim() === '' ? null : Number(v) }))
+        }
+      />
+      <CommitInput
+        label={t.deckLabel}
+        value={tournament.deck?.name ?? ''}
+        max={TOURNAMENT_LIMITS.deckName}
+        placeholder={t.deckNamePlaceholder}
+        onCommit={(name) =>
+          apply((x) => ({
+            ...x,
+            deck: {
+              deckId: x.deck?.deckId ?? null,
+              champion: x.deck?.champion ?? null,
+              name: name.trim(),
+            },
+          }))
+        }
+      />
+      <CommitInput
+        label={t.deckChampionLabel}
+        value={tournament.deck?.champion ?? ''}
+        max={TOURNAMENT_LIMITS.championName}
+        onCommit={(champion) =>
+          apply((x) => ({
+            ...x,
+            deck: {
+              deckId: x.deck?.deckId ?? null,
+              name: x.deck?.name ?? '',
+              champion: champion.trim() || null,
+            },
+          }))
+        }
+      />
+      <CommitInput
+        label={t.notesLabel}
+        multiline
+        value={tournament.notes}
+        max={TOURNAMENT_LIMITS.notes}
+        onCommit={(notes) => apply((x) => updateTournament(x, { notes }))}
+      />
+      {tournament.deck?.deckId && (
+        <a
+          className="button button--ghost button--compact"
+          href={routeHref({ name: 'deck', id: tournament.deck.deckId })}
+        >
+          {t.openDeck}
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -569,8 +735,6 @@ function CommitInput(props: {
   readonly placeholder?: string;
   readonly multiline?: boolean;
   readonly required?: boolean;
-  readonly disabled?: boolean;
-  readonly className?: string;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const id = useId();
@@ -584,15 +748,13 @@ function CommitInput(props: {
   const common = {
     id,
     value,
-    disabled: props.disabled,
     maxLength: props.max,
     placeholder: props.placeholder,
-    className: props.className,
     onBlur: commit,
   };
   return (
     <label className="field" htmlFor={id}>
-      <span className={props.className ? 'visually-hidden' : 'field__label'}>{props.label}</span>
+      <span className="field__label">{props.label}</span>
       {props.multiline ? (
         <textarea {...common} rows={3} onChange={(e) => setDraft(e.target.value)} />
       ) : (

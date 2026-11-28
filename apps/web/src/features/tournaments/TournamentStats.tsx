@@ -23,7 +23,7 @@ export function TournamentStatsView({ rounds }: { readonly rounds: readonly Tour
   const s = useMemo(() => tournamentStats(rounds), [rounds]);
   if (s.record.matches === 0) return <p className="muted small">{t.noStats}</p>;
   const pct = (r: MatchRecord) => t.pct(r.winRate, r.matches);
-  const rec = (r: MatchRecord) => t.record(r.wins, r.losses, r.draws, r.byes);
+  const rec = (r: MatchRecord) => t.record(r.wins, r.losses, r.draws, r.byes, r.noShows);
 
   return (
     <div className="tournament-stats">
@@ -158,7 +158,7 @@ export function TournamentStatsPanel(props: {
     filter.deckName !== null;
 
   return (
-    <details className="tournament-stats-panel" open>
+    <details className="tournament-stats-panel">
       <summary>
         <h3 className="tournament-stats-panel__title">{t.statsTitle}</h3>
       </summary>

@@ -957,6 +957,15 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
 - **Lista usada:** decklist salva (cópia congelada em código GADB1, do deck atual ou de uma versão;
   abre em `#/share/:code`) ou foto (`tournament-photo.ts`: orientação certa, sem metadados, WebP ou
   JPEG, até 2000 px e ~800 KB).
+- **Redesign (0.13.1, 2026-11-28)**, a partir de referências de layout do usuário: cartões com a
+  arte do Champion (`ChampionTile.tsx`: só a ilustração, recortada da imagem oficial, com a borda
+  na cor do elemento), topo do torneio com o deck e o retrospecto, rodadas em cartões com selos
+  (dado, 1º/2º, resultado) e comentário recolhível, barra fixa no rodapé (foto, "Adicionar
+  rodada", exportar), rodada nova numa folha em duas etapas (`modal--sheet`: tipo e dados, com
+  carrossel de Champions) e botão "+" flutuante na lista do celular. Mesmo visual no desktop,
+  numa coluna centralizada. **Esquema v2:** resultado `noShow` (vitória à parte, como o bye; sem
+  dado, placar nem quem começou; fora das estatísticas por Champion) e `finished` (só leitura até
+  reabrir; substitui Editar/Visualizar nesta tela). Decisões do usuário de 2026-11-28.
 - **Testes:** `core/domain/tournament-*.test.ts`, `core/stats/tournament-stats.test.ts`,
   `core/interchange/tournament-export.test.ts`, `core/sync/sync.test.ts` (tipo novo e app
   antigo), `web/test/indexeddb-tournament-repository.test.ts`, `tournament-photo*.test.ts`,

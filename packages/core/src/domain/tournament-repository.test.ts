@@ -53,6 +53,24 @@ describe('esquema do torneio', () => {
     }
   });
 
+  it('versão 1 (0.13.0) é lida como aberta e marcada como migrada', () => {
+    const raw = JSON.parse(JSON.stringify(sample()));
+    raw.schemaVersion = 1;
+    delete raw.finished;
+    const parsed = parseStoredTournament(raw);
+    expect(parsed.ok && parsed.tournament.finished).toBe(false);
+    expect(parsed.ok && parsed.migrated).toBe(true);
+    expect(parsed.ok && parsed.tournament.schemaVersion).toBe(2);
+  });
+
+  it('no show e finalizado (versão 2): ida e volta', () => {
+    const raw = JSON.parse(JSON.stringify({ ...sample(), finished: true }));
+    raw.rounds[0].result = 'noShow';
+    const parsed = parseStoredTournament(raw);
+    expect(parsed.ok && parsed.tournament.finished).toBe(true);
+    expect(parsed.ok && parsed.tournament.rounds[0]!.result).toBe('noShow');
+  });
+
   it('versão mais nova é recusada como "future-version"', () => {
     const parsed = parseStoredTournament({ ...sample(), schemaVersion: 99 });
     expect(!parsed.ok && parsed.problem).toBe('future-version');

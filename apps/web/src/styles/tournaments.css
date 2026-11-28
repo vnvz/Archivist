@@ -1,4 +1,113 @@
-/* ---------- Log de torneios (spec 09) ---------- */
+/* ---------- Log de torneios (spec 09; redesign de 2026-11-28) ---------- */
+
+/* Mesmo visual em todas as telas: uma coluna centralizada. */
+.tournament-list,
+.tournament-editor {
+  max-inline-size: 760px;
+  margin-inline: auto;
+}
+
+/* ----- Arte do Champion (ChampionTile.tsx) ----- */
+
+.champion-tile {
+  --tile: 72px;
+  position: relative;
+  flex: none;
+  display: block;
+  inline-size: var(--tile);
+  block-size: var(--tile);
+  padding: 3px;
+  border-radius: calc(var(--tile) * 0.2);
+  background: var(--element-1, var(--surface-3));
+  box-shadow: 0 0 16px color-mix(in srgb, var(--element-1, transparent) 40%, transparent);
+}
+
+.champion-tile--sm {
+  --tile: 56px;
+}
+
+.champion-tile--lg {
+  --tile: 128px;
+}
+
+@media (min-width: 600px) {
+  .champion-tile--lg {
+    --tile: 152px;
+  }
+}
+
+.champion-tile__art {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border-radius: calc(var(--tile) * 0.16);
+  background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
+}
+
+/*
+ * Só a ilustração: na carta (500×700) ela ocupa ~x 7–93% e y 9–55%, uma faixa de ~430×322.
+ * O quadrado cobre 322×322 dela, centrado: a imagem fica com 155% da largura do quadrado
+ * (500 / 322) e 217% da altura, deslocada para a esquerda e para cima.
+ */
+.champion-tile__img {
+  position: absolute;
+  inset-inline-start: -27.6%;
+  inset-block-start: -19.6%;
+  display: block;
+  inline-size: 155%;
+  max-inline-size: none;
+  block-size: 217%;
+}
+
+.champion-tile__placeholder {
+  position: absolute;
+  inset: 0;
+  inline-size: 50%;
+  block-size: 50%;
+  margin: auto;
+  color: var(--accent);
+  opacity: 0.4;
+}
+
+/* ----- Etiquetas (formato, local, finalizado) ----- */
+
+.tournament-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tournament-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.tournament-tag--place {
+  border-color: color-mix(in srgb, var(--ok) 55%, transparent);
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+}
+
+.tournament-tag--lock {
+  color: var(--text-muted);
+}
+
+.tournament-tag svg {
+  inline-size: 14px;
+  block-size: 14px;
+}
+
+/* ----- Lista ----- */
 
 .tournament-list__search {
   margin: var(--space-3) 0;
@@ -6,37 +115,189 @@
 
 .tournament-list__search input {
   inline-size: 100%;
-  max-inline-size: 28rem;
 }
 
-.tournament-card__record {
-  margin: var(--space-1) 0 0;
-  font-weight: 600;
+.tournament-list__new {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.tournament-list__new svg {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+}
+
+/* Celular: "Novo torneio" vira o botão flutuante "+", acima da barra de abas. */
+@media (max-width: 599px) {
+  .tournament-list__new {
+    position: fixed;
+    inset-inline-end: 16px;
+    inset-block-end: calc(96px + env(safe-area-inset-bottom, 0px));
+    z-index: 20;
+    justify-content: center;
+    inline-size: 60px;
+    block-size: 60px;
+    padding: 0;
+    border-radius: 20px;
+    box-shadow: var(--shadow-3);
+  }
+
+  .tournament-list__new svg {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  .tournament-list__new-text {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+.tournament-cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tournament-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  transition: background-color 0.15s ease;
+}
+
+.tournament-card:hover {
+  background: var(--surface-2);
+}
+
+.tournament-card:has(.tournament-card__name:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.tournament-card__body {
+  display: grid;
+  gap: 4px;
+  min-inline-size: 0;
+}
+
+.tournament-card__name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 650;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tournament-card__name:focus-visible {
+  outline: none;
+}
+
+/* O cartão inteiro abre o torneio; o menu fica por cima. */
+.tournament-card__name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.tournament-card__date {
+  margin: 0;
+}
+
+.tournament-card__result {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin: 0;
+  text-align: end;
   font-variant-numeric: tabular-nums;
+}
+
+.tournament-card__score {
+  font-size: 1.3rem;
+  font-weight: 750;
 }
 
 .tournament-card__placement {
   color: var(--text-muted);
-  font-weight: 400;
+  font-size: 0.85rem;
 }
 
-/* Estatísticas */
+.tournament-card__extra {
+  max-inline-size: 9rem;
+  font-size: 0.75rem;
+}
 
-.tournament-stats-panel {
+.tournament-card__menu {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 599px) {
+  .tournament-card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .tournament-card .champion-tile {
+    --tile: 64px;
+  }
+
+  .tournament-card__menu {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+  }
+
+  .tournament-card__result {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .tournament-card__extra {
+    display: none;
+  }
+}
+
+/* ----- Estatísticas ----- */
+
+.tournament-stats-panel,
+.tournament-stats-details {
   margin-block: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: 20px;
   background: var(--surface);
 }
 
-.tournament-stats-panel > summary {
+.tournament-stats-panel > summary,
+.tournament-stats-details > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
   cursor: pointer;
-  list-style-position: inside;
 }
 
-.tournament-stats-panel__title {
-  display: inline;
+.tournament-stats-panel__title,
+.tournament-stats-details > summary h3 {
+  margin: 0;
   font-size: 1.05rem;
 }
 
@@ -54,7 +315,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-3);
-  margin: 0 0 var(--space-3);
+  margin: var(--space-2) 0 var(--space-3);
 }
 
 .tournament-stats__item,
@@ -115,172 +376,619 @@
   font-weight: 500;
 }
 
-/* Editor */
+/* ----- Editor: topo ----- */
 
-.tournament-editor__mode {
-  margin: var(--space-2) 0;
-}
-
-.tournament-editor__layout {
-  display: grid;
-  gap: var(--space-3);
-}
-
-@media (min-width: 960px) {
-  .tournament-editor__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
-    align-items: start;
-  }
-
-  .tournament-editor__stats {
-    position: sticky;
-    inset-block-start: var(--space-3);
-  }
-}
-
-.tournament-editor__main {
-  display: grid;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-.tournament-section h3 {
-  margin-block-start: 0;
-}
-
-.tournament-section__header {
-  display: flex;
-  flex-wrap: wrap;
+.tournament-editor .icon-button {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  inline-size: 44px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  min-block-size: 44px;
+  border-radius: 50%;
+  color: var(--text);
+}
+
+.tournament-editor .icon-button:hover {
+  background: var(--surface-2);
+}
+
+.tournament-editor .icon-button svg {
+  inline-size: 22px;
+  block-size: 22px;
+}
+
+.tournament-top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
   gap: var(--space-2);
   margin-block-end: var(--space-2);
 }
 
-.tournament-section__header h3 {
+.tournament-top__title {
+  min-inline-size: 0;
+  text-align: center;
+}
+
+.tournament-top__name {
+  margin: 0;
+  overflow: hidden;
+  font-size: 1.15rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tournament-top__date {
   margin: 0;
 }
 
-.tournament-fields {
+.tournament-top__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* Menu "⋮" só com o ícone, no topo do editor e nos cartões da lista. */
+.tournament-top .more-menu__toggle,
+.tournament-card__menu .more-menu__toggle {
+  inline-size: 44px;
+  min-inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.tournament-top .more-menu__toggle > span,
+.tournament-card__menu .more-menu__toggle > span {
+  display: none;
+}
+
+.tournament-top .more-menu__toggle svg,
+.tournament-card__menu .more-menu__toggle svg {
+  transform: rotate(90deg);
+}
+
+/* No celular o desfazer fica no atalho e no menu: o topo só tem voltar, título e "⋮". */
+@media (max-width: 599px) {
+  .tournament-top .history-buttons {
+    display: none;
+  }
+}
+
+/* ----- Editor: deck e retrospecto ----- */
+
+.tournament-hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block: var(--space-4) var(--space-3);
+}
+
+.tournament-hero__info {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2);
+  min-inline-size: 0;
 }
 
-.tournament-fields .field:has(textarea) {
-  grid-column: 1 / -1;
-}
-
-.tournament-fields input,
-.tournament-fields select,
-.tournament-fields textarea {
-  inline-size: 100%;
-}
-
-.tournament-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-  gap: var(--space-2) var(--space-3);
+.tournament-hero__deck {
   margin: 0;
+  font-size: 1.1rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
-.tournament-summary dt {
+.tournament-hero__record {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tournament-hero__score {
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tournament-hero__placement {
+  padding: 4px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+.tournament-notes {
+  margin: var(--space-3) 0 0;
   color: var(--text-muted);
-  font-size: 0.85rem;
-}
-
-.tournament-summary dd {
-  margin: 0;
-}
-
-.tournament-summary__wide {
-  grid-column: 1 / -1;
-}
-
-.tournament-summary__notes {
   white-space: pre-wrap;
 }
 
-/* Rodadas */
-
-.round-list {
-  display: grid;
+/* Botões em pílula ("Adicionar deck", "Adicionar rodada", "Finalizado"). */
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: var(--space-2);
+  min-block-size: 48px;
+  padding: 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pill-button:hover:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.pill-button svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.pill-button--primary {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.pill-button--primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+}
+
+.pill-button--muted {
+  color: var(--text-muted);
+}
+
+/* ----- Editor: rodadas ----- */
+
+.tournament-rounds {
+  margin-block-start: 1.5rem;
+}
+
+.tournament-rounds h3 {
+  margin: 0 0 var(--space-3);
+}
+
+.round-cards {
+  display: grid;
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.round-row {
-  display: flex;
-  flex-wrap: wrap;
+.round-card {
+  --tint: var(--surface-2);
+}
+
+.round-card--win,
+.round-card--bye,
+.round-card--noShow {
+  --tint: color-mix(in srgb, var(--ok) 16%, var(--surface-2));
+}
+
+.round-card--loss {
+  --tint: color-mix(in srgb, var(--error) 16%, var(--surface-2));
+}
+
+.round-card--draw {
+  --tint: color-mix(in srgb, var(--warn) 16%, var(--surface-2));
+}
+
+.round-card__main {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1.5rem auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
+  gap: var(--space-3);
+  inline-size: 100%;
+  padding: var(--space-3);
   border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  border-radius: 22px;
+  background: linear-gradient(100deg, var(--surface-2) 40%, var(--tint));
+  color: inherit;
+  font: inherit;
+  text-align: start;
 }
 
-.round-row--win,
-.round-row--bye {
-  border-inline-start-color: var(--ok);
+button.round-card__main {
+  cursor: pointer;
 }
 
-.round-row--loss {
-  border-inline-start-color: var(--error);
+button.round-card__main:hover {
+  border-color: var(--accent-line);
 }
 
-.round-row--draw {
-  border-inline-start-color: var(--warn);
+.round-card__number {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: center;
 }
 
-.round-row__main {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+.round-card__body {
+  display: grid;
+  gap: 4px;
   min-inline-size: 0;
 }
 
-.round-row__label {
-  font-weight: 600;
+.round-card__title {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.round-row__result {
-  font-weight: 600;
-}
-
-.round-row__comment {
-  flex-basis: 100%;
-  color: var(--text-muted);
-  overflow-wrap: anywhere;
-}
-
-.round-row__actions {
-  display: flex;
-  gap: var(--space-1);
-}
-
-/* Formulário de rodada */
-
-.round-form__row {
+.round-card__sub {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 4px var(--space-2);
+  font-size: 0.85rem;
+}
+
+.round-card__vs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 2px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+.round-card__vs-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.round-card__label {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.round-card__badges {
+  display: flex;
+  gap: 6px;
+}
+
+.round-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0 6px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.round-badge svg {
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+}
+
+.round-badge--win,
+.round-badge--bye,
+.round-badge--noShow {
+  border-color: color-mix(in srgb, var(--ok) 70%, transparent);
+  color: var(--ok);
+}
+
+.round-badge--loss {
+  border-color: color-mix(in srgb, var(--error) 70%, transparent);
+  color: var(--error);
+}
+
+.round-badge--draw {
+  border-color: color-mix(in srgb, var(--warn) 70%, transparent);
+  color: var(--warn);
+}
+
+.round-badge--die {
+  color: var(--text);
+}
+
+.round-badge--die.round-badge--win svg rect {
+  fill: var(--ok);
+}
+
+.round-badge--die.round-badge--loss svg rect {
+  fill: var(--error);
+}
+
+/* Celular estreito: os selos descem para baixo do nome. */
+@media (max-width: 459px) {
+  .round-card__main {
+    grid-template-columns: 1.25rem auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+
+  .round-card__badges {
+    grid-column: 3;
+  }
+}
+
+.round-card__comment {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: -18px var(--space-4) 0;
+  padding: calc(18px + var(--space-2)) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--border);
+  border-block-start: 0;
+  border-radius: 0 0 18px 18px;
+  background: var(--surface);
+}
+
+.round-card__comment-text {
+  flex: 1;
+  margin: 0;
+  padding-block-start: 10px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.round-card__comment[data-open='false'] {
+  justify-content: flex-end;
+}
+
+.round-card__toggle svg {
+  transition: transform 0.2s ease;
+}
+
+.round-card__comment[data-open='true'] .round-card__toggle svg {
+  transform: rotate(180deg);
+}
+
+/* ----- Editor: barra fixa do rodapé ----- */
+
+.tournament-bar {
+  position: sticky;
+  inset-block-end: var(--space-3);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block-start: var(--space-4);
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow-2);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+@media (max-width: 599px) {
+  .tournament-bar {
+    inset-block-end: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.tournament-bar .pill-button {
+  flex: 1;
+  max-inline-size: 22rem;
+}
+
+/* ----- Folha (diálogo que sobe de baixo no celular) ----- */
+
+.modal--sheet {
+  inline-size: min(560px, calc(100vw - 2 * var(--space-4)));
+  max-block-size: 92dvh;
+  overflow: auto;
+}
+
+@media (max-width: 599px) {
+  .modal--sheet {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    margin: auto 0 0;
+    border-block-end: 0;
+    border-radius: 24px 24px 0 0;
+  }
+
+  .modal--sheet[open] {
+    animation: sheet-up 220ms var(--ease-settle, ease-out);
+  }
+
+  .modal--sheet .modal__body {
+    padding: var(--space-4);
+    padding-block-end: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .modal--sheet .modal__body::before {
+    content: '';
+    display: block;
+    inline-size: 40px;
+    block-size: 4px;
+    margin: 0 auto var(--space-3);
+    border-radius: 2px;
+    background: var(--border);
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* ----- Formulário de rodada ----- */
+
+.round-kind__hint {
+  margin: 0 0 var(--space-3);
+}
+
+.round-kind__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--space-3);
 }
 
-.tournament-choice {
-  flex-wrap: wrap;
+.round-kind__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 72px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
 }
 
-/* Alvos de toque de pelo menos 44 px (spec 09 §10). */
-.tournament-choice .segmented__item,
-.tournament-stepper__button {
+.round-kind__option--swiss,
+.round-kind__option--playoff {
+  grid-column: 1 / -1;
+}
+
+.round-kind__option:hover {
+  background: var(--surface-2);
+}
+
+.round-kind__option svg {
+  flex: none;
+  inline-size: 28px;
+  block-size: 28px;
+}
+
+.round-kind__text {
+  display: grid;
+  gap: 2px;
+}
+
+.round-kind__title {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.round-form__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  align-self: start;
   min-block-size: 44px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.round-form__kind:hover {
+  background: var(--surface-2);
+}
+
+.round-form__help {
+  margin: calc(-1 * var(--space-2)) 0 0;
+}
+
+.round-choice__options {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--space-2);
+}
+
+.round-choice__option {
+  min-block-size: 48px;
   min-inline-size: 44px;
+  padding: 0 var(--space-2);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.round-choice__option:hover {
+  background: var(--surface-3);
+}
+
+.round-choice__option[aria-checked='true'] {
+  border-color: var(--text);
+  background: var(--surface-3);
+}
+
+.round-choice__option--win[aria-checked='true'] {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 22%, var(--surface-2));
+}
+
+.round-choice__option--loss[aria-checked='true'] {
+  border-color: var(--error);
+  background: color-mix(in srgb, var(--error) 22%, var(--surface-2));
+}
+
+.round-choice__option--draw[aria-checked='true'] {
+  border-color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 22%, var(--surface-2));
+}
+
+.round-choice--result .round-choice__option {
+  min-block-size: 56px;
+  font-size: 1.05rem;
+}
+
+.round-form__pair {
+  display: grid;
+  gap: var(--space-3);
+}
+
+@media (min-width: 480px) {
+  .round-form__pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.round-form__more > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.round-form__more-body {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-2);
+}
+
+.round-form .field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--error);
+}
+
+.round-form .form-actions__start {
+  margin-inline-end: auto;
+}
+
+.round-form__actions {
+  flex-wrap: wrap;
 }
 
 .round-form__score {
@@ -306,35 +1014,100 @@
   text-align: center;
 }
 
-.tournament-champion {
+.tournament-stepper__button {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+}
+
+/* Champion: busca e carrossel de cartas. */
+
+.champion-picker__search {
+  min-block-size: 48px;
+  border-radius: 999px;
+  padding-inline: var(--space-4);
+}
+
+.champion-picker__list {
   display: flex;
   gap: var(--space-2);
-  align-items: center;
+  margin: var(--space-2) 0 0;
+  padding: 2px 2px var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
 }
 
-.tournament-champion input {
-  flex: 1;
-  min-inline-size: 0;
+.champion-picker__list > li {
+  flex: none;
+  scroll-snap-align: start;
 }
 
-.round-form .field-error {
-  margin: var(--space-1) 0 0;
-  color: var(--error);
-}
-
-.round-form .alert--info {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
+.champion-picker__option {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  inline-size: 104px;
+  padding: var(--space-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.champion-picker__option:hover {
   background: var(--surface-2);
 }
 
-.round-form .form-actions__start {
-  margin-inline-end: auto;
+.champion-picker__option[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
-/* Lista usada */
+.champion-picker__name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.champion-picker p {
+  min-block-size: 1.2em;
+  margin: 0;
+}
+
+/* ----- Dados do torneio (diálogo) ----- */
+
+.tournament-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-2) var(--space-3);
+}
+
+.tournament-fields .field:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+.tournament-fields input,
+.tournament-fields select,
+.tournament-fields textarea {
+  inline-size: 100%;
+}
+
+/* ----- Lista usada ----- */
+
+.tournament-section {
+  margin-block-start: var(--space-4);
+}
+
+.tournament-section h3 {
+  margin-block-start: 0;
+}
 
 .list-used {
   display: flex;
@@ -378,7 +1151,7 @@
   margin: 0;
 }
 
-/* Exportação */
+/* ----- Exportação ----- */
 
 .tournament-export .field--check {
   display: grid;

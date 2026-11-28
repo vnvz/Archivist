@@ -6,6 +6,12 @@ para depois de aplicar as migrações. Diferenças de nome em relação ao texto
 resultado chama `RoundResult` no código (`MatchResult` já existia no core), e rótulo de rodada
 vazio significa o padrão "Rodada N" pela posição.
 
+**Acréscimos de 2026-11-28 (versão 0.13.1, decisões do usuário no redesign):** resultado **no
+show** (o oponente não apareceu: conta como vitória, mostrado à parte como o bye; guarda o
+oponente se o jogador souber; sem dado, placar nem quem começou; fora das estatísticas por
+Champion) e **torneio finalizado** (só leitura até reabrir, no lugar do seletor
+Editar/Visualizar). Esquema do torneio na versão 2.
+
 ## 1. Objetivo
 
 Uma seção nova, **Torneios**, em que o jogador registra os torneios que jogou e, dentro de cada um,

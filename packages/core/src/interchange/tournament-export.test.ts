@@ -30,13 +30,13 @@ const labels: TournamentExportLabels = {
   },
   round: (n) => `Round ${n}`,
   stage: { swiss: 'Swiss', playoff: 'Playoff' },
-  result: { win: 'win', loss: 'loss', draw: 'draw', bye: 'bye' },
+  result: { win: 'win', loss: 'loss', draw: 'draw', bye: 'bye', noShow: 'no show' },
   matchType: { bo1: 'Bo1', bo3: 'Bo3' },
   started: { me: 'me', opponent: 'opponent' },
   decidedBy: { random: 'die roll', standing: 'standing' },
   list: { decklist: 'decklist', photo: 'photo' },
   format: (id) => id.toLowerCase(),
-  record: (w, l, d, b) => `${w}-${l}-${d}${b ? `, ${b} bye` : ''}`,
+  record: (w, l, d, b, n) => `${w}-${l}-${d}${b ? `, ${b} bye` : ''}${n ? `, ${n} no show` : ''}`,
   placement: (p) => `${p} place`,
 };
 

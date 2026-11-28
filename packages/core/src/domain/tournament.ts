@@ -9,14 +9,28 @@ import type { CardId, FormatId } from './card';
  *   playoff, quem está mais bem colocado escolhe; nos jogos seguintes decide quem perdeu;
  * - bye vale como vitória na partida (2-0-0 no Bo3);
  * - empate intencional é um empate comum.
+ *
+ * No show (o oponente sorteado não apareceu; decisão do usuário, 2026-11-28): conta como
+ * vitória, mostrado à parte como o bye, sem dado, placar nem quem começou; o nome e o
+ * Champion do oponente ficam se o jogador souber, mas a rodada fica fora das estatísticas
+ * por Champion.
+ *
+ * Esquema:
+ * - 1: versão inicial (0.13.0);
+ * - 2: resultado `noShow` e `finished` (torneio finalizado fica só leitura até reabrir).
+ *   Um app que só entende a versão 1 vê o registro como "salvo por uma versão mais nova",
+ *   sem sobrescrever nem descartar.
  */
 
-export const TOURNAMENT_SCHEMA_VERSION = 1;
+export const TOURNAMENT_SCHEMA_VERSION = 2;
 
 export type TournamentId = string;
 export type RoundId = string;
 
-export type RoundResult = 'win' | 'loss' | 'draw' | 'bye';
+export type RoundResult = 'win' | 'loss' | 'draw' | 'bye' | 'noShow';
+
+/** Resultados que contam como vitória sem partida jogada (mostrados à parte). */
+export const isWalkover = (result: RoundResult): boolean => result === 'bye' || result === 'noShow';
 export type MatchType = 'bo1' | 'bo3';
 export type RoundStage = 'swiss' | 'playoff';
 
@@ -137,6 +151,8 @@ export interface Tournament {
   readonly playerCount: number | null;
   readonly notes: string;
   readonly rounds: readonly TournamentRound[];
+  /** Finalizado: só leitura até reabrir (2026-11-28). */
+  readonly finished: boolean;
   readonly createdAt: string;
   readonly updatedAt: string;
   readonly revision: number;
