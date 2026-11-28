@@ -33,6 +33,30 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.12.0 (2026-11-27)
+
+Fase 24 do `ROADMAP.md` (polimento de produto), segunda parte.
+
+-   Excluir deck, wantlist ou tierlist não pede mais confirmação: o item
+    some na hora e o aviso oferece "Desfazer" por 8 s. A exclusão só é
+    gravada quando o aviso fecha; se a aba fechar antes, nada é apagado.
+-   Atalhos de teclado: tecla "?" ou o botão do teclado no cabeçalho
+    (desktop) mostram a lista.
+-   Busca do catálogo tolerante a erros de digitação: sem resultado
+    exato, mostra nomes parecidos e avisa.
+-   Estados vazios revistos: deck novo sem a validação aberta mostrando
+    erros; wantlists vazias sem botão repetido; catálogo sem resultados
+    com dica de grafia.
+-   Carregamento mais leve: telas e diálogos pouco usados (tierlists,
+    impressão, contador, exportar, versões, mão de exemplo) só baixam
+    quando abertos.
+-   Erros de produção do site geram um relatório técnico, sem dados
+    pessoais, visto só nos registros da hospedagem; política de
+    privacidade atualizada.
+-   Interno: CSS dividido por área (`src/styles/`), e2e de importar,
+    editar, exportar e acessibilidade na CI, `bun.lock` atualizado e
+    verificações reais registradas no ROADMAP.
+
 ## 0.11.6 (2026-11-27)
 
 -   Microinterações para o site ficar mais agradável de usar, todas
