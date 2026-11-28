@@ -9,6 +9,7 @@ import { plural } from '@ga-deckbuilder/core';
 export const en = {
   common: {
     retry: 'Try again',
+    loading: 'Loading…',
     cancel: 'Cancel',
     close: 'Close',
     save: 'Save',
