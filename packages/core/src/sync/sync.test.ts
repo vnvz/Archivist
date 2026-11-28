@@ -6,7 +6,14 @@ import { addWant, createWantlist } from '../domain/wantlist';
 import { MemoryWantlistRepository } from '../domain/wantlist-repository';
 import { addTierItems, createTierlist } from '../domain/tierlist';
 import { MemoryTierlistRepository } from '../domain/tierlist-repository';
-import { deckSyncCollection, tierlistSyncCollection, wantlistSyncCollection } from './collections';
+import { addRound, createTournament, newRound } from '../domain/tournament-ops';
+import { MemoryTournamentRepository } from '../domain/tournament-repository';
+import {
+  deckSyncCollection,
+  tierlistSyncCollection,
+  tournamentSyncCollection,
+  wantlistSyncCollection,
+} from './collections';
 import {
   MemorySyncBaseStore,
   MemorySyncRemote,
@@ -364,5 +371,51 @@ describe('tierlists (kind novo, 2026-11-24)', () => {
     await old.sync();
     expect(await remote.heads()).toEqual(before);
     expect(before.some((h) => h.kind === 'tierlist' && !h.deleted)).toBe(true);
+  });
+});
+
+describe('torneios (kind novo, 2026-11-27)', () => {
+  const tournament = (id: string) => {
+    const t = createTournament({
+      id,
+      name: 'Liga',
+      date: '2026-11-20',
+      format: 'STANDARD',
+      now: NOW,
+    });
+    return addRound(t, { ...newRound(t, 'r1'), result: 'loss' });
+  };
+  const run = (repo: MemoryTournamentRepository, remote: MemorySyncRemote) =>
+    syncAll({
+      userId: USER,
+      remote,
+      bases: new MemorySyncBaseStore(),
+      collections: [tournamentSyncCollection(repo)],
+      newId: () => 'copy',
+      copyName: (name) => `${name} (other device)`,
+    });
+
+  it('sincroniza torneios entre dispositivos', async () => {
+    const remote = new MemorySyncRemote();
+    const repoA = new MemoryTournamentRepository();
+    const repoB = new MemoryTournamentRepository();
+    await repoA.save(tournament('t-1'), null);
+    await run(repoA, remote);
+    await run(repoB, remote);
+    const record = await repoB.get('t-1');
+    expect(record?.kind === 'tournament' && record.tournament.rounds[0]?.result).toBe('loss');
+  });
+
+  it('app antigo (sem a coleção de torneios) não baixa nem apaga torneios da nuvem', async () => {
+    const remote = new MemorySyncRemote();
+    const repo = new MemoryTournamentRepository();
+    await repo.save(tournament('t-1'), null);
+    await run(repo, remote);
+    const before = await remote.heads();
+    const old = device(remote, 'old');
+    await old.sync();
+    await old.sync();
+    expect(await remote.heads()).toEqual(before);
+    expect(before.some((h) => h.kind === 'tournament' && !h.deleted)).toBe(true);
   });
 });

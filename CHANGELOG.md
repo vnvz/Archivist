@@ -33,6 +33,27 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.13.0 (2026-11-27)
+
+Fase 25 do `ROADMAP.md`: log pessoal de torneios (spec 09).
+
+-   Nova área **Torneios**: registre cada torneio (data, formato, local,
+    colocação, deck usado) e as rodadas: resultado (vitória, derrota,
+    empate ou bye), Champion e deck do oponente, Bo1/Bo3, placar em
+    jogos, quem ganhou o dado ou começou o jogo 1 e um comentário.
+-   Estatísticas com a fórmula à vista: retrospecto, % de vitórias,
+    jogos, por Champion adversário, dado, começar o jogo 1 e Bo1 × Bo3,
+    com filtros por período, formato e deck.
+-   Lista usada em cada torneio: uma decklist salva (cópia congelada)
+    ou uma foto, preparada no aparelho e sem os dados escondidos do
+    arquivo.
+-   Exportação em CSV e texto; os nomes dos oponentes ficam de fora, a
+    não ser que você marque a opção.
+-   Tudo é privado; com conta, sincroniza entre aparelhos (as fotos
+    numa área privada da conta).
+-   No celular, Torneios ocupa o lugar de Tierlists na barra de abas
+    (Tierlists continua pela página inicial).
+
 ## 0.12.0 (2026-11-27)
 
 Fase 24 do `ROADMAP.md` (polimento de produto), segunda parte.

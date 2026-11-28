@@ -228,7 +228,10 @@ export const roundNumber = (tournament: Tournament, id: RoundId): number =>
   tournament.rounds.findIndex((round) => round.id === id) + 1;
 
 /** Placar válido para o tipo (Bo1: até 1 jogo; Bo3: até 3 jogos, ninguém passa de 2). */
-export function gamesProblem(matchType: MatchType, games: GameScore | null): string | null {
+/** Placar impossível para o tipo de partida (spec 09 §5). */
+export type GamesProblem = 'negative' | 'bo1-total' | 'bo3-total' | 'bo3-two';
+
+export function gamesProblem(matchType: MatchType, games: GameScore | null): GamesProblem | null {
   if (!games) return null;
   const values = [games.wins, games.losses, games.draws];
   if (values.some((n) => !Number.isInteger(n) || n < 0)) return 'negative';

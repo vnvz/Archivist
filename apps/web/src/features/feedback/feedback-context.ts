@@ -35,6 +35,10 @@ export function routePattern(route: Route): string {
       return '#/tierlists/:id';
     case 'tierlist-share':
       return '#/tierlists/share';
+    case 'tournaments':
+      return '#/tournaments';
+    case 'tournament':
+      return '#/tournaments/:id';
     case 'print':
       return route.source.kind === 'deck' ? '#/print/:id' : '#/print/share';
   }

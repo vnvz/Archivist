@@ -193,17 +193,22 @@ for (const width of [360, 390]) {
       ),
   );
   // Navegação: barra de abas fixa no rodapé (cápsula), com os cinco links lado a lado e à vista
-  // (decks, catálogo, wantlist e o contador de dano, que só aparece no celular).
+  // (Decks, Catálogo, Wantlists, Torneios e o Contador, que só aparece no celular). Tierlists
+  // fica fora da barra do celular (Torneios ocupa o lugar; decisão de 2026-11-27).
   const tabBar = await page.locator('.app-nav').evaluate((nav) => {
     const r = nav.getBoundingClientRect();
-    const links = [...nav.querySelectorAll('.app-nav__link')].map((a) => a.getBoundingClientRect());
+    const visible = [...nav.querySelectorAll('.app-nav__link')].filter(
+      (a) => getComputedStyle(a).display !== 'none',
+    );
+    const links = visible.map((a) => a.getBoundingClientRect());
     return {
       position: getComputedStyle(nav).position,
       gapToBottom: Math.round(innerHeight - r.bottom),
       inside: r.left >= 0 && r.right <= innerWidth,
       links: links.length,
       sideBySide: links.every((l, i) => i === 0 || l.left >= links[i - 1].right - 1),
-      icons: nav.querySelectorAll('.app-nav__icon svg').length,
+      icons: visible.filter((a) => a.querySelector('.app-nav__icon svg')).length,
+      names: visible.map((a) => a.textContent.trim()),
     };
   });
   ok(
@@ -214,7 +219,9 @@ for (const width of [360, 390]) {
       tabBar.inside &&
       tabBar.links === 5 &&
       tabBar.sideBySide &&
-      tabBar.icons === 5,
+      tabBar.icons === 5 &&
+      tabBar.names.some((n) => n.includes('Torneios')) &&
+      !tabBar.names.some((n) => n.includes('Tierlists')),
     JSON.stringify(tabBar),
   );
   ok(

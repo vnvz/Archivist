@@ -19,7 +19,14 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
-import { CatalogIcon, CounterIcon, DecksIcon, TierlistIcon, WantlistIcon } from './ui/icons';
+import {
+  CatalogIcon,
+  CounterIcon,
+  DecksIcon,
+  TierlistIcon,
+  TournamentIcon,
+  WantlistIcon,
+} from './ui/icons';
 import { lazyNamed } from './ui/lazy';
 import { useI18n } from './i18n/store';
 import { LanguageSelect } from './ui/LanguageSelect';
@@ -36,6 +43,14 @@ const DamageCounter = lazyNamed(
   'DamageCounter',
 );
 const PrintPage = lazyNamed(() => import('./features/print/PrintPage'), 'PrintPage');
+const TournamentList = lazyNamed(
+  () => import('./features/tournaments/TournamentList'),
+  'TournamentList',
+);
+const TournamentEditor = lazyNamed(
+  () => import('./features/tournaments/TournamentEditor'),
+  'TournamentEditor',
+);
 const TierlistList = lazyNamed(() => import('./features/tierlists/TierlistList'), 'TierlistList');
 const TierlistEditor = lazyNamed(
   () => import('./features/tierlists/TierlistEditor'),
@@ -69,6 +84,8 @@ export function App() {
     counter: undefined, // a tela define o próprio título
     print: undefined, // a tela usa o nome do deck
     tierlists: m.tierlists.title,
+    tournaments: m.tournaments.title,
+    tournament: undefined, // a tela usa o nome do torneio
     tierlist: undefined, // a tela usa o nome da tierlist
     'tierlist-share': undefined,
   };
@@ -163,8 +180,17 @@ export function App() {
                 route.name === 'tierlist-share'
               }
               icon={<TierlistIcon />}
+              className="app-nav__link--desktop"
             >
               {m.app.navTierlists}
+            </NavLink>
+            {/* No celular, Torneios ocupa o lugar de Tierlists na barra de abas (mobile-nav.css). */}
+            <NavLink
+              to={{ name: 'tournaments' }}
+              active={route.name === 'tournaments' || route.name === 'tournament'}
+              icon={<TournamentIcon />}
+            >
+              {m.app.navTournaments}
             </NavLink>
             {/* Só no celular (styles/mobile-nav.css, mesmo breakpoint da barra de abas); a rota abre em qualquer tela. */}
             <NavLink
@@ -204,6 +230,8 @@ export function App() {
             {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
             {route.name === 'counter' && <DamageCounter />}
             {route.name === 'tierlists' && <TierlistList />}
+            {route.name === 'tournaments' && <TournamentList />}
+            {route.name === 'tournament' && <TournamentEditor key={route.id} id={route.id} />}
             {route.name === 'tierlist' && <TierlistEditor key={route.id} id={route.id} />}
             {route.name === 'tierlist-share' && (
               <SharedTierlist key={route.code} code={route.code} />

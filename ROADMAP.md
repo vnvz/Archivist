@@ -1126,6 +1126,33 @@ Versões 0.11.6 e 0.12.0.
 
 ------------------------------------------------------------------------
 
+## Fase 25 --- Log de torneios
+
+**Objetivo:** diário pessoal e privado de torneios e rodadas, com
+estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
+0.13.0.
+
+-   [x] Modelo, regras (bye, fase e dado conforme o TRG, placar),
+    esquema com versão e estatísticas no `core`, com testes.
+-   [x] Persistência local (banco do usuário v5, com as fotos à parte)
+    e sincronização com a conta (novo tipo `tournament`).
+-   [x] Lista (`#/tournaments`) com busca, filtros e estatísticas
+    gerais; editor com salvamento automático, desfazer e
+    Editar/Visualizar; formulário de rodada acessível e com alvos de
+    toque de 44 px. No celular, Torneios ocupa o lugar de Tierlists na
+    barra de abas.
+-   [x] Lista usada: decklist salva (cópia congelada) ou foto
+    (redimensionada, sem metadados), com bucket privado na conta.
+-   [x] Exportação em CSV e texto, sem nomes de oponentes por padrão.
+-   [x] e2e (`e2e/tournaments.e2e.mjs`, desktop e celular, axe).
+-   Pendente: aplicar as migrações
+    `20261127000000_user_records_tournament.sql` e
+    `20261127000100_tournament_photos.sql` no Supabase antes do deploy
+    e conferir as políticas do bucket com dois usuários e `anon`
+    (`docs/ACCOUNTS.md` §9).
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1169,6 +1196,17 @@ implementação (`docs/specs/`, com índice e ordem sugerida em
 -   Descartados nesta rodada (2026-11-24): meta e torneios, compra
     direta pelo site, montador de pool de Draft/Sealed, comparação
     entre decks diferentes e contadores além do dano.
+
+Especificadas em 2026-11-27, a pedido do usuário, sem data para
+implementação:
+
+-   Testar o deck em simuladores online de GA por um botão
+    (`08-SIMULADORES.md`). *(Mantido no backlog pelo usuário em
+    2026-11-27.)*
+-   ~~Log pessoal de resultados de torneios, com rodadas
+    (`09-LOG-DE-TORNEIOS.md`). Diferente do "meta e torneios"
+    descartado acima: é privado, sem estatísticas públicas.~~
+    *(Feito na Fase 25, versão 0.13.0, 2026-11-27.)*
 
 ## Registro de decisões e bloqueios
 
@@ -1292,7 +1330,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-24 (versão do site: 0.11.2, beta).
+-   **Última atualização:** 2026-11-27 (versão do site: 0.13.0, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1362,3 +1400,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     polimento de produto (microinterações, carregamento sob demanda,
     desfazer exclusões, atalhos, busca tolerante, estados vazios, e2e
     na CI e relatórios de erro).
+
+-   **Fase 25 concluída** (2026-11-27, versão 0.13.0): log pessoal
+    de torneios (spec 09). Migrações do Supabase escritas, ainda não
+    aplicadas (ver Fase 25).

@@ -178,6 +178,20 @@ migração, quem estiver conectado vê erro de sincronização ao criar uma tier
 Na opção A (servidor Bun único, §3) a rota `/s/:id` não existe: o handler está pronto em
 `apps/server/src/share/`, mas só foi ligado à Vercel.
 
+## 2.4 Log de torneios (0.13.0, 2026-11-27)
+
+Antes do deploy, no Supabase, *SQL Editor*, nesta ordem:
+
+1. `supabase/migrations/20261127000000_user_records_tournament.sql` (amplia o `check` de `kind`).
+2. `supabase/migrations/20261127000100_tournament_photos.sql` (bucket privado `tournament-photos`,
+   função `tournament_photo_upload_allowed` e as quatro políticas).
+
+Conferir no painel: em *Storage*, o bucket **privado** com limite de 1 MB e só `image/webp` e
+`image/jpeg` (se não entrou pelo SQL, ajustar ali); em *Storage → Policies*, as quatro políticas
+`tournament-photos: …`; com dois usuários, um não lê nem apaga a foto do outro e `anon` não lê nada.
+Sem as migrações, quem está conectado vê erro de sincronização ao criar um torneio e as fotos ficam
+pendentes no aparelho. Detalhes em `docs/ACCOUNTS.md` §9.
+
 ## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.

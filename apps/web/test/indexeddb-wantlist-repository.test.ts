@@ -99,6 +99,8 @@ describe('atualização do banco do usuário (v1 → atual)', () => {
       'decks',
       'syncBases',
       'tierlists',
+      'tournamentPhotos',
+      'tournaments',
       'wantlists',
     ]);
   });
