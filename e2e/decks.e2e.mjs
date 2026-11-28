@@ -446,11 +446,20 @@ const addButton = (page, card, zoneLabel) =>
       .click({ force: true });
     await more();
     await page.locator('.more-menu__panel').getByRole('button', { name: 'Excluir' }).click();
-    await page.locator('dialog.modal[open]').getByRole('button', { name: 'Excluir' }).click();
+    // Sem confirmação: volta à lista com o deck já escondido e o aviso com "Desfazer".
     await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
+    const deletedToast = page.locator('.edit-toast', { hasText: 'excluído' });
+    ok(
+      'editor: "Excluir" volta à lista com o deck escondido e o aviso com Desfazer',
+      (await deletedToast.isVisible()) &&
+        (await deletedToast.getByRole('button', { name: 'Desfazer' }).isVisible()) &&
+        (await page.locator('.deck-card').count()) === 1,
+    );
+    // Fechar o aviso grava a exclusão.
+    await deletedToast.getByRole('button', { name: 'Fechar aviso' }).click();
     await page.waitForTimeout(1500); // mais que o atraso do salvamento automático
     ok(
-      'editor: "Excluir" apaga o deck e volta à lista',
+      'editor: fechar o aviso apaga o deck de verdade',
       (await storedDeck(page, copyId)) === null &&
         (await page.locator('.deck-card').count()) === 1 &&
         (await storedDeck(page, originalId)) !== null,
@@ -521,13 +530,27 @@ const addButton = (page, card, zoneLabel) =>
       .getAttribute('aria-pressed')) === 'true' && (await page.locator('.deck-card').count()) === 2,
   );
   await page.screenshot({ path: `${SHOTS}deck-list.png` });
-  await page
-    .locator('.deck-card', { hasText: 'Cópia renomeada' })
-    .getByRole('button', { name: 'Excluir' })
-    .click();
-  await page.locator('dialog.modal[open]').getByRole('button', { name: 'Excluir' }).click();
+  const deleteCopy = () =>
+    page
+      .locator('.deck-card', { hasText: 'Cópia renomeada' })
+      .getByRole('button', { name: 'Excluir' })
+      .click();
+  // Excluir some na hora, com "Desfazer" no aviso.
+  await deleteCopy();
   await waitFor(page, () => document.querySelectorAll('.deck-card').length === 1);
-  ok('excluir com confirmação', (await page.locator('.deck-card').count()) === 1);
+  const listToast = page.locator('.edit-toast', { hasText: 'excluído' });
+  await listToast.getByRole('button', { name: 'Desfazer' }).click();
+  await waitFor(page, () => document.querySelectorAll('.deck-card').length === 2);
+  ok('excluir: "Desfazer" traz o deck de volta', (await page.locator('.deck-card').count()) === 2);
+  await deleteCopy();
+  await waitFor(page, () => document.querySelectorAll('.deck-card').length === 1);
+  await listToast.getByRole('button', { name: 'Fechar aviso' }).click();
+  await page.reload();
+  await page.locator('.deck-card').first().waitFor();
+  ok(
+    'excluir: fechar o aviso apaga de verdade (continua fora após recarregar)',
+    (await page.locator('.deck-card').count()) === 1,
+  );
   const renameEmpty = page.locator('.deck-card').first();
   await renameEmpty.getByRole('button', { name: 'Renomear' }).click();
   await page.locator('dialog.modal[open]').getByLabel('Nome').fill('   ');

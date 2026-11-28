@@ -39,17 +39,22 @@ import { useAccount } from '../../account/account';
 import { useFormatOptions } from './formats';
 import { useDeckList } from './useDeckList';
 import { Bump } from '../../ui/Bump';
+import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 
 type DialogState =
   | { readonly kind: 'none' }
   | { readonly kind: 'create' }
   | { readonly kind: 'rename'; readonly deck: Deck }
-  | { readonly kind: 'organize'; readonly deck: Deck }
-  | { readonly kind: 'delete'; readonly id: DeckId; readonly name: string };
+  | { readonly kind: 'organize'; readonly deck: Deck };
 
 /** Tela inicial: decks salvos neste navegador e ações de gerenciamento. */
 export function DeckList() {
-  const { phase, records, message, refresh } = useDeckList();
+  const { phase, records: allRecords, message, refresh } = useDeckList();
+  // Itens com exclusão pendente (aviso com "Desfazer") já somem da lista.
+  const hiddenByDeletion = useHiddenByDeletion();
+  const records = allRecords.filter(
+    (r) => !hiddenByDeletion.has(r.kind === 'deck' ? r.deck.id : r.id),
+  );
   const { labelOf } = useFormatOptions();
   const [dialog, setDialog] = useState<DialogState>({ kind: 'none' });
   const [actionError, setActionError] = useState<string | null>(null);
@@ -79,6 +84,14 @@ export function DeckList() {
   );
   const hiddenCount = records.length - visible.length;
 
+  /** Excluir: some na hora, com "Desfazer" no aviso (ui/pending-deletion.ts). */
+  const askDelete = (id: DeckId, name: string) =>
+    requestDeletion({
+      id,
+      text: t.deletedNotice(name),
+      commit: () => deleteDeck(id),
+      failedText: m.common.deleteFailed(name),
+    });
   const run = async (action: () => Promise<unknown>) => {
     setActionError(null);
     try {
@@ -221,9 +234,7 @@ export function DeckList() {
               onRename={() => setDialog({ kind: 'rename', deck: record.deck })}
               onOrganize={() => setDialog({ kind: 'organize', deck: record.deck })}
               onDuplicate={() => run(() => duplicateExistingDeck(record.deck))}
-              onDelete={() =>
-                setDialog({ kind: 'delete', id: record.deck.id, name: record.deck.name })
-              }
+              onDelete={() => askDelete(record.deck.id, record.deck.name)}
             />
           ) : (
             <li key={record.id} className="deck-card deck-card--unreadable">
@@ -238,7 +249,7 @@ export function DeckList() {
                 <button
                   type="button"
                   className="button button--ghost button--danger-text"
-                  onClick={() => setDialog({ kind: 'delete', id: record.id, name: t.unreadable })}
+                  onClick={() => askDelete(record.id, t.unreadable)}
                 >
                   {t.delete}
                 </button>
@@ -276,30 +287,6 @@ export function DeckList() {
               close();
             }}
           />
-        )}
-      </Modal>
-
-      <Modal open={dialog.kind === 'delete'} title={t.deleteTitle} onClose={close}>
-        {dialog.kind === 'delete' && (
-          <>
-            <p>{t.deleteConfirm(dialog.name)}</p>
-            <div className="form-actions">
-              <button type="button" className="button button--secondary" onClick={close}>
-                {m.common.cancel}
-              </button>
-              <button
-                type="button"
-                className="button button--danger"
-                onClick={() => {
-                  const { id } = dialog;
-                  close();
-                  void run(() => deleteDeck(id));
-                }}
-              >
-                {t.delete}
-              </button>
-            </div>
-          </>
         )}
       </Modal>
     </section>

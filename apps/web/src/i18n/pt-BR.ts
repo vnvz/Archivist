@@ -6,6 +6,7 @@ export const ptBR: Messages = {
   common: {
     retry: 'Tentar novamente',
     loading: 'Carregando…',
+    deleteFailed: (name) => `Não foi possível excluir “${name}”. Ele voltou para a lista.`,
     cancel: 'Cancelar',
     close: 'Fechar',
     save: 'Salvar',
@@ -410,9 +411,7 @@ export const ptBR: Messages = {
     delete: 'Excluir',
     renameTitle: 'Renomear deck',
     organizeTitle: 'Pasta e tags do deck',
-    deleteTitle: 'Excluir deck?',
-    deleteConfirm: (name) =>
-      `“${name}” será excluído deste navegador. Essa ação não pode ser desfeita.`,
+    deletedNotice: (name) => `Deck “${name}” excluído.`,
     nameLabel: 'Nome',
     formatLabel: 'Formato',
     createDeck: 'Criar deck',
@@ -711,7 +710,7 @@ export const ptBR: Messages = {
     emptyTitle: 'Nenhuma tierlist ainda',
     emptyText: 'Crie uma tierlist para classificar Champions ou outras cartas.',
     renameTitle: 'Renomear tierlist',
-    deleteTitle: 'Excluir tierlist',
+    deletedNotice: (name) => `Tierlist “${name}” excluída.`,
     counts: (ranked, total) =>
       `${ranked} de ${plural(total, 'carta classificada', 'cartas classificadas')}`,
     subject: 'Assunto',
@@ -1260,7 +1259,7 @@ export const ptBR: Messages = {
     untitled: 'Minhas wants',
     create: 'Criar wantlist',
     renameTitle: 'Renomear wantlist',
-    deleteTitle: 'Excluir wantlist?',
+    deletedNotice: (name) => `Wantlist “${name}” excluída.`,
     badge: 'Wantlist',
     emptyList: 'Nenhuma carta ainda',
     counts: (total, distinct) =>
