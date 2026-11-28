@@ -14,11 +14,15 @@ import { createDatabaseOpener, promisifyRequest, transactionDone } from '../lib/
  * - 3: `syncBases` (2026-11-18): estado da última sincronização de cada registro
  *   com a conta na nuvem (ver `sync-base-store.ts`). Não guarda dados do usuário.
  * - 4: `tierlists` (2026-11-24). Os stores anteriores ficam intactos.
+ * - 5: `tournaments` e `tournamentPhotos` (2026-11-27, spec 09): torneios e as fotos das
+ *   listas usadas (o arquivo fica aqui; o registro do torneio guarda só os metadados).
  */
 export const USER_DB_NAME = 'ga-deckbuilder-user';
-export const USER_DB_VERSION = 4;
+export const USER_DB_VERSION = 5;
 
-export type UserStore = 'decks' | 'wantlists' | 'tierlists';
+export type UserStore = 'decks' | 'wantlists' | 'tierlists' | 'tournaments';
+
+export const TOURNAMENT_PHOTOS_STORE = 'tournamentPhotos';
 
 export const SYNC_BASES_STORE = 'syncBases';
 
@@ -30,6 +34,10 @@ export function upgradeUserDb(db: IDBDatabase, oldVersion: number): void {
     bases.createIndex('userId', 'userId');
   }
   if (oldVersion < 4) db.createObjectStore('tierlists', { keyPath: 'id' });
+  if (oldVersion < 5) {
+    db.createObjectStore('tournaments', { keyPath: 'id' });
+    db.createObjectStore(TOURNAMENT_PHOTOS_STORE, { keyPath: 'photoId' });
+  }
 }
 
 export interface UserDbOptions {

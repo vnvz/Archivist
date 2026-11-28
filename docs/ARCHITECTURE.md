@@ -920,6 +920,48 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   - **Hub (`HomeHub.tsx`):** até 4 decks em cartões, sem ações, e até 3 wantlists e 3 tierlists
     em linhas, mais recentes primeiro.
 
+### 5.25 Log de torneios (Fase 25, 2026-11-27)
+
+Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); exportação em
+[`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §7; sincronização e fotos em [`ACCOUNTS.md`](ACCOUNTS.md) §9.
+
+- **Modelo** (`core/domain/tournament.ts`): torneio (nome, data local `YYYY-MM-DD`, formato,
+  local, colocação, jogadores, anotações, deck usado, lista usada) com rodadas (rótulo, fase
+  normal/playoff, oponente, Champion do oponente — carta do catálogo ou nome digitado —, deck do
+  oponente, Bo1/Bo3, placar opcional em jogos, quem começou o jogo 1, resultado
+  vitória/derrota/empate/bye, comentário). O tipo do resultado chama `RoundResult` (o nome
+  `MatchResult` da spec já existia no core, em preços). Rótulo vazio = "Rodada N" pela posição.
+  Limites em `TOURNAMENT_LIMITS`; **limites da foto em `TOURNAMENT_PHOTO_LIMITS`** (fonte única;
+  um teste confere que a migração do bucket usa os mesmos valores).
+- **Regras** (`core/domain/tournament-ops.ts`, puras): bye limpa oponente, Champion, deck,
+  placar e quem começou (mantém o comentário); trocar a fase ajusta `decidedBy` (dado no normal,
+  colocação no playoff) e mantém `iStarted`; placar impossível para o tipo é erro, placar
+  incoerente com o resultado só avisa; até 30 rodadas; duplicar não copia rodadas nem a foto.
+- **Estatísticas** (`core/stats/tournament-stats.ts`): bye conta como vitória (mostrado à parte),
+  % = vitórias ÷ partidas, jogos só das rodadas com placar (bye = 2-0-0 no Bo3, 1-0-0 no Bo1), por
+  Champion adversário sem juntar níveis, dado só nas rodadas normais (com quantas ficaram de fora),
+  começar o jogo 1 em todas as rodadas e Bo1 × Bo3 sem os byes.
+- **Persistência:** banco do usuário **v5** com os stores `tournaments` e `tournamentPhotos`
+  (teste de atualização v4 → v5 preservando tierlists e bases). O registro do torneio guarda só os
+  metadados da foto; o arquivo fica em `tournamentPhotos` (`persistence/tournament-photo-store.ts`),
+  com o estado de envio por conta e a pendência de remoção na conta.
+- **Interface** (`features/tournaments/`): lista (`#/tournaments`: busca, estatísticas gerais com
+  filtros de período, formato e deck, exportar, duplicar, excluir com desfazer), editor
+  (`#/tournaments/:id`: salvamento automático com `RecordSaver`, desfazer/refazer — a lista usada
+  fica fora do histórico, porque trocar a foto a apaga do aparelho —, Editar/Visualizar, dados do
+  evento, lista usada, rodadas e estatísticas do torneio), formulário de rodada em diálogo
+  (`RoundForm.tsx`: opções em `radiogroup`, placar com − e +, Champion com sugestões do catálogo e
+  os já registrados primeiro, alvos de toque de 44 px). **Navegação:** item "Torneios"; no celular
+  ocupa o lugar de Tierlists na barra de abas (decisão do usuário; Tierlists segue pela página
+  inicial e por `#/tierlists`).
+- **Lista usada:** decklist salva (cópia congelada em código GADB1, do deck atual ou de uma versão;
+  abre em `#/share/:code`) ou foto (`tournament-photo.ts`: orientação certa, sem metadados, WebP ou
+  JPEG, até 2000 px e ~800 KB).
+- **Testes:** `core/domain/tournament-*.test.ts`, `core/stats/tournament-stats.test.ts`,
+  `core/interchange/tournament-export.test.ts`, `core/sync/sync.test.ts` (tipo novo e app
+  antigo), `web/test/indexeddb-tournament-repository.test.ts`, `tournament-photo*.test.ts`,
+  `routing.test.ts` e `e2e/tournaments.e2e.mjs` (desktop e celular, axe).
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

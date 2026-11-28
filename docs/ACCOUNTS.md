@@ -295,3 +295,34 @@ avaliar as políticas. O e2e simulado não pega esse tipo de falha: conferir no 
 - **Não testado contra um banco real:** as políticas (dois usuários e `anon`) não puderam ser
   exercitadas daqui; os testes usam o Supabase simulado (`e2e/sharelinks.e2e.mjs`) e o leitor da
   página com `fetch` simulado. Conferir no painel depois de aplicar.
+
+## 9. Log de torneios (2026-11-27, versão 0.13.0)
+
+Migrações `supabase/migrations/20261127000000_user_records_tournament.sql` (novo `kind`
+`'tournament'`) e `20261127000100_tournament_photos.sql` (bucket das fotos). **Aplicar as duas, nessa
+ordem, antes do deploy da 0.13.0.**
+
+- **Registros:** os torneios vão em `user_records` como os outros tipos (mesmo limite de 2000
+  registros e de gravações por minuto). A foto da lista não vai no JSON, só os metadados.
+  Compatibilidade: um app anterior à 0.13.0 ignora as linhas `tournament` (teste em
+  `core/sync/sync.test.ts`).
+- **Fotos:** bucket **privado** `tournament-photos` (nunca o `share-previews`, que é público), até
+  1 MB, só `image/webp` e `image/jpeg`, caminho `<user_id>/<photo_id>.webp|.jpg`. Políticas: cada
+  conta lê, envia, substitui e apaga só a própria pasta; nada para `anon`. O envio passa por
+  `tournament_photo_upload_allowed()` (`security definer`): no máximo 200 fotos por conta e o mesmo
+  contador por minuto de `user_write_rate`.
+- **Quando sobe e desce:** depois de cada sincronização dos registros, sobem as fotos de torneios já
+  salvos que ainda não estão na conta (falha numa foto não derruba a sincronização; tenta de novo na
+  próxima). Num aparelho sem o arquivo, a foto é baixada sob demanda, autenticada.
+- **Exclusão pela API do Storage, nunca por SQL:** trocar ou remover a foto e excluir o torneio deixam
+  uma pendência local, que a sincronização apaga no bucket (se outro torneio local ainda usa a foto,
+  como uma cópia de conflito, o arquivo fica). Excluir a conta apaga todas as fotos da conta antes de
+  `delete_my_account` (melhor esforço, como as imagens dos links); "apagar também deste navegador"
+  apaga torneios e fotos locais.
+- **Não testado contra um banco real:** as políticas do bucket (dois usuários e `anon`), a cota de
+  200, o limite por minuto dentro da política de `storage.objects` (função com efeito colateral numa
+  `with check`) e se o `insert` do bucket aplica `file_size_limit` e `allowed_mime_types`. Conferir no
+  painel depois de aplicar. Se a função na política não for aceita pelo Storage, a alternativa é tirar
+  o limite por minuto da política e manter só a cota (o app já espaça os envios pela sincronização).
+- **Limitação:** fotos locais que deixaram de ser usadas por um torneio vindo de outro aparelho (foto
+  trocada lá) ficam no navegador até "apagar os dados deste navegador".

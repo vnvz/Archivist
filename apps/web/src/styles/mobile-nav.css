@@ -13,6 +13,14 @@
   .app-nav .app-nav__link--phone {
     display: flex;
   }
+
+  /*
+   * A barra do celular tem 5 abas; Torneios ocupa o lugar de Tierlists (decisão do usuário,
+   * 2026-11-27). Tierlists continua pela página inicial e por #/tierlists.
+   */
+  .app-nav .app-nav__link--desktop {
+    display: none;
+  }
 }
 
 /*
@@ -46,7 +54,7 @@
     flex-direction: column;
     align-items: center;
     gap: 2px;
-    /* Cinco abas (Decks, Catálogo, Wantlist, Tierlists, Contador) cabem em 360 px. */
+    /* Cinco abas (Decks, Catálogo, Wantlists, Torneios, Contador) cabem em 360 px. */
     min-width: 66px;
     padding: 6px 6px 5px;
     font-size: 0.6875rem;

@@ -265,6 +265,22 @@ export function SortIcon() {
   );
 }
 
+/** Torneios: troféu. */
+export function TournamentIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0V4ZM7.5 6H4.5v1.5A3 3 0 0 0 7.6 10.5M16.5 6h3v1.5a3 3 0 0 1-3.1 3M12 13.5V17M8.5 20h7M9.5 20l.5-3h4l.5 3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** Tierlists: faixas de tier com cartas. */
 export function TierlistIcon() {
   return (

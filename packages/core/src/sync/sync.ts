@@ -25,9 +25,9 @@ import { DeckRepositoryError } from '../domain/deck-repository';
 /**
  * Tipos de registro. Cada coleção só vê os cabeçalhos do próprio tipo (`runSync`
  * filtra por `kind`): um app antigo ignora tipos novos na nuvem, sem baixar nem
- * apagar (verificado ao acrescentar 'tierlist', 2026-11-24).
+ * apagar (verificado ao acrescentar 'tierlist', 2026-11-24, e 'tournament', 2026-11-27).
  */
-export type SyncKind = 'deck' | 'wantlist' | 'tierlist';
+export type SyncKind = 'deck' | 'wantlist' | 'tierlist' | 'tournament';
 
 /** Campos comuns aos registros sincronizados. */
 export interface SyncValue {

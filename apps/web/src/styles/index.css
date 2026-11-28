@@ -35,5 +35,6 @@
 @import './sample-hand.css'; /* Mão de exemplo e mesa de teste */
 @import './print.css'; /* Print & Play */
 @import './tierlists.css'; /* Tierlists */
+@import './tournaments.css'; /* Log de torneios */
 @import './share-links.css'; /* Links curtos com prévia */
 @import './microinteractions.css'; /* Microinterações */
