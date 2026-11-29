@@ -1011,6 +1011,29 @@ Detalhes e passo a passo em `docs/ADMIN.md`.
   com a tabela de dados recolhida.
 - **Segurança:** a decisão de quem vê é do banco, não da tela. Esconder a rota é só conforto.
 
+### 5.27 Validação no servidor (spec 10, 2026-11-29)
+
+O cliente nunca é confiável: quem tem conta grava direto na API do Supabase com o próprio token,
+e o armazenamento do navegador pode ser editado. Detalhes em `ACCOUNTS.md` §10.
+
+- **Tetos (`core/domain/limits.ts`, `RECORD_LIMITS`):** fonte única dos limites de sanidade dos
+  registros (texto, listas, quantidades, bytes). Os leitores (`deck-schema.ts`,
+  `wantlist-repository.ts`, `tierlist-repository.ts`, `tournament-repository.ts`) recusam o que
+  passa deles como "ilegível" (preservado, nunca descartado) e conferem o tamanho das listas antes
+  de percorrê-las; as operações (`deck-ops.ts`) e a interface não deixam o usuário chegar lá.
+- **Banco:** a migração `20261129000000_server_side_validation.sql` repete os tetos num JSON e
+  valida cada gravação com um gatilho; um teste compara o JSON com `RECORD_LIMITS`. A validação de
+  legalidade continua só no app.
+- **Sincronização:** recusas do banco (`invalid_record`, `storage_quota`, `record_limit`) valem por
+  registro (`SyncRemoteError` `rejected`/`quota`, `SyncSummary.refused`); o registro fica no
+  navegador e aparece no menu da conta.
+- **Saída pública (`server/share/handler.ts`):** `/s/:id` refiltra título e descrição com
+  `checkName`, só aceita a imagem no caminho do próprio link e só redireciona para código GADB1.
+- **Servidor:** `POST /api/client-error` exige JSON e tem limite de envios por origem (em memória,
+  por instância); o IP só vem de `x-real-ip`/`x-forwarded-for` atrás da Vercel (`clientIp`).
+- **CSP:** `apps/web/config/csp.ts` põe no `index.html` do build um `connect-src` com o host exato
+  do Supabase, somado ao cabeçalho de `vercel.json`.
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

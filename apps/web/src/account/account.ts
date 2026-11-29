@@ -3,10 +3,12 @@ import {
   SyncRemoteError,
   deckSyncCollection,
   syncAll,
+  refusedKey,
   wantlistSyncCollection,
   tierlistSyncCollection,
   tournamentSyncCollection,
   type SyncChange,
+  type RefusedRecord,
   type Tournament,
 } from '@ga-deckbuilder/core';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
@@ -62,6 +64,8 @@ export interface AccountState {
     readonly error: SyncErrorKind | null;
     /** Conflitos resolvidos nesta visita (cópias criadas). */
     readonly conflicts: number;
+    /** Registros que a nuvem recusou (ficam só neste navegador; spec 10). */
+    readonly refused: readonly RefusedRecord[];
   };
   /**
    * Falha no login. Só um código: o texto de erro que chega na URL do retorno
@@ -77,6 +81,7 @@ const INITIAL_SYNC: AccountState['sync'] = {
   lastSyncAt: null,
   error: null,
   conflicts: 0,
+  refused: [],
 };
 
 let state: AccountState = {
@@ -437,6 +442,8 @@ interface SyncSession {
   running: boolean;
   again: boolean;
   failures: number;
+  /** Recusas da nuvem por `refusedKey`: não se reenvia o mesmo registro na mesma revisão. */
+  refused: ReadonlyMap<string, RefusedRecord>;
 }
 
 let session: SyncSession | null = null;
@@ -486,6 +493,7 @@ function startSync(userId: string): void {
     running: false,
     again: false,
     failures: 0,
+    refused: new Map(),
     dispose() {
       unsubscribeDecks();
       unsubscribeWantlists();
@@ -545,6 +553,7 @@ async function runSync(current: SyncSession): Promise<void> {
         ],
         newId: newDeckId,
         copyName: (name) => messages().account.conflictCopy(name),
+        refused: current.refused,
       }).then(async (result) => {
         // Fotos das listas: depois dos registros (só sobem as de torneios já salvos).
         // Falha numa foto não derruba a sincronização: fica marcada e volta na próxima.
@@ -562,17 +571,29 @@ async function runSync(current: SyncSession): Promise<void> {
       : await work();
     if (session !== current) return;
     current.failures = 0;
+    current.refused = new Map(
+      summary.refused.map((record: RefusedRecord) => [
+        refusedKey(record.kind, record.id, record.revision),
+        record,
+      ]),
+    );
+    if (summary.refused.length > 0)
+      console.warn('Sync: records refused by the cloud', summary.refused);
     setSync({
       phase: 'ok',
       error: null,
       lastSyncAt: new Date().toISOString(),
       conflicts: state.sync.conflicts + summary.conflicts,
+      refused: summary.refused,
     });
     // Algo ficou para depois (registro em edição): tenta de novo em breve.
     if (summary.deferred > 0) current.again = true;
   } catch (error) {
     if (session !== current) return;
-    const kind = error instanceof SyncRemoteError ? error.kind : 'storage';
+    // `rejected`/`quota` valem por registro e são tratados dentro da rodada (syncAll); se
+    // chegarem aqui (ex.: na leitura), contam como falha do servidor.
+    const remoteKind = error instanceof SyncRemoteError ? error.kind : 'storage';
+    const kind = remoteKind === 'rejected' || remoteKind === 'quota' ? 'server' : remoteKind;
     if (kind === 'network') {
       setSync({ phase: 'offline', error: null });
     } else {

@@ -1,5 +1,6 @@
 import type { FormatId } from '../domain/card';
 import type { Deck } from '../domain/deck';
+import { DECK_QUANTITY_MAX } from '../domain/deck-ops';
 import { ZONE_IDS, ZONES, type ZoneId } from '../domain/zones';
 import type { CardLookup, ImportCandidate, ImportIssue, ImportPreview } from './types';
 import { DEFAULT_LOCALE, type Locale } from '../i18n';
@@ -107,6 +108,9 @@ export function parseDeckCode(
       const match = ENTRY.exec(raw);
       if (!match) return invalid(t.invalidCodeEntry(raw, ZONES[zone].label));
       const [, cardId = '', quantity = '0', editionId] = match;
+      // Teto de sanidade (spec 10): o mesmo que o app e o banco aceitam por carta e zona.
+      if (Number(quantity) > DECK_QUANTITY_MAX)
+        return invalid(t.invalidCodeEntry(raw, ZONES[zone].label));
       position += 1;
       const card = lookup.getById(cardId);
       if (!card) {

@@ -258,6 +258,11 @@ export const ptBR: Messages = {
     conflicts: (n: number) =>
       `${plural(n, 'item foi editado', 'itens foram editados')} em dois dispositivos: as duas versões foram mantidas (procure “(outro dispositivo)”).`,
     conflictCopy: (name: string) => `${name} (outro dispositivo)`,
+    refusedInvalid: (n: number) =>
+      `${plural(n, 'item não foi salvo', 'itens não foram salvos')} na sua conta por passar dos limites do site. ${n === 1 ? 'Ele continua salvo' : 'Eles continuam salvos'} neste navegador:`,
+    refusedQuota: (n: number) =>
+      `Sua conta está cheia: ${plural(n, 'item não foi salvo', 'itens não foram salvos')} nela. ${n === 1 ? 'Ele continua salvo' : 'Eles continuam salvos'} neste navegador. Apague o que não usa mais para liberar espaço:`,
+    refusedMore: (n: number) => `e mais ${n}`,
   },
 
   catalogStatus: {
@@ -446,6 +451,9 @@ export const ptBR: Messages = {
     nameTooLong: (max) => `O nome do deck pode ter no máximo ${max} caracteres.`,
     pantheonFixed: 'O formato Pantheon é definido na criação do deck e não pode ser trocado.',
     pantheonImport: 'O formato Pantheon é definido na criação do deck: importe como um deck novo.',
+    tooManyCopies: (max: number) => `Uma zona pode ter no máximo ${max} cópias da mesma carta.`,
+    tooManyCards: (max: number) => `Uma zona pode ter no máximo ${max} cartas diferentes.`,
+    notesTooLong: (max: number) => `As notas podem ter no máximo ${max} caracteres.`,
     invalidOperation: 'Não foi possível aplicar esta alteração ao deck.',
     folderTooLong: (max) => `O nome da pasta pode ter no máximo ${max} caracteres.`,
     tagTooLong: (max) => `Cada tag pode ter no máximo ${max} caracteres.`,

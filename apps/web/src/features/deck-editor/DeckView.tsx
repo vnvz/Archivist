@@ -1,5 +1,6 @@
 import { useState, type DragEvent } from 'react';
 import {
+  DECK_NOTES_MAX_LENGTH,
   ZONES,
   addCard,
   changeQuantity,
@@ -307,6 +308,7 @@ export function DeckView({
             key={`${deck.id}:${deck.notes}`}
             defaultValue={deck.notes}
             rows={3}
+            maxLength={DECK_NOTES_MAX_LENGTH}
             disabled={readOnly}
             onBlur={(e) => {
               const notes = e.target.value;

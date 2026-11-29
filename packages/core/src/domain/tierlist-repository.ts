@@ -1,6 +1,7 @@
 import { EMPTY_QUERY, type CardQuery } from '../catalog/search';
 import { DeckRepositoryError } from './deck-repository';
 import type { StoredDeckProblem } from './deck-schema';
+import { CARD_ID_PATTERN, RECORD_LIMITS } from './limits';
 import {
   TIERLIST_SCHEMA_VERSION,
   TIERS_MAX,
@@ -32,33 +33,48 @@ function fail(message: string): never {
   throw new ParseError(message);
 }
 
-function str(raw: Raw, key: string, path: string): string {
+const LIMITS = RECORD_LIMITS.tierlist;
+
+/** Texto obrigatório com teto de tamanho (spec 10: dados lidos não são confiáveis). */
+function str(raw: Raw, key: string, path: string, max: number): string {
   const value = raw[key];
   if (typeof value !== 'string') fail(`${path}.${key}: expected text`);
+  if (value.length > max) fail(`${path}.${key}: more than ${max} characters`);
+  return value;
+}
+
+/** Lista de cartas com teto, conferido antes de percorrer. */
+function items(value: unknown, path: string): readonly unknown[] {
+  if (!Array.isArray(value)) fail(`${path}: expected a list`);
+  if (value.length > LIMITS.items) fail(`${path}: more than ${LIMITS.items} cards`);
   return value;
 }
 
 function parseItem(raw: unknown, path: string): TierItem {
   if (!isObject(raw)) fail(`${path}: expected an object`);
-  const cardId = str(raw, 'cardId', path);
-  if (cardId === '') fail(`${path}.cardId: empty`);
+  const cardId = str(raw, 'cardId', path, 10);
+  if (!CARD_ID_PATTERN.test(cardId)) fail(`${path}.cardId: invalid`);
   const editionId = raw['editionId'] ?? null;
-  if (editionId !== null && typeof editionId !== 'string')
-    fail(`${path}.editionId: expected text or null`);
-  return { cardId, nameSnapshot: str(raw, 'nameSnapshot', path), editionId };
+  if (editionId !== null && (typeof editionId !== 'string' || !CARD_ID_PATTERN.test(editionId)))
+    fail(`${path}.editionId: expected an edition id or null`);
+  return {
+    cardId,
+    nameSnapshot: str(raw, 'nameSnapshot', path, RECORD_LIMITS.nameSnapshot),
+    editionId,
+  };
 }
 
 function parseTier(raw: unknown, path: string): Tier {
   if (!isObject(raw)) fail(`${path}: expected an object`);
-  const id = str(raw, 'id', path);
+  const id = str(raw, 'id', path, LIMITS.tierId);
   if (id === '' || id === UNRANKED) fail(`${path}.id: invalid`);
   let color: string;
   try {
-    color = normalizeTierColor(str(raw, 'color', path));
+    color = normalizeTierColor(str(raw, 'color', path, 7));
   } catch {
     fail(`${path}.color: invalid`);
   }
-  return { id, label: str(raw, 'label', path), color };
+  return { id, label: str(raw, 'label', path, LIMITS.tierLabel), color };
 }
 
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
@@ -146,36 +162,46 @@ export function parseStoredTierlist(value: unknown): ParseStoredTierlistResult {
     const rawPlacements = value['placements'];
     if (!isObject(rawPlacements)) fail('tierlist.placements: expected an object');
     const placements: Record<string, TierItem[]> = {};
-    for (const tier of tiers) {
-      const items = rawPlacements[tier.id] ?? [];
-      if (!Array.isArray(items)) fail(`tierlist.placements.${tier.id}: expected a list`);
-      placements[tier.id] = items.map((item, i) =>
-        parseItem(item, `tierlist.placements.${tier.id}[${i}]`),
-      );
+    // Teto da tierlist inteira antes de ler cada carta (registro adulterado não trava).
+    if (Object.keys(rawPlacements).length > LIMITS.tiers * 2)
+      fail('tierlist.placements: too many lists');
+    let total = 0;
+    for (const list of [...Object.values(rawPlacements), value['unranked']]) {
+      total += Array.isArray(list) ? list.length : 0;
+      if (total > LIMITS.items) fail(`tierlist: more than ${LIMITS.items} cards`);
     }
-    const rawUnranked = value['unranked'];
-    if (!Array.isArray(rawUnranked)) fail('tierlist.unranked: expected a list');
-    const unranked = rawUnranked.map((item, i) => parseItem(item, `tierlist.unranked[${i}]`));
+    for (const tier of tiers) {
+      placements[tier.id] = items(
+        rawPlacements[tier.id] ?? [],
+        `tierlist.placements.${tier.id}`,
+      ).map((item, i) => parseItem(item, `tierlist.placements.${tier.id}[${i}]`));
+    }
+    const unranked = items(value['unranked'], 'tierlist.unranked').map((item, i) =>
+      parseItem(item, `tierlist.unranked[${i}]`),
+    );
     // Itens de um tier que não está na lista de tiers: não somem, vão para "Sem tier".
     let migrated = false;
-    for (const [id, items] of Object.entries(rawPlacements)) {
-      if (tiers.some((t) => t.id === id) || !Array.isArray(items)) continue;
-      unranked.push(...items.map((item, i) => parseItem(item, `tierlist.placements.${id}[${i}]`)));
+    for (const [id, list] of Object.entries(rawPlacements)) {
+      if (tiers.some((t) => t.id === id) || !Array.isArray(list)) continue;
+      unranked.push(...list.map((item, i) => parseItem(item, `tierlist.placements.${id}[${i}]`)));
       migrated = true;
     }
     migrated = dedupe(tiers, placements, unranked) || migrated;
+    const description = typeof value['description'] === 'string' ? value['description'] : '';
+    if (description.length > LIMITS.description)
+      fail(`tierlist.description: more than ${LIMITS.description} characters`);
 
     const tierlist: Tierlist = {
       schemaVersion: TIERLIST_SCHEMA_VERSION,
-      id: str(value, 'id', 'tierlist'),
-      name: str(value, 'name', 'tierlist'),
-      description: typeof value['description'] === 'string' ? value['description'] : '',
+      id: str(value, 'id', 'tierlist', RECORD_LIMITS.idLength),
+      name: str(value, 'name', 'tierlist', LIMITS.name),
+      description,
       subject: parseSubject(value['subject']),
       tiers,
       placements,
       unranked,
-      createdAt: str(value, 'createdAt', 'tierlist'),
-      updatedAt: str(value, 'updatedAt', 'tierlist'),
+      createdAt: str(value, 'createdAt', 'tierlist', RECORD_LIMITS.timestamp),
+      updatedAt: str(value, 'updatedAt', 'tierlist', RECORD_LIMITS.timestamp),
       revision,
     };
     if (tierlist.id === '') fail('tierlist.id: empty');

@@ -19,6 +19,7 @@ import {
   MemorySyncRemote,
   SyncRemoteError,
   planSync,
+  refusedKey,
   sameContent,
   syncAll,
   type SyncChange,
@@ -81,6 +82,7 @@ describe('syncAll', () => {
       deleted: 0,
       conflicts: 0,
       deferred: 0,
+      refused: [],
     });
     expect([...remote.rows.keys()].length).toBe(2);
     expect(await a.sync()).toEqual({
@@ -89,6 +91,7 @@ describe('syncAll', () => {
       deleted: 0,
       conflicts: 0,
       deferred: 0,
+      refused: [],
     });
   });
 
@@ -417,5 +420,116 @@ describe('torneios (kind novo, 2026-11-27)', () => {
     await old.sync();
     expect(await remote.heads()).toEqual(before);
     expect(before.some((h) => h.kind === 'tournament' && !h.deleted)).toBe(true);
+  });
+});
+
+/** Nuvem que recusa alguns registros, como o banco com a validação da spec 10. */
+class RefusingRemote extends MemorySyncRemote {
+  calls = 0;
+  constructor(private readonly refuse: (id: string) => 'rejected' | 'quota' | null) {
+    super();
+  }
+  override async insert(kind: Parameters<SyncRemote['insert']>[0], id: string, data: unknown) {
+    this.calls++;
+    const kindOf = this.refuse(id);
+    if (kindOf) throw new SyncRemoteError('Invalid record', kindOf);
+    return super.insert(kind, id, data);
+  }
+  override async update(
+    kind: Parameters<SyncRemote['update']>[0],
+    id: string,
+    data: unknown,
+    baseVersion: number,
+  ) {
+    this.calls++;
+    const kindOf = data === null ? null : this.refuse(id);
+    if (kindOf) throw new SyncRemoteError('Invalid record', kindOf);
+    return super.update(kind, id, data, baseVersion);
+  }
+}
+
+describe('registros recusados pela nuvem (spec 10)', () => {
+  it('a recusa de um registro não interrompe a rodada; ele fica só no navegador', async () => {
+    const remote = new RefusingRemote((id) => (id === 'ruim' ? 'rejected' : null));
+    const a = device(remote, 'a');
+    await a.decks.save(deck('ruim', 'Adulterado'), null);
+    await a.decks.save(deck('bom', 'Normal'), null);
+    const summary = await a.sync();
+    expect(summary.uploaded).toBe(1);
+    expect(summary.refused).toEqual([
+      { kind: 'deck', id: 'ruim', name: 'Adulterado', revision: 1, reason: 'invalid' },
+    ]);
+    expect(await deckNames(a.decks)).toEqual(['Adulterado', 'Normal']);
+    expect([...remote.rows.keys()].map((k) => k.split(' ')[1])).toEqual(['bom']);
+  });
+
+  it('não reenvia o mesmo registro na mesma revisão; uma edição libera o envio', async () => {
+    let refuse = true;
+    const remote = new RefusingRemote((id) => (id === 'd1' && refuse ? 'quota' : null));
+    const a = device(remote, 'a');
+    await a.decks.save(deck('d1', 'Grande'), null);
+    const first = await a.sync();
+    expect(first.refused.map((r) => r.reason)).toEqual(['quota']);
+    const refused = new Map(first.refused.map((r) => [refusedKey(r.kind, r.id, r.revision), r]));
+
+    remote.calls = 0;
+    const again = await syncAll({
+      userId: USER,
+      remote,
+      bases: a.bases,
+      collections: [deckSyncCollection(a.decks)],
+      newId: () => 'x',
+      copyName: (n) => n,
+      refused,
+    });
+    expect(remote.calls).toBe(0);
+    expect(again.refused).toHaveLength(1);
+
+    refuse = false;
+    const current = await getDeck(a.decks, 'd1');
+    await a.decks.save({ ...current, name: 'Menor' }, current.revision);
+    const edited = await syncAll({
+      userId: USER,
+      remote,
+      bases: a.bases,
+      collections: [deckSyncCollection(a.decks)],
+      newId: () => 'x',
+      copyName: (n) => n,
+      refused,
+    });
+    expect(edited.uploaded).toBe(1);
+    expect(edited.refused).toEqual([]);
+  });
+
+  it('conflito com a versão local recusada: guarda a da nuvem numa cópia, uma vez só', async () => {
+    const remote = new RefusingRemote(() => null);
+    const a = device(remote, 'a');
+    const b = device(remote, 'b');
+    await a.decks.save(deck('d1', 'Original'), null);
+    await a.sync();
+    await b.sync();
+    // Os dois editam; a versão de B passa a ser recusada pela nuvem.
+    const inA = await getDeck(a.decks, 'd1');
+    await a.decks.save({ ...inA, name: 'Versão A' }, inA.revision);
+    await a.sync();
+    const inB = await getDeck(b.decks, 'd1');
+    await b.decks.save({ ...inB, name: 'Versão B' }, inB.revision);
+    const refusing = new RefusingRemote((id) => (id === 'd1' ? 'rejected' : null));
+    for (const [k, v] of remote.rows) refusing.rows.set(k, v);
+    const syncB = () =>
+      syncAll({
+        userId: USER,
+        remote: refusing,
+        bases: b.bases,
+        collections: [deckSyncCollection(b.decks)],
+        newId: () => `copia-${Math.random()}`,
+        copyName: (n) => `${n} (outro dispositivo)`,
+      });
+    const first = await syncB();
+    expect(first.refused.map((r) => r.id)).toEqual(['d1']);
+    expect(await deckNames(b.decks)).toEqual(['Versão A (outro dispositivo)', 'Versão B']);
+    // Sem a lista de recusas (ex.: depois de recarregar a página): nenhuma cópia nova.
+    await syncB();
+    expect(await deckNames(b.decks)).toEqual(['Versão A (outro dispositivo)', 'Versão B']);
   });
 });

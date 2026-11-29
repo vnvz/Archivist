@@ -24,10 +24,15 @@ import type { ZoneId } from './zones';
  */
 
 export type DeckOperationErrorCode =
-  'invalid-quantity' | 'zone-not-in-format' | 'invalid-name' | 'format-change-not-allowed';
+  | 'invalid-quantity'
+  | 'zone-not-in-format'
+  | 'invalid-name'
+  | 'invalid-notes'
+  | 'too-many-cards'
+  | 'format-change-not-allowed';
 
 /** Detalhe do erro para a interface escolher a mensagem traduzida. */
-export type DeckOperationErrorReason = 'empty' | 'too-long' | 'import';
+export type DeckOperationErrorReason = 'empty' | 'too-long' | 'too-many' | 'import';
 
 /**
  * Erro de operação em deck. `message` é um texto técnico em inglês; a interface
@@ -53,6 +58,15 @@ export interface CardRef {
 
 /** Tamanho máximo do nome de um deck (limite técnico de interface, não regra do jogo). */
 export const DECK_NAME_MAX_LENGTH = 100;
+/**
+ * Cópias de uma carta numa zona: teto de sanidade (spec 10, `RECORD_LIMITS`), não o limite
+ * de cópias do formato (esse é da validação e depende do formato).
+ */
+export const DECK_QUANTITY_MAX = 99;
+/** Cartas diferentes numa zona (teto de sanidade; o Maybeboard é o que mais cresce). */
+export const DECK_ZONE_ENTRIES_MAX = 500;
+/** Tamanho máximo das notas do deck. */
+export const DECK_NOTES_MAX_LENGTH = 10_000;
 
 function assertQuantity(quantity: number, allowZero: boolean): void {
   const min = allowZero ? 0 : 1;
@@ -60,6 +74,13 @@ function assertQuantity(quantity: number, allowZero: boolean): void {
     throw new DeckOperationError(
       'invalid-quantity',
       `Invalid quantity: ${quantity} (expected an integer ≥ ${min}).`,
+    );
+  }
+  if (quantity > DECK_QUANTITY_MAX) {
+    throw new DeckOperationError(
+      'invalid-quantity',
+      `At most ${DECK_QUANTITY_MAX} copies of a card in a zone.`,
+      'too-many',
     );
   }
 }
@@ -104,6 +125,13 @@ export function addCard(deck: Deck, zone: ZoneId, card: CardRef, quantity = 1): 
   const entries = deck.zones[zone];
   const index = findIndex(deck, zone, card.cardId);
   if (index === -1) {
+    if (entries.length >= DECK_ZONE_ENTRIES_MAX) {
+      throw new DeckOperationError(
+        'too-many-cards',
+        `At most ${DECK_ZONE_ENTRIES_MAX} different cards in a zone.`,
+        'too-many',
+      );
+    }
     const entry: DeckEntry = {
       cardId: card.cardId,
       quantity,
@@ -112,12 +140,12 @@ export function addCard(deck: Deck, zone: ZoneId, card: CardRef, quantity = 1): 
     };
     return withZone(deck, zone, [...entries, entry]);
   }
+  const total = (entries[index]?.quantity ?? 0) + quantity;
+  assertQuantity(total, false);
   return withZone(
     deck,
     zone,
-    entries.map((entry, i) =>
-      i === index ? { ...entry, quantity: entry.quantity + quantity } : entry,
-    ),
+    entries.map((entry, i) => (i === index ? { ...entry, quantity: total } : entry)),
   );
 }
 
@@ -223,7 +251,15 @@ export function setFormat(deck: Deck, format: FormatId): Deck {
   return { ...deck, format };
 }
 
+/** Troca as notas. Lança `invalid-notes` acima de `DECK_NOTES_MAX_LENGTH` caracteres. */
 export function setNotes(deck: Deck, notes: string): Deck {
+  if (notes.length > DECK_NOTES_MAX_LENGTH) {
+    throw new DeckOperationError(
+      'invalid-notes',
+      `Notes can have at most ${DECK_NOTES_MAX_LENGTH} characters.`,
+      'too-long',
+    );
+  }
   return notes === deck.notes ? deck : { ...deck, notes };
 }
 

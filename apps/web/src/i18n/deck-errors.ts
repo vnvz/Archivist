@@ -1,5 +1,8 @@
 import {
   DECK_NAME_MAX_LENGTH,
+  DECK_NOTES_MAX_LENGTH,
+  DECK_QUANTITY_MAX,
+  DECK_ZONE_ENTRIES_MAX,
   DeckOperationError,
   DeckOrganizeError,
   DeckRepositoryError,
@@ -26,6 +29,14 @@ export function describeDeckError(error: unknown): string {
         return error.reason === 'too-long' ? t.nameTooLong(DECK_NAME_MAX_LENGTH) : t.nameRequired;
       case 'format-change-not-allowed':
         return error.reason === 'import' ? t.pantheonImport : t.pantheonFixed;
+      case 'invalid-quantity':
+        return error.reason === 'too-many'
+          ? t.tooManyCopies(DECK_QUANTITY_MAX)
+          : t.invalidOperation;
+      case 'too-many-cards':
+        return t.tooManyCards(DECK_ZONE_ENTRIES_MAX);
+      case 'invalid-notes':
+        return t.notesTooLong(DECK_NOTES_MAX_LENGTH);
       default:
         return t.invalidOperation;
     }

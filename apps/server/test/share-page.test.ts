@@ -3,6 +3,8 @@ import {
   createSupabaseLinkReader,
   handleSharePage,
   loadSharePageDeps,
+  NEUTRAL_TITLE,
+  safeImagePath,
   type SharePageDeps,
   type SharedLink,
 } from '../src/share/handler';
@@ -151,5 +153,53 @@ describe('leitor do Supabase', () => {
     });
     expect(d.getLink).not.toBeNull();
     expect(d.imageBase).toBe('https://p.supabase.co/storage/v1/object/public/share-previews/');
+  });
+});
+
+describe('página /s/:id não confia no banco (spec 10)', () => {
+  const html = async (link: Partial<SharedLink>) => {
+    const response = await get(
+      ID,
+      deps(async () => ({ ...LINK, ...link })),
+    );
+    return { status: response.status, text: await response.text() };
+  };
+
+  it('título e descrição recusados pelo filtro de nomes viram os neutros', async () => {
+    const { status, text } = await html({
+      title: 'Deck do motherfucker',
+      description: 'f.u.c.k · Standard',
+    });
+    expect(status).toBe(200);
+    expect(text).toContain(`<meta property="og:title" content="${NEUTRAL_TITLE}">`);
+    expect(text).toContain('<meta property="og:description" content="">');
+    expect(text).toContain(`<title>${NEUTRAL_TITLE} · Archivist</title>`);
+    expect(text).not.toMatch(/fuck|f\.u\.c\.k/i);
+  });
+
+  it.each([
+    ['com ..', `00000000-0000-4000-8000-000000000001/../outra/${ID}.jpg`],
+    ['de outro link', '00000000-0000-4000-8000-000000000001/zzzzzzzzzz.jpg'],
+    ['fora do padrão', `qualquer/${ID}.jpg`],
+    ['com consulta', `00000000-0000-4000-8000-000000000001/${ID}.jpg?x=1`],
+    ['outra extensão', `00000000-0000-4000-8000-000000000001/${ID}.png`],
+  ])('image_path %s: sem og:image', async (_, imagePath) => {
+    const { status, text } = await html({ imagePath });
+    expect(status).toBe(200);
+    expect(text).not.toContain('og:image');
+    expect(text).toContain('<meta name="twitter:card" content="summary">');
+  });
+
+  it('código que não é GADB1: 404, sem redirecionar', async () => {
+    const { status, text } = await html({ code: 'javascript:alert(1)' });
+    expect(status).toBe(404);
+    expect(text).not.toContain('http-equiv="refresh"');
+  });
+
+  it('safeImagePath aceita só o caminho do próprio link', () => {
+    const ok = `00000000-0000-4000-8000-000000000001/${ID}.jpg`;
+    expect(safeImagePath(ok, ID)).toBe(ok);
+    expect(safeImagePath(ok, 'outroId123')).toBeNull();
+    expect(safeImagePath(null, ID)).toBeNull();
   });
 });

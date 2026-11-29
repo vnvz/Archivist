@@ -37,8 +37,9 @@ por deck ou wantlist, com o mesmo JSON guardado no navegador.
 - **Segurança:** RLS ligado; cada conta só lê e altera as próprias linhas. Visitantes sem login
   não têm acesso. A chave pública do projeto vai no JavaScript do site (é pública por natureza);
   quem protege os dados são as regras do banco.
-- **Limites contra abuso:** até 2.000 registros por conta e 1 MB por registro (um deck grande tem
-  poucas dezenas de KB).
+- **Limites contra abuso:** até 2.000 registros por conta, 1 MB por registro (um deck grande tem
+  poucas dezenas de KB) e, a partir da 0.14.2, **20 MB por conta** e validação do conteúdo pelo
+  próprio banco (§10).
 - **Limite de gravações:** até **300 gravações e 10 MB por minuto** por conta
   (`supabase/migrations/20261118000200_write_rate_limit.sql`; janela fixa de 1 minuto, contada no
   banco numa tabela que os clientes não enxergam). O caso legítimo mais pesado é o primeiro login,
@@ -149,6 +150,7 @@ passo 1: ele aparece nos passos 4 e 5 como `https://SEU-PROJETO.supabase.co`.
    **Database → Functions**, a função `delete_my_account`.
 
 Cada arquivo novo em `supabase/migrations/` precisa ser rodado uma vez, na ordem dos nomes.
+Para a validação no servidor (0.14.2) há um passo antes e um depois: ver §10.4.
 
 ### 3. Endereços permitidos para o retorno do login
 
@@ -329,3 +331,109 @@ ordem, antes do deploy da 0.13.0.**
   sincronização não os substitui (registro ilegível nunca é enviado nem sobrescrito).
 - **Limitação:** fotos locais que deixaram de ser usadas por um torneio vindo de outro aparelho (foto
   trocada lá) ficam no navegador até "apagar os dados deste navegador".
+
+## 10. Validação no servidor (2026-11-29, versão 0.14.2; spec 10)
+
+Origem: um usuário de teste editou o armazenamento do navegador (IndexedDB) com uma extensão e
+a sincronização gravou conteúdo arbitrário na nuvem. O banco só conferia dono, tamanho e versão.
+Modelo de ameaça desde então: **o cliente nunca é confiável**. Não dá para impedir a edição do
+navegador (é da pessoa); a defesa é o banco recusar o que está fora de formato e o app tratar o
+que lê como não confiável.
+
+### 10.1 O que o banco valida (`20261129000000_server_side_validation.sql`)
+
+- **Registros (`user_records`)**, gatilho `user_records_validate` em toda gravação: o conteúdo é
+  um objeto com `id` igual ao da linha e `schemaVersion` inteira; no máximo 1 MB
+  (`octet_length(data::text)`); só os campos de primeiro nível conhecidos de cada tipo (um campo
+  novo só passa se a `schemaVersion` for maior que a que o banco conhece, para um app mais novo
+  não ficar bloqueado); e, por tipo, os formatos e tetos de `RECORD_LIMITS`
+  (`packages/core/src/domain/limits.ts`): ids de carta e de edição no formato oficial
+  (10 caracteres base62), quantidade de 1 a 99 por carta numa zona do deck (até 999 na
+  wantlist), até 500 cartas diferentes por zona, notas até 10.000 caracteres, 50 versões salvas,
+  20 tags, 5.000 cartas por tierlist, limites de texto dos torneios etc. Marca de exclusão não
+  tem conteúdo. Recusa: `hint = 'invalid_record'`.
+- **Os tetos são sanidade, não regra de jogo.** Legalidade do deck e existência da carta no
+  catálogo continuam fora do banco (`CLAUDE.md` §7): a validação de formato segue informativa,
+  só no app (`docs/DECK-VALIDATION.md`).
+- **Fonte única:** a migração guarda os tetos num JSON (`user_records_limits()`), cópia de
+  `RECORD_LIMITS`; `apps/web/test/record-limits.test.ts` falha se divergirem. Os leitores do app
+  (`parseStoredDeck` e equivalentes) aplicam os mesmos tetos e a interface não deixa passar deles
+  (quantidade máxima 99, até 500 cartas por zona, notas com no máximo 10.000 caracteres).
+- **Cota de 20 MB por conta** (decisão do usuário, 2026-11-29): soma dos registros, mantida num
+  contador (`user_storage`, só os gatilhos mexem). Uma gravação que aumenta a conta acima da cota
+  é recusada (`hint = 'storage_quota'`); diminuir ou excluir sempre passa. O limite de 2.000
+  registros ganhou `hint = 'record_limit'`.
+- **Cotas sem corrida:** as contagens de registros e de links serializam por conta
+  (`pg_advisory_xact_lock`).
+- **Links curtos:** `code` só começa com `GADB1;`; `image_path` só pode ser
+  `<conta>/<id do link>.jpg`. Restrições `not valid`: valem para as gravações daqui em diante.
+- **Imagens das prévias (`share-previews`):** enviar ou substituir só a imagem de um link da
+  própria conta (`share_preview_upload_allowed`), no máximo 200 arquivos por conta e o mesmo
+  limite por minuto dos registros.
+
+### 10.2 Registro recusado pela nuvem
+
+A recusa vale só para aquele registro: a rodada de sincronização segue com os outros
+(`syncAll`, `SyncSummary.refused`). O registro **continua no navegador**, sem perda, e o menu da
+conta mostra quais não foram salvos e por quê (fora dos limites, ou conta cheia). Ele não é
+reenviado enquanto não mudar (a recusa é guardada por registro e revisão na sessão; ao
+recarregar, tenta uma vez de novo). Num conflito em que a versão local é recusada, a da nuvem
+fica numa cópia local (como em todo conflito) e não se cria outra cópia a cada rodada.
+
+### 10.3 O que é público
+
+- **`/s/:id` não confia no banco:** título e descrição passam pelo mesmo filtro de nomes do app
+  (`checkName`) antes de ir para a página; se recusados, viram "Shared deck" e uma descrição
+  vazia (decisão do usuário: filtrar na saída, sem impedir a gravação). A imagem só entra se o
+  caminho for `<uuid>/<id do link>.jpg`; o redirecionamento só acontece para um código GADB1.
+- **CSP:** no build, o `index.html` ganha uma política só de `connect-src` com o host exato do
+  projeto Supabase (`apps/web/config/csp.ts`); o cabeçalho de `vercel.json` continua com o
+  curinga, e o navegador aplica as duas (vale a interseção).
+
+### 10.4 Aplicação (ordem)
+
+1. **Antes:** rode no SQL Editor `supabase/checks/20261129_server_side_validation_diagnostic.sql`.
+   É só leitura (funções temporárias em `pg_temp`) e mostra quantos registros, contas, links e
+   imagens existentes ficariam fora das regras novas. Nada existente é apagado nem reescrito pela
+   migração; decida o que fazer com o que aparecer antes de aplicar.
+2. Rode `supabase/migrations/20261129000000_server_side_validation.sql`.
+3. **Depois:** rode `supabase/checks/20261129_server_side_validation_tests.sql`. Cada caso grava
+   como uma conta real com a role `authenticated` e é sempre desfeito; o resultado é uma tabela
+   com "ok"/"FALHOU" por caso (deck, wantlist, tierlist e torneio reais aceitos; quantidade 1e15,
+   100 mil entradas, `cardId` inválido, zona desconhecida, `id` divergente, ~5 MB repetitivos,
+   campo desconhecido, links com código ou imagem de outra conta, envio de imagem sem link,
+   recusados).
+4. Faça o deploy da 0.14.2. Versões anteriores do app veem uma recusa como erro de servidor e
+   tentam de novo depois (nada se perde no navegador).
+
+### 10.5 Verificado e não verificado
+
+- **Verificado sem banco (2026-11-29):** sintaxe de todos os comandos da migração e do
+  diagnóstico com o parser do PostgreSQL (libpg-query, versão 17) e dos corpos PL/pgSQL das
+  funções que não são de gatilho; a ferramenta não analisa funções `returns trigger` (falha
+  igual nas migrações já em produção), então os quatro gatilhos não foram analisados por ela.
+  Testes do app: leitores com tetos, acordo SQL × `RECORD_LIMITS`, `/s/:id`, servidor e e2e.
+- **Diagnóstico em produção (2026-11-29, rodado pelo usuário):** as funções de validação
+  (cópias em `pg_temp`) compilaram e rodaram. Dos 41 registros não excluídos (14 contas),
+  **nenhum** seria recusado; nenhuma conta passa de 20 MB (a maior tem 35.063 bytes); nenhum link
+  com código fora do GADB1 ou imagem fora do caminho; nenhuma imagem órfã; nenhuma marca de
+  exclusão com conteúdo. Nada a migrar antes de aplicar.
+- **Migração aplicada e verificada em produção (2026-11-29, rodado pelo usuário):** os 25 casos
+  de §10.4 passo 3 deram "ok". Registros reais dos quatro tipos aceitos, inclusive um de versão
+  mais nova com campo novo; quantidade 1e15, 100 e 1,5, `cardId` inválido, zona desconhecida,
+  `id` divergente, conteúdo grande (100 mil entradas, ~5 MB), notas acima do teto, campo
+  desconhecido, não objeto, marca de exclusão com conteúdo e update inválido recusados; links
+  com código fora do GADB1 e imagem de outra conta ou com `../` recusados; a função da política
+  do bucket recusa `<conta>/qualquer.jpg` sem link e aceita a imagem de um link da conta.
+- **Ainda não verificado:** um envio de verdade pela API do Storage com a política nova (a
+  função foi testada direto no SQL; o padrão é o mesmo já usado em `tournament-photos`); como o
+  Storage entrega um arquivo enviado como `image/jpeg` que não é JPEG; e as configurações de
+  Auth no painel (confirmação de e-mail, limite de cadastros por IP). Confira o envio criando um
+  link curto no site depois do deploy.
+- **`pg_column_size` no `check` antigo:** não verificado se mede o valor comprimido. Deixou de
+  importar para a validação, que usa `octet_length(data::text)` (tamanho do texto, sem
+  compressão); o limite por minuto ainda usa `pg_column_size`.
+- **Contagens de uso (`usage_daily`):** conferido no código que `event` e `dim` vêm de listas
+  fechadas, exceto a versão do site, que só aceita o formato `x.y.z`; o número de linhas é
+  limitado pelos limites de envio por origem e global de `record_usage`.
+

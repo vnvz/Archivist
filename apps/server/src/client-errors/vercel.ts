@@ -1,4 +1,8 @@
-import { handleClientError } from './report';
+import { clientIp } from '../feedback/handler';
+import { ClientErrorLimiter, handleClientError } from './report';
+
+/** Um limitador por instância da função (ver `ClientErrorLimiter`). */
+const limiter = new ClientErrorLimiter();
 
 /**
  * Função da Vercel para `POST /api/client-error` (o arquivo publicado é
@@ -6,5 +10,8 @@ import { handleClientError } from './report';
  * função no painel da Vercel; nada é gravado em banco.
  */
 export function POST(request: Request): Promise<Response> {
-  return handleClientError(request, (line) => console.error(line));
+  return handleClientError(request, (line) => console.error(line), {
+    limiter,
+    origin: clientIp(request),
+  });
 }

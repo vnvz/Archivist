@@ -288,3 +288,20 @@
   margin-top: 0.25em;
   flex: none;
 }
+
+/* Itens que a nuvem recusou (spec 10). */
+.account__refused {
+  margin-top: var(--space-2);
+  color: var(--warn);
+}
+
+.account__refused p {
+  margin: 0;
+}
+
+.account__refused ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-4);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}

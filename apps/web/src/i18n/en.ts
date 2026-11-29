@@ -261,6 +261,11 @@ export const en = {
     conflicts: (n: number) =>
       `${plural(n, 'item was', 'items were')} edited on two devices: both versions were kept (look for “(other device)”).`,
     conflictCopy: (name: string) => `${name} (other device)`,
+    refusedInvalid: (n: number) =>
+      `${plural(n, 'item was', 'items were')} not saved to your account because ${n === 1 ? 'it goes' : 'they go'} past the site’s limits. ${n === 1 ? 'It is' : 'They are'} still saved in this browser:`,
+    refusedQuota: (n: number) =>
+      `Your account is full: ${plural(n, 'item was', 'items were')} not saved to it. ${n === 1 ? 'It is' : 'They are'} still saved in this browser. Delete what you no longer use to make room:`,
+    refusedMore: (n: number) => `and ${n} more`,
   },
 
   catalogStatus: {
@@ -450,6 +455,9 @@ export const en = {
     pantheonFixed: 'The Pantheon format is set when the deck is created and cannot be changed.',
     pantheonImport: 'The Pantheon format is set when the deck is created: import as a new deck.',
     invalidOperation: 'This change could not be applied to the deck.',
+    tooManyCopies: (max: number) => `A zone can have at most ${max} copies of the same card.`,
+    tooManyCards: (max: number) => `A zone can have at most ${max} different cards.`,
+    notesTooLong: (max: number) => `Notes can have at most ${max} characters.`,
     folderTooLong: (max: number) => `The folder name can have at most ${max} characters.`,
     tagTooLong: (max: number) => `Each tag can have at most ${max} characters.`,
     tooManyTags: (max: number) => `A deck can have at most ${max} tags.`,

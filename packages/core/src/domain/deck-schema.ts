@@ -5,7 +5,10 @@ import {
   type DeckEntry,
   type DeckVersion,
 } from './deck';
+import { CARD_ID_PATTERN, RECORD_LIMITS } from './limits';
 import { ZONE_IDS, isZoneId, type ZoneId } from './zones';
+
+const LIMITS = RECORD_LIMITS.deck;
 
 /**
  * Leitura segura de decks persistidos (IndexedDB, backup JSON).
@@ -34,25 +37,44 @@ function fail(message: string): never {
   throw new ParseError(message);
 }
 
-function str(raw: Raw, key: string, path: string): string {
+/** Texto obrigatório com teto de tamanho (spec 10: dados lidos não são confiáveis). */
+function str(raw: Raw, key: string, path: string, max: number): string {
   const value = raw[key];
   if (typeof value !== 'string') fail(`${path}.${key}: expected text`);
+  if (value.length > max) fail(`${path}.${key}: more than ${max} characters`);
+  return value;
+}
+
+/** Lista com teto de itens, conferido antes de percorrer (registro adulterado não trava). */
+function list(value: unknown, max: number, path: string): readonly unknown[] {
+  if (!Array.isArray(value)) fail(`${path}: expected a list`);
+  if (value.length > max) fail(`${path}: more than ${max} items`);
   return value;
 }
 
 function parseEntry(raw: unknown, path: string): DeckEntry {
   if (!isObject(raw)) fail(`${path}: expected an object`);
-  const cardId = str(raw, 'cardId', path);
-  if (cardId === '') fail(`${path}.cardId: empty`);
+  const cardId = str(raw, 'cardId', path, 10);
+  if (!CARD_ID_PATTERN.test(cardId)) fail(`${path}.cardId: invalid`);
   const quantity = raw['quantity'];
-  if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) {
-    fail(`${path}.quantity: expected an integer ≥ 1`);
+  if (
+    typeof quantity !== 'number' ||
+    !Number.isSafeInteger(quantity) ||
+    quantity < 1 ||
+    quantity > LIMITS.quantity
+  ) {
+    fail(`${path}.quantity: expected an integer from 1 to ${LIMITS.quantity}`);
   }
   const editionId = raw['editionId'] ?? null;
-  if (editionId !== null && typeof editionId !== 'string') {
-    fail(`${path}.editionId: expected text or null`);
+  if (editionId !== null && (typeof editionId !== 'string' || !CARD_ID_PATTERN.test(editionId))) {
+    fail(`${path}.editionId: expected an edition id or null`);
   }
-  return { cardId, quantity, nameSnapshot: str(raw, 'nameSnapshot', path), editionId };
+  return {
+    cardId,
+    quantity,
+    nameSnapshot: str(raw, 'nameSnapshot', path, RECORD_LIMITS.nameSnapshot),
+    editionId,
+  };
 }
 
 /** Junta entradas repetidas da mesma carta (somando quantidades), sem perder cópias. */
@@ -77,9 +99,12 @@ function parseZones(
   let normalized = false;
   for (const [key, value] of Object.entries(raw)) {
     if (!isZoneId(key)) fail(`${path}.${key}: unknown zone`);
-    if (!Array.isArray(value)) fail(`${path}.${key}: expected a list`);
-    const entries = value.map((entry, i) => parseEntry(entry, `${path}.${key}[${i}]`));
+    const entries = list(value, LIMITS.zoneEntries, `${path}.${key}`).map((entry, i) =>
+      parseEntry(entry, `${path}.${key}[${i}]`),
+    );
     const merged = mergeDuplicates(entries);
+    if (merged.some((entry) => entry.quantity > LIMITS.quantity))
+      fail(`${path}.${key}: more than ${LIMITS.quantity} copies of a card`);
     if (merged !== entries) normalized = true;
     zones[key] = merged;
   }
@@ -88,25 +113,25 @@ function parseZones(
 }
 
 function parseTags(raw: unknown): readonly string[] {
-  if (!Array.isArray(raw) || raw.some((t) => typeof t !== 'string')) {
-    fail('deck.tags: expected a list of text');
-  }
-  return raw as string[];
+  const tags = list(raw, LIMITS.tags, 'deck.tags');
+  if (tags.some((t) => typeof t !== 'string')) fail('deck.tags: expected a list of text');
+  if (tags.some((t) => (t as string).length > LIMITS.tagLength))
+    fail(`deck.tags: a tag has more than ${LIMITS.tagLength} characters`);
+  return tags as string[];
 }
 
 function parseVersions(raw: unknown): { versions: readonly DeckVersion[]; normalized: boolean } {
-  if (!Array.isArray(raw)) fail('deck.versions: expected a list');
   let normalized = false;
-  const versions = raw.map((value, i): DeckVersion => {
+  const versions = list(raw, LIMITS.versions, 'deck.versions').map((value, i): DeckVersion => {
     const path = `deck.versions[${i}]`;
     if (!isObject(value)) fail(`${path}: expected an object`);
     const parsed = parseZones(value['zones'], `${path}.zones`);
     if (parsed.normalized) normalized = true;
     return {
-      id: str(value, 'id', path),
-      label: str(value, 'label', path),
-      createdAt: str(value, 'createdAt', path),
-      format: str(value, 'format', path),
+      id: str(value, 'id', path, RECORD_LIMITS.idLength),
+      label: str(value, 'label', path, LIMITS.versionLabel),
+      createdAt: str(value, 'createdAt', path, RECORD_LIMITS.timestamp),
+      format: str(value, 'format', path, RECORD_LIMITS.format),
       zones: parsed.zones,
     };
   });
@@ -161,22 +186,26 @@ export function parseStoredDeck(value: unknown): ParseStoredDeckResult {
     if (typeof favorite !== 'boolean') fail('deck.favorite: expected true or false');
     const folder = raw['folder'];
     if (folder !== null && typeof folder !== 'string') fail('deck.folder: expected text or null');
+    if (typeof folder === 'string' && folder.length > LIMITS.folder)
+      fail(`deck.folder: more than ${LIMITS.folder} characters`);
+    const notes = typeof raw['notes'] === 'string' ? raw['notes'] : '';
+    if (notes.length > LIMITS.notes) fail(`deck.notes: more than ${LIMITS.notes} characters`);
     const tags = parseTags(raw['tags']);
     const parsedVersions = parseVersions(raw['versions']);
     const { zones, normalized } = parseZones(raw['zones']);
     const deck: Deck = {
       schemaVersion: DECK_SCHEMA_VERSION,
-      id: str(raw, 'id', 'deck'),
-      name: str(raw, 'name', 'deck'),
-      format: str(raw, 'format', 'deck'),
+      id: str(raw, 'id', 'deck', RECORD_LIMITS.idLength),
+      name: str(raw, 'name', 'deck', LIMITS.name),
+      format: str(raw, 'format', 'deck', RECORD_LIMITS.format),
       zones,
-      notes: typeof raw['notes'] === 'string' ? raw['notes'] : '',
+      notes,
       favorite,
       folder,
       tags,
       versions: parsedVersions.versions,
-      createdAt: str(raw, 'createdAt', 'deck'),
-      updatedAt: str(raw, 'updatedAt', 'deck'),
+      createdAt: str(raw, 'createdAt', 'deck', RECORD_LIMITS.timestamp),
+      updatedAt: str(raw, 'updatedAt', 'deck', RECORD_LIMITS.timestamp),
       revision,
     };
     if (deck.id === '') fail('deck.id: empty');

@@ -1,4 +1,5 @@
 import { SHARE_ID_PATTERN, escapeHtml } from '../../../../packages/core/src/interchange/share-link';
+import { checkName } from '../../../../packages/core/src/moderation/name-check';
 
 /**
  * Página `/s/:id` dos links curtos com prévia (spec 03; docs/ARCHITECTURE.md
@@ -6,7 +7,29 @@ import { SHARE_ID_PATTERN, escapeHtml } from '../../../../packages/core/src/inte
  * chave publicável, a mesma do app) e responde um HTML mínimo com as metatags
  * de prévia (Open Graph e Twitter) e o redirecionamento para o deck
  * compartilhado (`/#/share/<código>`). Sem scripts; todo texto escapado.
+ *
+ * O que vem do banco não é confiável (spec 10): quem tem conta grava a linha direto pela
+ * API, sem passar pelo app. Por isso, antes de publicar, a página refiltra título e
+ * descrição (`checkName`, o mesmo filtro de nomes do app), só aceita a imagem no caminho
+ * que o app usa (`<conta>/<id do link>.jpg`) e só redireciona para um código GADB1.
  */
+
+/** Título e descrição neutros quando os do link são recusados pelo filtro. */
+export const NEUTRAL_TITLE = 'Shared deck';
+
+/** Caminho da imagem que o app grava: `<uuid da conta>/<id do link>.jpg`. */
+const IMAGE_PATH =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/([0-9A-Za-z]{10})\.jpg$/;
+
+/** `image_path` só vale se casar com o padrão e com o id do link; senão, sem imagem. */
+export function safeImagePath(path: string | null, id: string): string | null {
+  if (!path) return null;
+  const match = IMAGE_PATH.exec(path);
+  return match && match[1] === id ? path : null;
+}
+
+/** Código de deck compartilhável (o app só gera GADB1). */
+const DECK_CODE = /^GADB1;/;
 
 export interface SharedLink {
   readonly code: string;
@@ -90,24 +113,28 @@ export async function handleSharePage(request: Request, deps: SharePageDeps): Pr
       'no-store',
     );
   }
-  if (!link) return notFound();
+  if (!link || !DECK_CODE.test(link.code)) return notFound();
 
+  // Moderação na saída: um texto recusado vira o neutro (como o `SharedDeck` faz com o nome).
+  const title = link.title.trim() && checkName(link.title).ok ? link.title : NEUTRAL_TITLE;
+  const description = checkName(link.description).ok ? link.description : '';
+  const imagePath = safeImagePath(link.imagePath, id);
   const shortUrl = `${origin}/s/${id}`;
   const target = `${origin}/${shareFragment(link.code)}`;
-  const image = link.imagePath
-    ? `${deps.imageBase}${link.imagePath.split('/').map(encodeURIComponent).join('/')}?v=${encodeURIComponent(link.updatedAt)}`
+  const image = imagePath
+    ? `${deps.imageBase}${imagePath}?v=${encodeURIComponent(link.updatedAt)}`
     : null;
   const meta = (property: string, content: string) =>
     `<meta property="${property}" content="${escapeHtml(content)}">`;
   const named = (name: string, content: string) =>
     `<meta name="${name}" content="${escapeHtml(content)}">`;
   const head = [
-    `<title>${escapeHtml(link.title)} · ${escapeHtml(deps.siteName)}</title>`,
-    named('description', link.description),
+    `<title>${escapeHtml(title)} · ${escapeHtml(deps.siteName)}</title>`,
+    named('description', description),
     meta('og:type', 'website'),
     meta('og:site_name', deps.siteName),
-    meta('og:title', link.title),
-    meta('og:description', link.description),
+    meta('og:title', title),
+    meta('og:description', description),
     meta('og:url', shortUrl),
     ...(image
       ? [
@@ -115,16 +142,16 @@ export async function handleSharePage(request: Request, deps: SharePageDeps): Pr
           meta('og:image:type', 'image/jpeg'),
           meta('og:image:width', '1200'),
           meta('og:image:height', '630'),
-          meta('og:image:alt', link.title),
+          meta('og:image:alt', title),
           named('twitter:card', 'summary_large_image'),
           named('twitter:image', image),
         ]
       : [named('twitter:card', 'summary')]),
-    named('twitter:title', link.title),
-    named('twitter:description', link.description),
+    named('twitter:title', title),
+    named('twitter:description', description),
     `<meta http-equiv="refresh" content="0; url=${escapeHtml(target)}">`,
   ].join('');
-  const body = `<main><h1>${escapeHtml(link.title)}</h1><p>${escapeHtml(link.description)}</p><p><a href="${escapeHtml(target)}">Open the deck</a></p></main>`;
+  const body = `<main><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="${escapeHtml(target)}">Open the deck</a></p></main>`;
   return page(200, shell(head, body), 'public, s-maxage=300, stale-while-revalidate=86400');
 }
 

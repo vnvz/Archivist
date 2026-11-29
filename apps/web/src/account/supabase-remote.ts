@@ -24,13 +24,24 @@ interface PostgrestLikeError {
   readonly hint?: string | null;
 }
 
-function toError(error: PostgrestLikeError): SyncRemoteError {
+/** Motivos que o banco indica no `hint` (supabase/migrations/). */
+const HINT_KINDS: Readonly<Record<string, SyncRemoteError['kind']>> = {
+  // Limite de gravações por minuto (…_write_rate_limit.sql).
+  rate_limited: 'rate',
+  // Conteúdo fora da validação do banco (…_server_side_validation.sql, spec 10).
+  invalid_record: 'rejected',
+  // Cotas da conta: 20 MB de dados e 2000 registros (mesma migração).
+  storage_quota: 'quota',
+  record_limit: 'quota',
+};
+
+export function toError(error: PostgrestLikeError): SyncRemoteError {
+  const hinted = error.hint ? HINT_KINDS[error.hint] : undefined;
+  if (hinted) return new SyncRemoteError(error.message, hinted, { cause: error });
   const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
   const network = offline || /fetch|network/i.test(error.message);
   const auth = /jwt|token|auth/i.test(error.message) || error.code === 'PGRST301';
-  // Limite de gravações por minuto do banco (supabase/migrations/…_write_rate_limit.sql).
-  const rate = error.hint === 'rate_limited';
-  const kind = rate ? 'rate' : network ? 'network' : auth ? 'auth' : 'server';
+  const kind = network ? 'network' : auth ? 'auth' : 'server';
   return new SyncRemoteError(error.message, kind, { cause: error });
 }
 

@@ -96,6 +96,10 @@ Pantheon) que a aceita (`sideboardHomeZone`).
   snapshot.
 - O bônus de `countBonus` é aplicado aos limites superiores e a `=`; só existe hoje com `<=`.
 
+- A validação de legalidade é **informativa e só no app**. O banco da conta (spec 10,
+  `ACCOUNTS.md` §10) confere apenas tetos de sanidade (até 99 cópias de uma carta numa zona, até
+  500 cartas diferentes por zona, ids no formato oficial), que não são regra de formato.
+
 ## 7. Verificação cruzada no servidor oficial
 `POST /omnidex/decklist-validator` com `{ raw, format }` devolve `{ valid, errors[] }`. Usado como
 oráculo para gerar a fixture (procedimento no README das fixtures). Não é chamado pelo app a

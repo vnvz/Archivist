@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { exactConnectSrc, headerCspFrom, injectConnectSrcMeta } from './config/csp';
 
 /** Arquivos de `public/` que não entram na casca offline (só servem a outros sites). */
 const NOT_PRECACHED = new Set(['og.png']);
@@ -47,8 +48,33 @@ function archivistServiceWorker(): Plugin {
   };
 }
 
+/**
+ * Restringe `connect-src` ao host exato do projeto Supabase (ver `config/csp.ts`). Sem
+ * `VITE_SUPABASE_URL` no build (contas desligadas), nada muda.
+ */
+function exactSupabaseCsp(): Plugin {
+  let policy: string | null = null;
+  return {
+    name: 'archivist-csp-supabase-host',
+    apply: 'build',
+    configResolved(config) {
+      const env = loadEnv(config.mode, config.envDir || import.meta.dirname, 'VITE_');
+      const header = headerCspFrom(
+        readFileSync(join(import.meta.dirname, '..', '..', 'vercel.json'), 'utf8'),
+      );
+      policy = exactConnectSrc(
+        header,
+        env['VITE_SUPABASE_URL'] ?? process.env['VITE_SUPABASE_URL'],
+      );
+    },
+    transformIndexHtml(html) {
+      return policy ? injectConnectSrcMeta(html, policy) : html;
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), archivistServiceWorker()],
+  plugins: [react(), archivistServiceWorker(), exactSupabaseCsp()],
   define: {
     // Commit do build, no contexto técnico do formulário de contato (a Vercel informa o commit).
     __APP_VERSION__: JSON.stringify((process.env['VERCEL_GIT_COMMIT_SHA'] ?? 'dev').slice(0, 7)),

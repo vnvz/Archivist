@@ -18,7 +18,7 @@ const sample = () => {
   });
   return addRound(t, {
     ...newRound(t, 'r1'),
-    opponentChampion: { cardId: 'c1', name: 'Silvie' },
+    opponentChampion: { cardId: 'GKEpAulogu', name: 'Silvie, Loved by All' },
     games: { wins: 2, losses: 1, draws: 0 },
     firstGameStart: { decidedBy: 'random', iStarted: true },
   });

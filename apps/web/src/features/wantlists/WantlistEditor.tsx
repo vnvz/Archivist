@@ -21,6 +21,7 @@ import {
   groupWantSections,
   type WantSectionDoubt,
   type CatalogCard,
+  WANTLIST_NOTES_MAX_LENGTH,
   type WantLine,
   type Wantlist,
   type WantlistId,
@@ -333,6 +334,7 @@ function EditorView({
                 key={`${wantlist.id}:${wantlist.notes}`}
                 defaultValue={wantlist.notes}
                 rows={3}
+                maxLength={WANTLIST_NOTES_MAX_LENGTH}
                 placeholder={t.notesPlaceholder}
                 disabled={readOnly}
                 onBlur={(e) => {

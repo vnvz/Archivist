@@ -2,7 +2,7 @@ import { Elysia } from 'elysia';
 import type { CatalogService, EncodedSnapshot } from './catalog/service';
 import type { PriceService } from './prices/service';
 import { clientIp, handleFeedback, type FeedbackDeps } from './feedback/handler';
-import { handleClientError } from './client-errors/report';
+import { ClientErrorLimiter, handleClientError } from './client-errors/report';
 import { handleUsage, type UsageDeps } from './usage/handler';
 
 /** Partes do serviço de catálogo usadas pelas rotas (facilita dublês em testes). */
@@ -73,6 +73,7 @@ function serveEncoded(
 export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
   const feedback = options.feedback ?? { store: null, notifier: null, originSalt: '' };
   const usage = options.usage ?? { store: null, salt: '' };
+  const clientErrors = new ClientErrorLimiter();
   return (
     new Elysia({ prefix: '/api' })
       // `parse: none`: o handler lê o corpo (e limita o tamanho) por conta própria.
@@ -93,7 +94,10 @@ export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
       .post(
         '/client-error',
         ({ request }) =>
-          handleClientError(request, options.logClientError ?? ((line) => console.error(line))),
+          handleClientError(request, options.logClientError ?? ((line) => console.error(line)), {
+            limiter: clientErrors,
+            origin: clientIp(request, options.ipOf?.(request) ?? null),
+          }),
         { parse: 'none' },
       )
       .get('/health', () => ({

@@ -33,6 +33,8 @@ export type WantlistId = string;
 export const WANTLIST_NAME_MAX_LENGTH = 100;
 /** Tamanho máximo da observação de uma carta. */
 export const WANT_NOTE_MAX_LENGTH = 60;
+/** Tamanho máximo das notas da wantlist. */
+export const WANTLIST_NOTES_MAX_LENGTH = 10_000;
 /** Quantidade máxima por entrada (limite técnico; evita valores absurdos). */
 export const WANT_QUANTITY_MAX = 999;
 

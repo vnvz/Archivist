@@ -6,7 +6,7 @@ import {
   type Deck,
   type DeckId,
 } from '../domain/deck';
-import { addCard, normalizeDeckName } from '../domain/deck-ops';
+import { DECK_QUANTITY_MAX, addCard, normalizeDeckName } from '../domain/deck-ops';
 import { ZONES, type ZoneId } from '../domain/zones';
 import type { DeckRuleset } from '../catalog/types';
 import { DEFAULT_LOCALE, type Locale } from '../i18n';
@@ -137,7 +137,7 @@ export function parseOmnidexText(
 
     const quantity = Number(card[1]);
     const rawName = (card[2] ?? '').trim();
-    if (!Number.isSafeInteger(quantity) || quantity < 1) {
+    if (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > DECK_QUANTITY_MAX) {
       issues.push({
         severity: 'error',
         code: 'INVALID_QUANTITY',

@@ -78,6 +78,20 @@ suíte completa continua local.
   mantenedor), *secret scanning* e Dependabot ativos, verificação automática (`ci.yml`) a cada
   push.
 - Entrada: decks salvos são validados ao ler (`deck-schema.ts`); importação limitada a 200 KB.
+- **Modelo de ameaça (spec 10, 2026-11-29): o cliente nunca é confiável.** O banco valida o
+  conteúdo de cada registro e aplica cotas (20 MB e 2.000 registros por conta); os leitores do
+  app aplicam os mesmos tetos (`RECORD_LIMITS`) ao que vem do navegador e da nuvem; a página
+  pública `/s/:id` refiltra o que publica. Fora de escopo, por decisão: legalidade do deck e
+  existência da carta no banco (`ACCOUNTS.md` §10).
+- `POST /api/client-error`: só `application/json`, até 20 relatórios por origem e 600 no total por
+  minuto. O limite fica **em memória, por instância da função** na Vercel (o mais simples, sem
+  banco): várias instâncias somam limites próprios; aceito porque o relatório só vira uma linha de
+  log. Atrás da Vercel o IP vem dos cabeçalhos que ela define; fora dela, esses cabeçalhos são
+  ignorados (forjáveis).
+- CSP: o cabeçalho (`vercel.json`) é estático e libera `https://*.supabase.co`; o build acrescenta
+  ao `index.html` uma política só de `connect-src` com o host exato do projeto
+  (`apps/web/config/csp.ts`). O navegador aplica as duas, então vale o host exato. Sem
+  `VITE_SUPABASE_URL` no build, fica só o cabeçalho.
 - `bun audit` (2026-11-14): 1 vulnerabilidade moderada no `minimatch`, só na cadeia do ESLint
   (ferramenta de desenvolvimento, padrões de arquivo nossos). A correção depende de uma nova versão
   do `typescript-eslint`; risco aceito até lá.

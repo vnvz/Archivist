@@ -127,7 +127,14 @@ continua estático, exceto `api/share-page.ts` (links curtos) e `api/client-erro
 **Relatórios de erro (2026-11-27):** `api/client-error.ts` não precisa de configuração nem de
 variável de ambiente. Para ver os erros do site em produção: painel da Vercel → projeto → Logs,
 filtrando por `client-error` (cada relatório é uma linha JSON com tipo, mensagem, arquivo e
-linha, rota, versão, idioma e navegador). O tempo de retenção é o do plano da Vercel.
+linha, rota, versão, idioma e navegador). O tempo de retenção é o do plano da Vercel. Desde a
+0.14.2 a função só aceita `application/json` e limita os envios por origem (spec 10,
+`QUALITY.md` §4).
+
+**Validação no servidor (0.14.2):** antes do deploy, aplique a migração
+`20261129000000_server_side_validation.sql` na ordem de `ACCOUNTS.md` §10.4 (diagnóstico antes,
+verificação depois). A CSP do build usa `VITE_SUPABASE_URL` (já configurada na Vercel) para
+restringir `connect-src` ao host exato do projeto.
 
 **Configuração (uma vez):**
 
