@@ -15,6 +15,7 @@ import { useI18n } from '../../i18n/store';
 import { Modal } from '../../ui/Modal';
 import type { DeckImageInput } from '../export/deck-image';
 import { CopyButton } from '../export/copy-button';
+import { track } from '../../usage/usage';
 
 type EmbedTab = 'html' | 'markdown' | 'bbcode';
 
@@ -121,6 +122,7 @@ export function ShortLinkSection({
     try {
       const ops = sharedLinks(await accountClient(), userId);
       setLink(await action(ops));
+      if (kind === 'create') track('feature', 'short-link-create');
       setNotice(kind === 'create' ? t.created : t.updated);
     } catch (e) {
       setError(describe(e));

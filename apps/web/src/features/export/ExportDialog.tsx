@@ -26,6 +26,7 @@ import { editionImageUrl, formatList } from '../catalog-browser/format';
 import { displayZones } from '../deck-editor/zone-targeting';
 import type { DeckImageInput, ImageTile } from './deck-image';
 import { shareUrl } from '../share/share-link';
+import { track } from '../../usage/usage';
 import { CopyButton, ImageExportView, download, fileBase } from './export-ui';
 import { ShortLinkSection } from '../share/ShortLinkSection';
 
@@ -198,17 +199,18 @@ function OmnidexExport({ deck }: { readonly deck: Deck }) {
         <textarea className="export-text" readOnly value={output} rows={12} />
       </label>
       <div className="export-actions">
-        <CopyButton text={output} label={t.copyText} />
+        <CopyButton text={output} label={t.copyText} feature="export-omnidex" />
         <button
           type="button"
           className="button button--secondary"
           disabled={!output}
-          onClick={() =>
+          onClick={() => {
+            track('feature', 'export-omnidex');
             download(
               new Blob([output], { type: 'text/plain;charset=utf-8' }),
               `${fileBase(deck.name, 'deck')}.txt`,
-            )
-          }
+            );
+          }}
         >
           {t.downloadTxt}
         </button>
@@ -259,7 +261,7 @@ function CodeExport({
         <textarea className="export-text export-link" readOnly value={link} rows={3} />
       </label>
       <div className="export-actions">
-        <CopyButton text={link} label={t.copyLink} />
+        <CopyButton text={link} label={t.copyLink} feature="export-link" />
         {canShare && (
           <button
             type="button"
@@ -298,7 +300,7 @@ function CodeExport({
         <textarea className="export-text export-code" readOnly value={code} rows={6} />
       </label>
       <div className="export-actions">
-        <CopyButton text={code} label={t.copyCode} />
+        <CopyButton text={code} label={t.copyCode} feature="export-code" />
       </div>
     </div>
   );

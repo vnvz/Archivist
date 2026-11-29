@@ -10,6 +10,10 @@
       "maxDuration": 10,
       "includeFiles": "{apps/server/src/feedback/**,packages/core/src/feedback/**}"
     },
+    "api/usage.ts": {
+      "maxDuration": 5,
+      "includeFiles": "{apps/server/src/usage/**,apps/server/src/feedback/handler.ts,packages/core/src/usage/**,packages/core/src/feedback/**}"
+    },
     "api/client-error.ts": {
       "maxDuration": 5,
       "includeFiles": "apps/server/src/client-errors/**"

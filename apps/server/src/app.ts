@@ -3,6 +3,7 @@ import type { CatalogService, EncodedSnapshot } from './catalog/service';
 import type { PriceService } from './prices/service';
 import { clientIp, handleFeedback, type FeedbackDeps } from './feedback/handler';
 import { handleClientError } from './client-errors/report';
+import { handleUsage, type UsageDeps } from './usage/handler';
 
 /** Partes do serviço de catálogo usadas pelas rotas (facilita dublês em testes). */
 export type CatalogProvider = Pick<CatalogService, 'getMeta' | 'getEncoded' | 'status'>;
@@ -13,6 +14,8 @@ export type PriceProvider = Pick<PriceService, 'getMeta' | 'getEncoded' | 'statu
 export interface AppOptions {
   /** Formulário de contato; ausente = `/api/feedback` responde 503. */
   readonly feedback?: FeedbackDeps;
+  /** Contagens anônimas de uso (docs/ADMIN.md); ausente = `/api/usage` responde 503. */
+  readonly usage?: UsageDeps;
   /** IP da conexão (o `Bun.serve` informa; `app.handle` sozinho não sabe). */
   readonly ipOf?: (request: Request) => string | null;
   /** Preços do TCGplayer; ausente = `/api/prices` responde 503. */
@@ -63,11 +66,13 @@ function serveEncoded(
  * - `GET /api/prices/meta`   → `PriceMeta`; 503 se indisponível ou desativado.
  * - `GET /api/prices`        → `PriceSnapshot` completo, com ETag e gzip; 503 se indisponível.
  * - `POST /api/feedback`     → formulário de contato (`feedback/handler.ts`).
+ * - `POST /api/usage`        → lote de eventos de uso, só contagens por dia (`usage/handler.ts`).
  * - `POST /api/client-error` → relatório técnico de erro do navegador, só no log
  *   (`client-errors/report.ts`).
  */
 export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
   const feedback = options.feedback ?? { store: null, notifier: null, originSalt: '' };
+  const usage = options.usage ?? { store: null, salt: '' };
   return (
     new Elysia({ prefix: '/api' })
       // `parse: none`: o handler lê o corpo (e limita o tamanho) por conta própria.
@@ -75,6 +80,13 @@ export function createApp(catalog: CatalogProvider, options: AppOptions = {}) {
         '/feedback',
         ({ request }) =>
           handleFeedback(request, feedback, clientIp(request, options.ipOf?.(request) ?? null)),
+        { parse: 'none' },
+      )
+      // `parse: none`: o handler lê e limita o corpo (2 KB).
+      .post(
+        '/usage',
+        ({ request }) =>
+          handleUsage(request, usage, clientIp(request, options.ipOf?.(request) ?? null)),
         { parse: 'none' },
       )
       // `parse: none`: o handler lê e limita o corpo (4 KB).

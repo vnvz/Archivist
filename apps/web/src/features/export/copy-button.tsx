@@ -1,6 +1,8 @@
+import type { UsageFeature } from '@ga-deckbuilder/core';
 import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n/store';
 import { Bump } from '../../ui/Bump';
+import { track } from '../../usage/usage';
 
 /*
  * Arquivo próprio (e não em export-ui.tsx): as telas de link compartilhado usam o botão
@@ -12,11 +14,14 @@ export function CopyButton({
   text,
   label,
   secondary = false,
+  feature,
 }: {
   readonly text: string;
   readonly label: string;
   /** Visual secundário, quando outra ação da tela é a principal. */
   readonly secondary?: boolean;
+  /** Ação contada (uma por cópia feita) no painel de administração; sem ela, não conta. */
+  readonly feature?: UsageFeature;
 }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const t = useI18n().m.exporter;
@@ -32,7 +37,10 @@ export function CopyButton({
       disabled={!text}
       onClick={() => {
         navigator.clipboard.writeText(text).then(
-          () => setState('done'),
+          () => {
+            setState('done');
+            if (feature) track('feature', feature);
+          },
           () => setState('failed'),
         );
       }}

@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
   cardsSeenByTurn,
   countZone,
@@ -19,6 +19,7 @@ import { editionImageUrl } from '../catalog-browser/format';
 import { useFormatOptions } from '../decks/formats';
 import { DrawOdds } from './DrawOdds';
 import { PlayTable } from './PlayTable';
+import { track } from '../../usage/usage';
 
 /**
  * Mão de exemplo (spec 01, docs/ARCHITECTURE.md §5.19): mão inicial pelo
@@ -47,6 +48,7 @@ export function SampleHandPanel({ deck }: { readonly deck: Deck }) {
 function Simulator({ deck, data }: { readonly deck: Deck; readonly data: CatalogData }) {
   const { m } = useI18n();
   const t = m.sampleHand;
+  useEffect(() => track('feature', 'sample-hand'), []);
   const getCard = (id: CardId) => data.byId.get(id);
   const champions = useMemo(() => startingChampions(deck, (id) => data.byId.get(id)), [deck, data]);
   const [championId, setChampionId] = useState<CardId | null>(null);
