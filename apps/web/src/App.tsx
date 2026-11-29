@@ -242,35 +242,48 @@ export function App() {
         <UpdateToast />
         <DeletionToast />
         <FeedbackDialog route={route} />
-        <footer className="app-footer muted small">
-          <p>{m.app.footerData}</p>
-          <p>{m.app.footerFan}</p>
-          <p className="app-footer__credit">
-            {m.app.footerCredit}{' '}
-            {CREDITS.profileUrl ? (
-              <a
-                href={CREDITS.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={m.app.footerCreditProfile(CREDITS.name, CREDITS.platform)}
-              >
-                {CREDITS.name}
-              </a>
-            ) : (
-              CREDITS.name
-            )}{' '}
-            ({CREDITS.platform})
-          </p>
-          <p className="app-footer__links">
-            <a href="/privacy.html">{m.app.privacy}</a>
-            <span aria-hidden="true"> · </span>
-            <a href="/terms.html">{m.app.terms}</a>
-            <span aria-hidden="true"> · </span>
-            <button type="button" className="link-button" onClick={() => openFeedback()}>
-              {m.app.feedback}
-            </button>
-          </p>
-          <p className="app-footer__version">{m.app.version(appRelease())}</p>
+        <footer className="app-footer">
+          <div className="app-footer__inner">
+            <p className="app-footer__about">
+              {m.app.footerFan} {m.app.footerData}
+            </p>
+            <p className="app-footer__meta">
+              <span className="app-footer__credit">
+                {m.app.footerCredit}{' '}
+                {CREDITS.profileUrl ? (
+                  <a
+                    href={CREDITS.profileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={m.app.footerCreditProfile(CREDITS.name, CREDITS.platform)}
+                  >
+                    {CREDITS.name}
+                  </a>
+                ) : (
+                  CREDITS.name
+                )}{' '}
+                ({CREDITS.platform})
+              </span>
+              <span className="app-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <a href="/privacy.html">{m.app.privacy}</a>
+              <span className="app-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <a href="/terms.html">{m.app.terms}</a>
+              <span className="app-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <button type="button" className="link-button" onClick={() => openFeedback()}>
+                {m.app.feedback}
+              </button>
+              <span className="app-footer__sep" aria-hidden="true">
+                ·
+              </span>
+              <span className="app-footer__version">{m.app.version(appRelease())}</span>
+            </p>
+          </div>
         </footer>
       </PricesProvider>
     </CatalogProvider>
