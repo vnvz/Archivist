@@ -14,6 +14,7 @@ import { Modal } from '../../ui/Modal';
 import { MoreMenu } from '../../ui/MoreMenu';
 import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 import { ReportProblemButton } from '../feedback/ReportProblemButton';
+import { SEARCH_MAX_LENGTH } from '../../ui/search';
 import { useFormatOptions } from '../decks/formats';
 import {
   createNewTournament,
@@ -150,6 +151,7 @@ export function TournamentList() {
               id={searchId}
               type="search"
               value={filter.text}
+              maxLength={SEARCH_MAX_LENGTH}
               placeholder={t.searchPlaceholder}
               onChange={(event) => setFilter({ ...filter, text: event.target.value })}
             />

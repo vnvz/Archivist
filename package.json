@@ -29,7 +29,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run build",
-    "e2e": "bun run e2e:catalog && bun run e2e:decks && bun run e2e:import && bun run e2e:export && bun run e2e:stats && bun run e2e:organize && bun run e2e:a11y && bun run e2e:i18n && bun run e2e:comfort && bun run e2e:wantlist && bun run e2e:dragdrop && bun run e2e:account && bun run e2e:feedback && bun run e2e:names && bun run e2e:counter && bun run e2e:ajustes && bun run e2e:agrupar && bun run e2e:sample-hand && bun run e2e:print && bun run e2e:tierlists && bun run e2e:tournaments && bun run e2e:sharelinks && bun run e2e:prices && bun run e2e:pwa",
+    "e2e": "bun run e2e:catalog && bun run e2e:long-input && bun run e2e:decks && bun run e2e:import && bun run e2e:export && bun run e2e:stats && bun run e2e:organize && bun run e2e:a11y && bun run e2e:i18n && bun run e2e:comfort && bun run e2e:wantlist && bun run e2e:dragdrop && bun run e2e:account && bun run e2e:feedback && bun run e2e:names && bun run e2e:counter && bun run e2e:ajustes && bun run e2e:agrupar && bun run e2e:sample-hand && bun run e2e:print && bun run e2e:tierlists && bun run e2e:tournaments && bun run e2e:sharelinks && bun run e2e:prices && bun run e2e:pwa",
     "e2e:prices": "bun e2e/prices.e2e.mjs",
     "e2e:ajustes": "bun e2e/ajustes.e2e.mjs",
     "e2e:agrupar": "bun e2e/agrupar.e2e.mjs",
@@ -54,6 +54,7 @@
     "e2e:stats": "bun e2e/stats.e2e.mjs",
     "e2e:export": "bun e2e/export.e2e.mjs",
     "e2e:catalog": "bun e2e/catalog.e2e.mjs",
+    "e2e:long-input": "bun e2e/long-input.e2e.mjs",
     "e2e:decks": "bun e2e/decks.e2e.mjs",
     "e2e:import": "bun e2e/import.e2e.mjs"
   },
