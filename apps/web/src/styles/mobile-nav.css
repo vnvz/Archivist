@@ -75,7 +75,7 @@
 
   /* Espaço para a barra não cobrir o fim da página nem o aviso de "Desfazer". */
   .app-footer {
-    padding-bottom: calc(var(--space-6) + 76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--space-4) + 76px + env(safe-area-inset-bottom, 0px));
   }
 
   .edit-toast-region,

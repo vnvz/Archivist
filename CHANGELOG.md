@@ -33,6 +33,16 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.13.3 (2026-11-28)
+
+-   **Rodapé mais discreto:** os créditos e links passaram de seis
+    linhas centralizadas para uma faixa fina, em texto menor e apagado,
+    alinhada à largura do conteúdo: à esquerda o aviso de projeto de fã
+    e a fonte dos dados; à direita lead dev, Privacidade, Termos,
+    feedback e versão. Os links ficam na cor do texto e só ganham
+    destaque ao passar o mouse ou focar. No celular, centralizado em
+    até duas ou três linhas.
+
 ## 0.13.2 (2026-11-28)
 
 -   **Torneio como imagem:** "Exportar" no torneio abre na imagem, pronta
