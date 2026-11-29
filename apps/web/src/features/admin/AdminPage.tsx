@@ -53,17 +53,20 @@ function Kpi({
   );
 }
 
+/** Largura no painel: `main` = 2/3 da linha, `full` = linha inteira, `third` = 1/3 (padrão). */
+type CardSpan = 'third' | 'main' | 'full';
+
 function Card({
   title,
   children,
-  wide = false,
+  span = 'third',
 }: {
   readonly title: string;
   readonly children: React.ReactNode;
-  readonly wide?: boolean;
+  readonly span?: CardSpan;
 }) {
   return (
-    <section className={wide ? 'admin-card admin-card--wide' : 'admin-card'}>
+    <section className={`admin-card admin-card--${span}`}>
       <h3 className="admin-card__title">{title}</h3>
       {children}
     </section>
@@ -213,7 +216,7 @@ export function AdminPage() {
         </dl>
 
         <div className="admin-grid">
-          <Card title={t.secTraffic} wide>
+          <Card title={t.secTraffic} span="main">
             <TrendChart
               label={t.secTraffic}
               days={view.range}
@@ -232,7 +235,37 @@ export function AdminPage() {
             <BarList items={barItems(USAGE_PAGES, view.pages, t.pages)} empty={t.empty} />
           </Card>
 
-          <Card title={t.secAudience} wide>
+          <Card title={t.secAccounts}>
+            <dl className="admin-kpis admin-kpis--compact">
+              <Kpi label={t.accTotal} value={number(data.accounts.total)} />
+              <Kpi label={t.accActive7} value={number(data.accounts.active7)} />
+              <Kpi label={t.accActive30} value={number(data.accounts.active30)} />
+              <Kpi label={t.accWithData} value={number(data.records.accountsWithRecords)} />
+              <Kpi label={t.accLinks} value={number(data.sharedLinks.total)} />
+            </dl>
+            <TrendChart
+              label={t.serNewAccounts}
+              height={110}
+              days={view.range}
+              series={[{ label: t.serNewAccounts, values: view.newAccounts }]}
+            />
+          </Card>
+          <Card title={t.secHealth}>
+            {health(state.health, now)}
+            <h4>{t.errorsTitle}</h4>
+            <TrendChart
+              label={t.serErrors}
+              height={110}
+              days={view.range}
+              series={[{ label: t.serErrors, values: view.errors }]}
+            />
+            <BarList
+              items={barItems([], view.errorPages, { ...t.pages, other: t.otherScreen })}
+              empty={t.noErrors}
+            />
+          </Card>
+
+          <Card title={t.secAudience} span="full">
             <p className="muted small">{t.audienceNote}</p>
             <div className="admin-audience">
               <div>
@@ -261,20 +294,6 @@ export function AdminPage() {
             </div>
           </Card>
 
-          <Card title={t.secAccounts} wide>
-            <dl className="admin-kpis admin-kpis--compact">
-              <Kpi label={t.accTotal} value={number(data.accounts.total)} />
-              <Kpi label={t.accActive7} value={number(data.accounts.active7)} />
-              <Kpi label={t.accActive30} value={number(data.accounts.active30)} />
-              <Kpi label={t.accWithData} value={number(data.records.accountsWithRecords)} />
-              <Kpi label={t.accLinks} value={number(data.sharedLinks.total)} />
-            </dl>
-            <TrendChart
-              label={t.serNewAccounts}
-              days={view.range}
-              series={[{ label: t.serNewAccounts, values: view.newAccounts }]}
-            />
-          </Card>
           <Card title={t.secProviders}>
             <BarList
               items={data.accounts.providers.map((row) => ({
@@ -294,20 +313,6 @@ export function AdminPage() {
                 count: row.count,
               }))}
               empty={t.empty}
-            />
-          </Card>
-
-          <Card title={t.secHealth} wide>
-            {health(state.health, now)}
-            <h4>{t.errorsTitle}</h4>
-            <TrendChart
-              label={t.serErrors}
-              days={view.range}
-              series={[{ label: t.serErrors, values: view.errors }]}
-            />
-            <BarList
-              items={barItems([], view.errorPages, { ...t.pages, other: t.otherScreen })}
-              empty={t.noErrors}
             />
           </Card>
 

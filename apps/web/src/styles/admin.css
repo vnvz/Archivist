@@ -2,7 +2,7 @@
 
 .admin {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .admin__head {
@@ -22,21 +22,34 @@
 
 .admin-kpis {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-2);
   margin: 0;
-}
-
-.admin-kpis--compact {
-  margin-bottom: var(--space-3);
 }
 
 .admin-kpi {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
   min-width: 0;
+}
+
+/* Números da conta dentro de um cartão: sem moldura, em grade de três. */
+.admin-kpis--compact {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.admin-kpis--compact .admin-kpi {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.admin-kpis--compact .admin-kpi__value {
+  font-size: 1.2rem;
 }
 
 .admin-kpi__label {
@@ -46,7 +59,7 @@
 
 .admin-kpi__value {
   margin: 0;
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
@@ -58,11 +71,36 @@
   font-size: 0.8em;
 }
 
+/*
+ * Painel em linhas para caber quase tudo na tela sem rolar: no desktop, três colunas
+ * (tráfego ocupa duas, ao lado das funções; público ocupa a linha inteira); em telas
+ * médias, duas; no celular, uma.
+ */
 .admin-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .admin-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .admin-card--main,
+  .admin-card--full {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .admin-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .admin-card--main {
+    grid-column: span 2;
+  }
 }
 
 .admin-card {
@@ -73,17 +111,13 @@
   min-width: 0;
 }
 
-.admin-card--wide {
-  grid-column: 1 / -1;
-}
-
 .admin-card__title {
-  margin: 0 0 var(--space-3);
-  font-size: 1.05rem;
+  margin: 0 0 var(--space-2);
+  font-size: 1rem;
 }
 
 .admin-card h4 {
-  margin: var(--space-3) 0 var(--space-2);
+  margin: var(--space-2) 0 var(--space-1);
   font-size: 0.9rem;
   color: var(--text-muted);
   font-weight: 600;
@@ -91,14 +125,14 @@
 
 .admin-audience {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--space-2) var(--space-4);
 }
 
 .admin-health {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-  gap: var(--space-2) var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2) var(--space-3);
   margin: 0;
 }
 
@@ -120,7 +154,7 @@
 /* Barras horizontais */
 .admin-bars {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -131,7 +165,7 @@
   grid-template-columns: minmax(6rem, 38%) 1fr auto;
   align-items: center;
   gap: var(--space-2);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 
 .admin-bars__label {
@@ -158,6 +192,12 @@
   white-space: nowrap;
 }
 
+.admin-bars__unused {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
 /* Gráfico de linhas */
 .admin-chart {
   margin: 0;
@@ -165,8 +205,7 @@
 
 .admin-chart__svg {
   display: block;
-  width: 100%;
-  height: auto;
+  max-width: 100%;
 }
 
 .admin-chart__grid {
@@ -210,10 +249,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-4);
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: var(--text-muted);
 }
 
@@ -224,8 +263,8 @@
 }
 
 .admin-chart__data {
-  margin-top: var(--space-2);
-  font-size: 0.85rem;
+  margin-top: var(--space-1);
+  font-size: 0.8rem;
 }
 
 .admin-chart__data summary {
