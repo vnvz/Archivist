@@ -33,6 +33,15 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.14.1 (2026-11-29)
+
+-   **Painel de administração mais compacto:** os gráficos têm altura
+    fixa (antes cresciam junto com a largura do cartão e ocupavam quase
+    uma tela cada), os cartões ficam em três colunas no desktop (duas
+    em telas médias, uma no celular) e itens sem uso aparecem numa
+    linha "Sem uso: …" em vez de barras zeradas. No desktop, a página
+    passou de ~3500 px para ~1400 px de altura.
+
 ## 0.14.0 (2026-11-28)
 
 -   **Painel de administração (`#/admin`):** página só para o

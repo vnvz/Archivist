@@ -1806,6 +1806,7 @@ export const ptBR: Messages = {
     rangeOption: (days) => `Últimos ${days} dias`,
     refresh: 'Atualizar',
     updated: (when) => `Atualizado em ${when}`,
+    unused: (list: string) => `Sem uso: ${list}`,
     showData: 'Mostrar tabela de dados',
     day: 'Dia',
     empty: 'Nada registrado neste período ainda.',

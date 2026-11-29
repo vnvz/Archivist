@@ -1816,6 +1816,7 @@ export const en = {
     rangeOption: (days: number) => `Last ${days} days`,
     refresh: 'Refresh',
     updated: (when: string) => `Updated ${when}`,
+    unused: (list: string) => `No use: ${list}`,
     showData: 'Show data table',
     day: 'Day',
     empty: 'Nothing recorded in this period yet.',
