@@ -1185,6 +1185,34 @@ está saudável, sem coletar dados pessoais (`docs/ADMIN.md`). Versão
     escuro) com dados reais; e2e do painel (`e2e/admin.e2e.mjs`) não
     escrito.
 
+### Correção de segurança: validação no servidor (spec 10, 0.14.2)
+
+Hotfix, não é fase nova (`docs/specs/10-VALIDACAO-NO-SERVIDOR.md`;
+`docs/ACCOUNTS.md` §10). Decisões do usuário (2026-11-29): cota de
+20 MB por conta; moderação dos links filtrada na saída de `/s/:id`;
+tetos folgados (99 cópias, 500 cartas por zona, notas de 10.000
+caracteres); o SQL é rodado pelo usuário em produção.
+
+-   [x] `RECORD_LIMITS` (`core/domain/limits.ts`) como fonte única; os
+    leitores de deck, wantlist, tierlist e torneio recusam o que passa
+    dos tetos (ilegível, preservado) antes de percorrer listas; a
+    interface e a importação respeitam os mesmos tetos.
+-   [x] Migração `20261129000000_server_side_validation.sql`: validação
+    por gatilho, cota de 20 MB, cotas sem corrida, `shared_links` (código
+    GADB1 e caminho da imagem) e política do bucket `share-previews`.
+    Teste de acordo SQL × `RECORD_LIMITS`.
+-   [x] Sincronização: registro recusado fica no navegador, não é
+    reenviado até mudar e aparece no menu da conta.
+-   [x] `/s/:id` refiltra título e descrição e valida o caminho da
+    imagem; `client-error` exige JSON e tem limite de envios; IP de
+    proxy só atrás da Vercel; CSP com o host exato do Supabase.
+-   [x] `bun run check` e `bun run e2e` passando (2026-11-29).
+-   [x] Diagnóstico, migração e verificação rodados em produção pelo
+    usuário (2026-11-29): nada existente fora das regras; 25 de 25
+    casos ok (`ACCOUNTS.md` §10.5).
+-   Pendente: conferir no site, depois do deploy, a criação de um link
+    curto com imagem (envio real pelo Storage com a política nova).
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação

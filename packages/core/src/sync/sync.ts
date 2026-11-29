@@ -193,6 +193,22 @@ function planOne(
 // Execução
 // ---------------------------------------------------------------------------
 
+/**
+ * Registro que a nuvem recusou (spec 10): fora dos tetos do banco (`invalid`) ou acima da
+ * cota da conta (`quota`). Fica no navegador, sem perda; não é reenviado até mudar.
+ */
+export interface RefusedRecord {
+  readonly kind: SyncKind;
+  readonly id: string;
+  readonly name: string;
+  readonly revision: number;
+  readonly reason: 'invalid' | 'quota';
+}
+
+/** Chave de uma recusa: o mesmo registro na mesma revisão não é reenviado. */
+export const refusedKey = (kind: SyncKind, id: string, revision: number): string =>
+  `${kind}\u0000${id}\u0000${revision}`;
+
 export interface SyncOptions {
   readonly userId: string;
   readonly remote: SyncRemote;
@@ -202,6 +218,11 @@ export interface SyncOptions {
   readonly newId: () => string;
   /** Nome da cópia criada num conflito (ex.: "Deck (outro dispositivo)"). */
   readonly copyName: (name: string) => string;
+  /**
+   * Recusas anteriores (por `refusedKey`): esses envios não se repetem nesta rodada e
+   * continuam listados em `SyncSummary.refused`. Uma edição muda a revisão e libera o envio.
+   */
+  readonly refused?: ReadonlyMap<string, RefusedRecord>;
 }
 
 export interface SyncSummary {
@@ -212,6 +233,8 @@ export interface SyncSummary {
   readonly conflicts: number;
   /** Registros adiados (alterados durante a sincronização ou ilegíveis na nuvem). */
   readonly deferred: number;
+  /** Registros que a nuvem recusou (ficam só no navegador). */
+  readonly refused: readonly RefusedRecord[];
 }
 
 interface Counters {
@@ -220,6 +243,7 @@ interface Counters {
   deleted: number;
   conflicts: number;
   deferred: number;
+  refused: Map<string, RefusedRecord>;
 }
 
 /** Erro de rede ou da nuvem: interrompe a sincronização (tenta de novo depois). */
@@ -227,7 +251,12 @@ export class SyncRemoteError extends Error {
   override readonly name = 'SyncRemoteError';
   constructor(
     message: string,
-    readonly kind: 'network' | 'auth' | 'server' | 'rate' = 'server',
+    /**
+     * `rejected`: o banco recusou o conteúdo deste registro (nunca vai aceitar como está);
+     * `quota`: a conta chegou ao limite de dados ou de registros. Os dois valem só para o
+     * registro enviado: a rodada segue com os outros.
+     */
+    readonly kind: 'network' | 'auth' | 'server' | 'rate' | 'rejected' | 'quota' = 'server',
     options?: { cause?: unknown },
   ) {
     super(message, options);
@@ -241,15 +270,34 @@ export class SyncRemoteError extends Error {
  * Erros da nuvem (`SyncRemoteError`) interrompem a rodada.
  */
 export async function syncAll(options: SyncOptions): Promise<SyncSummary> {
-  const counters: Counters = { uploaded: 0, downloaded: 0, deleted: 0, conflicts: 0, deferred: 0 };
+  const counters: Counters = {
+    uploaded: 0,
+    downloaded: 0,
+    deleted: 0,
+    conflicts: 0,
+    deferred: 0,
+    refused: new Map(),
+  };
   for (let round = 0; round < 2; round++) {
     const before = counters.conflicts;
     counters.deferred = 0;
     await syncRound(options, counters);
     if (counters.conflicts === before) break;
   }
-  return { ...counters };
+  return { ...counters, refused: [...counters.refused.values()] };
 }
+
+/** Passos que enviam o registro local (os que a nuvem pode recusar). */
+const SENDS_LOCAL = new Set<SyncStep['type']>(['insert', 'push', 'reconcile']);
+
+const refusalReason = (error: unknown): RefusedRecord['reason'] | null =>
+  error instanceof SyncRemoteError
+    ? error.kind === 'rejected'
+      ? 'invalid'
+      : error.kind === 'quota'
+        ? 'quota'
+        : null
+    : null;
 
 async function syncRound(options: SyncOptions, counters: Counters): Promise<void> {
   const { userId, remote, bases } = options;
@@ -274,9 +322,28 @@ async function syncRound(options: SyncOptions, counters: Counters): Promise<void
     }
     const context: StepContext = { options, collection, values, remoteData, counters };
     for (const step of steps) {
+      const local = SENDS_LOCAL.has(step.type) ? values.get(step.id) : undefined;
+      const key = local ? refusedKey(kind, local.id, local.revision) : null;
+      const before = key ? (counters.refused.get(key) ?? options.refused?.get(key)) : undefined;
+      if (key && before) {
+        // Já recusado nesta mesma revisão: não reenvia (o banco recusaria de novo).
+        counters.refused.set(key, before);
+        continue;
+      }
       try {
         await runStep(context, step);
       } catch (error) {
+        const reason = refusalReason(error);
+        if (reason && key && local) {
+          counters.refused.set(key, {
+            kind,
+            id: local.id,
+            name: local.name,
+            revision: local.revision,
+            reason,
+          });
+          continue;
+        }
         if (error instanceof SyncRemoteError) throw error;
         // Gravação local recusada (o usuário alterou o registro agora): fica para a próxima.
         if (error instanceof DeckRepositoryError) {
@@ -383,9 +450,17 @@ async function runStep(context: StepContext, step: SyncStep): Promise<void> {
         null,
       );
       collection.changed({ type: 'saved', id: copy.id, revision: copy.revision });
-      const version = await remote.update(kind, step.id, value, record.version);
-      if (version !== null) await setBase(version, value.revision);
       counters.conflicts++;
+      let version: number | null;
+      try {
+        version = await remote.update(kind, step.id, value, record.version);
+      } catch (error) {
+        // A nuvem recusou a versão local: a da nuvem já está guardada na cópia. Marca a base
+        // para não criar outra cópia a cada rodada; a recusa é registrada pelo chamador.
+        if (refusalReason(error)) await setBase(record.version, value.revision);
+        throw error;
+      }
+      if (version !== null) await setBase(version, value.revision);
       return;
     }
   }

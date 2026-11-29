@@ -1,5 +1,6 @@
 import { DeckRepositoryError } from './deck-repository';
 import type { StoredDeckProblem } from './deck-schema';
+import { CARD_ID_PATTERN, RECORD_LIMITS } from './limits';
 import {
   WANT_QUANTITY_MAX,
   WANTLIST_SCHEMA_VERSION,
@@ -29,31 +30,36 @@ function fail(message: string): never {
   throw new ParseError(message);
 }
 
-function str(raw: Raw, key: string, path: string): string {
+const LIMITS = RECORD_LIMITS.wantlist;
+
+/** Texto obrigatório com teto de tamanho (spec 10: dados lidos não são confiáveis). */
+function str(raw: Raw, key: string, path: string, max: number): string {
   const value = raw[key];
   if (typeof value !== 'string') fail(`${path}.${key}: expected text`);
+  if (value.length > max) fail(`${path}.${key}: more than ${max} characters`);
   return value;
 }
 
 function parseEntry(raw: unknown, path: string): WantEntry {
   if (!isObject(raw)) fail(`${path}: expected an object`);
-  const cardId = str(raw, 'cardId', path);
-  if (cardId === '') fail(`${path}.cardId: empty`);
+  const cardId = str(raw, 'cardId', path, 10);
+  if (!CARD_ID_PATTERN.test(cardId)) fail(`${path}.cardId: invalid`);
   const quantity = raw['quantity'];
   if (typeof quantity !== 'number' || !Number.isSafeInteger(quantity) || quantity < 1) {
     fail(`${path}.quantity: expected an integer ≥ 1`);
   }
   const editionId = raw['editionId'] ?? null;
-  if (editionId !== null && typeof editionId !== 'string') {
-    fail(`${path}.editionId: expected text or null`);
+  if (editionId !== null && (typeof editionId !== 'string' || !CARD_ID_PATTERN.test(editionId))) {
+    fail(`${path}.editionId: expected an edition id or null`);
   }
   const note = raw['note'] ?? '';
   if (typeof note !== 'string') fail(`${path}.note: expected text`);
+  if (note.length > LIMITS.note) fail(`${path}.note: more than ${LIMITS.note} characters`);
   return {
     cardId,
     editionId,
     quantity: Math.min(quantity, WANT_QUANTITY_MAX),
-    nameSnapshot: str(raw, 'nameSnapshot', path),
+    nameSnapshot: str(raw, 'nameSnapshot', path, RECORD_LIMITS.nameSnapshot),
     note,
   };
 }
@@ -100,16 +106,20 @@ export function parseStoredWantlist(value: unknown): ParseStoredWantlistResult {
     }
     const rawEntries = value['entries'];
     if (!Array.isArray(rawEntries)) fail('wantlist.entries: expected a list');
+    if (rawEntries.length > LIMITS.entries)
+      fail(`wantlist.entries: more than ${LIMITS.entries} items`);
+    const notes = typeof value['notes'] === 'string' ? value['notes'] : '';
+    if (notes.length > LIMITS.notes) fail(`wantlist.notes: more than ${LIMITS.notes} characters`);
     const parsed = rawEntries.map((e, i) => parseEntry(e, `wantlist.entries[${i}]`));
     const entries = mergeDuplicates(parsed);
     const wantlist: Wantlist = {
       schemaVersion: WANTLIST_SCHEMA_VERSION,
-      id: str(value, 'id', 'wantlist'),
-      name: str(value, 'name', 'wantlist'),
+      id: str(value, 'id', 'wantlist', RECORD_LIMITS.idLength),
+      name: str(value, 'name', 'wantlist', LIMITS.name),
       entries,
-      notes: typeof value['notes'] === 'string' ? value['notes'] : '',
-      createdAt: str(value, 'createdAt', 'wantlist'),
-      updatedAt: str(value, 'updatedAt', 'wantlist'),
+      notes,
+      createdAt: str(value, 'createdAt', 'wantlist', RECORD_LIMITS.timestamp),
+      updatedAt: str(value, 'updatedAt', 'wantlist', RECORD_LIMITS.timestamp),
       revision,
     };
     if (wantlist.id === '') fail('wantlist.id: empty');

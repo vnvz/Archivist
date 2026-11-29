@@ -47,12 +47,24 @@ function json(status: number, body: unknown, extra: Record<string, string> = {})
   return Response.json(body, { status, headers: { 'cache-control': 'no-store', ...extra } });
 }
 
+/** Rodando numa função da Vercel (variável `VERCEL` definida pela plataforma). */
+export function behindVercel(): boolean {
+  return typeof process !== 'undefined' && process.env['VERCEL'] === '1';
+}
+
 /**
- * IP do cliente: o informado pelo servidor (Elysia/Bun) ou, atrás da Vercel,
- * o cabeçalho que ela define (`x-real-ip`; `x-forwarded-for` como reserva).
+ * IP do cliente: o informado pelo servidor (Elysia/Bun) ou, atrás da Vercel, o cabeçalho
+ * que ela define e sobrescreve (`x-real-ip`; `x-forwarded-for` como reserva). Fora da
+ * Vercel esses cabeçalhos vêm do próprio cliente e são forjáveis (spec 10, F11): sem o IP
+ * da conexão, a origem fica `unknown` (todas no mesmo limite), nunca a que o cliente diz.
  */
-export function clientIp(request: Request, direct: string | null = null): string {
+export function clientIp(
+  request: Request,
+  direct: string | null = null,
+  trustProxyHeaders: boolean = behindVercel(),
+): string {
   if (direct) return direct;
+  if (!trustProxyHeaders) return 'unknown';
   const real = request.headers.get('x-real-ip')?.trim();
   if (real) return real;
   return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';

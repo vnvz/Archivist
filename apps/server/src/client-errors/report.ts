@@ -8,6 +8,48 @@
 
 export const CLIENT_ERROR_MAX_BYTES = 4096;
 
+/**
+ * Limite de relatórios por origem (IP) e por minuto. O navegador manda no máximo 5 por
+ * visita (`MAX_REPORTS` em apps/web/src/errors/report-errors.ts); acima disso é abuso.
+ * O total por minuto protege o log quando a origem é desconhecida.
+ */
+export const CLIENT_ERROR_RATE = { perOrigin: 20, total: 600, windowMs: 60_000 } as const;
+
+/**
+ * Janela fixa em memória. Na Vercel cada instância da função tem a sua (o limite vale por
+ * instância, não no total): é o mais simples que impede encher o log a partir de uma
+ * origem, sem banco nem serviço novo (spec 10 §6.6). Fica registrado em docs/QUALITY.md.
+ */
+export class ClientErrorLimiter {
+  private windowStart = 0;
+  private total = 0;
+  private readonly byOrigin = new Map<string, number>();
+
+  constructor(
+    private readonly limits: {
+      perOrigin: number;
+      total: number;
+      windowMs: number;
+    } = CLIENT_ERROR_RATE,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  /** `true` = pode registrar (e conta o envio). */
+  take(origin: string): boolean {
+    const now = this.now();
+    if (now - this.windowStart >= this.limits.windowMs) {
+      this.windowStart = now;
+      this.total = 0;
+      this.byOrigin.clear();
+    }
+    const used = this.byOrigin.get(origin) ?? 0;
+    if (used >= this.limits.perOrigin || this.total >= this.limits.total) return false;
+    this.byOrigin.set(origin, used + 1);
+    this.total += 1;
+    return true;
+  }
+}
+
 export interface ClientErrorReport {
   readonly kind: 'error' | 'unhandledrejection';
   readonly message: string;
@@ -73,13 +115,21 @@ export function formatClientErrorLog(report: ClientErrorReport): string {
 }
 
 /**
- * Trata o `POST`: corpo de até 4 KB em JSON. Sempre responde 204 (o navegador não faz nada
- * com a resposta) ou 400/413; não lê cookies nem guarda nada além da linha de log.
+ * Trata o `POST`: corpo de até 4 KB em JSON (`content-type: application/json`). Responde
+ * 204 (o navegador não faz nada com a resposta), 400/413/415, ou 429 acima do limite de
+ * envios; não lê cookies nem guarda nada além da linha de log.
  */
 export async function handleClientError(
   request: Request,
   log: (line: string) => void,
+  limit?: { readonly limiter: ClientErrorLimiter; readonly origin: string },
 ): Promise<Response> {
+  if (!/^application\/json\b/i.test(request.headers.get('content-type') ?? '')) {
+    return new Response(null, { status: 415 });
+  }
+  if (limit && !limit.limiter.take(limit.origin)) {
+    return new Response(null, { status: 429, headers: { 'retry-after': '60' } });
+  }
   const length = Number(request.headers.get('content-length') ?? '0');
   if (length > CLIENT_ERROR_MAX_BYTES) return new Response(null, { status: 413 });
   let raw: string;

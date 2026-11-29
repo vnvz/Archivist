@@ -23,6 +23,7 @@ confira o código atual (pode ter mudado desde 2026-11-24), apresente um plano b
 | 07 | [`07-CREDITOS.md`](07-CREDITOS.md) | Crédito do lead dev (maintainer) no rodapé, páginas legais, metadados e docs. **Implementado (0.11.3).** | — |
 | 08 | [`08-SIMULADORES.md`](08-SIMULADORES.md) | Botão "Testar em simulador": copia o deck e abre simuladores online de GA (Clarent, Untap, etc.); link de deck legível por simuladores. **No backlog (2026-11-27):** não implementar sem novo pedido. | 03 (só o nível B) |
 | 09 | [`09-LOG-DE-TORNEIOS.md`](09-LOG-DE-TORNEIOS.md) | Diário pessoal de torneios: rodadas com Champion/deck do oponente, nome, Bo1/Bo3 e placar, dado (regra do TRG), resultado (com bye) e comentário; lista usada por foto ou decklist salva; estatísticas e CSV. **Implementada (2026-11-27, versão 0.13.0).** | Contas (sincronização) |
+| 10 | [`10-VALIDACAO-NO-SERVIDOR.md`](10-VALIDACAO-NO-SERVIDOR.md) | Correção de segurança: validação do conteúdo no banco (Supabase), limites de tamanho, moderação e caminhos de imagem em links públicos, endurecimento de `/api/client-error`. **Implementada (2026-11-29, versão 0.14.2); migração aplicada e verificada em produção (`ACCOUNTS.md` §10.5).** | Contas, 03, 09 |
 
 Ordem sugerida, da mais simples e independente para a mais ampla: 05 → 01 → 02 → 06 → 04 → 03.
 Cada uma é uma entrega separada (fase nova do ROADMAP, sobe o `y` da versão, ver `CHANGELOG.md`).

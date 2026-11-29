@@ -89,6 +89,8 @@ let profile = null;
 let rpcMode = 'ok';
 /** Simula o banco recusando gravações por excesso (limite por minuto). */
 let rateLimited = false;
+/** Nomes de deck que o banco recusa como fora da validação (spec 10, `invalid_record`). */
+const refusedNames = new Set(['Recusado pela nuvem']);
 const requests = [];
 const unexpected = [];
 const key = (kind, id) => `${kind}\u0000${id}`;
@@ -203,6 +205,17 @@ async function fakeSupabase(route) {
       code: 'P0001',
       hint: 'rate_limited',
       message: 'Too many changes in a short time; try again in a minute',
+    });
+  }
+  // Validação no servidor (spec 10): o banco recusa o conteúdo deste registro.
+  if (
+    (method === 'POST' || method === 'PATCH') &&
+    [request.postDataJSON()].flat().some((item) => refusedNames.has(item?.data?.name))
+  ) {
+    return json(400, {
+      code: 'P0001',
+      hint: 'invalid_record',
+      message: 'Invalid record: deck.zones: invalid card entry',
     });
   }
   if (method === 'POST') {
@@ -489,6 +502,28 @@ try {
     [...rows.values()].some((r) => r.data?.name === 'Durante o limite'),
   );
 
+  // Registro recusado pela nuvem (spec 10): só ele fica de fora, a rodada termina bem,
+  // o deck continua no navegador e a conta mostra qual não foi salvo.
+  await a.page.keyboard.press('Escape');
+  await createDeck(a.page, 'Recusado pela nuvem');
+  await toggle.click();
+  await a.page.getByRole('button', { name: 'Sincronizar agora' }).click();
+  await waitSynced(a.page);
+  const refused = a.page.locator('.account__refused');
+  await refused.waitFor({ timeout: 10000 });
+  const refusedText = (await refused.textContent()) ?? '';
+  ok(
+    'recusado: aviso na conta com o nome do deck',
+    /não foi salvo na sua conta/.test(refusedText) && refusedText.includes('Recusado pela nuvem'),
+    refusedText,
+  );
+  ok(
+    'recusado: fica no navegador e fora da nuvem; sincronização segue ok',
+    (await deckNames(a.page)).includes('Recusado pela nuvem') &&
+      ![...rows.values()].some((r) => r.data?.name === 'Recusado pela nuvem') &&
+      (await a.page.locator('.account__toggle').getAttribute('data-sync')) === 'ok',
+  );
+
   // Sair: os dados ficam no navegador.
   await a.page.getByRole('button', { name: 'Sair' }).click();
   await waitFor(
@@ -498,7 +533,7 @@ try {
   ok('sair: volta ao botão "Entrar"', true);
   ok(
     'sair: decks continuam neste navegador',
-    (await deckNames(a.page)).length === 3,
+    (await deckNames(a.page)).length === 4,
     (await deckNames(a.page)).join(),
   );
   ok(

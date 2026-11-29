@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import { FEEDBACK_BODY_MAX_BYTES, type FeedbackReport } from '@ga-deckbuilder/core';
 import { createApp, type CatalogProvider } from '../src/app';
 import { loadFeedbackDeps } from '../src/feedback/config';
@@ -68,6 +68,16 @@ function post(body: unknown, headers: Record<string, string> = {}): Request {
 }
 
 describe('handleFeedback', () => {
+  // Como na função da Vercel: o IP vem dos cabeçalhos que a plataforma define.
+  let savedVercel: string | undefined;
+  beforeAll(() => {
+    savedVercel = process.env['VERCEL'];
+    process.env['VERCEL'] = '1';
+  });
+  afterAll(() => {
+    if (savedVercel === undefined) delete process.env['VERCEL'];
+    else process.env['VERCEL'] = savedVercel;
+  });
   it('grava um relato válido e responde 201', async () => {
     const { store, saved } = memoryStore();
     const res = await handleFeedback(post({ ...VALID, email: 'a@b.com' }), deps({ store }));
@@ -203,11 +213,30 @@ describe('handleFeedback', () => {
 
 describe('clientIp', () => {
   const req = (headers: Record<string, string>) => new Request('http://x/', { headers });
-  it('prefere o IP da conexão, depois x-real-ip, depois o primeiro do x-forwarded-for', () => {
-    expect(clientIp(req({ 'x-real-ip': '1.1.1.1' }), '9.9.9.9')).toBe('9.9.9.9');
-    expect(clientIp(req({ 'x-real-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' }))).toBe('1.1.1.1');
-    expect(clientIp(req({ 'x-forwarded-for': ' 2.2.2.2 , 3.3.3.3' }))).toBe('2.2.2.2');
-    expect(clientIp(req({}))).toBe('unknown');
+  it('prefere o IP da conexão; atrás da Vercel, x-real-ip e depois o primeiro do x-forwarded-for', () => {
+    expect(clientIp(req({ 'x-real-ip': '1.1.1.1' }), '9.9.9.9', true)).toBe('9.9.9.9');
+    expect(
+      clientIp(req({ 'x-real-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' }), null, true),
+    ).toBe('1.1.1.1');
+    expect(clientIp(req({ 'x-forwarded-for': ' 2.2.2.2 , 3.3.3.3' }), null, true)).toBe('2.2.2.2');
+    expect(clientIp(req({}), null, true)).toBe('unknown');
+  });
+
+  it('fora da Vercel, cabeçalhos de proxy forjados são ignorados (spec 10, F11)', () => {
+    const forged = req({ 'x-real-ip': '1.1.1.1', 'x-forwarded-for': '2.2.2.2' });
+    expect(clientIp(forged, null, false)).toBe('unknown');
+    expect(clientIp(forged, '9.9.9.9', false)).toBe('9.9.9.9');
+    // Padrão: só confia quando a variável VERCEL da plataforma está definida.
+    const saved = process.env['VERCEL'];
+    delete process.env['VERCEL'];
+    try {
+      expect(clientIp(forged)).toBe('unknown');
+      process.env['VERCEL'] = '1';
+      expect(clientIp(forged)).toBe('1.1.1.1');
+    } finally {
+      if (saved === undefined) delete process.env['VERCEL'];
+      else process.env['VERCEL'] = saved;
+    }
   });
 });
 

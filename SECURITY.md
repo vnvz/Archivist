@@ -28,3 +28,9 @@ Não teste usando contas ou dados de outras pessoas e não faça testes de carga
 - Website: <https://archivist-ga.vercel.app/>
 - How accounts and data are protected / como as contas e os dados são protegidos:
   [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md), [`docs/QUALITY.md`](docs/QUALITY.md) §4
+- Threat model / modelo de ameaça: the client is never trusted. The database validates every
+  saved record and enforces per-account quotas; public pages re-filter what they publish. Deck
+  legality and card existence are not checked server-side (by design). / O cliente nunca é
+  confiável: o banco valida cada registro gravado e aplica cotas por conta; as páginas públicas
+  refiltram o que publicam. Legalidade do deck e existência da carta não são conferidas no
+  servidor (por decisão). Detalhes: [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md) §10.

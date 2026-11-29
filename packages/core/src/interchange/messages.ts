@@ -42,7 +42,8 @@ const en: InterchangeMessages = {
     `Invalid line: "${text}". The expected format is "quantity name" (e.g. "4 Slime Eruption").`,
   missingSection: (text) =>
     `"${text}" appears before any section (e.g. "# Main Deck") and will not be imported.`,
-  invalidQuantity: (text) => `Invalid quantity in "${text}" (expected a whole number above zero).`,
+  invalidQuantity: (text) =>
+    `Invalid quantity in "${text}" (expected a whole number from 1 to 99).`,
   cardNotFound: (name) => `Card not found in the catalog: "${name}".`,
   ambiguousName: (count, name) =>
     `There are ${count} cards named "${name}"; choose which to import.`,
@@ -78,7 +79,7 @@ const ptBR: InterchangeMessages = {
   missingSection: (text) =>
     `"${text}" aparece antes de qualquer seção (ex.: "# Main Deck") e não será importada.`,
   invalidQuantity: (text) =>
-    `Quantidade inválida em "${text}" (esperado número inteiro maior que zero).`,
+    `Quantidade inválida em "${text}" (esperado número inteiro de 1 a 99).`,
   cardNotFound: (name) => `Carta não encontrada no catálogo: "${name}".`,
   ambiguousName: (count, name) =>
     `Existem ${count} cartas chamadas "${name}"; escolha qual importar.`,

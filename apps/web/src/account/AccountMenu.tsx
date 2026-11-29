@@ -248,6 +248,36 @@ function SyncStatus({ account }: { account: AccountState }) {
         {text}
       </p>
       {conflicts > 0 && <p className="small muted">{m.account.conflicts(conflicts)}</p>}
+      <RefusedList records={account.sync.refused.filter((r) => r.reason === 'quota')} quota />
+      <RefusedList records={account.sync.refused.filter((r) => r.reason === 'invalid')} />
+    </div>
+  );
+}
+
+/** Itens que a nuvem recusou (spec 10): ficam só neste navegador. */
+function RefusedList({
+  records,
+  quota = false,
+}: {
+  readonly records: AccountState['sync']['refused'];
+  readonly quota?: boolean;
+}) {
+  const { m } = useI18n();
+  if (records.length === 0) return null;
+  const shown = records.slice(0, 5);
+  return (
+    <div className="account__refused small" role="status">
+      <p>
+        {quota ? m.account.refusedQuota(records.length) : m.account.refusedInvalid(records.length)}
+      </p>
+      <ul>
+        {shown.map((record) => (
+          <li key={`${record.kind}:${record.id}`}>{record.name || record.id}</li>
+        ))}
+        {records.length > shown.length && (
+          <li>{m.account.refusedMore(records.length - shown.length)}</li>
+        )}
+      </ul>
     </div>
   );
 }

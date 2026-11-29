@@ -16,11 +16,11 @@
     },
     "api/client-error.ts": {
       "maxDuration": 5,
-      "includeFiles": "apps/server/src/client-errors/**"
+      "includeFiles": "{apps/server/src/client-errors/**,apps/server/src/feedback/handler.ts,packages/core/src/feedback/**}"
     },
     "api/share-page.ts": {
       "maxDuration": 10,
-      "includeFiles": "{apps/server/src/share/**,packages/core/src/interchange/share-link.ts}"
+      "includeFiles": "{apps/server/src/share/**,packages/core/src/interchange/share-link.ts,packages/core/src/moderation/**}"
     }
   },
   "rewrites": [

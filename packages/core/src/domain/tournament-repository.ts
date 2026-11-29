@@ -1,6 +1,8 @@
 import { DeckRepositoryError } from './deck-repository';
 import type { StoredDeckProblem } from './deck-schema';
+import { CARD_ID_PATTERN, RECORD_LIMITS } from './limits';
 import {
+  DATE_PATTERN,
   TOURNAMENT_LIMITS,
   TOURNAMENT_SCHEMA_VERSION,
   type FirstGameStart,
@@ -34,14 +36,29 @@ function fail(message: string): never {
   throw new ParseError(message);
 }
 
-function str(raw: Raw, key: string, path: string): string {
+const LIMITS = RECORD_LIMITS.tournament;
+
+/** Texto obrigatório com teto de tamanho (spec 10: dados lidos não são confiáveis). */
+function str(raw: Raw, key: string, path: string, max: number): string {
   const value = raw[key];
   if (typeof value !== 'string') fail(`${path}.${key}: expected text`);
+  if (value.length > max) fail(`${path}.${key}: more than ${max} characters`);
   return value;
 }
 
 /** Texto opcional: ausente vira `''` (campos opcionais podem faltar em registros antigos). */
-const optional = (raw: Raw, key: string) => (typeof raw[key] === 'string' ? raw[key] : '');
+function optional(raw: Raw, key: string, path: string, max: number): string {
+  const value = typeof raw[key] === 'string' ? raw[key] : '';
+  if (value.length > max) fail(`${path}.${key}: more than ${max} characters`);
+  return value;
+}
+
+/** Id opcional de outro registro (deck de origem): texto curto ou `null`. */
+function refId(value: unknown, path: string): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'string' || value.length > LIMITS.refId) fail(`${path}: invalid`);
+  return value;
+}
 
 function oneOf<T extends string>(raw: Raw, key: string, allowed: readonly T[], path: string): T {
   const value = raw[key];
@@ -77,39 +94,40 @@ function parseChampion(raw: unknown, path: string): OpponentChampion | null {
   if (raw === null || raw === undefined) return null;
   if (!isObject(raw)) fail(`${path}: expected an object or null`);
   const cardId = raw['cardId'] ?? null;
-  if (cardId !== null && typeof cardId !== 'string') fail(`${path}.cardId: expected text or null`);
-  const name = str(raw, 'name', path);
+  if (cardId !== null && (typeof cardId !== 'string' || !CARD_ID_PATTERN.test(cardId)))
+    fail(`${path}.cardId: expected a card id or null`);
+  const name = str(raw, 'name', path, LIMITS.championName);
   if (name.trim() === '') fail(`${path}.name: empty`);
   return { cardId, name };
 }
 
 function parseRound(raw: unknown, path: string): TournamentRound {
   if (!isObject(raw)) fail(`${path}: expected an object`);
-  const id = str(raw, 'id', path);
+  const id = str(raw, 'id', path, LIMITS.refId);
   if (id === '') fail(`${path}.id: empty`);
   return {
     id,
-    label: optional(raw, 'label'),
+    label: optional(raw, 'label', path, LIMITS.roundLabel),
     stage: oneOf<RoundStage>(raw, 'stage', ['swiss', 'playoff'], path),
-    opponentName: optional(raw, 'opponentName'),
+    opponentName: optional(raw, 'opponentName', path, LIMITS.opponentName),
     opponentChampion: parseChampion(raw['opponentChampion'], `${path}.opponentChampion`),
-    opponentDeckName: optional(raw, 'opponentDeckName'),
+    opponentDeckName: optional(raw, 'opponentDeckName', path, LIMITS.opponentDeckName),
     matchType: oneOf<MatchType>(raw, 'matchType', ['bo1', 'bo3'], path),
     games: parseGames(raw['games'], `${path}.games`),
     firstGameStart: parseStart(raw['firstGameStart'], `${path}.firstGameStart`),
     result: oneOf<RoundResult>(raw, 'result', ['win', 'loss', 'draw', 'bye', 'noShow'], path),
-    comment: optional(raw, 'comment'),
+    comment: optional(raw, 'comment', path, LIMITS.comment),
   };
 }
 
 function parseDeck(raw: unknown): TournamentDeck | null {
   if (raw === null || raw === undefined) return null;
   if (!isObject(raw)) fail('tournament.deck: expected an object or null');
-  const deckId = raw['deckId'] ?? null;
-  if (deckId !== null && typeof deckId !== 'string') fail('tournament.deck.deckId: invalid');
+  const deckId = refId(raw['deckId'], 'tournament.deck.deckId');
   const champion = raw['champion'] ?? null;
-  if (champion !== null && typeof champion !== 'string') fail('tournament.deck.champion: invalid');
-  return { deckId, name: optional(raw, 'name'), champion };
+  if (champion !== null && (typeof champion !== 'string' || champion.length > LIMITS.championName))
+    fail('tournament.deck.champion: invalid');
+  return { deckId, name: optional(raw, 'name', 'tournament.deck', LIMITS.deckName), champion };
 }
 
 function parseList(raw: unknown): TournamentList | null {
@@ -117,33 +135,30 @@ function parseList(raw: unknown): TournamentList | null {
   if (!isObject(raw)) fail('tournament.list: expected an object or null');
   const path = 'tournament.list';
   if (raw['kind'] === 'decklist') {
-    const sourceDeckId = raw['sourceDeckId'] ?? null;
-    if (sourceDeckId !== null && typeof sourceDeckId !== 'string')
-      fail(`${path}.sourceDeckId: invalid`);
     return {
       kind: 'decklist',
-      code: str(raw, 'code', path),
-      sourceDeckId,
-      savedAt: str(raw, 'savedAt', path),
+      code: str(raw, 'code', path, LIMITS.code),
+      sourceDeckId: refId(raw['sourceDeckId'], `${path}.sourceDeckId`),
+      savedAt: str(raw, 'savedAt', path, RECORD_LIMITS.timestamp),
     };
   }
   if (raw['kind'] === 'photo') {
-    const positive = (key: string) => {
+    const positive = (key: string, max: number) => {
       const value = raw[key];
-      if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0)
-        fail(`${path}.${key}: expected a positive integer`);
+      if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0 || value > max)
+        fail(`${path}.${key}: expected an integer from 1 to ${max}`);
       return value;
     };
-    const photoId = str(raw, 'photoId', path);
+    const photoId = str(raw, 'photoId', path, 64);
     if (!/^[\w-]{1,64}$/.test(photoId)) fail(`${path}.photoId: invalid`);
     return {
       kind: 'photo',
       photoId,
       mime: oneOf(raw, 'mime', ['image/webp', 'image/jpeg'] as const, path),
-      width: positive('width'),
-      height: positive('height'),
-      bytes: positive('bytes'),
-      savedAt: str(raw, 'savedAt', path),
+      width: positive('width', LIMITS.photoSide),
+      height: positive('height', LIMITS.photoSide),
+      bytes: positive('bytes', LIMITS.photoBytes),
+      savedAt: str(raw, 'savedAt', path, RECORD_LIMITS.timestamp),
     };
   }
   fail(`${path}.kind: invalid`);
@@ -176,30 +191,34 @@ export function parseStoredTournament(value: unknown): ParseStoredTournamentResu
     const playerCount = value['playerCount'] ?? null;
     if (
       playerCount !== null &&
-      (typeof playerCount !== 'number' || !Number.isInteger(playerCount) || playerCount < 0)
+      (typeof playerCount !== 'number' ||
+        !Number.isInteger(playerCount) ||
+        playerCount < 0 ||
+        playerCount > LIMITS.playerCount)
     )
       fail('tournament.playerCount: invalid');
 
     const tournament: Tournament = {
       schemaVersion: TOURNAMENT_SCHEMA_VERSION,
-      id: str(value, 'id', 'tournament'),
-      name: str(value, 'name', 'tournament'),
-      date: str(value, 'date', 'tournament'),
-      location: optional(value, 'location'),
-      format: str(value, 'format', 'tournament'),
+      id: str(value, 'id', 'tournament', RECORD_LIMITS.idLength),
+      name: str(value, 'name', 'tournament', LIMITS.name),
+      date: str(value, 'date', 'tournament', 10),
+      location: optional(value, 'location', 'tournament', LIMITS.location),
+      format: str(value, 'format', 'tournament', RECORD_LIMITS.format),
       deck: parseDeck(value['deck']),
       list: parseList(value['list']),
-      placement: optional(value, 'placement'),
+      placement: optional(value, 'placement', 'tournament', LIMITS.placement),
       playerCount,
-      notes: optional(value, 'notes'),
+      notes: optional(value, 'notes', 'tournament', LIMITS.notes),
       rounds,
       // Versão 1 não tinha o campo: todo torneio começa aberto.
       finished: version >= 2 ? value['finished'] === true : false,
-      createdAt: str(value, 'createdAt', 'tournament'),
-      updatedAt: str(value, 'updatedAt', 'tournament'),
+      createdAt: str(value, 'createdAt', 'tournament', RECORD_LIMITS.timestamp),
+      updatedAt: str(value, 'updatedAt', 'tournament', RECORD_LIMITS.timestamp),
       revision,
     };
     if (tournament.id === '') fail('tournament.id: empty');
+    if (!DATE_PATTERN.test(tournament.date)) fail('tournament.date: expected YYYY-MM-DD');
     return { ok: true, tournament, migrated: version < TOURNAMENT_SCHEMA_VERSION };
   } catch (error) {
     if (error instanceof ParseError)

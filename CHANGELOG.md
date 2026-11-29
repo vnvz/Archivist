@@ -33,6 +33,28 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.14.2 (2026-11-29)
+
+Correção de segurança (spec 10): o servidor deixa de confiar no que o navegador grava.
+
+-   **Validação no banco:** decks, wantlists, tierlists e torneios
+    gravados na conta passam por formato e tetos de sanidade (ids de
+    carta oficiais, até 99 cópias por carta numa zona, até 500 cartas
+    diferentes por zona, notas até 10.000 caracteres, entre outros), e
+    cada conta tem até 20 MB. Exige a migração
+    `20261129000000_server_side_validation.sql`, aplicada **antes** do
+    deploy (`docs/ACCOUNTS.md` §10.4). Aplicada e verificada em
+    produção: 25 de 25 casos ok.
+-   **No app:** os mesmos tetos ao ler o que está salvo (registro fora
+    deles vira "ilegível", sem perda) e ao editar e importar. Um item
+    recusado pela nuvem fica no navegador e aparece no menu da conta.
+-   **Links curtos:** a página `/s/:id` refiltra título e descrição e
+    só usa a imagem do próprio link; o banco só aceita código GADB1 e a
+    imagem no caminho do link.
+-   **Servidor:** relatórios de erro só em JSON e com limite de envios;
+    IP de origem só confiado atrás da Vercel; CSP do site restrita ao
+    projeto Supabase do site.
+
 ## 0.14.1 (2026-11-29)
 
 -   **Painel de administração mais compacto:** os gráficos têm altura
