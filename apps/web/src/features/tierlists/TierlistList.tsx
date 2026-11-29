@@ -32,6 +32,7 @@ import {
 } from './tierlist-actions';
 import { useTierlistList } from './useTierlistList';
 import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
+import { SEARCH_MAX_LENGTH } from '../../ui/search';
 
 type DialogState =
   | { readonly kind: 'none' }
@@ -380,6 +381,7 @@ function CreateForm({ onCancel }: { readonly onCancel: () => void }) {
               id={ids.text}
               type="search"
               value={text}
+              maxLength={SEARCH_MAX_LENGTH}
               onChange={(e) => setText(e.target.value)}
             />
           </div>

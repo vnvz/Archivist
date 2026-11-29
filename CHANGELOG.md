@@ -33,6 +33,16 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.13.4 (2026-11-28)
+
+-   **Busca com texto gigante não quebra mais a página:** colar
+    milhares de caracteres sem espaço na busca do catálogo alargava a
+    página (a mensagem de "nenhum resultado" repetia o texto numa linha
+    só) e deixava rolar para o lado. A mensagem agora quebra a palavra
+    onde precisar, e as caixas de busca do catálogo, dos torneios e das
+    tierlists aceitam até 200 caracteres. Teste novo:
+    `bun run e2e:long-input`.
+
 ## 0.13.3 (2026-11-28)
 
 -   **Rodapé mais discreto:** os créditos e links passaram de seis

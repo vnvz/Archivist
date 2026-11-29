@@ -28,6 +28,7 @@ import type { AddToOption } from './AddToMenu';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
 import { CARD_SIZES, useCardSize, type CardSize } from '../../ui/useCardSize';
+import { SEARCH_MAX_LENGTH } from '../../ui/search';
 
 const PAGE_SIZE = 60;
 
@@ -159,6 +160,7 @@ function Browser({
             type="search"
             placeholder={t.searchPlaceholder}
             value={query.text}
+            maxLength={SEARCH_MAX_LENGTH}
             onChange={(e) => updateQuery({ text: e.target.value })}
             onKeyDown={(e) => {
               // Esc limpa a busca (nem todo navegador faz isso em type="search").

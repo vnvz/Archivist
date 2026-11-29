@@ -109,6 +109,8 @@
   order: 3;
   flex-basis: 100%;
   margin: 0;
+  /* Repete o texto buscado: uma palavra enorme sem espaço não pode alargar a página. */
+  overflow-wrap: anywhere;
 }
 
 .results-header__end {
@@ -201,6 +203,8 @@
 .empty-state {
   padding: var(--space-6);
   text-align: center;
+  /* A mensagem pode repetir o texto buscado (ver acima). */
+  overflow-wrap: anywhere;
   color: var(--text-muted);
   border: 1px dashed var(--border);
   border-radius: var(--radius);
