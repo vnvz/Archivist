@@ -36,6 +36,7 @@ import { appRelease } from './version';
 import { CREDITS } from './credits';
 import { DeletionToast } from './ui/DeletionToast';
 import { ShortcutsButton } from './ui/ShortcutsDialog';
+import { isUsagePage, track } from './usage/usage';
 
 // Telas pouco usadas em arquivos separados: só baixam quando a pessoa abre a rota.
 const DamageCounter = lazyNamed(
@@ -56,6 +57,7 @@ const TierlistEditor = lazyNamed(
   () => import('./features/tierlists/TierlistEditor'),
   'TierlistEditor',
 );
+const AdminPage = lazyNamed(() => import('./features/admin/AdminPage'), 'AdminPage');
 const SharedTierlist = lazyNamed(
   () => import('./features/tierlists/SharedTierlist'),
   'SharedTierlist',
@@ -81,6 +83,7 @@ export function App() {
     wantlist: undefined,
     share: undefined, // a tela usa o nome do deck
     feedback: null,
+    admin: m.admin.title,
     counter: undefined, // a tela define o próprio título
     print: undefined, // a tela usa o nome do deck
     tierlists: m.tierlists.title,
@@ -93,6 +96,14 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  // Uma contagem anônima por tela aberta (docs/ADMIN.md); a administração não entra na conta.
+  const screen = routeHref(route);
+  useEffect(() => {
+    if (isUsagePage(route.name)) track('page_view', route.name);
+    // `screen` muda ao abrir outro deck; só o nome da tela é enviado (nunca o id).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [screen]);
 
   // `#/feedback` (link das páginas de privacidade e termos): abre o formulário sobre a
   // página inicial. `replace` não deixa a rota no histórico (Voltar não reabre o diálogo).
@@ -236,6 +247,7 @@ export function App() {
             {route.name === 'tierlist-share' && (
               <SharedTierlist key={route.code} code={route.code} />
             )}
+            {route.name === 'admin' && <AdminPage />}
             {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
           </Suspense>
         </main>

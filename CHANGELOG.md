@@ -33,6 +33,28 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.14.0 (2026-11-28)
+
+-   **Painel de administração (`#/admin`):** página só para o
+    mantenedor, somente leitura, com visitas por dia, telas abertas,
+    funções usadas (deck criado/importado, exportações, mão de exemplo,
+    link curto), público (aparelho, tema, idioma, app instalado, versão),
+    contas, itens sincronizados, feedbacks em aberto, erros do navegador
+    e idade do catálogo e dos preços. Não há link para ela no app. Quem
+    abre é decidido pelo banco: só as contas da tabela `admins` (editável
+    apenas pelo SQL Editor do Supabase) recebem os números, mesmo
+    chamando a API direto. Só contagens; nenhum e-mail, deck ou texto de
+    relato.
+-   **Contagens anônimas de uso:** o site passa a enviar eventos de uma
+    lista fechada para `POST /api/usage`, que soma totais por dia. Sem
+    cookies, sem identificador no aparelho, sem texto livre, e nada é
+    medido com "Do Not Track" ou "Global Privacy Control". Visitantes do
+    dia são contados com um código que muda todo dia e é apagado em 2
+    dias. A Política de Privacidade foi atualizada (seção "Usage
+    counts"). `USAGE_ENABLED=false` desliga a coleta.
+-   **Antes do deploy:** rodar `20261128000000_usage_and_admin.sql` no
+    Supabase e cadastrar o administrador (`docs/ADMIN.md`).
+
 ## 0.13.4 (2026-11-28)
 
 -   **Busca com texto gigante não quebra mais a página:** colar

@@ -33,6 +33,7 @@ import { navigate, routeHref } from '../../routing';
 import { newDeckId, nowIso } from '../../services';
 import { formatList } from '../catalog-browser/format';
 import { describeDeckError, replaceDeckWithImport, saveNewDeck } from '../decks/deck-actions';
+import { track } from '../../usage/usage';
 import { useFormatOptions } from '../decks/formats';
 import { useDeckList } from '../decks/useDeckList';
 import { Modal } from '../../ui/Modal';
@@ -205,6 +206,7 @@ function Importer({
       const saved = target
         ? await replaceDeckWithImport(target, deck, deck.name)
         : await saveNewDeck(deck);
+      track('feature', 'deck-import');
       navigate({ name: 'deck', id: saved.id });
     } catch (error) {
       setSaveError(describeDeckError(error));

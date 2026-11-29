@@ -1160,6 +1160,33 @@ estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
 
 ------------------------------------------------------------------------
 
+## Fase 26 --- Painel de administração e uso do site
+
+**Objetivo:** o mantenedor enxergar como o site está sendo usado e se
+está saudável, sem coletar dados pessoais (`docs/ADMIN.md`). Versão
+0.14.0.
+
+-   [x] Contagens anônimas por dia e dimensão, de uma lista fechada de
+    eventos (`core/usage`); coleta em `POST /api/usage` (limite por
+    origem, respeita DNT/GPC, `USAGE_ENABLED`); visitantes únicos do dia
+    com código que muda todo dia e é apagado em 2 dias.
+-   [x] Migração `20261128000000_usage_and_admin.sql`: `usage_daily`,
+    `usage_visitors`, `admins` e as funções `record_usage` e
+    `admin_dashboard` (só números; recusa quem não está em `admins`).
+-   [x] Página `#/admin` (somente leitura, sem link no app): tráfego,
+    funções e telas, público, contas e dados, saúde (idade do catálogo e
+    dos preços, erros do navegador) e feedback.
+-   [x] Política de Privacidade atualizada (seção "Usage counts").
+-   [x] Testes unitários passando: `core/usage`, `server/usage`,
+    `web/usage` (teste da rota Elysia e do painel em si ainda não
+    rodados).
+-   Pendente: aplicar a migração no Supabase e cadastrar o admin; rodar
+    `bun run check`; conferir no navegador (desktop e celular, claro e
+    escuro) com dados reais; e2e do painel (`e2e/admin.e2e.mjs`) não
+    escrito.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1337,7 +1364,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-27 (versão do site: 0.13.0, beta).
+-   **Última atualização:** 2026-11-28 (versão do site: 0.14.0, beta).
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

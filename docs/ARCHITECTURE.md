@@ -984,6 +984,33 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   antigo), `web/test/indexeddb-tournament-repository.test.ts`, `tournament-photo*.test.ts`,
   `routing.test.ts` e `e2e/tournaments.e2e.mjs` (desktop e celular, axe).
 
+### 5.20 Painel de administração e contagens de uso (Fase 26, 2026-11-28)
+
+Detalhes e passo a passo em `docs/ADMIN.md`.
+
+- **Domínio puro** (`core/usage/usage.ts`): lista fechada de eventos e dimensões (`page_view`,
+  `feature`, `client_error`, `ctx_*`), validação do lote (`parseUsageBatch`), sinais de
+  privacidade (`respectsPrivacySignals`), tipo de aparelho e as agregações do painel
+  (`dailySeries`, `totalsByDim`, `parseAdminDashboard`). O site só emite eventos conhecidos e o
+  servidor valida de novo; texto livre nunca passa.
+- **Coleta** (`apps/server/src/usage/`, `api/usage.ts`): mesmo padrão do formulário de contato
+  (handler sobre `Request`/`Response`, rodando no Elysia e na função da Vercel). Responde 204;
+  respeita `DNT`/`Sec-GPC`; limite de 2 KB. Calcula dois HMAC com `FEEDBACK_ORIGIN_SALT`: a
+  origem (limite de envios) e o visitante do dia (inclui a data). Chama `record_usage` com a
+  chave secreta; o IP nunca vai ao banco.
+- **Banco** (`20261128000000_usage_and_admin.sql`): `usage_daily` (contagens), `usage_visitors`
+  (códigos, apagados após 2 dias), `admins`, `record_usage` (só `service_role`) e
+  `admin_dashboard` (`security definer`, só números, `forbidden` para quem não está em `admins`).
+- **Site** (`apps/web/src/usage/usage.ts`): fila com envio em lote (`sendBeacon`), só em
+  produção, sem cookies. Pontos de medição: troca de tela (`App.tsx`), abertura (`main.tsx`),
+  erros (`errors/report-errors.ts`) e ações-chave (`deck-actions.ts`, `ImportDeck.tsx`,
+  `ExportDialog.tsx` pelo `feature` do `CopyButton`, `export-ui.tsx`, `SampleHand.tsx`,
+  `ShortLinkSection.tsx`).
+- **Página** (`features/admin/`): rota `#/admin` carregada sob demanda, sem link no app. Pede
+  `admin_dashboard` com a sessão da conta; gráficos em SVG e CSS puros (sem biblioteca), cada um
+  com a tabela de dados recolhida.
+- **Segurança:** a decisão de quem vê é do banco, não da tela. Esconder a rota é só conforto.
+
 ## 6. Execução e implantação
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha

@@ -20,6 +20,7 @@ import { flushSync } from 'react-dom';
  *   #/tierlists/:id          editor de tierlist
  *   #/tierlists/share/:code  tierlist compartilhada por link (somente leitura)
  *   #/counter     contador de dano de dois jogadores, em tela cheia (features/damage-counter)
+ *   #/admin       painel de administração, só leitura (features/admin; sem link no app)
  *   #/feedback    abre o formulário de contato sobre a página inicial (link das
  *                 páginas estáticas de privacidade e termos; ver features/feedback)
  */
@@ -33,6 +34,7 @@ export type Route =
   | { readonly name: 'wantlist'; readonly id: string }
   | { readonly name: 'share'; readonly code: string }
   | { readonly name: 'feedback' }
+  | { readonly name: 'admin' }
   | { readonly name: 'counter' }
   | { readonly name: 'print'; readonly source: PrintSource }
   | { readonly name: 'tierlists' }
@@ -51,6 +53,7 @@ export function parseRoute(hash: string): Route {
   const [first, second] = path.split('/');
   if (first === 'catalog') return { name: 'catalog' };
   if (first === 'feedback') return { name: 'feedback' };
+  if (first === 'admin') return { name: 'admin' };
   if (first === 'counter') return { name: 'counter' };
   if (first === 'tournaments') {
     if (!second) return { name: 'tournaments' };
@@ -124,6 +127,8 @@ export function routeHref(route: Route): string {
       return `#/wants/${encodeURIComponent(route.id)}`;
     case 'feedback':
       return '#/feedback';
+    case 'admin':
+      return '#/admin';
     case 'counter':
       return '#/counter';
     case 'tournaments':

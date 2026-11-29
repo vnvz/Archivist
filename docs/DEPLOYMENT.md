@@ -192,6 +192,22 @@ Conferir no painel: em *Storage*, o bucket **privado** com limite de 1 MB e só 
 Sem as migrações, quem está conectado vê erro de sincronização ao criar um torneio e as fotos ficam
 pendentes no aparelho. Detalhes em `docs/ACCOUNTS.md` §9.
 
+## 2.5 Painel de administração e contagens de uso (0.14.0, 2026-11-28)
+
+`api/usage.ts` (contagens anônimas) e o painel `#/admin` (`docs/ADMIN.md`). Reaproveitam as
+variáveis do formulário de contato (§2.1): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e
+`FEEDBACK_ORIGIN_SALT`. Sem elas, `/api/usage` responde 503 e nada é contado.
+
+**Antes do deploy da 0.14.0:**
+
+1. No Supabase, *SQL Editor*: rodar `supabase/migrations/20261128000000_usage_and_admin.sql`
+   (depende da `20261119000000_feedback.sql`).
+2. Cadastrar o administrador (troque o e-mail pelo da conta que entra com Google/Discord):
+   `insert into public.admins (user_id, note) select id, 'owner' from auth.users where email = '…';`
+3. Deploy. Conferir em `docs/ADMIN.md` §6.
+
+`USAGE_ENABLED=false` desliga a coleta sem novo código.
+
 ## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.
@@ -262,6 +278,7 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `RESEND_API_KEY` (servidor/função) | vazio | Opcional: cada relato também vai por e-mail |
 | `FEEDBACK_EMAIL` (servidor/função) | vazio | Destinatário desses e-mails (o da conta do Resend, sem domínio próprio). Aceita também o nome antigo `FEEDBACK_SECURITY_EMAIL` |
 | `FEEDBACK_EMAIL_FROM` (servidor/função) | `Archivist <onboarding@resend.dev>` | Remetente |
+| `USAGE_ENABLED` (servidor/função) | `true` | `false`: nada é contado e `/api/usage` responde 503 (§2.5) |
 
 Sem as três primeiras do formulário, `/api/feedback` responde 503 e o app avisa que o formulário
 está indisponível (o resto funciona normalmente).

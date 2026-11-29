@@ -7,10 +7,13 @@ import '@fontsource-variable/cinzel';
 // Folha de estilo por área, na ordem da cascata (styles/index.css).
 import './styles/index.css';
 import { installErrorReporting } from './errors/report-errors';
+import { startUsage } from './usage/usage';
 
 registerServiceWorker();
 // Erros não tratados em produção: relatório técnico, sem dados pessoais (errors/report-errors.ts).
 if (import.meta.env.PROD) installErrorReporting();
+// Contagens anônimas de uso, sem cookies nem identificador (usage/usage.ts; docs/ADMIN.md).
+startUsage();
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Elemento #app não encontrado em index.html');

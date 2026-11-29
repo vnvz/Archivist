@@ -17,6 +17,7 @@ import {
 import { messages } from '../../i18n/store';
 import { publishDeckEvent } from '../../persistence/deck-events';
 import { deckRepository, newDeckId, nowIso } from '../../services';
+import { track } from '../../usage/usage';
 
 /**
  * Ações de gerenciamento de decks usadas pela lista. Cada ação grava no
@@ -42,7 +43,10 @@ export function createNewDeck(name: string, format: FormatId): Promise<Deck> {
     format,
     now: nowIso(),
   });
-  return save(deck, null);
+  return save(deck, null).then((saved) => {
+    track('feature', 'deck-create');
+    return saved;
+  });
 }
 
 /** Grava um deck novo já montado (ex.: importado). */

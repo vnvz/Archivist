@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useI18n } from '../../i18n/store';
+import { track } from '../../usage/usage';
 import { currentTheme } from '../../ui/theme';
 import {
   IMAGE_PRESETS,
@@ -220,7 +221,12 @@ export function ImageExportView({
             type="button"
             className="button"
             disabled={!ready}
-            onClick={() => void toBlob().then((blob) => download(blob, fileName))}
+            onClick={() =>
+              void toBlob().then((blob) => {
+                track('feature', 'export-image');
+                download(blob, fileName);
+              })
+            }
           >
             {t.downloadImage}
           </button>

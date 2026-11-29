@@ -27,6 +27,8 @@ export function routePattern(route: Route): string {
       return '#/share';
     case 'feedback':
       return '#/feedback';
+    case 'admin':
+      return '#/admin';
     case 'counter':
       return '#/counter';
     case 'tierlists':

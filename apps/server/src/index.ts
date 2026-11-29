@@ -9,6 +9,7 @@ import { fetchPriceSource, PRICES_USER_AGENT } from './prices/sync';
 import { syncCatalog } from './catalog/sync';
 import { loadConfig } from './config';
 import { loadFeedbackDeps } from './feedback/config';
+import { loadUsageDeps } from './usage/config';
 import { createRootHandler, createWebHandler } from './web';
 
 const config = loadConfig(Bun.env);
@@ -49,12 +50,13 @@ const prices: PriceService = new PriceService({
 });
 
 const feedback = loadFeedbackDeps(Bun.env, console);
+const usage = loadUsageDeps(Bun.env, console);
 // IP de cada conexão, para o limite de envios do formulário de contato.
 const ips = new WeakMap<Request, string>();
 
 const web = config.webDistPath ? createWebHandler({ distDir: config.webDistPath }) : null;
 const root = createRootHandler(
-  createApp(catalog, { feedback, prices, ipOf: (request) => ips.get(request) ?? null }),
+  createApp(catalog, { feedback, usage, prices, ipOf: (request) => ips.get(request) ?? null }),
   web,
   config.corsOrigin,
 );
@@ -70,6 +72,7 @@ console.info(`Servidor ouvindo em http://localhost:${server.port}`);
 if (web) console.info(`Frontend servido de ${config.webDistPath}`);
 if (!feedback.store)
   console.info('Formulário de contato desativado (veja apps/server/.env.example)');
+if (!usage.store) console.info('Contagem de uso desativada (veja apps/server/.env.example)');
 if (config.corsOrigin) console.info(`CORS liberado para ${config.corsOrigin}`);
 
 // Não bloqueia a inicialização: até o catálogo ficar pronto, as rotas respondem 503.
