@@ -1,6 +1,6 @@
 {
   "name": "@ga-deckbuilder/web",
-  "version": "0.14.3",
+  "version": "0.14.5",
   "private": true,
   "description": "Frontend do deckbuilder (React + Vite).",
   "author": "maintainer",
