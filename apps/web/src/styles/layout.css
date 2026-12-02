@@ -418,3 +418,34 @@
   font-size: 0.8125rem;
   text-align: center;
 }
+
+/*
+ * Telas 4:3 pequenas (800×600, 768×576…): com a marca por extenso o cabeçalho quebra em
+ * duas linhas e come ~20% da altura, e ele é fixo no topo. Entre 760 e 979 px fica em uma
+ * linha só: a marca vira só o emblema (o nome continua para leitores de tela).
+ */
+@media (min-width: 760px) and (max-width: 979px) {
+  .app-header {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+  }
+
+  .app-header .app-nav__link {
+    padding-inline: var(--space-3);
+  }
+
+  .app-header .app-header__end {
+    gap: var(--space-2);
+  }
+
+  .brand__text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}

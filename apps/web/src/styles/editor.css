@@ -55,6 +55,11 @@
 }
 
 .save-indicator {
+  flex: 0 1 auto;
+}
+
+/* Um problema ao salvar (texto longo) ocupa linha própria. */
+.save-indicator:has(.save-indicator__problem) {
   flex: 1 1 100%;
 }
 

@@ -33,6 +33,26 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.14.5 (2026-12-02)
+
+-   **Editores em telas pequenas e baixas (800×600, 768×576):**
+    o estado "Salvo" do deck, da wantlist e da tierlist deixa de ocupar
+    uma linha própria entre 600 e 959 px (o conteúdo sobe ~50 px); em
+    telas com até 700 px de altura, as faixas vazias da tierlist são
+    mais baixas e, no torneio, a arte do Champion e as folgas do topo
+    encolhem (a seção "Lista usada" passa a aparecer sem rolar).
+    Conferido por `e2e` de tierlists, torneios, wantlist, decks,
+    responsividade e acessibilidade.
+
+## 0.14.4 (2026-12-02)
+
+-   **Telas 4:3 pequenas (800×600, 768×576):** entre 760 e 979 px o
+    cabeçalho fixo quebrava em duas linhas e ocupava ~20% da altura;
+    agora cabe em uma linha (marca só com o emblema, o nome segue para
+    leitores de tela). Conferido sem rolagem horizontal em 760×570,
+    768×576, 800×600, 1024×768, 1280×960 e 1600×1200 (início, editor,
+    decks, catálogo, wantlists, tierlists e torneios).
+
 ## 0.14.3 (2026-12-02)
 
 Domínio próprio: o site passa a ter o endereço oficial https://archivist.moe.

@@ -39,5 +39,6 @@
 @import './admin.css'; /* Painel de administração */
 @import './share-links.css'; /* Links curtos com prévia */
 @import './moved-notice.css'; /* Aviso de mudança de endereço */
+@import './compact-short.css'; /* Editores em telas baixas (4:3 pequenas) */
 @import './microinteractions.css'; /* Microinterações */
 @import './phone-scale.css'; /* Texto menor no celular (por último: compensa os menus) */

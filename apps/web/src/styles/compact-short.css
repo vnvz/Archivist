@@ -1,0 +1,29 @@
+/*
+ * Telas baixas (4:3 pequenas como 800×600 e 768×576, notebooks com janela curta):
+ * os editores gastavam a altura com folgas. Só vale a partir de 600 px de largura
+ * (o celular tem regras próprias) e com até 700 px de altura.
+ */
+@media (min-width: 600px) and (max-height: 700px) {
+  /* Tierlist: faixa vazia não precisa da altura de uma carta. */
+  .tier-row:has(.tier-row__empty) {
+    min-height: 56px;
+  }
+
+  /* Torneio: a arte do Champion e as folgas do topo encolhem. */
+  .champion-tile--lg {
+    --tile: 96px;
+  }
+
+  .tournament-hero {
+    margin-block: var(--space-2);
+    gap: var(--space-3);
+  }
+
+  .tournament-hero__score {
+    font-size: 1.75rem;
+  }
+
+  .editor-header {
+    margin-bottom: var(--space-2);
+  }
+}
