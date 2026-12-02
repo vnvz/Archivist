@@ -55,6 +55,19 @@ export function encodeDeckCode(deck: Deck): string {
   ].join(';');
 }
 
+/** Backup de vários decks: um código por linha. */
+export function encodeDeckBackup(decks: readonly Deck[]): string {
+  return decks.map(encodeDeckCode).join(String.fromCharCode(10)) + String.fromCharCode(10);
+}
+
+/** Códigos de deck de um texto (um por linha); linhas que não são código são ignoradas. */
+export function splitDeckCodes(input: string): string[] {
+  return input
+    .split(/[\r\n]+/)
+    .map((line) => line.trim())
+    .filter((line) => /^GADB\d+;/.test(line));
+}
+
 /** O texto parece um código de deck (para escolher o importador). */
 export function isDeckCode(input: string): boolean {
   return /^GADB\d+;/.test(input.trim());

@@ -9,7 +9,14 @@ import type { Deck } from '../domain/deck';
 import { addCard, setEdition, setNotes } from '../domain/deck-ops';
 import { ZONE_IDS } from '../domain/zones';
 import { createCardLookup } from './card-lookup';
-import { DECK_CODE_PREFIX, encodeDeckCode, isDeckCode, parseDeckCode } from './deck-code';
+import {
+  DECK_CODE_PREFIX,
+  encodeDeckBackup,
+  encodeDeckCode,
+  isDeckCode,
+  parseDeckCode,
+  splitDeckCodes,
+} from './deck-code';
 import {
   buildImportedDeck,
   omnidexSections,
@@ -129,6 +136,18 @@ describe('código do deck', () => {
     const { deck: again } = build(preview, 'STANDARD');
     expect(contents(again)).toEqual(contents(deck));
     expect(again.zones.material.find((e) => e.cardId === spirit.id)?.editionId).toBe(altEdition);
+  });
+
+  it('backup de vários decks: um código por linha, ida e volta', () => {
+    const other = { ...base, name: 'Outro deck' };
+    const backup = encodeDeckBackup([base, other]);
+    const codes = splitDeckCodes(`texto solto
+${backup}
+
+`);
+    expect(codes).toEqual([encodeDeckCode(base), encodeDeckCode(other)]);
+    expect(parseDeckCode(codes[1] ?? '', lookup).deckName).toBe('Outro deck');
+    expect(splitDeckCodes('1 Slime Eruption')).toEqual([]);
   });
 
   it('é compacto e ignora espaços e quebras de linha', () => {

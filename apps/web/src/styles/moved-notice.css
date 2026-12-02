@@ -1,0 +1,23 @@
+/* Aviso de mudança de endereço (src/pwa/MovedNotice.tsx). */
+.moved-notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  background: var(--accent-soft);
+  color: var(--text);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.moved-notice__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.moved-notice__link {
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}

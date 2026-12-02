@@ -1,6 +1,11 @@
 # Publicação
 
-> Estado (2026-11-18): **publicado em https://archivist-ga.vercel.app/** — Vercel (plano Hobby,
+> Estado (2026-12-02): **domínio próprio https://archivist.moe/** (comprado na Porkbun, configurado
+> na Vercel como domínio de produção; `www.archivist.moe` redireciona, 308, para o sem `www`). O
+> endereço `archivist-ga.vercel.app` **continua ativo**, sem redirecionamento (IndexedDB e service
+> worker são por origem: ver pendência no `ROADMAP.md`).
+>
+> Histórico (2026-11-18): publicado em https://archivist-ga.vercel.app/ — Vercel (plano Hobby,
 > gratuito), projeto `archivist` (repositório `vnvz/Archivist`), sem servidor contínuo (seção 2).
 > O endereço antigo, `ga-deckbuilder.vercel.app`, redireciona (308) para o novo, para links já
 > compartilhados continuarem funcionando. `archivist.vercel.app` pertence a outro site. Primeiro deploy em
@@ -114,7 +119,7 @@ E2E_BASE_URL=http://localhost:3000/ bun run e2e      # em outro terminal
   disponível lá for antiga demais para o `bun.lock`, o log do build mostrará o erro na instalação.
 
 **Prévia do link e ícones:** `index.html` declara as meta tags Open Graph/Twitter com a imagem
-`https://archivist-ga.vercel.app/og.png` (URL absoluta, exigida pelas redes sociais). Se o
+`https://archivist.moe/og.png` (URL absoluta, exigida pelas redes sociais). Se o
 endereço do site mudar, atualize `og:url` e `og:image`. As imagens são geradas por
 `bun run brand:assets`.
 
@@ -273,7 +278,7 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `PRICES_ENABLED` | `true` | `false`: nada é baixado do TCGCSV/Frankfurter e `/api/prices` responde 503 (servidor) ou não é gerado (build) |
 | `PRICES_REFRESH_HOURS` | `24` | Idade a partir da qual o servidor consulta o TCGCSV de novo (só baixa se o `last-updated.txt` mudou) |
 | `PRICES_SNAPSHOT_PATH` | `./data/prices-snapshot.json` | Onde os preços são salvos; o relatório do casamento fica ao lado (`prices-report.json`) |
-| `PRICES_FALLBACK_URL` (build) | `https://archivist-ga.vercel.app/api/prices` | Preços do deploy anterior, usados se o TCGCSV falhar no build; vazio = sem reserva |
+| `PRICES_FALLBACK_URL` (build) | `https://archivist.moe/api/prices` | Preços do deploy anterior, usados se o TCGCSV falhar no build; vazio = sem reserva |
 | `WEB_DIST_PATH` | vazio | Pasta do build do frontend (opção A); vazio = só API |
 | `CORS_ORIGIN` | vazio | Origem do frontend em outro domínio (opção B); vazio = sem CORS |
 | `VITE_SERVER_URL` (build do web) | vazio | URL da API quando ela está em outro domínio (opção B) |

@@ -52,6 +52,14 @@ export const ptBR: Messages = {
     install: 'Instalar app',
   },
 
+  moved: {
+    label: 'Novo endereço',
+    title: 'O Archivist agora está em archivist.moe.',
+    body: 'Os decks salvos só neste aparelho não aparecem no novo endereço. Se você não tem conta, use “Exportar todos os decks” em Meus decks para baixar um backup e importe o arquivo em archivist.moe (Importar decklist). Com conta, é só entrar lá.',
+    open: 'Ir para archivist.moe',
+    dismiss: 'Dispensar',
+  },
+
   home: {
     title: 'Archivist',
     eyebrow: 'Deckbuilder para Grand Archive TCG',
@@ -380,6 +388,9 @@ export const ptBR: Messages = {
   deckList: {
     title: 'Meus decks',
     importButton: 'Importar decklist',
+    exportAll: 'Exportar todos os decks',
+    exportAllHint:
+      'Baixa um arquivo de backup com todos os seus decks. Para restaurar, use Importar decklist.',
     newDeck: 'Novo deck',
     intro: 'Os decks ficam salvos neste navegador e as alterações são gravadas automaticamente.',
     introSynced:
@@ -1384,7 +1395,14 @@ export const ptBR: Messages = {
     fileUnreadable: 'Não foi possível ler o arquivo.',
     textTooLarge: 'Texto grande demais para uma decklist (máximo de 200 KB).',
     defaultName: 'Deck importado',
-    inputLabel: 'Decklist (formato do Omnidex) ou código do deck',
+    inputLabel: 'Decklist (formato do Omnidex), código do deck ou backup de todos os decks',
+    bulkFound: (n: number) => `${n} decks encontrados no backup.`,
+    bulkImport: (n: number) => `Importar ${n} decks`,
+    bulkImporting: 'Importando…',
+    bulkDone: (n: number) => `${n} decks importados.`,
+    bulkSkipped: (n: number) => `${n} cartas não encontradas no catálogo ficaram de fora.`,
+    bulkFailed: (n: number) => `${n} decks não puderam ser importados.`,
+    bulkGoToDecks: 'Ir para meus decks',
     openFile: 'Abrir arquivo .txt',
     howTitle: 'Como deve ser o texto?',
     howSections: 'Uma seção por zona, com títulos começando por ',

@@ -30,7 +30,7 @@ export const STATIC_PRICE_FILES = {
   meta: 'prices/meta.json',
 } as const;
 
-export const DEFAULT_PRICES_FALLBACK_URL = 'https://archivist-ga.vercel.app/api/prices';
+export const DEFAULT_PRICES_FALLBACK_URL = 'https://archivist.moe/api/prices';
 export const FALLBACK_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export async function writeStaticPrices(snapshot: PriceSnapshot, outDir: string): Promise<void> {

@@ -1392,7 +1392,21 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-11-28 (versão do site: 0.14.0, beta).
+-   **Última atualização:** 2026-12-02 (versão do site: 0.14.3, beta).
+-   **Domínio próprio concluído** (2026-12-02, 0.14.3): https://archivist.moe
+    é o endereço oficial (repositório atualizado). Pendências:
+    configurar Supabase (Site URL e Redirect URLs) e Google (origens e
+    domínios) com o novo endereço (`ACCOUNTS.md` §3); **decidir o que
+    fazer com `archivist-ga.vercel.app`**: redirecionar para o novo ou
+    manter os dois com aviso para exportar o backup. Não redirecionar
+    sem decidir: IndexedDB e service worker são por origem, e usuários
+    sem conta perderiam os decks locais. **Aviso feito (0.14.3):** no
+    endereço antigo o app mostra uma faixa pedindo a quem não tem conta
+    que exporte os decks (código do deck) e importe em archivist.moe
+    e indica o novo botão "Exportar todos os decks" (backup em lote,
+    importado de uma vez em Importar decklist)
+    (`pwa/MovedNotice.tsx`, só aparece em `archivist-ga.vercel.app`,
+    dispensável). Falta decidir se haverá redirecionamento no futuro.
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e

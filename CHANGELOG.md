@@ -1,6 +1,6 @@
 # Changelog --- Archivist
 
-Versões do site publicado (https://archivist-ga.vercel.app/). A versão
+Versões do site publicado (https://archivist.moe/). A versão
 atual aparece no rodapé e vem do campo `version` de
 `apps/web/package.json` (fonte única).
 
@@ -32,6 +32,29 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
+
+## 0.14.3 (2026-12-02)
+
+Domínio próprio: o site passa a ter o endereço oficial https://archivist.moe.
+
+-   **Endereço oficial:** `og:url` e `og:image`, páginas de privacidade
+    e termos, README e SECURITY apontam para `archivist.moe`; o padrão
+    de `PRICES_FALLBACK_URL` passa a `https://archivist.moe/api/prices`
+    (o override por variável continua).
+-   **Docs:** `DEPLOYMENT.md` e `ACCOUNTS.md` com os novos endereços
+    (Site URL, Redirect URLs, origens e domínios do Google).
+-   **Exportar todos os decks:** botão na lista de decks que baixa um
+    arquivo de texto com um código de deck por linha (cada deck inteiro:
+    zonas, edições, nome e formato). Em Importar decklist, colar ou abrir
+    esse arquivo mostra "N decks encontrados" e importa todos como decks
+    novos. Não leva pastas, tags, notas, versões salvas nem favoritos
+    (limite de 200 KB por arquivo).
+-   **Aviso no endereço antigo:** quem abre `archivist-ga.vercel.app`
+    vê uma faixa pedindo que, sem conta, exporte os decks antes de
+    mudar (os decks locais não passam para o novo endereço).
+-   **Sem redirecionamento** do `archivist-ga.vercel.app`, que continua
+    no ar: IndexedDB e service worker são por origem (pendência no
+    `ROADMAP.md`).
 
 ## 0.14.2 (2026-11-29)
 

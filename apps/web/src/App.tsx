@@ -11,6 +11,7 @@ import { Home } from './features/home/Home';
 import { SharedDeck } from './features/share/SharedDeck';
 import { FeedbackDialog } from './features/feedback/FeedbackDialog';
 import { openFeedback } from './features/feedback/feedback-store';
+import { MovedNotice } from './pwa/MovedNotice';
 import { UpdateToast } from './pwa/UpdateToast';
 import { ImportDeck } from './features/import/ImportDeck';
 import type { WantAddMode } from './features/wantlists/AddToWantlist';
@@ -145,6 +146,7 @@ export function App() {
         >
           {m.app.skipLink}
         </a>
+        <MovedNotice />
         <header className="app-header" ref={header}>
           <h1 className="brand">
             <a

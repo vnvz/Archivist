@@ -12,6 +12,7 @@ import {
   omnidexSections,
   isDeckCode,
   parseDeckCode,
+  splitDeckCodes,
   parseOmnidexText,
   resolveCandidate,
   suggestedImportFormat,
@@ -23,6 +24,7 @@ import {
   type FormatId,
   type ImportCandidate,
   type ImportPreview,
+  type Locale,
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
@@ -104,6 +106,93 @@ function deckContents(deck: Deck, t: Messages['importer']): string {
   return parts.length > 0 ? parts.join(' · ') : t.empty;
 }
 
+/** Importa de uma vez um backup (um código de deck por linha) como decks novos. */
+function BackupImport({
+  codes,
+  lookup,
+  locale,
+}: {
+  readonly codes: readonly string[];
+  readonly lookup: ReturnType<typeof createCardLookup>;
+  readonly locale: Locale;
+}) {
+  const { m } = useI18n();
+  const t = m.importer;
+  const [state, setState] = useState<
+    | { readonly phase: 'idle' | 'running' }
+    | {
+        readonly phase: 'done';
+        readonly imported: number;
+        readonly failed: number;
+        readonly left: number;
+      }
+  >({ phase: 'idle' });
+
+  const run = async () => {
+    setState({ phase: 'running' });
+    let imported = 0;
+    let failed = 0;
+    let left = 0;
+    for (const code of codes) {
+      try {
+        const preview = parseDeckCode(code, lookup, locale);
+        if (preview.issues.some((i) => i.severity === 'error') || preview.candidates.length === 0) {
+          failed += 1;
+          continue;
+        }
+        const format = suggestedImportFormat(preview, 'STANDARD');
+        if (zonesMissingInFormat(preview, format).length > 0) {
+          failed += 1;
+          continue;
+        }
+        const wanted = preview.deckName && checkName(preview.deckName).ok ? preview.deckName : null;
+        const { deck } = buildImportedDeck({
+          preview,
+          choices: new Map(),
+          id: newDeckId(),
+          name: wanted ?? m.importer.defaultName,
+          format,
+          now: nowIso(),
+        });
+        left += preview.candidates.filter((c) => !resolveCandidate(c, new Map())).length;
+        await saveNewDeck(deck);
+        imported += 1;
+      } catch {
+        failed += 1;
+      }
+    }
+    setState({ phase: 'done', imported, failed, left });
+  };
+
+  if (state.phase === 'done') {
+    return (
+      <div className="import-summary" role="status" aria-live="polite">
+        <p>
+          <strong>{t.bulkDone(state.imported)}</strong>
+          {state.left > 0 && <> {t.bulkSkipped(state.left)}</>}
+          {state.failed > 0 && <> {t.bulkFailed(state.failed)}</>}
+        </p>
+        <a className="button" href={routeHref({ name: 'decks' })}>
+          {t.bulkGoToDecks}
+        </a>
+      </div>
+    );
+  }
+  return (
+    <div className="import-summary" role="status" aria-live="polite">
+      <p>{t.bulkFound(codes.length)}</p>
+      <button
+        type="button"
+        className="button"
+        disabled={state.phase === 'running'}
+        onClick={() => void run()}
+      >
+        {state.phase === 'running' ? t.bulkImporting : t.bulkImport(codes.length)}
+      </button>
+    </div>
+  );
+}
+
 function Importer({
   data,
   rulesets,
@@ -135,14 +224,20 @@ function Importer({
   const deferredText = useDeferredValue(text);
   // Mesmo limite dos arquivos: um texto colado enorme travaria a aba.
   const tooLong = text.length > MAX_FILE_BYTES;
+  // Backup de todos os decks (um código por linha): importação em lote, sem prévia individual.
+  const backupCodes = useMemo(
+    () => (deferredText.length > MAX_FILE_BYTES ? [] : splitDeckCodes(deferredText)),
+    [deferredText],
+  );
+  const isBackup = backupCodes.length > 1;
   const preview = useMemo(
     () =>
-      !deferredText.trim() || deferredText.length > MAX_FILE_BYTES
+      !deferredText.trim() || deferredText.length > MAX_FILE_BYTES || isBackup
         ? null
         : isDeckCode(deferredText)
           ? parseDeckCode(deferredText, lookup, locale)
           : parseOmnidexText(deferredText, lookup, sections, locale),
-    [deferredText, lookup, sections, locale],
+    [deferredText, lookup, sections, locale, isBackup],
   );
 
   const format =
@@ -254,6 +349,7 @@ function Importer({
             {t.textTooLarge}
           </p>
         )}
+        {isBackup && <BackupImport codes={backupCodes} lookup={lookup} locale={locale} />}
         {/* Ao lado da lista colada (coluna fixa no desktop): o botão fica à vista sem rolar a prévia. */}
         {preview && (
           <div className="import-summary" role="status" aria-live="polite">

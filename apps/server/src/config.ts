@@ -65,7 +65,7 @@ function readBoolean(env: Env, key: string, fallback: boolean): boolean {
   throw new Error(`Variável de ambiente ${key} inválida: "${raw}" (esperado true ou false)`);
 }
 
-const DEFAULT_PRICES_FALLBACK_URL = 'https://archivist-ga.vercel.app/api/prices';
+const DEFAULT_PRICES_FALLBACK_URL = 'https://archivist.moe/api/prices';
 
 function readPrices(env: Env): PricesConfig {
   const snapshotPath = env['PRICES_SNAPSHOT_PATH'] ?? './data/prices-snapshot.json';

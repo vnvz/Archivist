@@ -5,7 +5,7 @@ rápido e leve, para **Grand Archive TCG**: criar, editar, validar, importar,
 exportar e compartilhar decklists. Os dados de cartas vêm da
 [API oficial](https://api-docs.gatcg.com/).
 
-**No ar:** https://archivist-ga.vercel.app/
+**No ar:** https://archivist.moe/
 
 > Projeto em desenvolvimento — fase atual e próximos passos em [`ROADMAP.md`](ROADMAP.md).
 > Projeto de fã, não afiliado oficialmente a Grand Archive.
