@@ -7,6 +7,7 @@ import {
   checkName,
   collectOrganization,
   countZone,
+  encodeDeckBackup,
   matchesOrganization,
   zonesForFormat,
   type Deck,
@@ -102,11 +103,35 @@ export function DeckList() {
     }
   };
 
+  /** Backup: um arquivo de texto com um código por deck (a importação aceita o arquivo inteiro). */
+  const exportAll = async () => {
+    setActionError(null);
+    try {
+      const { download } = await import('../export/export-ui');
+      download(
+        new Blob([encodeDeckBackup(decks)], { type: 'text/plain;charset=utf-8' }),
+        `archivist-decks-${new Date().toISOString().slice(0, 10)}.txt`,
+      );
+    } catch (error) {
+      setActionError(describeDeckError(error));
+    }
+  };
+
   return (
     <section className="deck-list" aria-labelledby="deck-list-title">
       <div className="page-header">
         <h2 id="deck-list-title">{t.title}</h2>
         <div className="page-header__actions">
+          {decks.length > 0 && (
+            <button
+              type="button"
+              className="button button--secondary"
+              title={t.exportAllHint}
+              onClick={() => void exportAll()}
+            >
+              {t.exportAll}
+            </button>
+          )}
           <a className="button button--secondary" href={routeHref({ name: 'import' })}>
             {t.importButton}
           </a>

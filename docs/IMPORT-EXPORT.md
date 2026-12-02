@@ -144,6 +144,13 @@ Decisão do usuário (2026-11-13): em vez de exportar texto simples e JSON de ba
 **código do deck** que pode ser copiado e colado em **Decks → Importar decklist** para recriar o
 deck. Implementação: `core/interchange/deck-code.ts`, testes em `export.test.ts`.
 
+**Backup de todos os decks (0.14.3):** **Decks → Exportar todos os decks** baixa um `.txt` com um
+código por linha (`encodeDeckBackup`). Em Importar decklist, um texto com mais de um código
+(`splitDeckCodes`) vira importação em lote: cada linha cria um deck novo; cartas fora do catálogo
+ficam de fora (contadas no resultado) e linhas inválidas são contadas como falhas. Não leva
+pastas, tags, favoritos nem versões salvas (o código não os representa). Limite de 200 KB por texto.
+Verificado por teste do `core`; a tela de importação em lote não tem e2e.
+
 ```
 GADB1;{nome};{formato};{zona};{zona}…
 zona    = letra (M Material, D Main, S Sideboard, P Pantheon, T Tokens, Y Maybeboard)
@@ -161,7 +168,7 @@ entrada = uuid oficial da carta (10 caracteres) + quantidade [+ "*" + uuid da ed
 
 ### 3.1 Link de compartilhamento (2026-11-19)
 
-Exportar → **Link e código**: `https://archivist-ga.vercel.app/#/share/<código do deck>`
+Exportar → **Link e código**: `https://archivist.moe/#/share/<código do deck>`
 (`web/features/share/`). O deck vai **inteiro dentro do link** (o mesmo código acima): nada é
 guardado em servidor, funciona sem conta e o link não expira. Botões "Copiar link" e, onde o
 navegador oferece (celular), "Compartilhar…" (folha de compartilhamento do sistema).

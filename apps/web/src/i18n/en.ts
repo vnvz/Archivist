@@ -56,6 +56,14 @@ export const en = {
     install: 'Install app',
   },
 
+  moved: {
+    label: 'New address',
+    title: 'Archivist now lives at archivist.moe.',
+    body: 'Decks saved only on this device will not appear at the new address. If you do not have an account, use “Export all decks” in My decks to download a backup, then import that file at archivist.moe (Import decklist). With an account, just sign in there.',
+    open: 'Go to archivist.moe',
+    dismiss: 'Dismiss',
+  },
+
   home: {
     title: 'Archivist',
     eyebrow: 'Deckbuilder for Grand Archive TCG',
@@ -383,6 +391,9 @@ export const en = {
   deckList: {
     title: 'My decks',
     importButton: 'Import decklist',
+    exportAll: 'Export all decks',
+    exportAllHint:
+      'Download a backup file with all your decks. Import it back from Import decklist.',
     newDeck: 'New deck',
     intro: 'Decks are saved in this browser and changes are saved automatically.',
     introSynced:
@@ -1391,7 +1402,14 @@ export const en = {
     fileUnreadable: 'Could not read the file.',
     textTooLarge: 'Text too large for a decklist (200 KB maximum).',
     defaultName: 'Imported deck',
-    inputLabel: 'Decklist (Omnidex format) or deck code',
+    inputLabel: 'Decklist (Omnidex format), deck code or backup of all decks',
+    bulkFound: (n: number) => `${n} decks found in the backup.`,
+    bulkImport: (n: number) => `Import ${n} decks`,
+    bulkImporting: 'Importing…',
+    bulkDone: (n: number) => `${n} decks imported.`,
+    bulkSkipped: (n: number) => `${n} cards not found in the catalog were left out.`,
+    bulkFailed: (n: number) => `${n} decks could not be imported.`,
+    bulkGoToDecks: 'Go to my decks',
     openFile: 'Open .txt file',
     howTitle: 'What should the text look like?',
     howSections: 'One section per zone, with titles starting with ',

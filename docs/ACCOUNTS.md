@@ -156,22 +156,25 @@ Para a validação no servidor (0.14.2) há um passo antes e um depois: ver §10
 
 Em **Authentication → URL Configuration**:
 
-- **Site URL:** `https://archivist-ga.vercel.app`
-- **Redirect URLs** (adicione as duas):
-  - `https://archivist-ga.vercel.app/**`
+- **Site URL:** `https://archivist.moe` (domínio oficial desde 2026-12-02)
+- **Redirect URLs** (mantenha o endereço antigo durante a transição e acrescente o novo):
+  - `https://archivist.moe`
+  - `https://archivist.moe/**`
+  - `https://archivist-ga.vercel.app/**` (antigo, ainda ativo)
   - `http://localhost:5173/**` (para testar no computador com `bun run dev`)
 
 ### 4. Login com Google
 
 1. Em <https://console.cloud.google.com>, crie um projeto (ex.: `Archivist`).
 2. **Google Auth Platform → Branding** (ou "Tela de permissão OAuth"): nome do app `Archivist`,
-   e-mail de suporte, logo opcional. Em **Authorized domains**, adicione `supabase.co` e
-   `vercel.app`.
+   e-mail de suporte, logo opcional. Em **Authorized domains**, adicione `supabase.co`,
+   `archivist.moe` e (durante a transição) `vercel.app`.
 3. **Audience:** tipo **External**. Depois de testar, clique **Publish app** (sem isso só os
    e-mails cadastrados como teste conseguem entrar). Como o app só pede nome e e-mail
    (`openid`, `email`, `profile`), a publicação não exige verificação do Google.
 4. **Clients → Create client:** tipo **Web application**.
-   - **Authorized JavaScript origins:** `https://archivist-ga.vercel.app` e
+   - **Authorized JavaScript origins:** `https://archivist.moe`,
+     `https://archivist-ga.vercel.app` (antigo, durante a transição) e
      `http://localhost:5173`
    - **Authorized redirect URIs:** `https://SEU-PROJETO.supabase.co/auth/v1/callback`
 5. Copie o **Client ID** e o **Client secret**. No Supabase, **Authentication → Sign In /
