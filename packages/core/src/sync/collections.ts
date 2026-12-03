@@ -8,6 +8,8 @@ import type { Tierlist } from '../domain/tierlist';
 import { parseStoredTierlist, type TierlistRepository } from '../domain/tierlist-repository';
 import type { Tournament } from '../domain/tournament';
 import { parseStoredTournament, type TournamentRepository } from '../domain/tournament-repository';
+import type { Binder } from '../domain/binder';
+import { parseStoredBinder, type BinderRepository } from '../domain/binder-repository';
 import type { SyncChange, SyncCollection } from './sync';
 
 /** Decks locais vistos pela sincronização (usa o mesmo repositório da interface). */
@@ -130,6 +132,37 @@ export function tournamentSyncCollection(
     parse(data) {
       const result = parseStoredTournament(data);
       return result.ok ? result.tournament : null;
+    },
+    changed,
+  };
+}
+
+/** Binders locais vistos pela sincronização (spec 12; sem arquivos externos). */
+export function binderSyncCollection(
+  repo: BinderRepository,
+  changed: (change: SyncChange) => void = () => undefined,
+): SyncCollection<Binder> {
+  return {
+    kind: 'binder',
+    async list() {
+      return (await repo.list()).map((record) =>
+        record.kind === 'binder'
+          ? { ok: true as const, value: record.binder }
+          : { ok: false as const, id: record.id },
+      );
+    },
+    save: (binder, expectedRevision) => repo.save(binder, expectedRevision),
+    async delete(id, expectedRevision) {
+      const current = await repo.get(id);
+      if (current?.kind !== 'binder' || current.binder.revision !== expectedRevision) {
+        return false;
+      }
+      await repo.delete(id);
+      return true;
+    },
+    parse(data) {
+      const result = parseStoredBinder(data);
+      return result.ok ? result.binder : null;
     },
     changed,
   };

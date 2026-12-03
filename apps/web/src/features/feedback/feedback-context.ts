@@ -41,6 +41,10 @@ export function routePattern(route: Route): string {
       return '#/tournaments';
     case 'tournament':
       return '#/tournaments/:id';
+    case 'binders':
+      return '#/binders';
+    case 'binder':
+      return '#/binders/:id';
     case 'print':
       return route.source.kind === 'deck' ? '#/print/:id' : '#/print/share';
   }

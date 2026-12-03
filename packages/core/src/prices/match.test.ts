@@ -51,6 +51,8 @@ describe('matchEditions', () => {
     const id = editionOf(cardNamed('Break Apart'), 'HVN', '035');
     expect(result.editions[id]).toEqual({
       productId: 622400,
+      productName: 'Break Apart',
+      groupId: 24070,
       normal: { market: 0.1, low: 0.04 },
       foil: { market: 0.99, low: 0.34 },
     });
@@ -141,7 +143,9 @@ describe('matchEditions', () => {
 
   it('produto sem nenhuma linha de preço: encontrado, sem preço', () => {
     const id = editionOf(cardNamed('Cremation Ritual'), 'SLC', '003', 6);
-    expect(result.editions[id]).toEqual({ productId: 550658 });
+    expect(result.editions[id]).toMatchObject({ productId: 550658 });
+    expect(result.editions[id]?.normal).toBeUndefined();
+    expect(result.editions[id]?.foil).toBeUndefined();
     expect(result.report.counts['no-price']).toBeGreaterThan(0);
   });
 

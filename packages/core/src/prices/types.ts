@@ -38,11 +38,30 @@ export interface PriceRow {
   readonly low: number | null;
 }
 
+/**
+ * Variante Curio Foil de uma edição (spec 12 §7.1): produto **separado** no TCGplayer
+ * (`Nome (Curio Foil)` ou `Nome (Interference Curio Foil)`), no mesmo grupo, número e
+ * nome da impressão comum. Todo padrão Curio é o acabamento `curio-foil` do binder.
+ */
+export interface CurioPrice {
+  readonly productId: number;
+  /** Nome do produto no TCGplayer, sem tratar. */
+  readonly productName: string;
+  /** Linha `Foil` do produto (ou a única linha, se o TCGplayer a rotulou `Normal`). Ausente: sem anúncios. */
+  readonly row?: PriceRow;
+}
+
 export interface EditionPrice {
   readonly productId: number;
+  /** Nome do produto no TCGplayer, sem tratar (Fase 27: Mass Entry e CSV; desde o esquema 2). */
+  readonly productName?: string;
+  /** Grupo (set) do TCGplayer de onde veio o produto (Fase 27: links por coleção; desde o esquema 2). */
+  readonly groupId?: number;
   /** Ausentes os dois: produto encontrado, mas sem anúncios ("sem preço"). */
   readonly normal?: PriceRow;
   readonly foil?: PriceRow;
+  /** Variante Curio Foil, quando o TCGplayer tem uma para esta edição (desde o esquema 2). */
+  readonly curio?: CurioPrice;
   /**
    * `shared-printing`: o TCGplayer não separa esta edição de outra do GA
    * (1ª edição e unlimited no mesmo produto), então o preço vale para as duas.
@@ -84,7 +103,14 @@ export interface FxRates {
   readonly rates: Readonly<Record<string, FxRate>>;
 }
 
-export const PRICE_SNAPSHOT_SCHEMA_VERSION = 1;
+/**
+ * Histórico:
+ * - 1: modelo inicial (Fase 17, 2026-11-23).
+ * - 2: `productName`, `groupId` e `curio` por edição (2026-12-03; spec 12 §7.1 e a parte de
+ *   snapshot da Fase 27, numa só subida). Caches e snapshots anteriores são descartados e
+ *   baixados de novo.
+ */
+export const PRICE_SNAPSHOT_SCHEMA_VERSION = 2;
 
 export interface PriceSnapshot {
   readonly schemaVersion: typeof PRICE_SNAPSHOT_SCHEMA_VERSION;

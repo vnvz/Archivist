@@ -12,6 +12,8 @@ export * from './interchange/omnidex-text';
 export * from './interchange/omnidex-text-export';
 export * from './interchange/deck-code';
 export * from './interchange/wantlist-text';
+export * from './interchange/binder-csv';
+export * from './interchange/binder-text';
 export * from './interchange/print-sheets';
 export * from './interchange/tierlist-code';
 export * from './interchange/share-link';

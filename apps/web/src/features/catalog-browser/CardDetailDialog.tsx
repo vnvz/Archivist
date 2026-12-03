@@ -14,6 +14,7 @@ import { elementAccent } from '../stats/element-colors';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { AddToMenu } from './AddToMenu';
 import { AddToWantlist, type WantAddMode } from '../wantlists/AddToWantlist';
+import { AddToBinder, useBinderCount, type BinderAddMode } from '../binders/AddToBinder';
 import { PriceBlock } from '../prices/PriceBlock';
 import { ownCloseHandler } from '../../ui/dialog-events';
 import {
@@ -40,6 +41,8 @@ interface CardDetailDialogProps {
   readonly initialEditionId?: EditionId | null | undefined;
   /** Formulário "Adicionar à wantlist" (catálogo, editores de deck e de wantlist). */
   readonly want?: WantAddMode | undefined;
+  /** Formulário "Adicionar ao Binder" (catálogo, editores de deck e de binder). */
+  readonly binder?: BinderAddMode | undefined;
 }
 
 /** Edição (versão/arte) usada por uma entrada do deck e como trocá-la. */
@@ -59,6 +62,7 @@ export function CardDetailDialog({
   deck,
   entry,
   want,
+  binder,
   initialEditionId = null,
 }: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -89,6 +93,7 @@ export function CardDetailDialog({
           deck={deck}
           entry={entry}
           want={want}
+          binder={binder}
           initialEditionId={initialEditionId}
         />
       )}
@@ -102,6 +107,7 @@ function CardDetail({
   deck,
   entry,
   want,
+  binder,
   initialEditionId,
 }: {
   readonly card: CatalogCard;
@@ -109,6 +115,7 @@ function CardDetail({
   readonly deck: DeckAddOptions | undefined;
   readonly entry: DeckEntryEdition | undefined;
   readonly want: WantAddMode | undefined;
+  readonly binder: BinderAddMode | undefined;
   readonly initialEditionId: EditionId | null;
 }) {
   // Aberto pelo deck: começa na edição usada pela entrada (se ainda existir no catálogo).
@@ -276,7 +283,9 @@ function CardDetail({
         </div>
 
         {/* No editor de wantlist, o formulário da wantlist substitui o "Adicionar". */}
-        {deck && want?.kind !== 'fixed' && <AddToDeck card={card} deck={deck} />}
+        {deck && want?.kind !== 'fixed' && binder?.kind !== 'fixed' && (
+          <AddToDeck card={card} deck={deck} />
+        )}
 
         {card.effectText && <p className="card-text">{card.effectText}</p>}
         {printedText && (
@@ -296,6 +305,7 @@ function CardDetail({
             <AddToWantlist card={card} edition={edition} mode={want} />
           </details>
         )}
+        {binder && <BinderSection card={card} edition={edition} mode={binder} />}
 
         {card.rulings.length > 0 && (
           <section aria-labelledby="rulings-title">
@@ -350,5 +360,30 @@ function AddToDeck({ card, deck }: { readonly card: CatalogCard; readonly deck: 
         {m.card.countIn(deck.countFor(card), destination.label)}
       </span>
     </div>
+  );
+}
+
+/** "Adicionar ao Binder", recolhido (aberto só no editor do próprio binder), com "No Binder: N". */
+function BinderSection({
+  card,
+  edition,
+  mode,
+}: {
+  readonly card: CatalogCard;
+  readonly edition: CardEdition | null;
+  readonly mode: BinderAddMode;
+}) {
+  const t = useI18n().m.card;
+  const owned = useBinderCount(card.id);
+  return (
+    <details className="binder-add-section" open={mode.kind === 'fixed'}>
+      <summary>
+        {mode.kind === 'fixed' ? t.addToThisBinder : t.addToBinder}
+        {owned !== null && owned > 0 && (
+          <span className="binder-add-section__owned">{t.inBinders(owned)}</span>
+        )}
+      </summary>
+      <AddToBinder card={card} edition={edition} mode={mode} />
+    </details>
   );
 }

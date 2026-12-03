@@ -69,7 +69,8 @@
   }
 }
 
-.want-add-section {
+.want-add-section,
+.binder-add-section {
   margin-bottom: var(--space-3);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
@@ -77,12 +78,14 @@
   background: var(--surface-2);
 }
 
-.want-add-section > summary {
+.want-add-section > summary,
+.binder-add-section > summary {
   cursor: pointer;
   font-weight: 600;
 }
 
-.want-add {
+.want-add,
+.binder-add {
   display: grid;
   gap: var(--space-2);
   margin-top: var(--space-2);

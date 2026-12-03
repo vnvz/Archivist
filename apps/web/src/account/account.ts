@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import {
   SyncRemoteError,
+  binderSyncCollection,
   deckSyncCollection,
   syncAll,
   refusedKey,
@@ -13,6 +14,7 @@ import {
 } from '@ga-deckbuilder/core';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { messages } from '../i18n/store';
+import { publishBinderEvent, subscribeBinderEvents } from '../persistence/binder-events';
 import { publishDeckEvent, subscribeDeckEvents } from '../persistence/deck-events';
 import { IndexedDbSyncBaseStore } from '../persistence/sync-base-store';
 import { publishWantlistEvent, subscribeWantlistEvents } from '../persistence/wantlist-events';
@@ -22,6 +24,7 @@ import {
   subscribeTournamentEvents,
 } from '../persistence/tournament-events';
 import {
+  binderRepository,
   deckRepository,
   newDeckId,
   openUserDb,
@@ -42,7 +45,7 @@ import { accountUserFrom, type AccountUser } from './user';
 
 /**
  * Conta opcional (login com Google ou Discord pelo Supabase) e sincronização
- * dos decks e wantlists. Sem conta, nada muda: os dados ficam no navegador.
+ * dos decks, wantlists, tierlists, torneios e binders. Sem conta, nada muda: os dados ficam no navegador.
  *
  * O cliente do Supabase só é carregado (import dinâmico) quando há sessão
  * salva, retorno de login na URL ou quando a pessoa clica em "Entrar".
@@ -312,7 +315,7 @@ export async function signIn(provider: Provider): Promise<void> {
   }
 }
 
-/** Sai só neste navegador; os decks e wantlists continuam aqui. */
+/** Sai só neste navegador; os registros (decks, wantlists, binders…) continuam aqui. */
 export async function signOut(): Promise<void> {
   const client = await loadClient();
   stopSync();
@@ -336,9 +339,9 @@ export class DeleteAccountError extends Error {
 }
 
 /**
- * Exclui a conta e todos os decks e wantlists guardados nela (função
+ * Exclui a conta e todos os registros guardados nela (decks, wantlists, binders…) (função
  * `delete_my_account` do banco; supabase/migrations/). Com `wipeLocal`, apaga
- * também os decks e wantlists deste navegador; sem, eles continuam aqui.
+ * também os registros deste navegador; sem, eles continuam aqui.
  * Outros dispositivos saem da conta quando a sessão deles expirar.
  */
 export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Promise<void> {
@@ -388,8 +391,8 @@ export async function deleteAccount({ wipeLocal }: { wipeLocal: boolean }): Prom
 }
 
 /**
- * Apaga todos os decks, wantlists, tierlists e torneios deste navegador (inclusive os
- * ilegíveis), com as fotos das listas.
+ * Apaga todos os decks, wantlists, tierlists, torneios e binders deste navegador
+ * (inclusive os ilegíveis), com as fotos das listas.
  */
 async function wipeLocalData(): Promise<void> {
   for (const record of await deckRepository.list()) {
@@ -411,6 +414,11 @@ async function wipeLocalData(): Promise<void> {
     const id = record.kind === 'tournament' ? record.tournament.id : record.id;
     await tournamentRepository.delete(id);
     publishTournamentEvent({ type: 'deleted', id });
+  }
+  for (const record of await binderRepository.list()) {
+    const id = record.kind === 'binder' ? record.binder.id : record.id;
+    await binderRepository.delete(id);
+    publishBinderEvent({ type: 'deleted', id });
   }
   await tournamentPhotos.clear();
 }
@@ -476,6 +484,7 @@ function startSync(userId: string): void {
   const unsubscribeWantlists = subscribeWantlistEvents(onLocalChange);
   const unsubscribeTierlists = subscribeTierlistEvents(onLocalChange);
   const unsubscribeTournaments = subscribeTournamentEvents(onLocalChange);
+  const unsubscribeBinders = subscribeBinderEvents(onLocalChange);
   const disablePhotoDownloads = enablePhotoDownloads({
     client: loadClient,
     userId,
@@ -499,6 +508,7 @@ function startSync(userId: string): void {
       unsubscribeWantlists();
       unsubscribeTierlists();
       unsubscribeTournaments();
+      unsubscribeBinders();
       disablePhotoDownloads();
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onOnline);
@@ -550,6 +560,7 @@ async function runSync(current: SyncSession): Promise<void> {
           wantlistSyncCollection(wantlistRepository, own(publishWantlistEvent)),
           tierlistSyncCollection(tierlistRepository, own(publishTierlistEvent)),
           tournamentSyncCollection(tournamentRepository, own(publishTournamentEvent)),
+          binderSyncCollection(binderRepository, own(publishBinderEvent)),
         ],
         newId: newDeckId,
         copyName: (name) => messages().account.conflictCopy(name),

@@ -448,3 +448,51 @@ exibido nem gerado.
   (**desligados por padrão**, como no CSV). Baixar ou, onde o navegador permite, compartilhar.
 - Na lista, exporta os torneios filtrados (CSV e texto); no editor, só o torneio aberto. Não há
   importação.
+
+## 8. Binder (2026-12-03, versão 0.15.0)
+
+Formatos **próprios do Archivist**; não há afirmação de compatibilidade com nenhuma outra ferramenta.
+Diálogo "Exportar / importar" no editor do binder.
+
+### 8.1 Texto (`core/interchange/binder-text.ts`)
+
+Primeira linha: nome do binder. Depois, uma entrada por linha, em ordem de nome:
+
+```
+Coleção
+
+2 Slime Eruption [ReC-SLM #021] [Curio Foil, LP] // assinada
+3 Spirit of Fire [ALC #001] [Foil, NM]
+```
+
+Quantidade, nome, `[coleção #número]`, `[acabamento, condição]` e, opcional, `// observação`.
+Acabamento e condição sempre em inglês (`Normal`, `Foil`, `Curio Foil`; `NM`, `LP`, `MP`, `HP`, `DMG`)
+para reimportar em qualquer idioma. Não representa: notas do binder, raridade (duas edições com a mesma
+coleção e número ficam ambíguas na importação).
+
+### 8.2 CSV (`core/interchange/binder-csv.ts`)
+
+Colunas fixas: `quantity, name, set, set_code, number, rarity, finish, condition, note, card_id,
+edition_id`. UTF-8 **com BOM**, `\r\n`, aspas RFC 4180, separador escolhido (padrão `;` em português,
+`,` em inglês). Célula que começa com `=`, `+`, `-`, `@`, tab ou `\r` ganha um apóstrofo (proteção
+contra fórmula; a reimportação o remove). Acabamento no valor interno (`normal`, `foil`, `curio-foil`).
+`card_id` e `edition_id` são os ids oficiais: a reimportação os usa primeiro, então o CSV é o **backup**
+do conteúdo do binder (o backup em lote dos decks é um arquivo de códigos de deck e não comporta
+binders). Nome e notas do binder não entram; o arquivo leva o nome do binder.
+
+### 8.3 Importação com prévia
+
+Texto colado ou arquivo `.txt`/`.csv`; o formato é reconhecido pelo cabeçalho (`quantity` seguido de `,`
+ou `;`). Resolução: ids oficiais → nome + coleção + número (raridade desempata no CSV) → sem coleção, a
+edição padrão da carta, **avisada** na prévia. Nunca escolhe em silêncio: nome desconhecido (com
+sugestões), nome com mais de uma carta, edição inexistente ou ambígua e linhas inválidas (quantidade
+fora de 1–999, acabamento ou condição desconhecidos) aparecem na prévia; o usuário escolhe a carta/edição
+ou deixa a linha de fora. Destino: o binder aberto (desfazível) ou um binder novo. Entradas repetidas
+somam; passar de 4.000 entradas recusa a importação inteira com a mensagem do limite.
+
+### 8.4 Testes
+
+`core/interchange/binder-interchange.test.ts` (ida e volta de texto e CSV com `;` e `,`, BOM, aspas,
+fórmula, acentos, ambiguidade, linhas inválidas) e `e2e/binders.e2e.mjs` (download real do CSV,
+prévia, escolha e soma).
+
