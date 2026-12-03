@@ -5,3 +5,4 @@ export * from './match';
 export * from './deck-price';
 export * from './currency';
 export * from './want-price';
+export * from './binder-price';

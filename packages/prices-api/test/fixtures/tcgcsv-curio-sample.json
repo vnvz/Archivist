@@ -1,0 +1,1503 @@
+{
+  "24457": {
+    "products": {
+      "totalItems": 322,
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 665188,
+          "name": "Aetherwing's Ward",
+          "cleanName": "Aetherwings Ward",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665188_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665188/grand-archive-phantom-monarchs-aetherwings-ward",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "028"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Target Aetherwing weapon you control gains spellshroud until end of turn. If your champion is distant, draw a card. (Objects with spellshroud can't be targeted by Spells.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Ranger;Skill;Reaction"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "2"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Distance really makes the heart fonder."
+            }
+          ]
+        },
+        {
+          "productId": 665201,
+          "name": "Balmshot Nurse",
+          "cleanName": "Balmshot Nurse",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665201_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665201/grand-archive-phantom-monarchs-balmshot-nurse",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "103"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "REST: Recover 3. Activate this ability only if Balmshot Nurse is distant. (To recover, remove that many damage counters from your champion.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Cleric;Ranger;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Water"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Cleric;Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "4"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Alright, who needs healing?"
+            }
+          ]
+        },
+        {
+          "productId": 665209,
+          "name": "Bladed Riftseer",
+          "cleanName": "Bladed Riftseer",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665209_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665209/grand-archive-phantom-monarchs-bladed-riftseer",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "029"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "[Level 1+] True Sight (Units with true sight can attack objects with stealth. Apply this effect only if your champion is level 1 or higher.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Warrior;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Warrior"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "2"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "3"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Don't let him know she liked them the best, for this must ever be a secret, kept from all the rest."
+            }
+          ]
+        },
+        {
+          "productId": 665488,
+          "name": "Aetherwing's Ward (Curio Foil)",
+          "cleanName": "Aetherwings Ward Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665488_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665488/grand-archive-phantom-monarchs-aetherwings-ward-curio-foil",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "028"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Target Aetherwing weapon you control gains spellshroud until end of turn. If your champion is distant, draw a card. (Objects with spellshroud can't be targeted by Spells.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Ranger;Skill;Reaction"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "2"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Distance really makes the heart fonder."
+            }
+          ]
+        },
+        {
+          "productId": 665491,
+          "name": "Balmshot Nurse (Curio Foil)",
+          "cleanName": "Balmshot Nurse Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665491_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665491/grand-archive-phantom-monarchs-balmshot-nurse-curio-foil",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "103"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "REST: Recover 3. Activate this ability only if Balmshot Nurse is distant. (To recover, remove that many damage counters from your champion.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Cleric;Ranger;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Water"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Cleric;Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "4"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Alright, who needs healing?"
+            }
+          ]
+        },
+        {
+          "productId": 665494,
+          "name": "Bladed Riftseer (Curio Foil)",
+          "cleanName": "Bladed Riftseer Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/665494_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24457,
+          "url": "https://www.tcgplayer.com/product/665494/grand-archive-phantom-monarchs-bladed-riftseer-curio-foil",
+          "modifiedOn": "2025-12-05T05:10:11.317",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2025-12-05T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "029"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "[Level 1+] True Sight (Units with true sight can attack objects with stealth. Apply this effect only if your champion is level 1 or higher.)"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Warrior;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Warrior"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "2"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "3"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "Don't let him know she liked them the best, for this must ever be a secret, kept from all the rest."
+            }
+          ]
+        }
+      ]
+    },
+    "prices": {
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 665188,
+          "lowPrice": 0.1,
+          "midPrice": 0.25,
+          "highPrice": 1.64,
+          "marketPrice": 0.22,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 665188,
+          "lowPrice": 1.41,
+          "midPrice": 1.9,
+          "highPrice": 7,
+          "marketPrice": 1.34,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 665201,
+          "lowPrice": 0.49,
+          "midPrice": 2.31,
+          "highPrice": 9.99,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 665201,
+          "lowPrice": 0.05,
+          "midPrice": 0.25,
+          "highPrice": 1.58,
+          "marketPrice": 0.16,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 665209,
+          "lowPrice": 0.05,
+          "midPrice": 0.25,
+          "highPrice": 1.61,
+          "marketPrice": 0.25,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 665209,
+          "lowPrice": 5,
+          "midPrice": 6,
+          "highPrice": 19.99,
+          "marketPrice": 2.46,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 665488,
+          "lowPrice": 37.31,
+          "midPrice": 37.51,
+          "highPrice": 37.7,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 665494,
+          "lowPrice": 28.27,
+          "midPrice": 29.99,
+          "highPrice": 38.26,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        }
+      ]
+    }
+  },
+  "24590": {
+    "products": {
+      "totalItems": 605,
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 687716,
+          "name": "Allowance Race",
+          "cleanName": "Allowance Race",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/687716_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24590,
+          "url": "https://www.tcgplayer.com/product/687716/grand-archive-radiant-origins-allowance-race",
+          "modifiedOn": "2026-04-03T04:10:10.55",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-04-03T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "041"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Horse;Skill"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>Eclipse first, the rest nowhere.</em>"
+            }
+          ]
+        },
+        {
+          "productId": 687737,
+          "name": "Baby Slime",
+          "cleanName": "Baby Slime",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/687737_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24590,
+          "url": "https://www.tcgplayer.com/product/687737/grand-archive-radiant-origins-baby-slime",
+          "modifiedOn": "2026-04-03T04:10:10.55",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-04-03T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "051"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Token;Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Animal;Slime"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "1"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "1"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>By approximately six months of development, slimes begin to develop pigmentation, though a subset of specimens remains permanently colorless.</em>"
+            }
+          ]
+        },
+        {
+          "productId": 688086,
+          "name": "Allowance Race (Curio Foil)",
+          "cleanName": "Allowance Race Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/688086_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24590,
+          "url": "https://www.tcgplayer.com/product/688086/grand-archive-radiant-origins-allowance-race-curio-foil",
+          "modifiedOn": "2026-04-03T04:10:10.55",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-04-03T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "041"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Horse;Skill"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>Eclipse first, the rest nowhere.</em>"
+            }
+          ]
+        },
+        {
+          "productId": 688092,
+          "name": "Baby Slime (Curio Foil)",
+          "cleanName": "Baby Slime Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/688092_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24590,
+          "url": "https://www.tcgplayer.com/product/688092/grand-archive-radiant-origins-baby-slime-curio-foil",
+          "modifiedOn": "2026-04-03T04:10:10.55",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-04-03T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "051"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Token;Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Animal;Slime"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "1"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "1"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>By approximately six months of development, slimes begin to develop pigmentation, though a subset of specimens remains permanently colorless.</em>"
+            }
+          ]
+        }
+      ]
+    },
+    "prices": {
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 687716,
+          "lowPrice": 0.17,
+          "midPrice": 0.24,
+          "highPrice": 1.67,
+          "marketPrice": 0.18,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 687716,
+          "lowPrice": 0.88,
+          "midPrice": 0.99,
+          "highPrice": 8.99,
+          "marketPrice": 0.99,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 687737,
+          "lowPrice": 0.21,
+          "midPrice": 0.27,
+          "highPrice": 1.71,
+          "marketPrice": 0.26,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 687737,
+          "lowPrice": 0.88,
+          "midPrice": 3.08,
+          "highPrice": 7.39,
+          "marketPrice": 2.81,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 688086,
+          "lowPrice": 14.99,
+          "midPrice": 22.95,
+          "highPrice": 50,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        }
+      ]
+    }
+  },
+  "24713": {
+    "products": {
+      "totalItems": 402,
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 712124,
+          "name": "Acheron Express Officer",
+          "cleanName": "Acheron Express Officer",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/712124_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24713,
+          "url": "https://www.tcgplayer.com/product/712124/grand-archive-asphodel-paradise-acheron-express-officer",
+          "modifiedOn": "2026-08-21T12:26:42.743",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "138"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Ranged 3 <em>(As long as this unit is distant, its attacks get +3 Power.)</em><br>\n<br>\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant. <em>(Units stay distant until the end of their controller's turn.)</em>"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Ranger;Discorp;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Water"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "2"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "productId": 712130,
+          "name": "Aenean Flux Generator",
+          "cleanName": "Aenean Flux Generator",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/712130_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24713,
+          "url": "https://www.tcgplayer.com/product/712130/grand-archive-asphodel-paradise-aenean-flux-generator",
+          "modifiedOn": "2026-08-21T12:26:43.227",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "174"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "On Enter: Draw a card into your memory.<br>\n<br>\n[Class Bonus] Whenever you activate an em Powered Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Item"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Mage;Veltech;Device"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Wind"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Mage"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "productId": 712386,
+          "name": "Acheron Express Officer (Interference Curio Foil)",
+          "cleanName": "Acheron Express Officer Interference Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/712386_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24713,
+          "url": "https://www.tcgplayer.com/product/712386/grand-archive-asphodel-paradise-acheron-express-officer-interference-curio-foil",
+          "modifiedOn": "2026-08-21T12:37:42.283",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Common"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "138"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Ranged 3  <em> <em>(As long as this unit is distant, its attacks get +3 Power.)</em><br>\n<br>\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant.  <em>(Units stay distant until the end of their controller's turn.)</em>"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Ranger;Discorp;Human"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Water"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Ranger"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "2"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "1"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "3"
+            }
+          ]
+        },
+        {
+          "productId": 712387,
+          "name": "Aenean Flux Generator (Interference Curio Foil)",
+          "cleanName": "Aenean Flux Generator Interference Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/712387_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24713,
+          "url": "https://www.tcgplayer.com/product/712387/grand-archive-asphodel-paradise-aenean-flux-generator-interference-curio-foil",
+          "modifiedOn": "2026-08-21T12:37:42.377",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "174"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "On Enter: Draw a card into your memory.<br>\n<br>\n[Class Bonus] Whenever you activate an em Powered Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Item"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Mage;Veltech;Device"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Wind"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Mage"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "prices": {
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 712124,
+          "lowPrice": 0.61,
+          "midPrice": 0.76,
+          "highPrice": 10,
+          "marketPrice": 0.76,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 712124,
+          "lowPrice": 0.1,
+          "midPrice": 0.22,
+          "highPrice": 0.88,
+          "marketPrice": 0.22,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 712130,
+          "lowPrice": 2.24,
+          "midPrice": 2.49,
+          "highPrice": 5,
+          "marketPrice": 2.49,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 712130,
+          "lowPrice": 0.12,
+          "midPrice": 0.31,
+          "highPrice": 1.99,
+          "marketPrice": 0.55,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 712387,
+          "lowPrice": 50,
+          "midPrice": 60.23,
+          "highPrice": 70,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        }
+      ]
+    }
+  },
+  "24744": {
+    "products": {
+      "totalItems": 59,
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 704337,
+          "name": "Armored Valkyrie",
+          "cleanName": "Armored Valkyrie",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/704337_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24744,
+          "url": "https://www.tcgplayer.com/product/704337/grand-archive-supporter-pack-4-armored-valkyrie",
+          "modifiedOn": "2026-07-02T04:10:10.557",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-07-02T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "001"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Steadfast <em>(This ally can retaliate while rested and doesn't rest to do so.)</em><br>\n<br>\n[Class Bonus] As long as Armored Valkyrie is retaliating, it gets +2 POWER. <em>(Apply this effect only if your champion's class matches this card's class.)</em>"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Guardian;Automaton"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Wind"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Guardian"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "2"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "2"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>“It’s time we take to the skies! You’re not afraid of heights, are you?”</em>"
+            }
+          ]
+        },
+        {
+          "productId": 704346,
+          "name": "Expel the Departed",
+          "cleanName": "Expel the Departed",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/704346_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24744,
+          "url": "https://www.tcgplayer.com/product/704346/grand-archive-supporter-pack-4-expel-the-departed",
+          "modifiedOn": "2026-07-02T04:10:10.557",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": "2026-07-02T00:00:00",
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Rare"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "010"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "[Level 2+] This card costs 1 less to activate. <em>(Apply this effect only if your champion is level 2 or higher.)</em><br>\n<br>\nDestroy up to one target phantasia. If you control two or more Fatestone and/or Fatebound objects, draw a card."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Fatebound;Spell"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>“Don’t you think the deceased have suffered enough?”</em>"
+            }
+          ]
+        },
+        {
+          "productId": 705429,
+          "name": "Armored Valkyrie (Curio Foil)",
+          "cleanName": "Armored Valkyrie Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/705429_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24744,
+          "url": "https://www.tcgplayer.com/product/705429/grand-archive-supporter-pack-4-armored-valkyrie-curio-foil",
+          "modifiedOn": "2026-07-09T18:40:39.197",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Uncommon"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "001"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "Steadfast <em>(This ally can retaliate while rested and doesn't rest to do so.)</em><br>\n<br>\n[Class Bonus] As long as Armored Valkyrie is retaliating, it gets +2 POWER. <em>(Apply this effect only if your champion's class matches this card's class.)</em>"
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Ally"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Guardian;Automaton"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Wind"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Guardian"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Power",
+              "displayName": "Power",
+              "value": "2"
+            },
+            {
+              "name": "Life",
+              "displayName": "Life",
+              "value": "2"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>“It’s time we take to the skies! You’re not afraid of heights, are you?”</em>"
+            }
+          ]
+        },
+        {
+          "productId": 705438,
+          "name": "Expel the Departed (Curio Foil)",
+          "cleanName": "Expel the Departed Curio Foil",
+          "imageUrl": "https://tcgplayer-cdn.tcgplayer.com/product/705438_200w.jpg",
+          "categoryId": 74,
+          "groupId": 24744,
+          "url": "https://www.tcgplayer.com/product/705438/grand-archive-supporter-pack-4-expel-the-departed-curio-foil",
+          "modifiedOn": "2026-07-09T18:40:39.773",
+          "imageCount": 1,
+          "presaleInfo": {
+            "isPresale": false,
+            "releasedOn": null,
+            "note": null
+          },
+          "extendedData": [
+            {
+              "name": "Rarity",
+              "displayName": "Rarity",
+              "value": "Rare"
+            },
+            {
+              "name": "Number",
+              "displayName": "Number",
+              "value": "010"
+            },
+            {
+              "name": "Description",
+              "displayName": "Description",
+              "value": "[Level 2+] This card costs 1 less to activate. <em>(Apply this effect only if your champion is level 2 or higher.)</em><br>\n<br>\nDestroy up to one target phantasia. If you control two or more Fatestone and/or Fatebound objects, draw a card."
+            },
+            {
+              "name": "CardType",
+              "displayName": "Card Type",
+              "value": "Action"
+            },
+            {
+              "name": "CardSubtype",
+              "displayName": "Card Subtype",
+              "value": "Tamer;Fatebound;Spell"
+            },
+            {
+              "name": "Element",
+              "displayName": "Element",
+              "value": "Norm"
+            },
+            {
+              "name": "Class",
+              "displayName": "Class",
+              "value": "Tamer"
+            },
+            {
+              "name": "Reserve Cost",
+              "displayName": "Reserve Cost",
+              "value": "3"
+            },
+            {
+              "name": "Speed",
+              "displayName": "Speed",
+              "value": "Fast"
+            },
+            {
+              "name": "Flavor Text",
+              "displayName": "Flavor Text",
+              "value": "<em>“Don’t you think the deceased have suffered enough?”</em>"
+            }
+          ]
+        }
+      ]
+    },
+    "prices": {
+      "success": true,
+      "errors": [],
+      "results": [
+        {
+          "productId": 704337,
+          "lowPrice": 1.45,
+          "midPrice": 4.32,
+          "highPrice": 7.99,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 704337,
+          "lowPrice": 0.49,
+          "midPrice": 0.78,
+          "highPrice": 2.99,
+          "marketPrice": 0.78,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 704346,
+          "lowPrice": 1.44,
+          "midPrice": 1.53,
+          "highPrice": 2.99,
+          "marketPrice": 1.53,
+          "directLowPrice": null,
+          "subTypeName": "Normal"
+        },
+        {
+          "productId": 704346,
+          "lowPrice": 9.77,
+          "midPrice": 10.99,
+          "highPrice": 17.95,
+          "marketPrice": 13.68,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        },
+        {
+          "productId": 705438,
+          "lowPrice": 250,
+          "midPrice": 250,
+          "highPrice": 250,
+          "marketPrice": null,
+          "directLowPrice": null,
+          "subTypeName": "Foil"
+        }
+      ]
+    }
+  }
+}

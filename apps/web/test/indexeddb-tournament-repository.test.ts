@@ -112,7 +112,7 @@ describe('atualização do banco do usuário (v4 → v5)', () => {
     expect(await new TournamentPhotoStore(open).list()).toEqual([]);
     const db = await open();
     expect(db.version).toBe(USER_DB_VERSION);
-    expect(USER_DB_VERSION).toBe(5);
+    expect(USER_DB_VERSION).toBeGreaterThanOrEqual(5);
     const kept = await new Promise((resolve) => {
       const request = db.transaction(SYNC_BASES_STORE).objectStore(SYNC_BASES_STORE).getAll();
       request.onsuccess = () => resolve(request.result);

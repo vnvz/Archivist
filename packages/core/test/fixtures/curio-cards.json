@@ -1,0 +1,518 @@
+[
+  {
+    "id": "ZSYwzoUEdz",
+    "slug": "bladed-riftseer",
+    "name": "Bladed Riftseer",
+    "types": ["ALLY"],
+    "subtypes": ["WARRIOR", "HUMAN"],
+    "classes": ["WARRIOR"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "[Level 1+] True Sight (Units with true sight can attack objects with stealth. Apply this effect only if your champion is level 1 or higher.)",
+    "effectMarkup": "[Level 1+] **True Sight** *(Units with** true sight** can attack objects with **stealth**. Apply this effect only if your champion is level 1 or higher.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "zo7f5P3rcV",
+    "editions": [
+      {
+        "id": "zo7f5P3rcV",
+        "slug": "bladed-riftseer-ptm",
+        "collectorNumber": "029",
+        "rarity": 1,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/zo7f5P3rcV.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": "\"Don't let him know she liked them the best, for this must ever be a secret, kept from all the rest.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "avTtlUGinE",
+    "slug": "aetherwings-ward",
+    "name": "Aetherwing's Ward",
+    "types": ["ACTION"],
+    "subtypes": ["RANGER", "SKILL", "REACTION"],
+    "classes": ["RANGER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Target Aetherwing weapon you control gains spellshroud until end of turn. If your champion is distant, draw a card. (Objects with spellshroud can’t be targeted by Spells.)",
+    "effectMarkup": "Target Aetherwing weapon you control gains **spellshroud** until end of turn. If your champion is **distant**, draw a card. *(Objects with **spellshroud** can’t be targeted by Spells.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "lW8Lolpz3Z",
+    "editions": [
+      {
+        "id": "lW8Lolpz3Z",
+        "slug": "aetherwings-ward-ptm",
+        "collectorNumber": "028",
+        "rarity": 2,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/lW8Lolpz3Z.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": "\"Distance really makes the heart fonder.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "jetWcli3ZL",
+    "slug": "ranger-healer-ally",
+    "name": "Balmshot Nurse",
+    "types": ["ALLY"],
+    "subtypes": ["CLERIC", "RANGER", "HUMAN"],
+    "classes": ["CLERIC", "RANGER"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 1,
+    "life": 4,
+    "durability": null,
+    "speed": null,
+    "effectText": "REST: Recover 3. Activate this ability only if Balmshot Nurse is distant. (To recover, remove that many damage counters from your champion.)",
+    "effectMarkup": "[REST]: **Recover 3**. Activate this ability only if CARDNAME is **distant**. *(To **recover**, remove that many damage counters from your champion.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "cQIfJqADH6",
+    "editions": [
+      {
+        "id": "cQIfJqADH6",
+        "slug": "balmshot-nurse-ptm",
+        "collectorNumber": "103",
+        "rarity": 1,
+        "set": {
+          "id": "c15ff15598",
+          "name": "Phantom Monarchs",
+          "prefix": "PTM",
+          "language": "EN",
+          "releaseDate": "2025-12-05T00:00:00"
+        },
+        "imagePath": "/cards/images/cQIfJqADH6.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Dragonart",
+        "effectText": null,
+        "flavor": "\"Alright, who needs healing?\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-12-05T08:15:58.313Z"
+  },
+  {
+    "id": "ezIeRDL7jm",
+    "slug": "allowance-race",
+    "name": "Allowance Race",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "HORSE", "SKILL"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card.",
+    "effectMarkup": "Each player may rest up to two Horse allies they control. For each Horse ally rested this way, its controller draws a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "8nWFPFPhtH",
+    "editions": [
+      {
+        "id": "8nWFPFPhtH",
+        "slug": "allowance-race-rdo",
+        "collectorNumber": "041",
+        "rarity": 2,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/8nWFPFPhtH.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "Eclipse first, the rest nowhere.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "bdPYKwzWt5",
+    "slug": "baby-slime",
+    "name": "Baby Slime",
+    "types": ["TOKEN", "ALLY"],
+    "subtypes": ["TAMER", "ANIMAL", "SLIME"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 1
+    },
+    "level": null,
+    "power": 1,
+    "life": 1,
+    "durability": null,
+    "speed": null,
+    "effectText": null,
+    "effectMarkup": null,
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "WHubuDxIVA",
+    "editions": [
+      {
+        "id": "WHubuDxIVA",
+        "slug": "baby-slime-rdo",
+        "collectorNumber": "051",
+        "rarity": 1,
+        "set": {
+          "id": "90ec0d2ed5",
+          "name": "Radiant Origins",
+          "prefix": "RDO",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/WHubuDxIVA.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "木叶",
+        "effectText": null,
+        "flavor": "By approximately six months of development, slimes begin to develop pigmentation, though a subset of specimens remains permanently colorless.",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-04-02T19:55:28.177Z"
+  },
+  {
+    "id": "oCqKBEPemA",
+    "slug": "aenean-flux-generator",
+    "name": "Aenean Flux Generator",
+    "types": ["ITEM"],
+    "subtypes": ["MAGE", "VELTECH", "DEVICE"],
+    "classes": ["MAGE"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": null,
+    "effectText": "On Enter: Draw a card into your memory.\n\n[Class Bonus] Whenever you activate an empowered Aenean Spell card, you may rest Aenean Flux Generator. When you do, as a Spell, deal 2 damage to target champion.\n\n",
+    "effectMarkup": "**On Enter: **Draw a card into your memory.\n\n[Class Bonus] Whenever you activate an **empowered** Aenean Spell card, you may rest CARDNAME. When you do, as a Spell, deal 2 damage to target champion.\n\n",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vRRhxJiKNT",
+    "editions": [
+      {
+        "id": "vRRhxJiKNT",
+        "slug": "aenean-flux-generator-prd",
+        "collectorNumber": "174",
+        "rarity": 2,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/vRRhxJiKNT.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Kaze",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "9fRWmhqsNS",
+    "slug": "acheron-express-officer",
+    "name": "Acheron Express Officer",
+    "types": ["ALLY"],
+    "subtypes": ["RANGER", "DISCORP", "HUMAN"],
+    "classes": ["RANGER"],
+    "elements": ["WATER"],
+    "cost": {
+      "kind": "reserve",
+      "value": 2
+    },
+    "level": null,
+    "power": 1,
+    "life": 3,
+    "durability": null,
+    "speed": null,
+    "effectText": "Ranged 3 (As long as this unit is distant, its attacks get +3POWER.)\n\n[Class Bonus] On Enter: If you control another DisCorp ally, Acheron Express Officer becomes distant. (Units stay distant until the end of their controller’s turn.)",
+    "effectMarkup": "**Ranged 3** (As long as this unit is distant, its attacks get +3[POWER].)\n\n[Class Bonus] **On Enter:** If you control another DisCorp ally, CARDNAME becomes **distant**. *(Units stay **distant** until the end of their controller’s turn.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "vBFaxH52u3",
+    "editions": [
+      {
+        "id": "vBFaxH52u3",
+        "slug": "acheron-express-officer-prd",
+        "collectorNumber": "138",
+        "rarity": 1,
+        "set": {
+          "id": "ff6ed80e87",
+          "name": ".asphodel/paradise",
+          "prefix": "PRD",
+          "language": "EN",
+          "releaseDate": "2026-08-21T00:00:00"
+        },
+        "imagePath": "/cards/images/vBFaxH52u3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-08-21T19:35:07.728Z"
+  },
+  {
+    "id": "9wxcgpy069",
+    "slug": "expel-the-departed",
+    "name": "Expel the Departed",
+    "types": ["ACTION"],
+    "subtypes": ["TAMER", "FATEBOUND", "SPELL"],
+    "classes": ["TAMER"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "[Level 2+] This card costs 1 less to activate. (Apply this effect only if your champion is level 2 or higher.)\n\nDestroy up to one target phantasia. If you control two or more Fatestone and/or Fatebound objects, draw a card.",
+    "effectMarkup": "[Level 2+] This card costs 1 less to activate. *(Apply this effect only if your champion is level 2 or higher.)*\n\nDestroy up to one target phantasia. If you control two or more Fatestone and/or Fatebound objects, draw a card.",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "trtb5xyrgp",
+    "editions": [
+      {
+        "id": "trtb5xyrgp",
+        "slug": "expel-the-departed-rec-hvf",
+        "collectorNumber": "015",
+        "rarity": 2,
+        "set": {
+          "id": "3qci8c2wz3",
+          "name": "Re:Collection Heaven's Favored",
+          "prefix": "ReC-HVF",
+          "language": "EN",
+          "releaseDate": "2025-03-07T00:00:00"
+        },
+        "imagePath": "/cards/images/trtb5xyrgp.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "3sS1RHgywC",
+        "slug": "expel-the-departed-rdoevp",
+        "collectorNumber": "007",
+        "rarity": 2,
+        "set": {
+          "id": "aff6e1eb29",
+          "name": "Radiant Origins Event Pack",
+          "prefix": "RDOEVP",
+          "language": "EN",
+          "releaseDate": "2026-04-03T00:00:00"
+        },
+        "imagePath": "/cards/images/3sS1RHgywC.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      },
+      {
+        "id": "bFvo3ERjKj",
+        "slug": "expel-the-departed-sp4",
+        "collectorNumber": "010",
+        "rarity": 3,
+        "set": {
+          "id": "a4feffd891",
+          "name": "Supporter Pack 4",
+          "prefix": "SP4",
+          "language": "EN",
+          "releaseDate": "1970-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/bFvo3ERjKj.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "南佑希",
+        "effectText": null,
+        "flavor": "“Don’t you think the deceased have suffered enough?”",
+        "otherFaces": []
+      },
+      {
+        "id": "LnniBeHHF7",
+        "slug": "expel-the-departed-p25",
+        "collectorNumber": "043",
+        "rarity": 6,
+        "set": {
+          "id": "14be18b93e",
+          "name": "Promotional 2025",
+          "prefix": "P25",
+          "language": "EN",
+          "releaseDate": "2025-02-06T00:00:00"
+        },
+        "imagePath": "/cards/images/LnniBeHHF7.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-03-07T16:36:57.052Z"
+  },
+  {
+    "id": "zk96yd609g",
+    "slug": "armored-valkyrie",
+    "name": "Armored Valkyrie",
+    "types": ["ALLY"],
+    "subtypes": ["GUARDIAN", "AUTOMATON"],
+    "classes": ["GUARDIAN"],
+    "elements": ["WIND"],
+    "cost": {
+      "kind": "reserve",
+      "value": 3
+    },
+    "level": null,
+    "power": 2,
+    "life": 2,
+    "durability": null,
+    "speed": null,
+    "effectText": "Steadfast (This ally can retaliate while rested and doesn't rest to do so.)\n\n[Class Bonus] As long as Armored Valkyrie is retaliating, it gets +2 POWER. (Apply this effect only if your champion's class matches this card's class.)",
+    "effectMarkup": "**Steadfast** *(This ally can retaliate while rested and doesn't rest to do so.)*\n\n[Class Bonus] As long as CARDNAME is retaliating, it gets +2 [POWER]. *(Apply this effect only if your champion's class matches this card's class.)*",
+    "flavor": null,
+    "legality": null,
+    "rulings": [],
+    "defaultEditionId": "yh7ikmhyi3",
+    "editions": [
+      {
+        "id": "yh7ikmhyi3",
+        "slug": "armored-valkyrie-alc",
+        "collectorNumber": "153",
+        "rarity": 1,
+        "set": {
+          "id": "ul4js2p1ru",
+          "name": "Alchemical Revolution",
+          "prefix": "ALC",
+          "language": "EN",
+          "releaseDate": "2024-01-26T00:00:00"
+        },
+        "imagePath": "/cards/images/yh7ikmhyi3.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "DragonArt Chu",
+        "effectText": null,
+        "flavor": "",
+        "otherFaces": []
+      },
+      {
+        "id": "WVikAI6lrJ",
+        "slug": "armored-valkyrie-sp4",
+        "collectorNumber": "001",
+        "rarity": 2,
+        "set": {
+          "id": "a4feffd891",
+          "name": "Supporter Pack 4",
+          "prefix": "SP4",
+          "language": "EN",
+          "releaseDate": "1970-01-01T00:00:00"
+        },
+        "imagePath": "/cards/images/WVikAI6lrJ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": false,
+        "illustrator": "Primea Studio",
+        "effectText": null,
+        "flavor": "“It’s time we take to the skies! You’re not afraid of heights, are you?”",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2025-01-20T19:07:05.637Z"
+  }
+]

@@ -29,8 +29,8 @@ por deck ou wantlist, com o mesmo JSON guardado no navegador.
 | Coluna | Uso |
 | --- | --- |
 | `user_id` | Dono (`auth.uid()`), preenchido pelo banco |
-| `kind`, `id` | `deck`, `wantlist` ou `tierlist` e o id do registro (chave: `user_id, kind, id`) |
-| `data` | O deck, a wantlist ou a tierlist (JSON com `schemaVersion`); `null` quando excluído |
+| `kind`, `id` | `deck`, `wantlist`, `tierlist`, `tournament` ou `binder` e o id do registro (chave: `user_id, kind, id`) |
+| `data` | O registro (JSON com `schemaVersion`); `null` quando excluído |
 | `deleted` | Marca de exclusão, para a exclusão chegar aos outros dispositivos |
 | `version` | Incrementada **pelo banco** a cada gravação (gatilho) |
 
@@ -47,7 +47,8 @@ por deck ou wantlist, com o mesmo JSON guardado no navegador.
   (`hint = 'rate_limited'`); o app mostra "Muitas alterações em pouco tempo", mantém tudo no
   navegador e tenta de novo depois de ~1 minuto, continuando de onde parou.
 - **O que fica guardado da pessoa:** id da conta, nome e e-mail (vindos do provedor, na tabela de
-  usuários do Supabase) e os decks e wantlists. Nada mais.
+  usuários do Supabase) e os registros do app (decks, wantlists, tierlists, torneios e binders). Nada
+  mais.
 
 ### 2.2 Sincronização (`packages/core/src/sync/`)
 
@@ -439,4 +440,34 @@ fica numa cópia local (como em todo conflito) e não se cria outra cópia a cad
 - **Contagens de uso (`usage_daily`):** conferido no código que `event` e `dim` vêm de listas
   fechadas, exceto a versão do site, que só aceita o formato `x.y.z`; o número de linhas é
   limitado pelos limites de envio por origem e global de `record_usage`.
+
+## 11. Binders (2026-12-03, versão 0.15.0; spec 12)
+
+Migração `supabase/migrations/20261203000000_user_records_binder.sql`. **Aplicar no Supabase ANTES do
+deploy da 0.15.0.** Sem ela, o banco recusa as linhas `binder` (`kind` fora da lista): os binders
+ficam só no navegador e aparecem como recusados no menu da conta, sem perda.
+
+- **O que muda:** `user_records.kind` aceita `'binder'`; `user_records_limits()` ganha os tetos do
+  binder (nome 200, notas 10.000, até 4.000 entradas, observação 120, quantidade 1–999; as mesmas
+  chaves de topo do app, `RECORD_KEYS.binder`); nova função `ur_binder_problem(d)` (ids de carta e de
+  edição no formato oficial, acabamento em `normal`/`foil`/`curio-foil`, condição em
+  `NM`/`LP`/`MP`/`HP`/`DMG`); `user_records_problem` (`create or replace`) passa a chamá-la. O limite
+  de 2.000 registros e de 20 MB por conta vale para todos os tipos juntos. Um teste
+  (`apps/web/test/record-limits.test.ts`) confere o JSON e as listas fechadas da migração contra o
+  app.
+- **Ordem:**
+  1. Rode `supabase/migrations/20261203000000_user_records_binder.sql` no SQL Editor.
+  2. Rode `supabase/checks/20261203_user_records_binder_tests.sql`: tabela com "ok"/"FALHOU" por caso
+     (binder real aceito, esquema mais novo aceito, 4.000 entradas aceitas; quantidade 1e15/1000/0,
+     acabamento e condição fora da lista, `cardId` inválido, `editionId` nulo, chave desconhecida,
+     4.001 entradas, observação e notas longas, ~5 MB, recusados; wantlist ainda aceita; `kind`
+     desconhecido recusado).
+  3. Faça o deploy da 0.15.0.
+- **Compatibilidade:** um app anterior à 0.15.0 ignora as linhas `binder` (`syncAll` filtra por
+  `kind`; teste em `core/sync/sync.test.ts`).
+- **Verificado sem banco (2026-12-03):** os comandos SQL da migração e dos casos passam no parser do
+  PostgreSQL (libpg-query 17); os corpos PL/pgSQL **não** foram analisados nesta entrega.
+- **Produção (2026-12-03):** migração aplicada pelo usuário no Supabase, antes do deploy da 0.15.0.
+  O resultado dos casos de `supabase/checks/20261203_user_records_binder_tests.sql` ainda não foi
+  registrado aqui.
 

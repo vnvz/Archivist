@@ -37,6 +37,7 @@ import { CatalogPane } from '../../ui/CatalogPane';
 import { useCatalogCollapsed } from '../../ui/catalog-pane';
 import { ADD_TARGETS, useZoneTargeting, type AddTarget } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
+import type { BinderAddMode } from '../binders/AddToBinder';
 import { SendToWantlistDialog } from '../wantlists/SendToWantlistDialog';
 import { beginCardDrag, type CardDrag } from './card-drag';
 import { EditModeToggle } from '../../ui/EditModeToggle';
@@ -52,6 +53,7 @@ const VIEW_MODE_KEY = 'ga-deckbuilder:deck-view-mode';
 
 /** No editor de deck, o detalhe da carta também adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
+const BINDER_PICK: BinderAddMode = { kind: 'pick' };
 
 /** Preferência de visualização (conveniência por navegador; falha silenciosa). */
 function readViewMode(): DeckViewMode {
@@ -464,7 +466,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           hidden={viewing}
         >
           {!data && <p className="muted small">{t.noCatalog}</p>}
-          <CatalogBrowser deck={deckAdd} want={WANT_PICK} compact />
+          <CatalogBrowser deck={deckAdd} want={WANT_PICK} binder={BINDER_PICK} compact />
         </CatalogPane>
         <section className="editor-deck" aria-label={t.deckRegion(deck.name)}>
           {/* Deck vazio: o caminho para começar vem antes dos erros (esperados) de validação. */}

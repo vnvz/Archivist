@@ -25,7 +25,7 @@ export type NameCheckResult =
 
 /** Campo de nome, para a interface escolher a mensagem. */
 export type NameField =
-  'deck' | 'wantlist' | 'tierlist' | 'tier' | 'folder' | 'tag' | 'version' | 'player';
+  'deck' | 'wantlist' | 'binder' | 'tierlist' | 'tier' | 'folder' | 'tag' | 'version' | 'player';
 
 /** Nome recusado pelo filtro. Não carrega o termo encontrado. */
 export class NameNotAllowedError extends Error {

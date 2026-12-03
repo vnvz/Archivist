@@ -13,6 +13,8 @@ import { flushSync } from 'react-dom';
  *   #/import/:id  importar substituindo o conteúdo de um deck
  *   #/wants       lista de wantlists
  *   #/wants/:id   editor de wantlist
+ *   #/binders     lista de binders (coleção pessoal; features/binders)
+ *   #/binders/:id editor de binder
  *   #/share/:code deck compartilhado por link (código do deck; ver features/share)
  *   #/print/:id   impressão de proxies de um deck salvo (features/print)
  *   #/print/share/:code  impressão de proxies de um deck compartilhado
@@ -41,7 +43,9 @@ export type Route =
   | { readonly name: 'tierlist'; readonly id: string }
   | { readonly name: 'tierlist-share'; readonly code: string }
   | { readonly name: 'tournaments' }
-  | { readonly name: 'tournament'; readonly id: string };
+  | { readonly name: 'tournament'; readonly id: string }
+  | { readonly name: 'binders' }
+  | { readonly name: 'binder'; readonly id: string };
 
 /** De onde vem o deck a imprimir: um deck salvo ou o código de um link compartilhado. */
 export type PrintSource =
@@ -61,6 +65,14 @@ export function parseRoute(hash: string): Route {
       return { name: 'tournament', id: decodeURIComponent(second) };
     } catch {
       return { name: 'tournaments' };
+    }
+  }
+  if (first === 'binders') {
+    if (!second) return { name: 'binders' };
+    try {
+      return { name: 'binder', id: decodeURIComponent(second) };
+    } catch {
+      return { name: 'binders' };
     }
   }
   if (first === 'print') {
@@ -135,6 +147,10 @@ export function routeHref(route: Route): string {
       return '#/tournaments';
     case 'tournament':
       return `#/tournaments/${encodeURIComponent(route.id)}`;
+    case 'binders':
+      return '#/binders';
+    case 'binder':
+      return `#/binders/${encodeURIComponent(route.id)}`;
     case 'tierlists':
       return '#/tierlists';
     case 'tierlist':

@@ -15,12 +15,14 @@ import { MovedNotice } from './pwa/MovedNotice';
 import { UpdateToast } from './pwa/UpdateToast';
 import { ImportDeck } from './features/import/ImportDeck';
 import type { WantAddMode } from './features/wantlists/AddToWantlist';
+import type { BinderAddMode } from './features/binders/AddToBinder';
 import { WantlistEditor } from './features/wantlists/WantlistEditor';
 import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
 import {
+  BinderIcon,
   CatalogIcon,
   CounterIcon,
   DecksIcon,
@@ -53,6 +55,8 @@ const TournamentEditor = lazyNamed(
   () => import('./features/tournaments/TournamentEditor'),
   'TournamentEditor',
 );
+const BinderList = lazyNamed(() => import('./features/binders/BinderList'), 'BinderList');
+const BinderEditor = lazyNamed(() => import('./features/binders/BinderEditor'), 'BinderEditor');
 const TierlistList = lazyNamed(() => import('./features/tierlists/TierlistList'), 'TierlistList');
 const TierlistEditor = lazyNamed(
   () => import('./features/tierlists/TierlistEditor'),
@@ -66,6 +70,8 @@ const SharedTierlist = lazyNamed(
 
 /** No catálogo, o detalhe da carta adiciona a uma wantlist salva. */
 const WANT_PICK: WantAddMode = { kind: 'pick' };
+/** E a um binder salvo (coleção pessoal). */
+const BINDER_PICK: BinderAddMode = { kind: 'pick' };
 
 export function App() {
   const route = parseRoute(useHash());
@@ -81,6 +87,8 @@ export function App() {
     import: m.importer.title,
     deck: undefined,
     wantlists: m.wantlists.title,
+    binders: m.binders.title,
+    binder: undefined, // a tela usa o nome do binder
     wantlist: undefined,
     share: undefined, // a tela usa o nome do deck
     feedback: null,
@@ -185,6 +193,15 @@ export function App() {
             >
               {m.app.navWantlists}
             </NavLink>
+            {/* Só no desktop: a barra do celular será reformulada à parte (spec 12 §2.1). */}
+            <NavLink
+              to={{ name: 'binders' }}
+              active={route.name === 'binders' || route.name === 'binder'}
+              icon={<BinderIcon />}
+              className="app-nav__link--desktop"
+            >
+              {m.app.navBinders}
+            </NavLink>
             <NavLink
               to={{ name: 'tierlists' }}
               active={
@@ -233,7 +250,7 @@ export function App() {
           >
             {(route.name === 'home' || route.name === 'feedback') && <Home />}
             {route.name === 'share' && <SharedDeck key={route.code} code={route.code} />}
-            {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} />}
+            {route.name === 'catalog' && <CatalogBrowser want={WANT_PICK} binder={BINDER_PICK} />}
             {route.name === 'decks' && <DeckList />}
             {route.name === 'import' && (
               <ImportDeck key={route.into ?? ''} into={route.into ?? null} />
@@ -241,6 +258,8 @@ export function App() {
             {route.name === 'deck' && <DeckEditor key={route.id} id={route.id} />}
             {route.name === 'wantlists' && <WantlistList />}
             {route.name === 'wantlist' && <WantlistEditor key={route.id} id={route.id} />}
+            {route.name === 'binders' && <BinderList />}
+            {route.name === 'binder' && <BinderEditor key={route.id} id={route.id} />}
             {route.name === 'counter' && <DamageCounter />}
             {route.name === 'tierlists' && <TierlistList />}
             {route.name === 'tournaments' && <TournamentList />}

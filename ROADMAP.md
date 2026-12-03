@@ -1215,6 +1215,88 @@ caracteres); o SQL é rodado pelo usuário em produção.
 
 ------------------------------------------------------------------------
 
+## Fase 27 --- Wantlist para lojas (TCGplayer e CoreTCG)
+
+**Objetivo:** levar a wantlist para a compra: CSV com links, botão "Comprar
+no TCGplayer" (Mass Entry) e links de coleção do CoreTCG. *(Pedido do
+usuário em 2026-12-02; especificação em
+`docs/specs/11-WANTLIST-PARA-LOJAS.md`.)* Versão prevista: 0.16.0 (a 0.15.0
+foi o Binder, Fase 28). **Especificada, não iniciada.**
+
+Estudo de viabilidade (2026-12-02, testes reais no navegador):
+
+-   TCGplayer: o Mass Entry abre com `productline=Grand Archive` e as
+    linhas preenchidas, mas a documentação oficial **não lista GA**;
+    exige o nome exato do produto e recusa a lista inteira se uma linha
+    não for reconhecida. O Archivist já tem o `productId` por edição
+    (links de produto sem nova fonte de dados).
+-   CoreTCG: sem importação de lista e sem carrinho por link (o carrinho
+    é por sessão e usa o id do anúncio). Só links da página do set
+    (`/Products/0/74/{groupId}/set`; o `groupId` é o mesmo do TCGplayer).
+-   Não é "compra direta pelo site" (descartada em 2026-11-24): é link de
+    saída, o Archivist não vende nem guarda carrinho. **O usuário precisa
+    confirmar isso antes de implementar** (spec §8, dúvida 1).
+
+-   [ ] Validar o Mass Entry com cartas reais e comuns: "Add to Cart"
+    concluído, desempate por `[SET] número`, limite de tamanho da URL,
+    nomes de Foil/Alter/1ª edição (spec §2.1 a–d). Registrar em
+    `docs/IMPORT-EXPORT.md`.
+-   [x] Snapshot de preços: `productName` e `groupId` por edição,
+    entregues com o Binder (0.15.0, esquema 2 do snapshot, uma só
+    subida junto com o Curio Foil). Medido com o TCGCSV de 2026-12-03:
+    415 → 695 KB cru, 97 → 144 KB gzip (+38 KB gzip só destes dois
+    campos, abaixo do limite de +60 KB da spec 11 §4.1). `setCode`
+    não entrou (depende do item (b) do §2.1).
+-   [ ] `core/store-export`: CSV (BOM, separador por idioma, proteção
+    contra fórmula), linhas e URLs do Mass Entry (em partes), link do
+    CoreTCG; testes com fixtures reais.
+-   [ ] Diálogo da wantlist: CSV, TCGplayer e CoreTCG; e2e e axe.
+-   [ ] Documentação, versão e `CHANGELOG.md`.
+-   Fora: afiliados do TCGplayer (decisão pendente), preço no CSV, deck
+    (só a wantlist), POST/servidor para o Mass Entry, qualquer carrinho
+    no CoreTCG.
+
+------------------------------------------------------------------------
+
+## Fase 28 --- Binder (coleção pessoal)
+
+**Objetivo:** registrar as cartas que a pessoa tem, com edição,
+acabamento e condição, e mostrar um valor de referência. *(Pedido do
+usuário em 2026-12-03; especificação em `docs/specs/12-BINDER.md`.)*
+**Implementada em 2026-12-03, versão 0.15.0.**
+
+-   [x] Núcleo: `domain/binder.ts` (entradas por carta + edição +
+    acabamento + condição; somar, juntar ao trocar, limites),
+    `binder-repository.ts` (leitura tolerante, registro ilegível
+    preservado), `binder-view.ts` (filtro e ordenação); testes.
+-   [x] Limite medido: 4.000 entradas por binder (5.000 no pior caso
+    alcançável pela interface passava de 1 MB por registro; spec §5.5).
+-   [x] IndexedDB v6 (`binders`) com teste de atualização v5 → v6
+    preservando decks, wantlists, tierlists, torneios, fotos e bases de
+    sincronização; repositório, eventos entre abas, salvamento
+    automático.
+-   [x] Sincronização (`kind 'binder'`), migração do Supabase
+    `20261203000000_user_records_binder.sql` e casos em
+    `supabase/checks/20261203_user_records_binder_tests.sql`.
+    Aplicada no Supabase pelo usuário em 2026-12-03, antes do deploy
+    (`ACCOUNTS.md` §11).
+-   [x] Rotas `#/binders` e `#/binders/:id`, ícone, link no desktop,
+    página inicial (até 3 binders), i18n.
+-   [x] Telas: lista, editor, "Adicionar ao Binder" no detalhe da carta.
+-   [x] Valor de referência e preço do Curio Foil (snapshot esquema 2,
+    `PRICES.md` §5.1).
+-   [x] Exportação (texto, CSV), importação com prévia
+    (`IMPORT-EXPORT.md` §8).
+-   [x] e2e `e2e/binders.e2e.mjs` (axe nos três temas; 360, 390, 768 e
+    760--979 px).
+-   Fora desta entrega (spec §7.2): Deck × Binder, Wantlist → Binder,
+    compartilhamento público, imagem, integração com lojas, navegação
+    do celular. Futuro registrado: mostrar o preço do Curio Foil no
+    detalhe da carta, no deck e na wantlist quando houver acabamento
+    escolhido.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1269,6 +1351,13 @@ implementação:
     (`09-LOG-DE-TORNEIOS.md`). Diferente do "meta e torneios"
     descartado acima: é privado, sem estatísticas públicas.~~
     *(Feito na Fase 25, versão 0.13.0, 2026-11-27.)*
+
+Especificada em 2026-12-02, a pedido do usuário:
+
+-   Wantlist para lojas: CSV com links e Mass Entry do TCGplayer, links
+    de coleção do CoreTCG (`11-WANTLIST-PARA-LOJAS.md`, Fase 27).
+    Diferente da "compra direta pelo site" descartada em 2026-11-24: é
+    só link de saída; a confirmação do usuário está pendente.
 
 ## Registro de decisões e bloqueios
 
@@ -1376,6 +1465,15 @@ Use esta seção para registrar decisões que afetem o roadmap.
                     câmbio pelo       moeda pela região
                     Frankfurter       do idioma, sem
                                       geolocalização
+
+  2026-12-02        Wantlist para    Fase 27: CSV com   Especificada;
+                    lojas: CSV e     links, Mass Entry  aguarda a
+                    Mass Entry do    do TCGplayer e     confirmação do
+                    TCGplayer; só    links de coleção   usuário de que
+                    links no         do CoreTCG (sem    isso não é a
+                    CoreTCG          carrinho)          "compra direta"
+                                                        descartada em
+                                                        2026-11-24
   -----------------------------------------------------------------------
 
 ## Status atual
@@ -1457,6 +1555,15 @@ Atualize esta seção conforme o desenvolvimento avançar.
     referências no site; formulário de contato e filtro de nomes
     implementados (falta configurar o formulário na Vercel/Supabase e
     conferir em produção).
+-   **Fase 28 implementada** (2026-12-03, versão 0.15.0): Binder
+    (coleção pessoal) e preço do Curio Foil. Migração
+    `20261203000000_user_records_binder.sql` aplicada no Supabase pelo
+    usuário (2026-12-03). Pendente: registrar o resultado dos casos de
+    `supabase/checks/` e conferir a sincronização em produção.
+-   **Fase 27 especificada** (2026-12-02): wantlist para lojas
+    (TCGplayer e CoreTCG), `docs/specs/11-WANTLIST-PARA-LOJAS.md`. Não
+    iniciada; aguarda a confirmação do usuário (spec §8) e a validação do
+    Mass Entry (spec §2.1).
 -   **Fase 17 implementada** (2026-11-23, versão 0.5.0): preços do
     TCGplayer (via TCGCSV) no detalhe da carta e no deck, com moeda
     local. Pendente: conferir o primeiro deploy com preços na Vercel.

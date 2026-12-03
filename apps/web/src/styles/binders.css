@@ -1,0 +1,188 @@
+/* ---------- Binder (coleção pessoal; spec 12 §6) ---------- */
+
+/* Usa a base das wantlists (`wantlist.css`: `.want-entry`, `.want-add`); aqui só o que é do Binder. */
+
+.binder-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.binder-summary__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.binder-summary__full {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+/* Valor de referência: total à vista, detalhe no balão (`InfoTip`). */
+.binder-value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+
+.binder-value__total {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.binder-value__tip {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 22rem;
+  text-align: start;
+}
+
+.binder-value__missing ul {
+  margin: var(--space-1) 0 0;
+  padding-inline-start: var(--space-4);
+}
+
+.binder-value-tag {
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filtros e ordenação do conteúdo do binder. */
+.binder-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.binder-filters__text {
+  flex: 1 1 12rem;
+}
+
+.binder-filters .field select {
+  min-width: 7.5rem;
+}
+
+/* Linha da lista: edição em cima, acabamento e condição lado a lado. */
+.binder-entry__selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.binder-entry__selects .field {
+  flex: 1 1 8rem;
+}
+
+.binder-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  vertical-align: middle;
+}
+
+.binder-badge--finish[data-finish='curio-foil'] {
+  border-color: var(--accent-line);
+  color: var(--accent-strong);
+}
+
+/* Grade de imagens. */
+.binder-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.binder-tile {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.binder-tile .text-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+.binder-tile__name,
+.binder-tile__meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.binder-tile__name {
+  font-weight: 600;
+}
+
+.binder-tile .want-entry__controls {
+  justify-content: flex-start;
+}
+
+/* Detalhe da carta: "No Binder: N" ao lado do título da seção. */
+.binder-add-section__owned {
+  margin-inline-start: var(--space-2);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Importação com prévia. */
+.binder-import__preview {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.binder-import__problems {
+  display: grid;
+  gap: var(--space-2);
+  max-height: 18rem;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.binder-import__problem {
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.binder-import__problem p {
+  margin: 0 0 var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.binder-import__destination {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .binder-grid {
+    grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+    gap: var(--space-2);
+  }
+
+  .binder-filters .field {
+    flex: 1 1 45%;
+  }
+}

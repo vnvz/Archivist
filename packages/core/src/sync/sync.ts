@@ -27,7 +27,7 @@ import { DeckRepositoryError } from '../domain/deck-repository';
  * filtra por `kind`): um app antigo ignora tipos novos na nuvem, sem baixar nem
  * apagar (verificado ao acrescentar 'tierlist', 2026-11-24, e 'tournament', 2026-11-27).
  */
-export type SyncKind = 'deck' | 'wantlist' | 'tierlist' | 'tournament';
+export type SyncKind = 'deck' | 'wantlist' | 'tierlist' | 'tournament' | 'binder';
 
 /** Campos comuns aos registros sincronizados. */
 export interface SyncValue {
