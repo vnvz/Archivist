@@ -27,6 +27,7 @@ export const en = {
     navTierlists: 'Tierlists',
     navTournaments: 'Tournaments',
     navWantlists: 'Wantlists',
+    navBinders: 'Binders',
     navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive sources.',
     footerFan: 'Fan project, not official.',
@@ -88,6 +89,9 @@ export const en = {
     noDecks: 'No decks yet.',
     noWantlists: 'No wantlists yet.',
     createWantlist: 'Create a wantlist',
+    seeAllBinders: 'All binders',
+    noBinders: 'No binders yet.',
+    createBinder: 'Create a binder',
     noTierlists: 'No tierlists yet.',
     createTierlist: 'Create a tierlist',
     featuresTitle: 'Everything Archivist does',
@@ -243,7 +247,8 @@ export const en = {
     deleteText:
       'This permanently deletes your account and every deck and wantlist stored in it. It can’t be undone.',
     deleteOtherDevices: 'Other devices signed in to this account stop syncing and are signed out.',
-    deleteWipeLocal: 'Also delete the decks and wantlists saved in this browser',
+    deleteWipeLocal:
+      'Also delete the decks, wantlists, binders and other lists saved in this browser',
     deleteKeepLocal: 'Unchecked, they stay in this browser and keep working without an account.',
     deleteUnderstand: 'I understand this can’t be undone',
     deleteConfirm: 'Delete account permanently',
@@ -256,7 +261,8 @@ export const en = {
     deletedTitle: 'Account deleted',
     deletedText: 'Your account and the decks and wantlists stored in it were deleted.',
     deletedLocalKept: 'The decks and wantlists in this browser are still here.',
-    deletedLocalWiped: 'The decks and wantlists in this browser were deleted too.',
+    deletedLocalWiped:
+      'The decks, wantlists, binders and other lists in this browser were deleted too.',
     syncIdle: 'Waiting to sync…',
     syncing: 'Syncing…',
     synced: (time: string) => `Synced at ${time}`,
@@ -386,6 +392,9 @@ export const en = {
     addToMenuLabel: 'Other destinations',
     addToWantlist: 'Add to a wantlist',
     addToThisWantlist: 'Add to this wantlist',
+    addToBinder: 'Add to Binder',
+    addToThisBinder: 'Add to this binder',
+    inBinders: (n: number) => `In Binder: ${n}`,
   },
 
   deckList: {
@@ -1551,6 +1560,12 @@ export const en = {
     save: 'Could not save the tierlist.',
     remove: 'Could not delete the tierlist.',
   },
+  binderStorage: {
+    readAll: 'Could not read the saved binders.',
+    read: 'Could not read the binder.',
+    save: 'Could not save the binder.',
+    remove: 'Could not delete the binder.',
+  },
   wantlistStorage: {
     readAll: 'Could not read the saved wantlists.',
     read: 'Could not read the wantlist.',
@@ -1677,6 +1692,225 @@ export const en = {
     remove: (name: string) => `Remove ${name} from the wantlist`,
   },
 
+  binderErrors: {
+    nameRequired: 'The binder name is required.',
+    nameTooLong: (max: number) => `The binder name can have at most ${max} characters.`,
+    noteTooLong: (max: number) => `The note can have at most ${max} characters.`,
+    invalidQuantity: (max: number) => `The quantity must be a whole number from 1 to ${max}.`,
+    full: (max: string) =>
+      `This binder already has ${max} different entries (card, edition, finish and condition), the limit per binder. Create another binder for the rest.`,
+    deletedElsewhere: 'The binder was deleted in another tab or window.',
+    changedElsewhere: 'The binder was changed in another tab or window after it was opened here.',
+    notWritable:
+      'This binder was saved by a newer version of the app or is unreadable: it was not overwritten.',
+    notFound: 'Binder not found.',
+  },
+
+  binders: {
+    title: 'Binders',
+    newBinder: 'New binder',
+    intro:
+      'Your card collection, saved in this browser: each card with its edition, finish and condition.',
+    introSynced:
+      'Your card collection, synced to your account: each card with its edition, finish and condition.',
+    loading: 'Loading binders…',
+    loadError: 'Error reading the binders.',
+    emptyTitle: 'No binders yet',
+    emptyText:
+      'Record the cards you own — edition, finish (Normal, Foil, Curio Foil) and condition — and see a reference value for your collection.',
+    createHint: 'Create a binder and add cards from the official catalog.',
+    fromCatalog: 'Browse the catalog',
+    fromCatalogHint: 'Open a card and use “Add to Binder”.',
+    unreadable: 'Unreadable binder',
+    untitled: 'My collection',
+    create: 'Create binder',
+    renameTitle: 'Rename binder',
+    deletedNotice: (name: string) => `Binder “${name}” deleted.`,
+    badge: 'Binder',
+    emptyList: 'No cards yet',
+    counts: (total: number, distinct: number) =>
+      `${plural(total, 'copy', 'copies')} · ${plural(distinct, 'different card', 'different cards')}`,
+  },
+
+  binderFinish: {
+    normal: 'Normal',
+    foil: 'Foil',
+    'curio-foil': 'Curio Foil',
+  },
+
+  binderCondition: {
+    NM: 'Near Mint (NM)',
+    LP: 'Lightly Played (LP)',
+    MP: 'Moderately Played (MP)',
+    HP: 'Heavily Played (HP)',
+    DMG: 'Damaged (DMG)',
+  },
+
+  binderAdd: {
+    loading: 'Loading binders…',
+    formLabel: 'Add to Binder',
+    binder: 'Binder',
+    option: (name: string, n: number) => `${name} (${n})`,
+    newOption: '+ New binder…',
+    newName: 'Name of the new binder',
+    defaultName: 'My collection',
+    noEdition: 'This card has no edition in the catalog, so it cannot be added to a binder.',
+    edition: 'Edition',
+    editionOption: (set: string, prefix: string, number: string) => `${set} (${prefix}) #${number}`,
+    finish: 'Finish',
+    condition: 'Condition',
+    quantity: 'Quantity',
+    note: 'Note (optional)',
+    notePlaceholder: 'e.g. Japanese, signed',
+    submit: 'Add to Binder',
+    submitFixed: 'Add to this binder',
+    added: (quantity: number, card: string, binder: string) =>
+      `Added ${quantity}× ${card} to “${binder}”.`,
+    open: 'Open binder',
+  },
+
+  binderEditor: {
+    opening: 'Opening binder…',
+    notFound: 'Binder not found',
+    notFoundDetail: 'It may have been deleted, or the address is wrong.',
+    deleted: 'Binder deleted',
+    deletedDetail: 'This binder was deleted in another tab or window.',
+    unreadable: 'Unreadable binder',
+    unreadableKept: 'It stays saved as it is and is not overwritten.',
+    openError: 'Could not open the binder',
+    back: 'Back to binders',
+    myBinders: '← Binders',
+    name: 'Binder name',
+    exportImport: 'Export / import',
+    copies: (n: number) => plural(n, 'copy', 'copies'),
+    unique: (n: number) => plural(n, 'different card', 'different cards'),
+    entriesOf: (n: string, max: string) => `${n} / ${max} entries`,
+    fullHint: (max: string) =>
+      `This binder reached the limit of ${max} different entries. Create another binder for more cards.`,
+    listTab: (n: number) => `Binder (${n})`,
+    noCatalog: 'Without the catalog you cannot add cards, but the binder can still be edited.',
+    region: (name: string) => `Binder: ${name}`,
+    filterLabel: 'Filter the binder',
+    filterText: 'Name',
+    filterTextPlaceholder: 'Search in this binder',
+    filterSet: 'Set',
+    all: 'All',
+    finish: 'Finish',
+    condition: 'Condition',
+    sort: 'Sort by',
+    sortBy: {
+      name: 'Name',
+      set: 'Set and number',
+      rarity: 'Rarity',
+      cost: 'Cost',
+      quantity: 'Quantity',
+    },
+    clearFilters: 'Clear filters',
+    owned: 'Cards',
+    showing: (shown: number, total: number) => `Showing ${shown} of ${total} entries.`,
+    emptyTitle: 'This binder is empty',
+    emptyHint: (phone: boolean): string =>
+      phone
+        ? 'Open “Search cards”, find a card and tap + to add one copy (default edition, Normal, NM). Open a card to choose the edition, finish and condition.'
+        : 'Search for cards on the left and press + to add one copy (default edition, Normal, NM). Open a card to choose the edition, finish and condition.',
+    noMatches: 'No card in this binder matches the filters.',
+    notes: 'Notes',
+    notesPlaceholder: 'e.g. where the cards are stored',
+    details: (name: string) => `View details of ${name}`,
+    editionOf: (name: string) => `Edition of ${name}`,
+    finishOf: (name: string) => `Finish of ${name}`,
+    conditionOf: (name: string) => `Condition of ${name}`,
+    noteOf: (name: string) => `Note for ${name}`,
+    unknownEdition: 'Edition not in the current catalog',
+    editionOption: (set: string, prefix: string, number: string, rarity: string) =>
+      `${set} (${prefix}) #${number} · ${rarity}`,
+    notePlaceholder: 'Note (e.g. Japanese)',
+    removeOne: (name: string) => `Remove one copy of ${name}`,
+    addOne: (name: string) => `Add one copy of ${name}`,
+    remove: (name: string) => `Remove ${name} from the binder`,
+  },
+
+  binderValue: {
+    label: 'Reference value',
+    noValue: 'no price yet',
+    loading: 'Loading prices…',
+    unavailable: 'Prices unavailable right now.',
+    basis:
+      'TCGplayer market price of each entry’s edition and finish (lowest listing when there is no market price). Condition does not change the value. It is not a sale price.',
+    unpriced: (n: number) => `${plural(n, 'copy', 'copies')} without price`,
+    lowFallback: (n: number) => `${plural(n, 'copy', 'copies')} by lowest listing`,
+    detailsLabel: (value: string) => `Reference value ${value}: details`,
+    missingList: 'Without price',
+    reason: {
+      'unknown-card': 'card not in the catalog',
+      'not-checked': 'edition not checked yet',
+      'not-found': 'edition not found on TCGplayer',
+      'no-curio': 'no Curio Foil of this edition on TCGplayer',
+      'no-price': 'no listings in this finish',
+    },
+    tag: (value: string) => `Value ${value}`,
+    lowMark: '(lowest listing)',
+  },
+
+  binderExport: {
+    title: 'Export or import',
+    tabs: { text: 'Text', csv: 'Spreadsheet (CSV)', import: 'Import' },
+    textIntro:
+      'One card per line: quantity, name, [set #number], [finish, condition] and // note. It can be imported back here.',
+    noCatalog: 'The card catalog is not loaded: set, number and names may be incomplete.',
+    textLabel: 'Binder as text',
+    csvIntro:
+      'A spreadsheet with one row per entry (quantity, name, set, number, rarity, finish, condition, note), ready for Excel or similar apps.',
+    separator: 'Column separator',
+    separatorSemicolon: 'Semicolon (;) — Excel in Portuguese',
+    separatorComma: 'Comma (,)',
+    csvBackup:
+      'The file also carries the official card and edition ids, so importing it back restores every entry exactly: use it as a backup.',
+    downloadCsv: 'Download CSV',
+    importIntro:
+      'Paste text exported from a binder, or open a .txt/.csv file. You will see a preview before anything is saved.',
+    importLabel: 'Cards to import',
+    importPlaceholder: '3 Spirit of Fire [DOA Alter #001] [Foil, NM]',
+    analyze: 'Preview',
+    openFile: 'Open file…',
+    nothingFound: 'No card lines found.',
+    summary: (format: string, copies: number, entries: number) =>
+      `${format}: ${plural(copies, 'copy', 'copies')} in ${plural(entries, 'entry', 'entries')} ready to import`,
+    formatCsv: 'Spreadsheet',
+    formatText: 'Text',
+    skipped: (n: number) => `${plural(n, 'line', 'lines')} will be skipped unless you choose`,
+    assumedEdition:
+      'Lines without [set #number] use the card’s default edition. Check them after importing.',
+    destination: 'Import into',
+    destinationThis: (name: string) => `This binder (${name})`,
+    destinationNew: 'A new binder',
+    newName: 'Name of the new binder',
+    defaultName: 'Imported collection',
+    mergeNote: (max: string) =>
+      `Cards already in the binder have their quantities added together. Limit: ${max} different entries per binder.`,
+    confirm: (n: number) => `Import ${plural(n, 'copy', 'copies')}`,
+    created: (name: string) => `Binder “${name}” created.`,
+    openCreated: 'Open binder',
+    line: (n: number) => `Line ${n}:`,
+    invalid: {
+      format: 'Not understood. Expected: quantity, name, [set #number], [finish, condition].',
+      quantity: 'Invalid quantity (a whole number from 1 to 999).',
+      finish: 'Unknown finish (use Normal, Foil or Curio Foil).',
+      condition: 'Unknown condition (use NM, LP, MP, HP or DMG).',
+      tag: 'Unknown finish or condition (Normal, Foil, Curio Foil; NM, LP, MP, HP, DMG).',
+    },
+    problem: {
+      'unknown-card': 'Card not found. Choose a similar card or skip the line.',
+      'ambiguous-card': 'More than one card has this name. Choose which one.',
+      'unknown-edition': 'This edition was not found for the card. Choose the edition or skip.',
+      'ambiguous-edition': 'More than one edition matches. Choose which one.',
+    },
+    chooseFor: (n: number) => `Choice for line ${n}`,
+    skip: 'Skip this line',
+    option: (name: string, prefix: string, number: string, rarity: string) =>
+      `${name} — ${prefix} #${number} · ${rarity}`,
+  },
+
   share: {
     label: 'Shared deck',
     loading: 'Loading the card catalog…',
@@ -1723,6 +1957,7 @@ export const en = {
       deck: 'This deck name contains a word that isn’t allowed. Please choose another name.',
       wantlist:
         'This wantlist name contains a word that isn’t allowed. Please choose another name.',
+      binder: 'This binder name contains a word that isn’t allowed. Please choose another name.',
       folder: 'This folder name contains a word that isn’t allowed. Please choose another name.',
       tag: 'A tag contains a word that isn’t allowed. Please remove or change it.',
       version: 'This version name contains a word that isn’t allowed. Please choose another name.',
@@ -1888,7 +2123,8 @@ export const en = {
     accActive30: 'Active, 30 days',
     accWithData: 'With synced data',
     accLinks: 'Short links',
-    recordsNote: 'Decks, wantlists, tierlists and tournaments saved to accounts (not deleted).',
+    recordsNote:
+      'Decks, wantlists, tierlists, tournaments and binders saved to accounts (not deleted).',
 
     healthRelease: 'Site version (this page)',
     healthCatalog: 'Card catalog updated',
@@ -1937,6 +2173,7 @@ export const en = {
       wantlist: 'Wantlists',
       tierlist: 'Tierlists',
       tournament: 'Tournaments',
+      binder: 'Binders',
     },
     feedbackKinds: {
       bug: 'Bug',

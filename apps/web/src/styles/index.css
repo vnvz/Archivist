@@ -14,6 +14,7 @@
 @import './editor.css'; /* Editor de deck, desfazer/refazer e menu "Mais" */
 @import './prices.css'; /* Preços do TCGplayer */
 @import './wantlist.css'; /* Wantlists */
+@import './binders.css'; /* Binders (coleção pessoal) */
 @import './import.css'; /* Importação */
 @import './validation.css'; /* Validação e faixa de resumo do deck */
 @import './export.css'; /* Exportação */

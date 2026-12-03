@@ -26,6 +26,7 @@ import { CardGrid } from './CardGrid';
 import { FilterPanel } from './FilterPanel';
 import type { AddToOption } from './AddToMenu';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
+import type { BinderAddMode } from '../binders/AddToBinder';
 import { isDialogOpen, isTextTarget } from '../../ui/keyboard';
 import { CARD_SIZES, useCardSize, type CardSize } from '../../ui/useCardSize';
 import { SEARCH_MAX_LENGTH } from '../../ui/search';
@@ -64,12 +65,14 @@ interface CatalogBrowserProps {
   readonly deck?: DeckAddOptions | undefined;
   /** Formulário "Adicionar à wantlist" no detalhe da carta. */
   readonly want?: WantAddMode | undefined;
+  /** Formulário "Adicionar ao Binder" no detalhe da carta. */
+  readonly binder?: BinderAddMode | undefined;
   /** Layout para espaço reduzido (filtros sempre recolhíveis). */
   readonly compact?: boolean;
 }
 
 /** Tela de catálogo: aguarda os dados e então exibe busca, filtros e resultados. */
-export function CatalogBrowser({ deck, want, compact = false }: CatalogBrowserProps) {
+export function CatalogBrowser({ deck, want, binder, compact = false }: CatalogBrowserProps) {
   const { data, phase, message, reload } = useCatalogContext();
   const { m } = useI18n();
 
@@ -87,18 +90,20 @@ export function CatalogBrowser({ deck, want, compact = false }: CatalogBrowserPr
       </section>
     );
   }
-  return <Browser data={data} deck={deck} want={want} compact={compact} />;
+  return <Browser data={data} deck={deck} want={want} binder={binder} compact={compact} />;
 }
 
 function Browser({
   data,
   deck,
   want,
+  binder,
   compact,
 }: {
   readonly data: CatalogData;
   readonly deck: DeckAddOptions | undefined;
   readonly want: WantAddMode | undefined;
+  readonly binder: BinderAddMode | undefined;
   readonly compact: boolean;
 }) {
   const [query, setQuery] = useState<CardQuery>(EMPTY_QUERY);
@@ -298,6 +303,7 @@ function Browser({
         data={data}
         deck={deck}
         want={want}
+        binder={binder}
         onClose={() => setSelected(null)}
       />
     </div>

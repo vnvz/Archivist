@@ -33,6 +33,39 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.15.0 (2026-12-03)
+
+Fase 28 --- **Binder**: a sua coleção de cartas (spec 12).
+
+-   **Binders com nome**, como as wantlists: cada entrada guarda carta,
+    edição, acabamento (Normal, Foil, Curio Foil), condição (NM, LP,
+    MP, HP, DMG) e quantidade, com observação livre (idioma, assinatura).
+    Lista com contagens e valor, editor com busca do catálogo, "+"
+    rápido (edição padrão, Normal, NM), grade ou lista com a arte da
+    edição escolhida, filtros e ordenação, desfazer/refazer e modo
+    Visualizar. Até 4.000 entradas diferentes por binder.
+-   **"Adicionar ao Binder"** no detalhe da carta (catálogo, editor de
+    deck e editor do binder), com "No Binder: N".
+-   **Valor de referência** sempre à vista (cabeçalho do editor e
+    cartão da lista), pelo preço de mercado do TCGplayer da edição e do
+    acabamento de cada entrada; a condição não altera o valor; cópias
+    sem preço contadas à parte.
+-   **Preço do Curio Foil:** o TCGplayer lista cada Curio como produto
+    à parte (`(Curio Foil)` e `(Interference Curio Foil)`); o snapshot de
+    preços passa ao esquema 2 com essas variantes e, para a Fase 27, o
+    nome do produto e o grupo de cada edição.
+-   **Exportar e importar:** texto próprio e CSV (UTF-8 com BOM,
+    separador por idioma, proteção contra fórmulas; com os ids oficiais,
+    serve de backup), importação de texto/CSV com prévia e escolha nas
+    linhas ambíguas ou não reconhecidas.
+-   **Conta:** binders sincronizam como decks e wantlists. **Exige a
+    migração `20261203000000_user_records_binder.sql` aplicada no
+    Supabase antes do deploy** (`docs/ACCOUNTS.md` §11).
+-   Link "Binders" só na navegação do desktop (a barra do celular será
+    reformulada à parte); no celular, `#/binders` e a página inicial.
+-   Cabeçalho de 760--979 px: links com menos respiro e o status do
+    catálogo com reticências, para caber em uma linha com o link novo.
+
 ## 0.14.5 (2026-12-02)
 
 -   **Editores em telas pequenas e baixas (800×600, 768×576):**

@@ -40,5 +40,10 @@ describe('rotas de torneios', () => {
     expect(parseRoute('#/tournaments/abc-1')).toEqual({ name: 'tournament', id: 'abc-1' });
     expect(routeHref({ name: 'tournament', id: 'abc-1' })).toBe('#/tournaments/abc-1');
     expect(parseRoute('#/tournaments/%E0%A4%A')).toEqual({ name: 'tournaments' });
+    expect(parseRoute('#/binders')).toEqual({ name: 'binders' });
+    expect(parseRoute('#/binders/b%201')).toEqual({ name: 'binder', id: 'b 1' });
+    expect(routeHref({ name: 'binders' })).toBe('#/binders');
+    expect(routeHref({ name: 'binder', id: 'b 1' })).toBe('#/binders/b%201');
+    expect(parseRoute('#/binders/%E0%A4%A')).toEqual({ name: 'binders' });
   });
 });

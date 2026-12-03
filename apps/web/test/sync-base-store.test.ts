@@ -43,6 +43,7 @@ describe('IndexedDbSyncBaseStore', () => {
     expect(await new IndexedDbDeckRepository({ open }).get('d1')).toEqual({ kind: 'deck', deck });
     const db = await open();
     expect([...db.objectStoreNames].sort()).toEqual([
+      'binders',
       'decks',
       'syncBases',
       'tierlists',

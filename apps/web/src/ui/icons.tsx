@@ -134,6 +134,39 @@ export function WantlistIcon() {
   );
 }
 
+/**
+ * Binder (coleção pessoal, spec 12 §6.1): fichário visto de frente, com a capa, três
+ * argolas atravessando a borda esquerda e uma grade 2×2 de bolsos para cartas.
+ */
+export function BinderIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M7 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M3 7.5h4M3 12h4M3 16.5h4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9.5 6.5H13v5H9.5ZM14 6.5h3.5v5H14ZM9.5 12.5H13v5H9.5ZM14 12.5h3.5v5H14Z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** Menu clássico (três linhas): botão do meio do contador de dano. */
 export function MenuIcon() {
   return (

@@ -578,7 +578,9 @@ try {
   );
 
   rpcMode = 'ok';
-  await dialog.getByLabel('Apagar também os decks e wantlists salvos neste navegador').check();
+  await dialog
+    .getByLabel('Apagar também os decks, wantlists, binders e outras listas salvos neste navegador')
+    .check();
   await confirm.click();
   await dialog.getByRole('heading', { name: 'Conta excluída' }).waitFor();
   ok('excluir: dados da nuvem apagados', rows.size === 0);
