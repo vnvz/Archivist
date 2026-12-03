@@ -8,7 +8,10 @@ import { addTierItems, createTierlist } from '../domain/tierlist';
 import { MemoryTierlistRepository } from '../domain/tierlist-repository';
 import { addRound, createTournament, newRound } from '../domain/tournament-ops';
 import { MemoryTournamentRepository } from '../domain/tournament-repository';
+import { addToBinder, createBinder, setBinderFinish } from '../domain/binder';
+import { MemoryBinderRepository } from '../domain/binder-repository';
 import {
+  binderSyncCollection,
   deckSyncCollection,
   tierlistSyncCollection,
   tournamentSyncCollection,
@@ -420,6 +423,69 @@ describe('torneios (kind novo, 2026-11-27)', () => {
     await old.sync();
     expect(await remote.heads()).toEqual(before);
     expect(before.some((h) => h.kind === 'tournament' && !h.deleted)).toBe(true);
+  });
+});
+
+describe('binders (kind novo, 2026-12-03)', () => {
+  // Spirit of Fire, DOA Alter #001 (ids reais).
+  const binder = (id: string) =>
+    addToBinder(createBinder({ id, name: 'Trade', now: NOW }), {
+      ...SPIRIT,
+      editionId: 'eslfpwkkbb',
+    });
+  const run = (
+    repo: MemoryBinderRepository,
+    remote: MemorySyncRemote,
+    bases = new MemorySyncBaseStore(),
+  ) =>
+    syncAll({
+      userId: USER,
+      remote,
+      bases,
+      collections: [binderSyncCollection(repo)],
+      newId: () => 'copy',
+      copyName: (name) => `${name} (other device)`,
+    });
+
+  it('sincroniza binders entre dispositivos (acabamento e condição incluídos)', async () => {
+    const remote = new MemorySyncRemote();
+    const repoA = new MemoryBinderRepository();
+    const repoB = new MemoryBinderRepository();
+    const basesA = new MemorySyncBaseStore();
+    const saved = await repoA.save(binder('b-1'), null);
+    await run(repoA, remote, basesA);
+    await run(repoB, remote);
+    const key = saved.entries[0]!;
+    await repoA.save(setBinderFinish(saved, key, 'curio-foil'), saved.revision);
+    await run(repoA, remote, basesA);
+    const repoC = new MemoryBinderRepository();
+    await run(repoC, remote);
+    const record = await repoC.get('b-1');
+    expect(record?.kind === 'binder' && record.binder.entries[0]).toMatchObject({
+      finish: 'curio-foil',
+      condition: 'NM',
+    });
+    expect((await repoB.get('b-1'))?.kind).toBe('binder');
+  });
+
+  it('nunca envia um binder ilegível', async () => {
+    const remote = new MemorySyncRemote();
+    const repo = new MemoryBinderRepository([['b-x', { ...binder('b-x'), schemaVersion: 99 }]]);
+    await run(repo, remote);
+    expect(await remote.heads()).toEqual([]);
+  });
+
+  it('app antigo (sem a coleção de binders) não baixa nem apaga binders da nuvem', async () => {
+    const remote = new MemorySyncRemote();
+    const repo = new MemoryBinderRepository();
+    await repo.save(binder('b-1'), null);
+    await run(repo, remote);
+    const before = await remote.heads();
+    const old = device(remote, 'old');
+    await old.sync();
+    await old.sync();
+    expect(await remote.heads()).toEqual(before);
+    expect(before.some((h) => h.kind === 'binder' && !h.deleted)).toBe(true);
   });
 });
 

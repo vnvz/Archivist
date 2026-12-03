@@ -431,12 +431,29 @@
     padding-block: var(--space-2);
   }
 
+  /* Com o link do Binder (6 itens no desktop), menos respiro e texto um pouco menor para
+   * caber em uma linha a partir de 760 px (medido em e2e/binders.e2e.mjs). */
   .app-header .app-nav__link {
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
+    font-size: 0.875rem;
   }
 
   .app-header .app-header__end {
     gap: var(--space-2);
+  }
+
+  /* Texto longo do status (ex.: "Carregando catálogo…") encolhe com reticências em vez de
+   * empurrar o tema para fora da tela; o leitor de tela recebe o texto inteiro. */
+  .app-header .catalog-status {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+
+  .app-header .catalog-status > span:not(.dot) {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .brand__text {

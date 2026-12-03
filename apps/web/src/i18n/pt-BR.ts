@@ -23,6 +23,7 @@ export const ptBR: Messages = {
     navTierlists: 'Tierlists',
     navTournaments: 'Torneios',
     navWantlists: 'Wantlists',
+    navBinders: 'Binders',
     navCounter: 'Contador',
     footerData: 'Dados e imagens das cartas: fontes oficiais de Grand Archive.',
     footerFan: 'Projeto de fã, não oficial.',
@@ -84,6 +85,9 @@ export const ptBR: Messages = {
     noDecks: 'Nenhum deck ainda.',
     noWantlists: 'Nenhuma wantlist ainda.',
     createWantlist: 'Criar uma wantlist',
+    seeAllBinders: 'Todos os binders',
+    noBinders: 'Nenhum binder ainda.',
+    createBinder: 'Criar um binder',
     noTierlists: 'Nenhuma tierlist ainda.',
     createTierlist: 'Criar uma tierlist',
     featuresTitle: 'Tudo o que o Archivist faz',
@@ -240,7 +244,8 @@ export const ptBR: Messages = {
       'Isso apaga para sempre sua conta e todos os decks e wantlists guardados nela. Não dá para desfazer.',
     deleteOtherDevices:
       'Outros dispositivos conectados a esta conta param de sincronizar e saem dela.',
-    deleteWipeLocal: 'Apagar também os decks e wantlists salvos neste navegador',
+    deleteWipeLocal:
+      'Apagar também os decks, wantlists, binders e outras listas salvos neste navegador',
     deleteKeepLocal: 'Desmarcado, eles continuam neste navegador e funcionam sem conta.',
     deleteUnderstand: 'Entendo que isso não pode ser desfeito',
     deleteConfirm: 'Excluir conta para sempre',
@@ -253,7 +258,8 @@ export const ptBR: Messages = {
     deletedTitle: 'Conta excluída',
     deletedText: 'Sua conta e os decks e wantlists guardados nela foram excluídos.',
     deletedLocalKept: 'Os decks e wantlists deste navegador continuam aqui.',
-    deletedLocalWiped: 'Os decks e wantlists deste navegador também foram apagados.',
+    deletedLocalWiped:
+      'Os decks, wantlists, binders e outras listas deste navegador também foram apagados.',
     syncIdle: 'Aguardando sincronização…',
     syncing: 'Sincronizando…',
     synced: (time: string) => `Sincronizado às ${time}`,
@@ -383,6 +389,9 @@ export const ptBR: Messages = {
     addToMenuLabel: 'Outros destinos',
     addToWantlist: 'Adicionar a uma wantlist',
     addToThisWantlist: 'Adicionar a esta wantlist',
+    addToBinder: 'Adicionar ao Binder',
+    addToThisBinder: 'Adicionar a este binder',
+    inBinders: (n) => `No Binder: ${n}`,
   },
 
   deckList: {
@@ -1541,6 +1550,12 @@ export const ptBR: Messages = {
     save: 'Não foi possível salvar a tierlist.',
     remove: 'Não foi possível excluir a tierlist.',
   },
+  binderStorage: {
+    readAll: 'Não foi possível ler os binders salvos.',
+    read: 'Não foi possível ler o binder.',
+    save: 'Não foi possível salvar o binder.',
+    remove: 'Não foi possível excluir o binder.',
+  },
   wantlistStorage: {
     readAll: 'Não foi possível ler as wantlists salvas.',
     read: 'Não foi possível ler a wantlist.',
@@ -1667,6 +1682,225 @@ export const ptBR: Messages = {
     remove: (name) => `Remover ${name} da wantlist`,
   },
 
+  binderErrors: {
+    nameRequired: 'O nome do binder é obrigatório.',
+    nameTooLong: (max) => `O nome do binder pode ter no máximo ${max} caracteres.`,
+    noteTooLong: (max) => `A observação pode ter no máximo ${max} caracteres.`,
+    invalidQuantity: (max) => `A quantidade deve ser um número inteiro de 1 a ${max}.`,
+    full: (max) =>
+      `Este binder já tem ${max} entradas diferentes (carta, edição, acabamento e condição), o limite por binder. Crie outro binder para o restante.`,
+    deletedElsewhere: 'O binder foi excluído em outra aba ou janela.',
+    changedElsewhere: 'O binder foi alterado em outra aba ou janela depois de aberto aqui.',
+    notWritable:
+      'Este binder foi salvo por uma versão mais nova do app ou está ilegível: ele não foi sobrescrito.',
+    notFound: 'Binder não encontrado.',
+  },
+
+  binders: {
+    title: 'Binders',
+    newBinder: 'Novo binder',
+    intro:
+      'Sua coleção de cartas, salva neste navegador: cada carta com edição, acabamento e condição.',
+    introSynced:
+      'Sua coleção de cartas, sincronizada com a sua conta: cada carta com edição, acabamento e condição.',
+    loading: 'Carregando binders…',
+    loadError: 'Erro ao ler os binders.',
+    emptyTitle: 'Nenhum binder ainda',
+    emptyText:
+      'Registre as cartas que você tem — edição, acabamento (Normal, Foil, Curio Foil) e condição — e veja um valor de referência da sua coleção.',
+    createHint: 'Crie um binder e adicione cartas do catálogo oficial.',
+    fromCatalog: 'Explorar o catálogo',
+    fromCatalogHint: 'Abra uma carta e use “Adicionar ao Binder”.',
+    unreadable: 'Binder ilegível',
+    untitled: 'Minha coleção',
+    create: 'Criar binder',
+    renameTitle: 'Renomear binder',
+    deletedNotice: (name) => `Binder “${name}” excluído.`,
+    badge: 'Binder',
+    emptyList: 'Nenhuma carta ainda',
+    counts: (total, distinct) =>
+      `${plural(total, 'cópia', 'cópias')} · ${plural(distinct, 'carta diferente', 'cartas diferentes')}`,
+  },
+
+  binderFinish: {
+    normal: 'Normal',
+    foil: 'Foil',
+    'curio-foil': 'Curio Foil',
+  },
+
+  binderCondition: {
+    NM: 'Near Mint (NM)',
+    LP: 'Lightly Played (LP)',
+    MP: 'Moderately Played (MP)',
+    HP: 'Heavily Played (HP)',
+    DMG: 'Damaged (DMG)',
+  },
+
+  binderAdd: {
+    loading: 'Carregando binders…',
+    formLabel: 'Adicionar ao Binder',
+    binder: 'Binder',
+    option: (name, n) => `${name} (${n})`,
+    newOption: '+ Novo binder…',
+    newName: 'Nome do novo binder',
+    defaultName: 'Minha coleção',
+    noEdition: 'Esta carta não tem edição no catálogo, então não pode entrar num binder.',
+    edition: 'Edição',
+    editionOption: (set, prefix, number) => `${set} (${prefix}) #${number}`,
+    finish: 'Acabamento',
+    condition: 'Condição',
+    quantity: 'Quantidade',
+    note: 'Observação (opcional)',
+    notePlaceholder: 'ex.: japonesa, assinada',
+    submit: 'Adicionar ao Binder',
+    submitFixed: 'Adicionar a este binder',
+    added: (quantity, card, binder) => `${quantity}× ${card} adicionada(s) a “${binder}”.`,
+    open: 'Abrir binder',
+  },
+
+  binderEditor: {
+    opening: 'Abrindo binder…',
+    notFound: 'Binder não encontrado',
+    notFoundDetail: 'Ele pode ter sido excluído, ou o endereço está errado.',
+    deleted: 'Binder excluído',
+    deletedDetail: 'Este binder foi excluído em outra aba ou janela.',
+    unreadable: 'Binder ilegível',
+    unreadableKept: 'Ele continua salvo como está e não é sobrescrito.',
+    openError: 'Não foi possível abrir o binder',
+    back: 'Voltar aos binders',
+    myBinders: '← Binders',
+    name: 'Nome do binder',
+    exportImport: 'Exportar / importar',
+    copies: (n) => plural(n, 'cópia', 'cópias'),
+    unique: (n) => plural(n, 'carta diferente', 'cartas diferentes'),
+    entriesOf: (n, max) => `${n} / ${max} entradas`,
+    fullHint: (max) =>
+      `Este binder chegou ao limite de ${max} entradas diferentes. Crie outro binder para mais cartas.`,
+    listTab: (n) => `Binder (${n})`,
+    noCatalog: 'Sem o catálogo não dá para adicionar cartas, mas o binder continua editável.',
+    region: (name) => `Binder: ${name}`,
+    filterLabel: 'Filtrar o binder',
+    filterText: 'Nome',
+    filterTextPlaceholder: 'Buscar neste binder',
+    filterSet: 'Coleção',
+    all: 'Todos',
+    finish: 'Acabamento',
+    condition: 'Condição',
+    sort: 'Ordenar por',
+    sortBy: {
+      name: 'Nome',
+      set: 'Coleção e número',
+      rarity: 'Raridade',
+      cost: 'Custo',
+      quantity: 'Quantidade',
+    },
+    clearFilters: 'Limpar filtros',
+    owned: 'Cartas',
+    showing: (shown, total) => `Mostrando ${shown} de ${total} entradas.`,
+    emptyTitle: 'Este binder está vazio',
+    emptyHint: (phone) =>
+      phone
+        ? 'Abra “Buscar cartas”, encontre uma carta e toque em + para adicionar uma cópia (edição padrão, Normal, NM). Abra a carta para escolher edição, acabamento e condição.'
+        : 'Busque cartas à esquerda e use + para adicionar uma cópia (edição padrão, Normal, NM). Abra a carta para escolher edição, acabamento e condição.',
+    noMatches: 'Nenhuma carta deste binder atende aos filtros.',
+    notes: 'Notas',
+    notesPlaceholder: 'ex.: onde as cartas estão guardadas',
+    details: (name) => `Ver detalhes de ${name}`,
+    editionOf: (name) => `Edição de ${name}`,
+    finishOf: (name) => `Acabamento de ${name}`,
+    conditionOf: (name) => `Condição de ${name}`,
+    noteOf: (name) => `Observação de ${name}`,
+    unknownEdition: 'Edição fora do catálogo atual',
+    editionOption: (set, prefix, number, rarity) => `${set} (${prefix}) #${number} · ${rarity}`,
+    notePlaceholder: 'Observação (ex.: japonesa)',
+    removeOne: (name) => `Remover uma cópia de ${name}`,
+    addOne: (name) => `Adicionar uma cópia de ${name}`,
+    remove: (name) => `Remover ${name} do binder`,
+  },
+
+  binderValue: {
+    label: 'Valor de referência',
+    noValue: 'sem preço ainda',
+    loading: 'Carregando preços…',
+    unavailable: 'Preços indisponíveis no momento.',
+    basis:
+      'Preço de mercado do TCGplayer da edição e do acabamento de cada entrada (menor anúncio quando não há preço de mercado). A condição não altera o valor. Não é preço de venda.',
+    unpriced: (n) => `${plural(n, 'cópia', 'cópias')} sem preço`,
+    lowFallback: (n) => `${plural(n, 'cópia', 'cópias')} pelo menor anúncio`,
+    detailsLabel: (value) => `Valor de referência ${value}: detalhes`,
+    missingList: 'Sem preço',
+    reason: {
+      'unknown-card': 'carta fora do catálogo',
+      'not-checked': 'edição ainda não verificada',
+      'not-found': 'edição não encontrada no TCGplayer',
+      'no-curio': 'sem Curio Foil desta edição no TCGplayer',
+      'no-price': 'sem anúncios neste acabamento',
+    },
+    tag: (value) => `Valor ${value}`,
+    lowMark: '(menor anúncio)',
+  },
+
+  binderExport: {
+    title: 'Exportar ou importar',
+    tabs: { text: 'Texto', csv: 'Planilha (CSV)', import: 'Importar' },
+    textIntro:
+      'Uma carta por linha: quantidade, nome, [coleção #número], [acabamento, condição] e // observação. Dá para importar de volta aqui.',
+    noCatalog:
+      'O catálogo de cartas não está carregado: coleção, número e nomes podem sair incompletos.',
+    textLabel: 'Binder em texto',
+    csvIntro:
+      'Uma planilha com uma linha por entrada (quantidade, nome, coleção, número, raridade, acabamento, condição, observação), pronta para o Excel ou apps parecidos.',
+    separator: 'Separador de colunas',
+    separatorSemicolon: 'Ponto e vírgula (;) — Excel em português',
+    separatorComma: 'Vírgula (,)',
+    csvBackup:
+      'O arquivo também leva os ids oficiais da carta e da edição, então importá-lo de volta restaura cada entrada exatamente: use como backup.',
+    downloadCsv: 'Baixar CSV',
+    importIntro:
+      'Cole um texto exportado de um binder ou abra um arquivo .txt/.csv. Você verá uma prévia antes de qualquer coisa ser salva.',
+    importLabel: 'Cartas a importar',
+    importPlaceholder: '3 Spirit of Fire [DOA Alter #001] [Foil, NM]',
+    analyze: 'Ver prévia',
+    openFile: 'Abrir arquivo…',
+    nothingFound: 'Nenhuma linha de carta encontrada.',
+    summary: (format, copies, entries) =>
+      `${format}: ${plural(copies, 'cópia', 'cópias')} em ${plural(entries, 'entrada', 'entradas')} prontas para importar`,
+    formatCsv: 'Planilha',
+    formatText: 'Texto',
+    skipped: (n) =>
+      `${plural(n, 'linha será pulada', 'linhas serão puladas')}, a menos que você escolha`,
+    assumedEdition:
+      'Linhas sem [coleção #número] usam a edição padrão da carta. Confira depois de importar.',
+    destination: 'Importar para',
+    destinationThis: (name) => `Este binder (${name})`,
+    destinationNew: 'Um binder novo',
+    newName: 'Nome do novo binder',
+    defaultName: 'Coleção importada',
+    mergeNote: (max) =>
+      `Cartas que já estão no binder têm as quantidades somadas. Limite: ${max} entradas diferentes por binder.`,
+    confirm: (n) => `Importar ${plural(n, 'cópia', 'cópias')}`,
+    created: (name) => `Binder “${name}” criado.`,
+    openCreated: 'Abrir binder',
+    line: (n) => `Linha ${n}:`,
+    invalid: {
+      format:
+        'Não entendida. Esperado: quantidade, nome, [coleção #número], [acabamento, condição].',
+      quantity: 'Quantidade inválida (um número inteiro de 1 a 999).',
+      finish: 'Acabamento desconhecido (use Normal, Foil ou Curio Foil).',
+      condition: 'Condição desconhecida (use NM, LP, MP, HP ou DMG).',
+      tag: 'Acabamento ou condição desconhecidos (Normal, Foil, Curio Foil; NM, LP, MP, HP, DMG).',
+    },
+    problem: {
+      'unknown-card': 'Carta não encontrada. Escolha uma carta parecida ou pule a linha.',
+      'ambiguous-card': 'Mais de uma carta tem este nome. Escolha qual.',
+      'unknown-edition': 'Esta edição não foi encontrada para a carta. Escolha a edição ou pule.',
+      'ambiguous-edition': 'Mais de uma edição corresponde. Escolha qual.',
+    },
+    chooseFor: (n) => `Escolha para a linha ${n}`,
+    skip: 'Pular esta linha',
+    option: (name, prefix, number, rarity) => `${name} — ${prefix} #${number} · ${rarity}`,
+  },
+
   share: {
     label: 'Deck compartilhado',
     loading: 'Carregando o catálogo de cartas…',
@@ -1711,6 +1945,7 @@ export const ptBR: Messages = {
       tier: 'O rótulo do tier contém uma palavra que não é permitida. Escolha outro.',
       deck: 'O nome do deck contém uma palavra que não é permitida. Escolha outro nome.',
       wantlist: 'O nome da wantlist contém uma palavra que não é permitida. Escolha outro nome.',
+      binder: 'O nome do binder contém uma palavra que não é permitida. Escolha outro nome.',
       folder: 'O nome da pasta contém uma palavra que não é permitida. Escolha outro nome.',
       tag: 'Uma tag contém uma palavra que não é permitida. Remova ou troque a tag.',
       version: 'O nome da versão contém uma palavra que não é permitida. Escolha outro nome.',
@@ -1878,7 +2113,8 @@ export const ptBR: Messages = {
     accActive30: 'Ativas, 30 dias',
     accWithData: 'Com dados sincronizados',
     accLinks: 'Links curtos',
-    recordsNote: 'Decks, wantlists, tierlists e torneios salvos em contas (sem os excluídos).',
+    recordsNote:
+      'Decks, wantlists, tierlists, torneios e binders salvos em contas (sem os excluídos).',
 
     healthRelease: 'Versão do site (esta página)',
     healthCatalog: 'Catálogo de cartas atualizado',
@@ -1927,6 +2163,7 @@ export const ptBR: Messages = {
       wantlist: 'Wantlists',
       tierlist: 'Tierlists',
       tournament: 'Torneios',
+      binder: 'Binders',
     },
     feedbackKinds: {
       bug: 'Erro',

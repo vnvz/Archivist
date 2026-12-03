@@ -10,6 +10,7 @@ import {
 } from './infer';
 import { GA_SET_TO_TCGPLAYER_GROUPS } from './set-map';
 import type {
+  CurioPrice,
   EditionPrice,
   PriceRow,
   TcgGroup,
@@ -37,7 +38,22 @@ import type {
  * 6. Ainda empatado: o produto sem variante no nome (`(Curio Foil)`,
  *    `(Extended Art)`, qualificatórios…), que corresponde à impressão comum.
  * 7. Sobrou um: casou. Senão, `ambiguous` (tratado como não encontrado).
+ *
+ * Curio Foil (spec 12 §7.1), regra **separada** da escolha acima (a regra 6 continua
+ * escolhendo a impressão comum para Normal/Foil): para a edição casada, procura no mesmo
+ * grupo os produtos com o mesmo número, o mesmo nome e a mesma raridade cujo sufixo esteja
+ * na tabela `CURIO_SUFFIXES`. Exatamente um: vira `curio`. Mais de um: nenhum (ambíguo,
+ * no relatório). Nunca o preço de outro produto.
  */
+
+/**
+ * Sufixos de nome do TCGplayer que marcam a variante Curio Foil, verificados em todos os
+ * 57 grupos de GA no TCGCSV (2026-12-03, `last-updated` 2026-12-02T20:05:44+0000):
+ * `(Curio Foil)` 250 produtos (PTM, RDO, SP4) e `(Interference Curio Foil)` 137 (PRD).
+ * Não há "Aurora" em nenhum nome: o Curio Foil Aurora de Radiant Origins é listado como
+ * `(Curio Foil)`. Tabela explícita, nunca um "contém Curio".
+ */
+export const CURIO_SUFFIXES: readonly string[] = ['Curio Foil', 'Interference Curio Foil'];
 
 export type MatchOutcome = 'matched' | 'no-price' | UnmatchedReason;
 
@@ -63,8 +79,23 @@ export interface UnmatchedEdition {
   readonly reason: UnmatchedReason;
 }
 
+/** Produto Curio que nenhuma edição recebeu (para revisão; o build nunca falha por isso). */
+export interface UnattachedCurio {
+  readonly productId: number;
+  readonly groupId: number;
+  readonly name: string;
+  readonly number: string | null;
+  readonly reason: 'no-edition' | 'ambiguous';
+}
+
 export interface PriceMatchReport {
   readonly totalEditions: number;
+  /** Variantes Curio Foil: ligadas a uma edição (com e sem preço) e as que sobraram. */
+  readonly curio: {
+    readonly attached: number;
+    readonly priced: number;
+    readonly unattached: readonly UnattachedCurio[];
+  };
   readonly counts: Readonly<Record<MatchOutcome, number>>;
   readonly byPrefix: Readonly<Record<string, Readonly<Partial<Record<MatchOutcome, number>>>>>;
   /** Prefixos do GA ausentes da tabela e sem inferência (sets novos). */
@@ -114,6 +145,16 @@ function productRarity(product: TcgProduct): string | null {
 }
 
 const isFirstEditionPrefix = (prefix: string) => prefix.endsWith(' 1st');
+
+const isCurioProduct = (product: TcgProduct) =>
+  nameTags(product.name).some((tag) => CURIO_SUFFIXES.includes(tag));
+
+/** Linha de preço do Curio: a `Foil`; sem ela, a única outra linha do mesmo produto. */
+function curioRow(prices: readonly TcgPrice[]): PriceRow | null {
+  const foil = prices.find((p) => p.subTypeName === 'Foil');
+  if (foil) return priceRow(foil);
+  return prices.length === 1 && prices[0] ? priceRow(prices[0]) : null;
+}
 
 function priceRow(price: TcgPrice): PriceRow | null {
   if (price.marketPrice === null && price.lowPrice === null) return null;
@@ -169,6 +210,9 @@ export function matchEditions(input: MatchInput): MatchResult {
   const productUsers = new Map<number, EditionId[]>();
   const prefixOf = new Map<EditionId, string>();
   let totalEditions = 0;
+  const attachedCurio = new Set<number>();
+  const ambiguousCurio = new Set<number>();
+  let curioPriced = 0;
 
   const record = (card: CatalogCard, edition: CardEdition, outcome: MatchOutcome) => {
     counts[outcome] += 1;
@@ -256,10 +300,35 @@ export function matchEditions(input: MatchInput): MatchResult {
         if (price.subTypeName === 'Normal') normal = priceRow(price);
         else if (price.subTypeName === 'Foil') foil = priceRow(price);
       }
+      // Curio Foil: mesmo grupo, número, nome e raridade da impressão comum escolhida.
+      let curio: CurioPrice | null = null;
+      if (!isCurioProduct(product)) {
+        const variants = (byGroup.get(product.groupId)?.get(number) ?? []).filter(
+          (p) =>
+            isCurioProduct(p) &&
+            productNameMatches(p, wantedName) &&
+            productRarity(p) === productRarity(product),
+        );
+        if (variants.length > 1) {
+          for (const p of variants) ambiguousCurio.add(p.productId);
+        } else if (variants[0]) {
+          const row = curioRow(pricesByProduct.get(variants[0].productId) ?? []);
+          curio = {
+            productId: variants[0].productId,
+            productName: variants[0].name,
+            ...(row ? { row } : {}),
+          };
+          attachedCurio.add(variants[0].productId);
+          if (row) curioPriced += 1;
+        }
+      }
       editions[edition.id] = {
         productId: product.productId,
+        productName: product.name,
+        groupId: product.groupId,
         ...(normal ? { normal } : {}),
         ...(foil ? { foil } : {}),
+        ...(curio ? { curio } : {}),
       };
       const users = productUsers.get(product.productId);
       if (users) users.push(edition.id);
@@ -283,11 +352,29 @@ export function matchEditions(input: MatchInput): MatchResult {
     .filter((group) => !usedGroups.has(group.groupId))
     .sort((a, b) => a.groupId - b.groupId);
 
+  // Curios de grupos usados que não foram ligados a nenhuma edição (relatório).
+  const unattachedCurio: UnattachedCurio[] = input.products
+    .filter(
+      (p) => isCurioProduct(p) && usedGroups.has(p.groupId) && !attachedCurio.has(p.productId),
+    )
+    .map((p) => ({
+      productId: p.productId,
+      groupId: p.groupId,
+      name: p.name,
+      number: p.number,
+      reason: ambiguousCurio.has(p.productId) ? ('ambiguous' as const) : ('no-edition' as const),
+    }));
+
   return {
     editions,
     unmatched,
     report: {
       totalEditions,
+      curio: {
+        attached: attachedCurio.size,
+        priced: curioPriced,
+        unattached: unattachedCurio,
+      },
       counts,
       byPrefix,
       unmappedPrefixes: [...unmappedPrefixes].sort(),

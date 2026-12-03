@@ -247,7 +247,8 @@
     order: 7;
   }
 
-  .card-detail__info > .want-add-section {
+  .card-detail__info > .want-add-section,
+  .card-detail__info > .binder-add-section {
     order: 8;
   }
 

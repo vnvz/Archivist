@@ -162,7 +162,7 @@ for (const scheme of ['dark', 'light']) {
     `${tag} detalhe da carta com "Adicionar a uma wantlist"`,
     await audit(page, 'dialog[open]'),
   );
-  await card.getByLabel('Observação (opcional)').fill('Foil');
+  await card.locator('.want-add').getByLabel('Observação (opcional)').fill('Foil');
   await card.getByRole('button', { name: 'Adicionar à wantlist' }).click();
   await card.getByRole('link', { name: 'Abrir wantlist' }).click();
   await page.locator('.want-entry').first().waitFor();

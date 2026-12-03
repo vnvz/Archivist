@@ -16,11 +16,12 @@ import { createDatabaseOpener, promisifyRequest, transactionDone } from '../lib/
  * - 4: `tierlists` (2026-11-24). Os stores anteriores ficam intactos.
  * - 5: `tournaments` e `tournamentPhotos` (2026-11-27, spec 09): torneios e as fotos das
  *   listas usadas (o arquivo fica aqui; o registro do torneio guarda só os metadados).
+ * - 6: `binders` (2026-12-03, spec 12): coleção pessoal. Os stores anteriores ficam intactos.
  */
 export const USER_DB_NAME = 'ga-deckbuilder-user';
-export const USER_DB_VERSION = 5;
+export const USER_DB_VERSION = 6;
 
-export type UserStore = 'decks' | 'wantlists' | 'tierlists' | 'tournaments';
+export type UserStore = 'decks' | 'wantlists' | 'tierlists' | 'tournaments' | 'binders';
 
 export const TOURNAMENT_PHOTOS_STORE = 'tournamentPhotos';
 
@@ -38,6 +39,7 @@ export function upgradeUserDb(db: IDBDatabase, oldVersion: number): void {
     db.createObjectStore('tournaments', { keyPath: 'id' });
     db.createObjectStore(TOURNAMENT_PHOTOS_STORE, { keyPath: 'photoId' });
   }
+  if (oldVersion < 6) db.createObjectStore('binders', { keyPath: 'id' });
 }
 
 export interface UserDbOptions {

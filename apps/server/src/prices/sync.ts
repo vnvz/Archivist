@@ -126,6 +126,16 @@ export function summarizeReport(report: PriceMatchReport, source?: PriceSource):
       `(set sem mapa: ${counts['unmapped-set']}, sem set no TCGplayer: ${counts['no-tcgplayer-set']}, ` +
       `número: ${counts['no-number-match']}, nome: ${counts['name-mismatch']}, ambíguas: ${counts.ambiguous}).`,
   ];
+  lines.push(
+    `Curio Foil: ${report.curio.attached} variantes ligadas a edições (${report.curio.priced} com preço), ` +
+      `${report.curio.unattached.length} sem edição correspondente.`,
+  );
+  for (const curio of report.curio.unattached.slice(0, 20)) {
+    lines.push(
+      `AVISO: Curio sem edição (${curio.reason}): ${curio.name} #${curio.number ?? '?'} ` +
+        `(produto ${curio.productId}, grupo ${curio.groupId}).`,
+    );
+  }
   for (const set of report.inferredSets) {
     lines.push(
       `AVISO: set novo inferido, confirme e copie para set-map.ts: '${set.prefix}': ` +

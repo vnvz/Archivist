@@ -1,4 +1,11 @@
 import {
+  BINDER_ENTRIES_MAX,
+  BINDER_NAME_MAX_LENGTH,
+  BINDER_NOTES_MAX_LENGTH,
+  BINDER_NOTE_MAX_LENGTH,
+  BINDER_QUANTITY_MAX,
+} from './binder';
+import {
   DECK_NAME_MAX_LENGTH,
   DECK_NOTES_MAX_LENGTH,
   DECK_QUANTITY_MAX,
@@ -30,9 +37,10 @@ import {
  * regras de jogo: o limite de cópias de um formato continua no `validateDeck`.
  *
  * Fonte única: os leitores (`parseStoredDeck` e equivalentes) recusam o que passa daqui
- * (o registro vira "ilegível", preservado), a interface não deixa chegar perto, e a
- * migração `supabase/migrations/20261129000000_server_side_validation.sql` repete os
- * mesmos números no banco (um teste, `apps/web/test/record-limits.test.ts`, confere).
+ * (o registro vira "ilegível", preservado), a interface não deixa chegar perto, e o banco
+ * repete os mesmos números em `user_records_limits()` (última definição:
+ * `supabase/migrations/20261203000000_user_records_binder.sql`; um teste,
+ * `apps/web/test/record-limits.test.ts`, confere).
  *
  * Os tetos de texto ficam um pouco acima do que a interface aceita (margem para registros
  * antigos e para o banco nunca recusar o que o app gravou).
@@ -89,6 +97,14 @@ export const RECORD_LIMITS = {
     /** Foto da lista: lado em pixels (o app reduz a 2000) e bytes (limite do bucket). */
     photoSide: 10_000,
     photoBytes: TOURNAMENT_PHOTO_LIMITS.bucketBytes,
+  },
+  binder: {
+    name: BINDER_NAME_MAX_LENGTH * 2,
+    notes: BINDER_NOTES_MAX_LENGTH,
+    /** Combinações carta/edição/acabamento/condição (medido para caber em `recordBytes`). */
+    entries: BINDER_ENTRIES_MAX,
+    note: BINDER_NOTE_MAX_LENGTH * 2,
+    quantity: BINDER_QUANTITY_MAX,
   },
 } as const;
 
@@ -153,4 +169,5 @@ export const RECORD_KEYS = {
     'updatedAt',
     'revision',
   ],
+  binder: ['schemaVersion', 'id', 'name', 'entries', 'notes', 'createdAt', 'updatedAt', 'revision'],
 } as const;

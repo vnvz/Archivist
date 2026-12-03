@@ -33,6 +33,7 @@ import type { Messages } from '../../i18n/en';
 import type { ApplyOptions } from './useDeckEditor';
 import { displayZones, type ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
+import type { BinderAddMode } from '../binders/AddToBinder';
 import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
 import { SideboardPoints } from './SideboardPoints';
 
@@ -41,6 +42,7 @@ import { Bump } from '../../ui/Bump';
 export type { DeckViewMode };
 
 const WANT_PICK: WantAddMode = { kind: 'pick' };
+const BINDER_PICK: BinderAddMode = { kind: 'pick' };
 
 interface DeckViewProps {
   readonly deck: Deck;
@@ -325,6 +327,7 @@ export function DeckView({
           onClose={() => setSelected(null)}
           deck={viewing ? undefined : deckAdd}
           want={viewing ? undefined : WANT_PICK}
+          binder={viewing ? undefined : BINDER_PICK}
           entry={
             selected && selectedEntry
               ? {

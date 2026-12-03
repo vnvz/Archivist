@@ -225,6 +225,10 @@ Protector entrava sem ter essa edição).
 | `server/prices` | Busca, montagem do snapshot, `PriceService`, build estático que nunca falha, rotas `/api/prices*` | 17 |
 | `web/prices`, `web/features/prices` | Carga e cache dos preços, preferência de moeda; bloco de preço no detalhe e painel "Preço do deck" | 17 |
 | `web/ui/InfoTip.tsx` | Balão de informação acessível (mouse, foco, toque; Esc esconde), usado no Sideboard em pontos e nos preços | 16/17 |
+| `core/domain/binder.ts`, `binder-repository.ts`, `binder-view.ts` | Binder: entradas (carta, edição, acabamento, condição), operações, limites, leitura segura e filtro/ordenação (§5.28) | 28 |
+| `core/prices/binder-price.ts` | Valor de referência do binder pela edição e acabamento de cada entrada, inclusive Curio Foil (§5.28) | 28 |
+| `core/interchange/binder-text.ts`, `binder-csv.ts` | Texto e CSV do binder; importação com prévia (`IMPORT-EXPORT.md` §8) | 28 |
+| `web/features/binders`, `web/features/prices/BinderValue.tsx` | Seção Binder (lista, editor, exportar/importar), "Adicionar ao Binder" no detalhe da carta, valor de referência | 28 |
 
 ## 5. Decisões principais
 
@@ -311,6 +315,9 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
 - O navegador continua sendo a fonte de verdade da interface. Com conta (opcional), a
   sincronização (§5.10) copia decks e wantlists de/para a nuvem pelos mesmos repositórios.
   Banco do usuário versão 3 (2026-11-18): object store `syncBases`.
+- **Versão 6 (2026-12-03, Binder):** object store `binders`. O teste
+  `apps/web/test/indexeddb-binder-repository.test.ts` abre um banco v5 com deck, wantlist, tierlist,
+  torneio, foto e base de sincronização e confere que tudo continua lá depois da atualização.
 
 ### 5.4 Validação (Fase 4)
 Baseada no **ruleset oficial em JSON** (`GET /omnidex/decklist-validator?format=`), já incluído no
@@ -1033,6 +1040,32 @@ e o armazenamento do navegador pode ser editado. Detalhes em `ACCOUNTS.md` §10.
   por instância); o IP só vem de `x-real-ip`/`x-forwarded-for` atrás da Vercel (`clientIp`).
 - **CSP:** `apps/web/config/csp.ts` põe no `index.html` do build um `connect-src` com o host exato
   do Supabase, somado ao cabeçalho de `vercel.json`.
+
+### 5.28 Binder (Fase 28, 2026-12-03)
+
+Coleção pessoal em vários binders com nome (spec `docs/specs/12-BINDER.md`), no mesmo molde das
+wantlists.
+
+- **Modelo (`core/domain/binder.ts`):** entrada = `cardId` + `editionId` (obrigatória) + `finish`
+  (`normal`, `foil`, `curio-foil`; todo padrão Curio é `curio-foil`) + `condition` (`NM`…`DMG`,
+  padrão NM) + `quantity` (1–999) + `note` (até 60) + `nameSnapshot`. A chave é carta + edição +
+  acabamento + condição: adicionar a mesma chave soma; trocar edição, acabamento ou condição para a
+  de outra entrada junta as duas (soma; a observação do destino fica). Até **4.000 entradas** por
+  binder (medido: o pior caso com 5.000 passava de 1 MB por registro).
+- **Leitura (`binder-repository.ts`):** fora das listas fechadas, acima dos tetos ou com chave
+  desconhecida no topo vira "ilegível" (preservado, nunca sobrescrito); entradas repetidas são
+  somadas na leitura (registro marcado como migrado).
+- **Persistência e sincronização:** IndexedDB v6 (`binders`), `IndexedDbBinderRepository`,
+  `binder-events.ts` (BroadcastChannel), `RecordSaver` no editor; `binderSyncCollection` com
+  `kind 'binder'` (precisa da migração `20261203000000_user_records_binder.sql`, `ACCOUNTS.md` §11).
+- **Telas (`web/features/binders`):** lista, editor (busca do catálogo à esquerda, "+" com 1 cópia da
+  edição padrão, Normal, NM; lista ou grade com a arte da edição; filtro por nome, coleção,
+  acabamento e condição; ordenação por nome, coleção, raridade, custo e quantidade; desfazer/refazer;
+  modo Visualizar), "Adicionar ao Binder" no detalhe da carta e até 3 binders na página inicial. O
+  link "Binders" fica só na navegação do desktop (a barra do celular será reformulada à parte).
+- **Valor (`core/prices/binder-price.ts`):** edição e acabamento exatos de cada entrada (Curio Foil
+  pelo produto Curio do snapshot, `PRICES.md` §5.1); a condição não altera o preço; cópias sem preço
+  ficam fora do total e são contadas à parte.
 
 ## 6. Execução e implantação
 

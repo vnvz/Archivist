@@ -96,6 +96,7 @@ describe('atualização do banco do usuário (v1 → atual)', () => {
     const db = await open();
     expect(db.version).toBe(USER_DB_VERSION);
     expect([...db.objectStoreNames].sort()).toEqual([
+      'binders',
       'decks',
       'syncBases',
       'tierlists',

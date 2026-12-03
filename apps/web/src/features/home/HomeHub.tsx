@@ -2,8 +2,11 @@ import { useMemo, type ReactNode } from 'react';
 import {
   allTierItems,
   countTierItems,
+  countBinderCards,
+  countBinderUnique,
   countWants,
   getDefaultEdition,
+  type Binder,
   type Deck,
   type Tierlist,
   type Wantlist,
@@ -23,12 +26,13 @@ export const HUB_LISTS = 3;
 
 /**
  * Página inicial de quem já usa o site: um painel com o que a pessoa estava
- * fazendo (decks, wantlists e tierlists alterados por último) e atalhos para
+ * fazendo (decks, wantlists, binders e tierlists alterados por último) e atalhos para
  * começar algo novo. A apresentação do site fica para quem chega pela primeira vez.
  */
 export function HomeHub(props: {
   readonly decks: readonly Deck[];
   readonly wantlists: readonly Wantlist[];
+  readonly binders: readonly Binder[];
   readonly tierlists: readonly Tierlist[];
   readonly actions: ReactNode;
 }) {
@@ -76,6 +80,19 @@ export function HomeHub(props: {
           <ul className="hub__rows">
             {props.wantlists.map((wantlist) => (
               <HubWantlist key={wantlist.id} wantlist={wantlist} />
+            ))}
+          </ul>
+        </HubSection>
+        <HubSection
+          id="hub-binders"
+          title={m.app.navBinders}
+          all={{ name: 'binders' }}
+          allLabel={props.binders.length > 0 ? t.seeAllBinders : t.createBinder}
+          empty={props.binders.length === 0 ? t.noBinders : null}
+        >
+          <ul className="hub__rows">
+            {props.binders.map((binder) => (
+              <HubBinder key={binder.id} binder={binder} />
             ))}
           </ul>
         </HubSection>
@@ -193,6 +210,31 @@ function HubWantlist({ wantlist }: { readonly wantlist: Wantlist }) {
       name={wantlist.name}
       detail={m.wantlists.counts(countWants(wantlist), wantlist.entries.length)}
       updatedAt={wantlist.updatedAt}
+    />
+  );
+}
+
+function HubBinder({ binder }: { readonly binder: Binder }) {
+  const { data } = useCatalogContext();
+  const { m } = useI18n();
+  const first = binder.entries
+    .map((e) => ({ e, card: data?.byId.get(e.cardId) }))
+    .find((x) => x.card);
+  const imageUrl =
+    first?.card && data
+      ? editionImageUrl(
+          data.imageBaseUrl,
+          first.card.editions.find((ed) => ed.id === first.e.editionId) ??
+            getDefaultEdition(first.card),
+        )
+      : null;
+  return (
+    <HubRow
+      href={routeHref({ name: 'binder', id: binder.id })}
+      imageUrl={imageUrl}
+      name={binder.name}
+      detail={m.binders.counts(countBinderCards(binder), countBinderUnique(binder))}
+      updatedAt={binder.updatedAt}
     />
   );
 }

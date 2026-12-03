@@ -148,8 +148,8 @@ TCGplayer é de outra carta.
 
 ## 5. Snapshot e preço do deck
 
-`PriceSnapshot` (`core/prices/types.ts`): `editions` (edição → `{ productId, normal?, foil?,
-note? }`, cada linha `{ market, low }` em USD), `unmatched` (edição → motivo; permite diferenciar
+`PriceSnapshot` (`core/prices/types.ts`, esquema 2 desde 2026-12-03): `editions` (edição →
+`{ productId, productName?, groupId?, normal?, foil?, curio?, note? }`, cada linha `{ market, low }` em USD), `unmatched` (edição → motivo; permite diferenciar
 "não encontrada" de "preço não carregado"), `fx` (ou `null`), `source` (`tcgcsvUpdatedAt`,
 `catalogVersion`) e `version` (hash do conteúdo). `PriceMeta` + guardas `isPriceSnapshot` /
 `isPriceMeta`.
@@ -170,6 +170,36 @@ note? }`, cada linha `{ market, low }` em USD), `unmatched` (edição → motivo
   tiver preço). "Qualquer versão": a edição **mais barata** com preço, mostrada como "a partir de
   R$ 0,59 (HVN #035)"; empate fica com a edição padrão. Mesmo preço unitário e soma em centavos
   do deck.
+
+### 5.1 Curio Foil e valor do binder (2026-12-03, versão 0.15.0)
+
+- **Produto à parte:** no TCGplayer cada Curio Foil é um produto próprio, no mesmo grupo, com o mesmo
+  número e nome da impressão comum e um sufixo. Verificado em todos os 57 grupos de GA no TCGCSV
+  (2026-12-03, `last-updated` 2026-12-02T20:05:44+0000): só `(Curio Foil)` (250 produtos: PTM, RDO,
+  SP4) e `(Interference Curio Foil)` (137: PRD). Nenhum nome tem "Aurora": o Curio Foil Aurora de
+  Radiant Origins aparece como `(Curio Foil)`. Os dois sufixos estão numa tabela explícita
+  (`CURIO_SUFFIXES`, `core/prices/match.ts`), nunca num "contém Curio".
+- **Casamento:** regra separada da escolha do produto comum (a regra 6 continua preferindo o produto
+  sem sufixo para Normal/Foil). Para a edição casada, procura no mesmo grupo um produto Curio com o
+  mesmo número, nome e raridade; exatamente um vira `curio { productId, productName, row? }`; dois ou
+  mais, nenhum (ambíguo, no relatório). Linha de preço: a `Foil` do produto Curio; sem ela, a única
+  linha do produto (há um caso real, Bladed Riftseer PTM, rotulado `Normal`). **Nunca** o preço de
+  outro produto.
+- **Medido (catálogo `26f4beab4145496c`, TCGCSV de 2026-12-03):** 387 Curio ligados a uma edição
+  cada (PRD 137, PTM 102, RDO 121, SP4 27), 315 com preço, 0 sem edição. `PriceMatchReport.curio`
+  e o log do servidor contam ligados, com preço e os que sobraram.
+- **Tamanho:** 415 KB cru / 97 KB gzip (esquema 1) → 455 / 106 com o Curio → 695 / 144 com
+  `productName` e `groupId` (campos da Fase 27, na mesma subida de esquema). Fica num arquivo só.
+  Caches e snapshots do esquema 1 são descartados e baixados de novo; no build estático, um deploy
+  anterior no esquema 1 não serve de reserva (se o TCGCSV falhar nesse build, o site fica sem preços
+  até o próximo).
+- **Valor do binder** (`binderValue`, `core/prices/binder-price.ts`): por entrada, a edição exata no
+  acabamento da entrada (Normal → linha Normal; Foil → linha Foil; Curio Foil → produto Curio), sem
+  trocar de acabamento nem de edição; mercado, senão o menor anúncio (contado à parte). A condição
+  **não** altera o preço. Cópias sem preço ficam fora do total, com o motivo (fora do catálogo, não
+  verificada, não encontrada, sem Curio desta edição, sem anúncios). Sempre à vista no cabeçalho do
+  editor e no cartão da lista, com o detalhe num balão; sem nenhuma cópia com preço, "sem preço
+  ainda" (nunca um zero).
 
 ## 6. Onde roda
 
