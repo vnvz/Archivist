@@ -229,6 +229,9 @@ Protector entrava sem ter essa edição).
 | `core/prices/binder-price.ts` | Valor de referência do binder pela edição e acabamento de cada entrada, inclusive Curio Foil (§5.28) | 28 |
 | `core/interchange/binder-text.ts`, `binder-csv.ts` | Texto e CSV do binder; importação com prévia (`IMPORT-EXPORT.md` §8) | 28 |
 | `web/features/binders`, `web/features/prices/BinderValue.tsx` | Seção Binder (lista, editor, exportar/importar), "Adicionar ao Binder" no detalhe da carta, valor de referência | 28 |
+| `web/account/admin-status.ts` | "Esta conta é admin?" (`am_i_admin()`, uma vez por login; erro = não) para o menu da conta e a tela Metagame (§5.29) | 0.15.1 |
+| `core/interchange/claude-pack.ts` | Pacote Markdown de metagame (decks escolhidos, wantlists, torneios, binders) reaproveitando os exportadores e estatísticas (`IMPORT-EXPORT.md` §9) | 29 |
+| `web/features/metagame` | Tela Metagame (`#/metagame`, só admin, carregada sob demanda): escolha dos decks, opções, resumo, baixar e copiar (§5.29) | 29 |
 
 ## 5. Decisões principais
 
@@ -1066,6 +1069,25 @@ wantlists.
 - **Valor (`core/prices/binder-price.ts`):** edição e acabamento exatos de cada entrada (Curio Foil
   pelo produto Curio do snapshot, `PRICES.md` §5.1); a condição não altera o preço; cópias sem preço
   ficam fora do total e são contadas à parte.
+
+### 5.29 Metagame: pacote para o Claude (Fase 29, 2026-12-04)
+
+Função pessoal do mantenedor (spec `docs/specs/13-EXPORTAR-PARA-O-CLAUDE.md`). A ponte com o app do
+Claude é um **arquivo**: nenhuma API da Anthropic, servidor, migração ou dependência nova.
+
+- **Domínio (`core/interchange/claude-pack.ts`):** `buildClaudePack` é puro e recebe catálogo,
+  rulesets, rótulos dos torneios e `locale` (o bloco fixo de instruções vem do `core`, por idioma).
+  Compõe a saída com `exportOmnidexText`, `exportWantlistText`, `tournamentText`, `exportBinderText`,
+  `validateDeck`, `zoneStats` e `tournamentStats`; não duplica a composição dos decks.
+  `markdownInline` e `markdownFence` protegem o texto do usuário. Formato em `IMPORT-EXPORT.md` §9.
+- **Acesso:** `useAdminStatus()` (`web/account/admin-status.ts`, parte A) com três estados (`pending`,
+  `yes`, `no`). Bloqueio só de interface, registrado em `ADMIN.md` §1.1: a tela só lê dados locais.
+- **Tela (`web/features/metagame/MetagamePage.tsx`):** lazy (`lazyNamed`), uma coluna; lê os mesmos
+  repositórios IndexedDB das telas de lista (`useDeckList` e afins), funciona sem rede com o catálogo
+  em cache, desativa as ações com o motivo (catálogo carregando, nada escolhido) e avisa o sucesso por
+  `aria-live` (`CopyButton` ganhou `onCopied`). Sem contagem de uso (`metagame` fora de `USAGE_PAGES`).
+  Wantlists, torneios e binders guardam só os ids **deixados de fora** (`PickList`): itens novos entram
+  por padrão, e sem exclusões a lista passada ao pacote é a mesma referência (nada é refeito à toa).
 
 ## 6. Execução e implantação
 

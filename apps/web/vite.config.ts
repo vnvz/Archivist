@@ -73,19 +73,47 @@ function exactSupabaseCsp(): Plugin {
   };
 }
 
+const PACKAGE_JSON = join(import.meta.dirname, 'package.json');
+const readRelease = () =>
+  (JSON.parse(readFileSync(PACKAGE_JSON, 'utf8')) as { version: string }).version;
+
+/**
+ * Em desenvolvimento, a versão do rodapé (`__APP_RELEASE__`) é lida uma vez, quando o Vite sobe.
+ * Ao subir a versão no package.json (toda entrega), o servidor continuava mostrando a anterior e o
+ * e2e do rodapé falhava até alguém reiniciar o `bun run dev`. Aqui o Vite se reinicia sozinho
+ * quando o número muda (outras edições do package.json não reiniciam nada).
+ */
+function restartOnReleaseChange(): Plugin {
+  return {
+    name: 'archivist-restart-on-release-change',
+    apply: 'serve',
+    configureServer(server) {
+      let release = readRelease();
+      server.watcher.add(PACKAGE_JSON);
+      server.watcher.on('change', (file) => {
+        if (join(file) !== PACKAGE_JSON) return;
+        let next: string;
+        try {
+          next = readRelease();
+        } catch {
+          return; // arquivo no meio da gravação: a próxima mudança resolve
+        }
+        if (next === release) return;
+        release = next;
+        server.config.logger.info(`Versão ${next}: reiniciando o servidor de desenvolvimento.`);
+        void server.restart();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), archivistServiceWorker(), exactSupabaseCsp()],
+  plugins: [react(), archivistServiceWorker(), exactSupabaseCsp(), restartOnReleaseChange()],
   define: {
     // Commit do build, no contexto técnico do formulário de contato (a Vercel informa o commit).
     __APP_VERSION__: JSON.stringify((process.env['VERCEL_GIT_COMMIT_SHA'] ?? 'dev').slice(0, 7)),
     // Versão do site no rodapé (`x.y.z`, ver CHANGELOG.md): fonte única no package.json.
-    __APP_RELEASE__: JSON.stringify(
-      (
-        JSON.parse(readFileSync(join(import.meta.dirname, 'package.json'), 'utf8')) as {
-          version: string;
-        }
-      ).version,
-    ),
+    __APP_RELEASE__: JSON.stringify(readRelease()),
   },
   server: {
     // Em desenvolvimento, `/api` é encaminhado ao servidor Elysia local (apps/server).

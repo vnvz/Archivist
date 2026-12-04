@@ -147,6 +147,8 @@ async function fakeSupabase(route) {
   }
   if (path === '/auth/v1/logout') return json(204);
 
+  // Menu da conta (spec 13): "esta conta é admin?". Conta de teste comum.
+  if (path === '/rest/v1/rpc/am_i_admin' && method === 'POST') return json(200, false);
   if (path === '/rest/v1/shared_links') {
     const matching = () => [...links.values()].filter((row) => eqFilters(url).every((f) => f(row)));
     if (method === 'GET') {

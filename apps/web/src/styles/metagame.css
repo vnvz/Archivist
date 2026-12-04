@@ -1,0 +1,148 @@
+/* ---------- Metagame (#/metagame; pacote para o projeto de metagame, só admin) ---------- */
+
+.metagame {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 48rem;
+}
+
+.metagame__body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.metagame__section {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.metagame__section > p {
+  margin: 0;
+}
+
+/* Grupos de caixas: sem a moldura padrão do `fieldset`. */
+.metagame__group {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.metagame__group legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.metagame__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.metagame__bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.metagame__decks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.metagame__deck {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.metagame__deck:hover {
+  background: var(--surface-2);
+}
+
+.metagame__deck input,
+.metagame__check input {
+  margin-top: 0.2em;
+  flex: none;
+}
+
+.metagame__deck-text {
+  display: grid;
+  min-width: 0;
+}
+
+.metagame__deck-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.metagame__check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+/* Explicação de uma caixa: alinhada ao texto dela, não à caixa. */
+.metagame__section > .metagame__help {
+  margin: calc(-1 * var(--space-1)) 0 0 1.6rem;
+}
+
+.metagame__size {
+  margin: 0;
+  font-weight: 600;
+}
+
+.metagame__warnings ul {
+  margin: var(--space-1) 0 0;
+  padding-left: 1.2rem;
+  overflow-wrap: anywhere;
+}
+
+.metagame__actions {
+  justify-content: flex-start;
+}
+
+/* Wantlists, torneios e binders: caixa geral e, recolhida, a escolha um a um. */
+.metagame__pick {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.metagame__pick-list {
+  margin-left: 1.6rem;
+}
+
+.metagame__pick-list summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  inline-size: fit-content;
+}
+
+.metagame__pick-list ul {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+  max-height: 16rem;
+  overflow-y: auto;
+}
+
+.metagame__pick-name {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
