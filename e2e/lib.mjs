@@ -55,6 +55,30 @@ export async function launchBrowser({ uiLocale = 'pt-BR' } = {}) {
   return browser;
 }
 
+/**
+ * Rejeições não tratadas durante o teste. O Playwright 1.49 rejeita uma promessa interna sem
+ * ninguém esperando por ela quando um contexto fecha antes de uma sessão do Chromium terminar de
+ * iniciar (`CRSession.dispose` → `TargetClosedError` em `crPage.js`). O Bun imprimia isso no meio
+ * do log sem que nenhum teste tivesse falhado. Só esse caso é ignorado; qualquer outra rejeição
+ * não tratada passa a **reprovar** o script (antes ela só era impressa).
+ */
+const strayRejections = [];
+
+/** A rejeição é o ruído interno do Playwright ao fechar um alvo (e nada mais)? */
+export function isPlaywrightClosedNoise(reason) {
+  return (
+    reason instanceof Error &&
+    reason.name === 'TargetClosedError' &&
+    /playwright-core[\\/]lib[\\/]server[\\/]chromium[\\/]crPage\.js/.test(reason.stack ?? '')
+  );
+}
+
+process.on('unhandledRejection', (reason) => {
+  if (isPlaywrightClosedNoise(reason)) return;
+  strayRejections.push(reason);
+  console.error('Rejeição não tratada:', reason);
+});
+
 /** Registro de verificações com saída legível e código de saída. */
 export function createReport() {
   const results = [];
@@ -64,6 +88,10 @@ export function createReport() {
       console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${info ? ` — ${info}` : ''}`);
     },
     finish() {
+      if (strayRejections.length > 0) {
+        results.push({ name: 'sem rejeições não tratadas', pass: false });
+        console.log(`FAIL  sem rejeições não tratadas — ${strayRejections.length}`);
+      }
       const failed = results.filter((r) => !r.pass).length;
       console.log(`\n${results.length - failed}/${results.length} verificações ok`);
       return failed === 0 ? 0 : 1;

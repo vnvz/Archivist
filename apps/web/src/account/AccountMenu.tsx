@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/store';
 import { PROVIDERS, type Provider } from './config';
+import { navigate } from '../routing';
+import { useIsAdmin } from './admin-status';
 import { DeleteAccountDialog } from './DeleteAccountDialog';
 import { MyLinksDialog } from './MyLinksDialog';
 import { requestSync, saveAvatar, signIn, signOut, useAccount, type AccountState } from './account';
@@ -10,11 +12,12 @@ import { AvatarError, avatarFromFile } from './avatar-image';
  * Botão da conta no cabeçalho. Sem conta: "Entrar" abre as opções de login
  * (Google, Discord). Com conta: a inicial do nome, com o estado da
  * sincronização; o painel mostra quem está conectado, "Sincronizar agora" e
- * "Sair". Mesmo padrão de divulgação do menu "Mais" (Esc, clique fora, Tab).
+ * "Sair" (e, para administradores, os links do painel de administração e do Metagame). Mesmo padrão de divulgação do menu "Mais" (Esc, clique fora, Tab).
  * Não aparece quando as contas não estão configuradas no site.
  */
 export function AccountMenu() {
   const account = useAccount();
+  const isAdmin = useIsAdmin();
   const { m } = useI18n();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<Provider | 'signout' | null>(null);
@@ -140,6 +143,31 @@ export function AccountMenu() {
             >
               {m.shortLinks.myLinks}
             </button>
+            {isAdmin && (
+              // Só para quem está em `admins` (spec 13); o banco continua decidindo o acesso.
+              <button
+                type="button"
+                className="more-menu__item"
+                onClick={() => {
+                  setOpen(false);
+                  navigate({ name: 'admin' });
+                }}
+              >
+                {m.account.adminDashboard}
+              </button>
+            )}
+            {isAdmin && (
+              <button
+                type="button"
+                className="more-menu__item"
+                onClick={() => {
+                  setOpen(false);
+                  navigate({ name: 'metagame' });
+                }}
+              >
+                {m.account.metagame}
+              </button>
+            )}
             <button
               type="button"
               className="more-menu__item"

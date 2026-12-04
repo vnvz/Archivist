@@ -33,6 +33,54 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 0.16.1 (2026-12-04)
+
+-   **Metagame: escolher um a um** as wantlists, os torneios e os
+    binders que entram no pacote. A caixa de cada lista continua
+    marcando ou desmarcando tudo e fica parcial quando só alguns estão
+    marcados; "Escolher um a um (N de M)" abre a lista. Tudo continua
+    entrando por padrão, e listas novas também.
+-   **Testes ponta a ponta:** o aviso solto `TargetClosedError` que o
+    Playwright imprimia ao fechar um contexto deixa de aparecer no log
+    (era ruído interno, sem teste falhando); qualquer outra rejeição
+    não tratada agora reprova o script, em vez de só ser impressa.
+-   **Desenvolvimento:** o `bun run dev` se reinicia sozinho quando a
+    versão do `apps/web/package.json` muda, para o rodapé (e o e2e
+    que o confere) não ficar com a versão anterior.
+
+## 0.16.0 (2026-12-04)
+
+Fase 29 --- **Metagame**: pacote para estudar o metagame num Projeto
+do app do Claude (spec 13, parte B). Função pessoal do mantenedor: só
+administradores veem.
+
+-   **Tela "Metagame"** (`#/metagame`), aberta pelo menu da conta:
+    escolha dos decks (busca, filtro por pasta, marcar e desmarcar
+    todos; começa sem nenhum marcado), wantlists, log de torneios e
+    binders (ligados, com a contagem) e opções (Maybeboard e notas dos
+    decks ligados, nomes dos oponentes desligado).
+-   **Arquivo Markdown** `archivist-claude-AAAA-MM-DD.md` (baixar ou
+    copiar): instruções de como devolver listas no texto do Omnidex,
+    cada deck com validação, contagens, curva e o texto do Omnidex,
+    wantlists, retrospecto dos torneios (geral, por Champion adversário
+    e por deck) com o texto de cada torneio, e binders. Cartas fora do
+    catálogo saem pelo nome salvo, marcadas, com aviso. Nunca entram
+    fotos, códigos de lista, preços nem dados da conta.
+-   Resumo com o tamanho estimado e aviso acima de 500 KB. Tudo é
+    gerado neste aparelho, sem servidor e sem contagem de uso.
+
+## 0.15.1 (2026-12-04)
+
+-   **Link do painel de administração no menu da conta** (spec 13,
+    parte A): para administradores, o menu aberto pela foto do perfil
+    mostra "Painel de administração", que leva a `#/admin`. Outras
+    contas não veem o item. O site pergunta ao banco uma vez por login,
+    pela função nova `am_i_admin()` (migração
+    `20261204000000_am_i_admin.sql`), que responde só sobre a própria
+    conta. Sem a função ou com qualquer erro, o item fica escondido. O
+    acesso ao painel continua decidido pelo banco. Migração aplicada
+    no Supabase pelo usuário em 2026-12-04.
+
 ## 0.15.0 (2026-12-03)
 
 Fase 28 --- **Binder**: a sua coleção de cartas (spec 12).

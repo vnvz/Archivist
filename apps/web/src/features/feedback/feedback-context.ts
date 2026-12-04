@@ -29,6 +29,8 @@ export function routePattern(route: Route): string {
       return '#/feedback';
     case 'admin':
       return '#/admin';
+    case 'metagame':
+      return '#/metagame';
     case 'counter':
       return '#/counter';
     case 'tierlists':

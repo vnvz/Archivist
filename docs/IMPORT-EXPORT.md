@@ -496,3 +496,66 @@ somam; passar de 4.000 entradas recusa a importação inteira com a mensagem do 
 fórmula, acentos, ambiguidade, linhas inválidas) e `e2e/binders.e2e.mjs` (download real do CSV,
 prévia, escolha e soma).
 
+
+## 9. Pacote de metagame para o Claude (2026-12-04, versão 0.16.0)
+
+Função **pessoal do mantenedor** (spec 13, parte B): tela **Metagame** (`#/metagame`), só para contas
+em `admins` (`docs/ADMIN.md` §1). Gera um arquivo Markdown para o conhecimento de um Projeto do app do
+Claude; a conversa acontece lá, **sem chamada à API da Anthropic** e sem servidor. As listas sugeridas
+voltam pelo importador que já existe (**Decks → Importar decklist**, §2.5).
+
+Arquivo: `archivist-claude-AAAA-MM-DD.md` (data local), `text/markdown;charset=utf-8`; também
+**Copiar**. O nome do arquivo cita o Claude porque as instruções do Projeto (apêndice §8 da spec)
+procuram por ele; a interface não cita.
+
+### 9.1 Formato (`core/interchange/claude-pack.ts`, `buildClaudePack`)
+
+1. `# Archivist — pacote para o Claude` e a linha `Gerado em … · Archivist x.y.z · catálogo de … ·
+   idioma …`. Sem nada escolhido, o arquivo é só isso.
+2. `## Como ler e devolver listas`: nomes oficiais em inglês, sem textos das cartas; validação do
+   Archivist (pode estar incompleta); pedido de devolver a lista completa no texto do Omnidex, num
+   bloco de código, com o exemplo real do §2.1; colar em Importar decklist; o Maybeboard não faz parte
+   do deck.
+3. `## Decks (N)`, na ordem da lista de decks (favoritos, depois os mais recentes). Por deck: formato,
+   Champion de destaque (`featuredChampion`), status de validação (`validateDeck`: legal / N erros /
+   incompleta), contagens por zona, erros e avisos (sem os informativos de zona excluída), curva,
+   elementos e tipos do Main (`zoneStats`, valores da API), notas (opção), o **texto do Omnidex
+   idêntico ao `exportOmnidexText`** com as zonas oficiais, Tokens e Maybeboard (opção) em listas à
+   parte.
+4. `## Wantlists (N)`: o texto do §5.1 (`exportWantlistText`, seções do Standard) com o total.
+5. `## Log de torneios (N torneios, R rodadas)`: retrospecto geral (partidas com byes e no shows à
+   parte, jogos), **por Champion adversário** (`tournamentStats.byChampion`; bye e no show ficam fora;
+   partidas sem Champion entram como "(não registrado)") e por deck usado; depois o texto de cada
+   torneio (`tournamentText`), sem o código da lista.
+6. `## Binders (N)`: o texto do §8.1 (`exportBinderText`) com o total de cartas.
+
+Seção sem itens é omitida. Cartas fora do catálogo saem pelo nome salvo (no bloco do Omnidex, igual
+ao exportador) e numa lista "Fora do catálogo" marcada; cada lista com cartas assim gera um aviso
+mostrado no resumo da tela. Mesma entrada, mesma saída (sem data atual nem ordem aleatória).
+
+**Texto do usuário:** fora dos blocos de código, nomes e mensagens passam por `markdownInline` (uma
+linha, marcação escapada). Notas, textos de wantlist/torneio/binder e o Omnidex vão em blocos
+(`markdownFence`) cuja cerca tem mais crases que qualquer sequência do conteúdo (CommonMark §4.5):
+uma nota com `` ``` `` ou `#` não quebra a estrutura.
+
+### 9.2 Opções
+
+| Opção | Padrão | Observação |
+| --- | --- | --- |
+| Decks | nenhum marcado | Busca por nome, filtro por pasta, "Marcar todos" e "Desmarcar todos" (agem nos decks visíveis) |
+| Wantlists, log de torneios, binders | todos marcados | Caixa geral por lista (parcial quando só alguns estão marcados) e "Escolher um a um" recolhível (0.16.1). Itens novos entram por padrão |
+| Maybeboard dos decks | **ligado** | Marcado "não faz parte do deck". O pacote não é exportação competitiva (decisão do usuário, 2026-12-04) |
+| Notas dos decks | ligado | |
+| Nomes dos oponentes | **desligado** | Dados de outras pessoas |
+
+**Nunca entram:** fotos de torneios, código da lista usada, e-mails ou ids de conta, preços (mudam todo
+dia; ficam fora nesta versão), tierlists (decisão do usuário, 2026-12-04). O resumo mostra o tamanho
+estimado (KB e caracteres) e avisa acima de 500 KB, sugerindo tirar os binders.
+
+### 9.3 Testes
+
+`core/interchange/claude-pack.test.ts` (bloco Omnidex idêntico ao exportador, Maybeboard, notas,
+nomes dos oponentes, retrospecto com bye/no show/sem Champion, fora do catálogo, nota com `` ``` `` e
+`#`, seções vazias, determinismo em `en` e `pt-BR`) e `e2e/metagame.e2e.mjs` (download real com dois
+decks escolhidos, filtros, ações desativadas sem seleção, conta comum e sem conta, axe nos três temas,
+360 px).
