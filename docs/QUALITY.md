@@ -17,6 +17,12 @@ produção (`E2E_BASE_URL=http://localhost:3000/`), que inclui a Content-Securit
 passam. As esperas usam `waitFor` (`e2e/lib.mjs`) em vez de `page.waitForFunction`, que é
 bloqueado pela CSP.
 
+Rejeições não tratadas (2026-12-04, 0.16.1): `e2e/lib.mjs` ignora só o `TargetClosedError` interno
+do Playwright 1.49 ao fechar um contexto (`crPage.js`, sem relação com o app); qualquer outra
+rejeição não tratada reprova o script em `report.finish()`. O `bun run dev` se reinicia sozinho
+quando a versão do `apps/web/package.json` muda (`vite.config.ts`), então o e2e do rodapé não
+precisa mais de reinício manual depois de subir a versão.
+
 Na CI (`.github/workflows/ci.yml`, job `e2e`, desde 2026-11-27), depois do `bun run check`, um
 subconjunto rápido roda contra o build de produção (`bun run start`, porta 3000) no Chrome do
 runner: `e2e:import`, `e2e:decks`, `e2e:export` e `e2e:a11y`. O job espera o servidor

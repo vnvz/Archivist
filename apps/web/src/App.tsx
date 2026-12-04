@@ -63,6 +63,7 @@ const TierlistEditor = lazyNamed(
   'TierlistEditor',
 );
 const AdminPage = lazyNamed(() => import('./features/admin/AdminPage'), 'AdminPage');
+const MetagamePage = lazyNamed(() => import('./features/metagame/MetagamePage'), 'MetagamePage');
 const SharedTierlist = lazyNamed(
   () => import('./features/tierlists/SharedTierlist'),
   'SharedTierlist',
@@ -93,6 +94,7 @@ export function App() {
     share: undefined, // a tela usa o nome do deck
     feedback: null,
     admin: m.admin.title,
+    metagame: m.metagame.title,
     counter: undefined, // a tela define o próprio título
     print: undefined, // a tela usa o nome do deck
     tierlists: m.tierlists.title,
@@ -269,6 +271,7 @@ export function App() {
               <SharedTierlist key={route.code} code={route.code} />
             )}
             {route.name === 'admin' && <AdminPage />}
+            {route.name === 'metagame' && <MetagamePage />}
             {route.name === 'print' && <PrintPage key={routeHref(route)} source={route.source} />}
           </Suspense>
         </main>

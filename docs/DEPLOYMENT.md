@@ -220,6 +220,11 @@ variáveis do formulário de contato (§2.1): `SUPABASE_URL`, `SUPABASE_SECRET_K
 
 `USAGE_ENABLED=false` desliga a coleta sem novo código.
 
+**Link do painel no menu da conta (0.15.1, 2026-12-04):** no *SQL Editor*, rodar
+`supabase/migrations/20261204000000_am_i_admin.sql` (depende da `20261128000000_usage_and_admin.sql`)
+e depois `supabase/checks/20261204_am_i_admin_tests.sql` (todos os casos "ok"; nada fica gravado).
+A ordem em relação ao deploy não importa: sem a função, o app só não mostra o link.
+
 ## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.

@@ -15,6 +15,7 @@ export function CopyButton({
   label,
   secondary = false,
   feature,
+  onCopied,
 }: {
   readonly text: string;
   readonly label: string;
@@ -22,6 +23,8 @@ export function CopyButton({
   readonly secondary?: boolean;
   /** Ação contada (uma por cópia feita) no painel de administração; sem ela, não conta. */
   readonly feature?: UsageFeature;
+  /** Chamado depois da cópia feita (ex.: para avisar num `aria-live` da tela). */
+  readonly onCopied?: () => void;
 }) {
   const [state, setState] = useState<'idle' | 'done' | 'failed'>('idle');
   const t = useI18n().m.exporter;
@@ -40,6 +43,7 @@ export function CopyButton({
           () => {
             setState('done');
             if (feature) track('feature', feature);
+            onCopied?.();
           },
           () => setState('failed'),
         );

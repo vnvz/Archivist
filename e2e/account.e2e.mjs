@@ -87,6 +87,8 @@ const rows = new Map();
 let profile = null;
 /** Função `delete_my_account`: `missing` simula a migração ainda não aplicada no banco. */
 let rpcMode = 'ok';
+/** Função `am_i_admin` (spec 13): `no` = conta comum, `yes` = admin, `missing` = não aplicada. */
+let adminMode = 'no';
 /** Simula o banco recusando gravações por excesso (limite por minuto). */
 let rateLimited = false;
 /** Nomes de deck que o banco recusa como fora da validação (spec 10, `invalid_record`). */
@@ -170,6 +172,19 @@ async function fakeSupabase(route) {
   if (url.pathname === '/storage/v1/object/list/share-previews') return json(200, []);
   // Fotos das listas dos torneios (spec 09): idem, no bucket privado.
   if (url.pathname === '/storage/v1/object/list/tournament-photos') return json(200, []);
+  if (url.pathname === '/rest/v1/rpc/am_i_admin') {
+    if (adminMode === 'missing') {
+      return json(404, {
+        code: 'PGRST202',
+        message: 'Could not find the function public.am_i_admin',
+      });
+    }
+    return json(200, adminMode === 'yes');
+  }
+  // Painel aberto pelo link do menu: o banco recusa (a conta de teste não está em `admins`).
+  if (url.pathname === '/rest/v1/rpc/admin_dashboard') {
+    return json(400, { code: '42501', message: 'forbidden' });
+  }
   if (url.pathname === '/rest/v1/rpc/delete_my_account') {
     if (rpcMode === 'missing') {
       return json(404, {
@@ -376,6 +391,10 @@ try {
   );
   await a.page.waitForTimeout(300); // fim da animação de abertura
   await a.page.screenshot({ path: `${SHOTS}account-menu.png` });
+  ok(
+    'conta comum: sem "Painel de administração" no menu',
+    (await a.page.getByRole('button', { name: 'Painel de administração' }).count()) === 0,
+  );
 
   // Foto de perfil: arquivo que não é imagem é recusado; imagem vira 256×256 privada.
   const photoInput = a.page.locator('.account__photo input[type=file]');
@@ -430,6 +449,57 @@ try {
     (await b.page.locator('.account__toggle img.account__avatar--photo').getAttribute('src')) ===
       profile?.avatar,
   );
+
+  // Administrador (spec 13): o menu mostra o link do painel, que abre `#/admin`.
+  adminMode = 'yes';
+  const adm = await newDevice(browser, { signedIn: true });
+  const errorsAdm = collectErrors(adm.page, 'admin');
+  await adm.page.goto(`${APP}#/decks`);
+  await waitSynced(adm.page);
+  await adm.page.locator('.account__toggle').click();
+  const adminItem = adm.page.getByRole('button', { name: 'Painel de administração' });
+  await adminItem.waitFor({ timeout: 10000 }).catch(() => undefined);
+  ok('admin: "Painel de administração" no menu', (await adminItem.count()) === 1);
+  await adminItem.click();
+  await waitFor(adm.page, () => location.hash === '#/admin', null, { timeout: 5000 }).catch(
+    () => undefined,
+  );
+  // A conta de teste não está em `admins` no banco simulado: o painel recusa (o banco decide).
+  await adm.page.locator('.admin, .page-title').first().waitFor({ timeout: 10000 });
+  ok(
+    'admin: o item abre #/admin e fecha o menu',
+    (await adm.page.evaluate(() => location.hash)) === '#/admin' &&
+      !(await adm.page.locator('.account__panel').isVisible()),
+  );
+  ok(
+    'admin: o banco continua decidindo (conta fora de `admins` vê "não tem acesso")',
+    await adm.page
+      .getByText('Esta conta não tem acesso à página de administração.')
+      .waitFor({ timeout: 10000 })
+      .then(() => true)
+      .catch(() => false),
+  );
+  // O painel também consulta a idade do catálogo e dos preços: espera antes de fechar.
+  await adm.page.waitForLoadState('networkidle');
+  await adm.context.close();
+
+  // Função ainda não aplicada (404) ou outro erro: na dúvida, esconde.
+  adminMode = 'missing';
+  const miss = await newDevice(browser, { signedIn: true });
+  const errorsMiss = collectErrors(miss.page, 'sem função');
+  await miss.page.goto(`${APP}#/decks`);
+  await waitSynced(miss.page);
+  await miss.page.locator('.account__toggle').click();
+  await waitFor(miss.page, () =>
+    performance.getEntriesByType('resource').some((r) => r.name.includes('/rpc/am_i_admin')),
+  );
+  await miss.page.waitForTimeout(300);
+  ok(
+    'erro na função: sem "Painel de administração"',
+    (await miss.page.getByRole('button', { name: 'Painel de administração' }).count()) === 0,
+  );
+  await miss.context.close();
+  adminMode = 'no';
 
   // Remover a foto (A): volta a inicial do nome.
   await toggle.click();
@@ -611,7 +681,14 @@ try {
   );
   ok('só chamadas esperadas ao Supabase', unexpected.length === 0, unexpected.join(' | '));
   // O 404 da função ausente e o 400 do limite (simulados de propósito) aparecem no console.
-  const errors = [...errorsA, ...errorsB].filter((e) => !/status of (404|400)/.test(e));
+  // No painel, o StrictMode do React (só em desenvolvimento) monta a tela duas vezes e cancela
+  // a primeira consulta da idade do catálogo e dos preços: ERR_ABORTED esperado.
+  const admErrors = errorsAdm.filter(
+    (e) => !/\/api\/(catalog|prices)\/meta net::ERR_ABORTED/.test(e),
+  );
+  const errors = [...errorsA, ...errorsB, ...admErrors, ...errorsMiss].filter(
+    (e) => !/status of (404|400)/.test(e),
+  );
   ok('sem erros de console', errors.length === 0, errors.slice(0, 3).join(' || '));
   await a.context.close();
   await b.context.close();
