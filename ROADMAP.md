@@ -1213,6 +1213,20 @@ caracteres); o SQL é rodado pelo usuário em produção.
 -   Pendente: conferir no site, depois do deploy, a criação de um link
     curto com imagem (envio real pelo Storage com a política nova).
 
+### Link do painel no menu da conta (spec 13 parte A, 0.15.1)
+
+Hotfix, não é fase nova (`docs/specs/13-EXPORTAR-PARA-O-CLAUDE.md`;
+`docs/ADMIN.md` §1). Implementado em 2026-12-04.
+
+-   [x] Migração `20261204000000_am_i_admin.sql` (só responde sobre a
+    própria conta; `anon` não executa) e casos em
+    `supabase/checks/20261204_am_i_admin_tests.sql`.
+-   [x] `account/admin-status.ts` (`useIsAdmin`: uma chamada por login,
+    erro = esconde) e item "Painel de administração" no menu da conta.
+-   [x] Teste unitário e e2e de conta (comum, admin, função ausente).
+-   [x] Migração aplicada no Supabase pelo usuário e casos conferidos
+    (2026-12-04).
+
 ------------------------------------------------------------------------
 
 ## Fase 27 --- Wantlist para lojas (TCGplayer e CoreTCG)
@@ -1220,8 +1234,8 @@ caracteres); o SQL é rodado pelo usuário em produção.
 **Objetivo:** levar a wantlist para a compra: CSV com links, botão "Comprar
 no TCGplayer" (Mass Entry) e links de coleção do CoreTCG. *(Pedido do
 usuário em 2026-12-02; especificação em
-`docs/specs/11-WANTLIST-PARA-LOJAS.md`.)* Versão prevista: 0.16.0 (a 0.15.0
-foi o Binder, Fase 28). **Especificada, não iniciada.**
+`docs/specs/11-WANTLIST-PARA-LOJAS.md`.)* Versão prevista: a definir (a 0.15.0
+foi o Binder, Fase 28, e a 0.16.0 ficou com a Fase 29). **Especificada, não iniciada.**
 
 Estudo de viabilidade (2026-12-02, testes reais no navegador):
 
@@ -1294,6 +1308,32 @@ usuário em 2026-12-03; especificação em `docs/specs/12-BINDER.md`.)*
     do celular. Futuro registrado: mostrar o preço do Curio Foil no
     detalhe da carta, no deck e na wantlist quando houver acabamento
     escolhido.
+
+------------------------------------------------------------------------
+
+## Fase 29 --- Metagame (pacote para o Claude)
+
+**Objetivo:** levar os dados do mantenedor (decks escolhidos, wantlists,
+log de torneios, binders) para um Projeto do app do Claude, sem API nem
+custo, e trazer as listas sugeridas de volta pelo importador. *(Pedido do
+usuário em 2026-12-04; especificação em
+`docs/specs/13-EXPORTAR-PARA-O-CLAUDE.md`, parte B.)* **Implementada em
+2026-12-04, versão 0.16.0.**
+
+-   [x] `core/interchange/claude-pack.ts` (`buildClaudePack`,
+    `markdownInline`, `markdownFence`) reaproveitando os exportadores e
+    as estatísticas; testes com as fixtures reais (Silvie).
+-   [x] Rota `#/metagame` (tela "Metagame", nome pedido pelo usuário),
+    lazy, só admin (bloqueio de interface; `ADMIN.md` §1.1), i18n.
+-   [x] Item "Metagame" no menu da conta para administradores.
+-   [x] e2e `e2e/metagame.e2e.mjs` (download real, filtros, conta comum
+    e sem conta, axe nos três temas, 360 px).
+-   Decisões (2026-12-04): Maybeboard ligado e marcado; torneios e
+    binders inteiros; tierlists e preços fora.
+-   [x] Escolher wantlists, torneios e binders um a um (0.16.1).
+-   [x] e2e: ruído `TargetClosedError` do Playwright filtrado em
+    `e2e/lib.mjs` (outras rejeições não tratadas reprovam o script) e
+    `bun run dev` reiniciado sozinho ao mudar a versão (0.16.1).
 
 ------------------------------------------------------------------------
 
@@ -1490,7 +1530,11 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-02 (versão do site: 0.14.3, beta).
+-   **Última atualização:** 2026-12-04 (versão do site: 0.16.1, beta).
+-   **Fase 29 implementada** (2026-12-04, versão 0.16.0): tela
+    Metagame (pacote Markdown para um Projeto do app do Claude), só
+    para administradores, e link do painel de administração no menu da
+    conta (0.15.1, migração `am_i_admin` aplicada pelo usuário).
 -   **Domínio próprio concluído** (2026-12-02, 0.14.3): https://archivist.moe
     é o endereço oficial (repositório atualizado). Pendências:
     configurar Supabase (Site URL e Redirect URLs) e Google (origens e

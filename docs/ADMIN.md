@@ -10,9 +10,24 @@ Uma página, `#/admin`, para o mantenedor ver **como o site está sendo usado e 
 É **somente leitura** e mostra só **números agregados**: nenhum e-mail, nome, deck ou texto de
 relato.
 
-- **Não há link para ela no app.** Quem digita o endereço sem ser administrador só vê "esta conta
-  não tem acesso".
-- **Quem pode ver é decidido pelo banco**, não pela tela (§4). Esconder a rota é só conforto.
+- **Link só para administradores (0.15.1, spec 13 parte A).** O menu da conta (foto do perfil)
+  mostra "Painel de administração", depois de "Meus links", apenas quando a função
+  `am_i_admin()` responde `true` para a conta logada. O site pergunta **uma vez por login**
+  (`apps/web/src/account/admin-status.ts`), guarda a resposta em memória e a esquece ao sair ou
+  trocar de conta. Qualquer erro (sem rede, função não aplicada, `42501`) esconde o link. Quem
+  digita o endereço sem ser administrador continua vendo "esta conta não tem acesso".
+- **Quem pode ver é decidido pelo banco**, não pela tela (§4). Esconder o link é só conforto.
+- Migração `20261204000000_am_i_admin.sql` **aplicada no Supabase pelo usuário em 2026-12-04**, com
+  os casos de `supabase/checks/20261204_am_i_admin_tests.sql` conferidos ("tudo certo").
+
+### 1.1 Outras funções de administrador: Metagame (0.16.0, spec 13 parte B)
+
+O menu da conta também mostra **"Metagame"** (`#/metagame`) para administradores: monta o pacote
+Markdown para o projeto de metagame do mantenedor (`docs/IMPORT-EXPORT.md` §9). Aqui o bloqueio é
+**só de interface** (`useAdminStatus`: sem conta, conta comum ou erro → "esta conta não tem acesso"), e
+isso é aceitável: a tela lê apenas os dados deste aparelho (IndexedDB) e não chama nenhum servidor, então
+não há nada a proteger no banco. Quem burlar a tela só exporta os próprios dados. Ela também não conta
+uso (`page_view` nem `feature`).
 
 Escolhas do usuário (2026-11-28): contagens anônimas agregadas (em vez de usar só os dados que já
 existem no banco) e login Google/Discord com lista de administradores no banco (em vez de token).
@@ -61,6 +76,9 @@ navegador (conta admin) ──(sessão Supabase)──► admin_dashboard() ─�
 
 - `admins` só é editável pelo SQL Editor: RLS ligado e nenhum privilégio para `anon` nem
   `authenticated`.
+- `am_i_admin()` (`20261204000000_am_i_admin.sql`) é `security definer` e responde só sobre a
+  própria conta (`auth.uid()`): não revela quem mais é admin e não abre `select` em `admins`.
+  `anon` não executa. Casos de teste em `supabase/checks/20261204_am_i_admin_tests.sql`.
 - `admin_dashboard()` é `security definer`, devolve só contagens e levanta `forbidden` (`42501`)
   se `auth.uid()` não estiver em `admins`. Chamá-la direto pela API com outra conta não devolve
   nada. `anon` não tem permissão de execução.
@@ -96,7 +114,7 @@ Lista fechada em `packages/core/src/usage/usage.ts` (`USAGE_EVENTS`):
 
 | Evento | Dimensão | Quando |
 | --- | --- | --- |
-| `page_view` | tela (`decks`, `deck`, `catalog`, …) | A cada troca de tela; `admin` e `feedback` não contam |
+| `page_view` | tela (`decks`, `deck`, `catalog`, …) | A cada troca de tela; `admin`, `metagame` e `feedback` não contam |
 | `feature` | `deck-create`, `deck-import`, `export-image`, `export-omnidex`, `export-link`, `export-code`, `sample-hand`, `short-link-create` | Ação **concluída** (cópia feita, arquivo baixado, deck salvo) |
 | `client_error` | tela ou `other` | Erro não tratado do código do site (o mesmo gatilho de `/api/client-error`) |
 | `ctx_device` / `ctx_theme` / `ctx_locale` / `ctx_mode` / `ctx_version` | aparelho, tema, idioma, instalado, `x.y.z` | Uma vez por abertura do site |
@@ -142,6 +160,10 @@ Política de Privacidade ainda descreve o que é medido. O TypeScript não acusa
   o IP nunca chega ao destino; o código de visitante muda por dia) e o destino Supabase.
 - `apps/server/test/usage-route.test.ts`: a rota `POST /api/usage` no Elysia.
 - `apps/web/test/usage.test.ts`: quando o site mede e quais telas contam.
+- `apps/web/test/admin-status.test.ts`: leitura da resposta de `am_i_admin` (só `true` sem erro),
+  uma pergunta por conta, esquecer ao sair, resposta atrasada de outra conta descartada.
+- `e2e/account.e2e.mjs`: conta comum não vê o link; admin vê e abre `#/admin`; função ausente
+  (404) não vê.
 
 **Não coberto ainda:** o SQL da migração (sem banco local de teste), o painel em si e um e2e
 (`e2e/admin.e2e.mjs`, que simularia o `admin_dashboard` na rede do navegador, como o
