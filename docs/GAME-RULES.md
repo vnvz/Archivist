@@ -27,6 +27,16 @@ explicam a intenção e servem para mensagens ao usuário.
 - Ruleset: main aceita custo de **reserva** e bloqueia `CHAMPION`, `MASTERY`, `REGALIA`, `TOKEN`,
   `UNLOCKABLE`; material aceita `CHAMPION`/`REGALIA` com custo de **memória**.
 
+- **Song Deck** (zona `song`, no ruleset desde a atualização de 2026-12-04, capturado em
+  2026-12-05): até **4 cartas**, **1 cópia** de cada, só `UNLOCKABLE` com subtipo `SONG`;
+  liberado (`unlock`) pela Casella, Volant Songstress no Material Deck; no sideboard vale
+  **3 pontos**. No validador oficial: `# Song Deck` sem a Casella dá `INCORRECT_DECK` (mesmo
+  vazio), Song no Main dá `INCORRECT_DECK`, deck sem a seção é válido. Mesmas regras no Draft.
+  Songs pagam custo de **aria** (contadores de aria do Champion). No Archivist (2026-12-05): zona
+  `song` do deck, que aparece no editor quando a Casella, Volant Songstress (Lv.1) está no Material
+  ou quando já tem cartas; "Adicionar ao deck" leva as Songs para ela. Casos em Draft conferidos no
+  oficial: `validation-oracle-2026-12.json`.
+
 ### Draft
 - Main: **mínimo 30**. Material: **até 10**, ao menos 1 Champion Spirit de nível 0.
 - Sideboard: todo o pool (ruleset: `points >= 0`).

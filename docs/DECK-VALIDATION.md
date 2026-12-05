@@ -45,10 +45,23 @@ Fixtures completas: `packages/gatcg-api/test/fixtures/decklist-rulesets.json`.
 | `quantity` | Cópias **por nome**: as da zona + as do sideboard cuja zona de origem é essa (4 no Main + 1 no Sideboard = 5/4) | `QUANTITY_LIMIT` |
 | `sideboardPoints` + `points` | Pontos do sideboard: cada cópia vale os `sideboardPoints` da zona de origem (Main 1, Material 3 no Standard) | `POINTS_LIMIT` |
 | Zona fora do ruleset com cartas | Ex.: Sideboard em Pantheon | `UNEXPECTED_DECK` |
+| `unlock` (Song Deck, 2026-12-05) | A zona só pode ter cartas se alguma entrada `{cards, deck}` tem uma das cartas (por nome) na zona `deck`: Casella, Volant Songstress no Material. Zona trancada com cartas: erro com as cartas da zona (o oficial não cita carta). Vazia: nada a acusar | `INCORRECT_DECK` |
+| Zona do ruleset que o app não modela (nenhuma hoje) | Opcional (`count` reconhecido que aceita 0, sem `expect`/`countBonus`): satisfeita, porque o deck não tem como ter cartas nela; nota `info`. Senão, validação incompleta | `UNSUPPORTED_ZONE` (info) |
 | `legality.{formato}.limit` da carta | Cópias somadas em todas as zonas oficiais; `0` = banida (inclusive no sideboard) | `LEGALITY_LIMIT` |
 
 **Zona de origem** de uma carta do sideboard: a primeira zona com `sideboardPoints` (Material, Main,
-Pantheon) que a aceita (`sideboardHomeZone`).
+Pantheon, Song) que a aceita (`sideboardHomeZone`). Uma Song no sideboard vale os 3 pontos do Song
+Deck, mesmo sem a Casella (o oficial também aceita: `POINTS_LIMIT` 16/15 no caso
+`song-no-sideboard`). Se nenhuma aceita, mas uma zona não modelada com `sideboardPoints` pode aceitar,
+a origem fica indeterminada e a validação, incompleta.
+
+**`subtypes`** (whitelist do Song Deck): a carta tem todos os subtipos listados, como `types`. Só há
+hoje `["SONG"]` com `["UNLOCKABLE"]`, e as 7 cartas com um têm o outro: o "todos" × "algum" não
+pôde ser distinguido no oficial.
+
+**Regra com chave desconhecida:** a regra é um "e" das chaves; se uma chave conhecida já falha, a
+regra não vale para a carta; senão, indeterminada. Casos conferidos no oficial em 2026-12-05:
+`packages/core/test/fixtures/validation-oracle-2026-12.json`, teste `validate-deck-song.test.ts`.
 
 ## 4. Resultado
 
@@ -95,6 +108,9 @@ Pantheon) que a aceita (`sideboardHomeZone`).
 - Banimentos históricos (`date` no `POST` oficial) não são suportados: vale a legalidade atual do
   snapshot.
 - O bônus de `countBonus` é aplicado aos limites superiores e a `=`; só existe hoje com `<=`.
+- **Song Deck** (zona `song`, 2026-12-05): o oráculo de Draft (6 casos) confere liberação, limite
+  de 4 cartas, 1 cópia e whitelist. No Standard as Songs e a Casella têm limite 0 até o lançamento
+  de .asphodel/cantabile (2026-12-11), então ainda não há caso válido de Standard com Songs.
 
 - A validação de legalidade é **informativa e só no app**. O banco da conta (spec 10,
   `ACCOUNTS.md` §10) confere apenas tetos de sanidade (até 99 cópias de uma carta numa zona, até

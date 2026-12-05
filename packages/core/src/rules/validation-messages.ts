@@ -33,11 +33,13 @@ export type UnknownPart =
 export interface ValidationMessages {
   unknownRule(part: UnknownPart): string;
   excludedZone(zone: string, cards: number): string;
+  unsupportedZone(zone: string): string;
   noRuleset(): string;
   cardsNotFound(names: readonly string[]): string;
   unexpectedZone(zone: string, cards: number): string;
   deckLimit(zone: string, total: number, bound: Bound, bonus: number): string;
   notAllowed(card: string, zone: string): string;
+  zoneLocked(zone: string, cards: readonly string[], deck: string | null): string;
   /** Contagem por tipo (whitelist) ou exigência (`expect`); `listed` = cartas que contam. */
   ruleCount(
     zone: string,
@@ -121,6 +123,8 @@ const ptUnknown = (part: UnknownPart): string => {
 const ptBR: ValidationMessages = {
   unknownRule: (part) =>
     `O ruleset oficial tem ${ptUnknown(part)} que este app ainda não sabe avaliar. A validação está incompleta.`,
+  unsupportedZone: (zone) =>
+    `${zone}: zona opcional do formato que este app ainda não monta. O deck é validado sem ela, como se estivesse vazia.`,
   excludedZone: (zone, n) =>
     `${zone}: ${plural(n, 'carta', 'cartas')} fora da validação (zona do app, não faz parte do deck oficial).`,
   noRuleset: () =>
@@ -133,6 +137,8 @@ const ptBR: ValidationMessages = {
     `${zone} tem ${plural(total, 'carta', 'cartas')}; deve ter ${ptAmount(bound)}.` +
     (bonus > 0 ? ` (limite ampliado em ${bonus} por carta do deck)` : ''),
   notAllowed: (card, zone) => `${card} não pode ficar em ${zone} pelas regras oficiais do formato.`,
+  zoneLocked: (zone, cards, deck) =>
+    `${zone} só pode ser usado com ${cards.join(' ou ') || 'a carta que o libera'}${deck ? ` no ${deck}` : ''}.`,
   ruleCount: (zone, bound, rule, n, listed) =>
     `${zone} ${bound.op === '<=' || bound.op === '<' ? 'pode ter' : 'precisa de'} ${ptAmount(bound)} ${bound.value === 1 ? 'carta' : 'cartas'} ${ptRule(rule)} (há ${n}${listed.length > 0 ? `: ${listed.join(', ')}` : ''}).`,
   copies: (card, n, zone, withSideboard, bound) =>
@@ -207,6 +213,8 @@ const enUnknown = (part: UnknownPart): string => {
 const en: ValidationMessages = {
   unknownRule: (part) =>
     `The official ruleset has ${enUnknown(part)} that this app cannot evaluate yet. Validation is incomplete.`,
+  unsupportedZone: (zone) =>
+    `${zone}: optional zone of this format that this app cannot build yet. The deck is validated without it, as if it were empty.`,
   excludedZone: (zone, n) =>
     `${zone}: ${plural(n, 'card', 'cards')} not validated (app zone, not part of the official deck).`,
   noRuleset: () =>
@@ -219,6 +227,8 @@ const en: ValidationMessages = {
     `${zone} has ${plural(total, 'card', 'cards')}; it must have ${enAmount(bound)}.` +
     (bonus > 0 ? ` (limit raised by ${bonus} by a card in the deck)` : ''),
   notAllowed: (card, zone) => `${card} is not allowed in ${zone} by the official format rules.`,
+  zoneLocked: (zone, cards, deck) =>
+    `${zone} can only be used with ${cards.join(' or ') || 'the card that unlocks it'}${deck ? ` in the ${deck}` : ''}.`,
   ruleCount: (zone, bound, rule, n, listed) =>
     `${zone} ${bound.op === '<=' || bound.op === '<' ? 'can have' : 'needs'} ${enAmount(bound)} ${enRule(rule, bound.value !== 1)} (has ${n}${listed.length > 0 ? `: ${listed.join(', ')}` : ''}).`,
   copies: (card, n, zone, withSideboard, bound) =>

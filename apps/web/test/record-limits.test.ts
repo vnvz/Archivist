@@ -25,6 +25,7 @@ import {
 const read = (path: string) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
 const migration = read('supabase/migrations/20261129000000_server_side_validation.sql');
 const binderMigration = read('supabase/migrations/20261203000000_user_records_binder.sql');
+const songMigration = read('supabase/migrations/20261205000000_deck_song_zone.sql');
 const diagnostic = read('supabase/checks/20261129_server_side_validation_diagnostic.sql');
 const limitsJson = (sql: string) => {
   const literal = /\$limits\$([\s\S]*?)\$limits\$::jsonb/.exec(sql)?.[1];
@@ -34,7 +35,7 @@ const limitsJson = (sql: string) => {
 
 describe('tetos dos registros: app × banco', () => {
   it('o JSON de user_records_limits() em vigor é igual ao do app', () => {
-    expect(limitsJson(binderMigration)).toEqual({
+    expect(limitsJson(songMigration)).toEqual({
       ...RECORD_LIMITS,
       cardIdPattern: CARD_ID_PATTERN.source,
       zones: [...ZONE_IDS],
@@ -47,6 +48,16 @@ describe('tetos dos registros: app × banco', () => {
         binder: BINDER_SCHEMA_VERSION,
       },
     });
+  });
+
+  it('a migração do Song Deck só acrescenta a zona song e o esquema 6 do deck', () => {
+    const before = limitsJson(binderMigration);
+    expect(limitsJson(songMigration)).toEqual({
+      ...before,
+      zones: ['main', 'material', 'sideboard', 'pantheon', 'song', 'tokens', 'maybeboard'],
+      schemaVersions: { ...before.schemaVersions, deck: 6 },
+    });
+    expect(songMigration).not.toMatch(/\b(drop|delete|truncate|alter)\s/i);
   });
 
   it('a migração do binder só acrescenta o binder ao JSON de 2026-11-29', () => {

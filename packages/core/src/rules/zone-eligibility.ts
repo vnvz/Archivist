@@ -1,6 +1,6 @@
 import type { CatalogCard, FormatId } from '../domain/card';
 import { zonesForFormat } from '../domain/deck';
-import type { ZoneId } from '../domain/zones';
+import { isZoneId, type ZoneId } from '../domain/zones';
 import type { DeckRuleset } from '../catalog/types';
 
 /**
@@ -15,13 +15,17 @@ export const TOKEN_ZONE_TYPES: readonly string[] = ['TOKEN', 'MASTERY', 'STATUS'
  * (`GET /omnidex/decklist-validator?format=`, chaves `whitelist`/`blacklist`).
  *
  * Interpretação adotada (docs/GAME-RULES.md §4, item 4):
- * - Uma regra combina `types` (a carta tem todos os tipos listados) e
+ * - Uma regra combina `types` (a carta tem todos os tipos listados),
+ *   `subtypes` (idem, com os subtipos; whitelist do Song Deck, 2026-12-05) e
  *   `costType` (`MEMORY`/`RESERVE`, tipo de custo da carta).
  * - Whitelist: a carta precisa satisfazer ao menos uma regra.
  *   Blacklist: a carta não pode satisfazer nenhuma regra.
  * - Chaves de contagem dentro de uma regra (`count`) limitam quantidades e são
  *   tratadas pela validação (Fase 4), não pela elegibilidade.
- * - Qualquer outra chave desconhecida ⇒ `unknown` (nunca adivinhar).
+ * - Qualquer outra chave desconhecida ⇒ `unknown` (nunca adivinhar), a não ser
+ *   que uma chave conhecida da mesma regra já falhe: a regra é um "e" das
+ *   chaves, então ela não vale para a carta (ex.: `{types: [UNLOCKABLE],
+ *   subtypes: [SONG]}` não vale para um token, 2026-12-05).
  *
  * Sideboard: aceita só cartas que poderiam estar numa zona com
  * `sideboardPoints` (Main ou Material), como no validador oficial: tokens e
@@ -33,25 +37,32 @@ export type ZoneEligibility = 'allowed' | 'not-allowed' | 'unknown';
 
 type Rule = Readonly<Record<string, unknown>>;
 
-const KNOWN_RULE_KEYS = new Set(['types', 'costType', 'count']);
+const KNOWN_RULE_KEYS = new Set(['types', 'subtypes', 'costType', 'count']);
+
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((v) => typeof v === 'string');
 
 /**
  * A carta satisfaz uma regra de `whitelist`/`blacklist`? `null` se a regra tem
  * chave desconhecida (o chamador decide como tratar o "indeterminado").
  */
 export function ruleMatches(card: CatalogCard, rule: Rule): boolean | null {
-  if (Object.keys(rule).some((key) => !KNOWN_RULE_KEYS.has(key))) return null;
-  const types = rule['types'];
+  let unknown = Object.keys(rule).some((key) => !KNOWN_RULE_KEYS.has(key));
   const costType = rule['costType'];
-  if (types !== undefined) {
-    if (!Array.isArray(types) || !types.every((t) => typeof t === 'string')) return null;
-    if (!types.every((t: string) => card.types.includes(t))) return false;
+  for (const [key, own] of [
+    ['types', card.types],
+    ['subtypes', card.subtypes],
+  ] as const) {
+    const listed = rule[key];
+    if (listed === undefined) continue;
+    if (!isStringList(listed)) unknown = true;
+    else if (!listed.every((t) => own.includes(t))) return false;
   }
   if (costType !== undefined) {
-    if (costType !== 'MEMORY' && costType !== 'RESERVE') return null;
-    if (card.cost?.kind !== costType.toLowerCase()) return false;
+    if (costType !== 'MEMORY' && costType !== 'RESERVE') unknown = true;
+    else if (card.cost?.kind !== costType.toLowerCase()) return false;
   }
-  return true;
+  return unknown ? null : true;
 }
 
 function evaluate(card: CatalogCard, rules: unknown): readonly (boolean | null)[] | null {
@@ -60,6 +71,19 @@ function evaluate(card: CatalogCard, rules: unknown): readonly (boolean | null)[
   return rules.map((rule: unknown) =>
     typeof rule === 'object' && rule !== null ? ruleMatches(card, rule as Rule) : null,
   );
+}
+
+/** Whitelist e blacklist de uma zona do ruleset, modelada pelo app ou não. */
+function deckRulesEligibility(card: CatalogCard, deck: Rule): ZoneEligibility {
+  const white = evaluate(card, deck['whitelist']);
+  const black = evaluate(card, deck['blacklist']);
+  if (!white || !black) return 'unknown';
+  if (black.includes(true)) return 'not-allowed';
+  if (deck['whitelist'] !== undefined) {
+    if (white.includes(true)) return black.includes(null) ? 'unknown' : 'allowed';
+    return white.includes(null) ? 'unknown' : 'not-allowed';
+  }
+  return black.includes(null) ? 'unknown' : 'allowed';
 }
 
 export function cardZoneEligibility(
@@ -74,17 +98,7 @@ export function cardZoneEligibility(
   const deck = ruleset.decks[zone];
   if (!deck) return 'not-allowed';
 
-  const white = evaluate(card, deck['whitelist']);
-  const black = evaluate(card, deck['blacklist']);
-  if (!white || !black) return 'unknown';
-
-  let own: ZoneEligibility;
-  if (black.includes(true)) own = 'not-allowed';
-  else if (deck['whitelist'] !== undefined) {
-    if (white.includes(true)) own = black.includes(null) ? 'unknown' : 'allowed';
-    else own = white.includes(null) ? 'unknown' : 'not-allowed';
-  } else own = black.includes(null) ? 'unknown' : 'allowed';
-
+  const own = deckRulesEligibility(card, deck);
   if (zone !== 'sideboard' || own !== 'allowed') return own;
   if (sideboardSourceZones(ruleset).length === 0) return own;
   const home = sideboardHomeZone(card, ruleset);
@@ -98,12 +112,17 @@ export function sideboardSourceZones(ruleset: DeckRuleset): readonly ZoneId[] {
   );
 }
 
-const SIDEBOARD_SOURCE_ORDER: readonly ZoneId[] = ['material', 'main', 'pantheon'];
+const SIDEBOARD_SOURCE_ORDER: readonly ZoneId[] = ['material', 'main', 'pantheon', 'song'];
 
 /**
  * Zona de origem de uma carta do sideboard: a zona (com `sideboardPoints`) que
  * a aceitaria. Define quantos pontos a carta vale e com quais cópias ela soma
  * no limite de cópias. `none` = nenhuma zona a aceita.
+ *
+ * Zonas do ruleset que o app ainda não modela (ex.: `song`, Song Deck,
+ * 2026-12-05) também contam: o validador oficial aceita uma Song no sideboard
+ * (3 pontos). Se a carta pode ser de uma delas, a origem fica `unknown` (a
+ * validação fica incompleta) em vez de um `INCORRECT_DECK` falso.
  */
 export function sideboardHomeZone(
   card: CatalogCard,
@@ -115,6 +134,10 @@ export function sideboardHomeZone(
     if (result === 'allowed') return zone;
     if (result === 'unknown') unknown = true;
   }
+  for (const [key, deck] of Object.entries(ruleset.decks)) {
+    if (isZoneId(key) || typeof deck['sideboardPoints'] !== 'number') continue;
+    if (deckRulesEligibility(card, deck) !== 'not-allowed') unknown = true;
+  }
   return unknown ? 'unknown' : 'none';
 }
 
@@ -122,11 +145,11 @@ export function sideboardHomeZone(
  * Ordem de preferência ao adicionar automaticamente: zonas específicas antes do
  * Main; Tokens por último (só recebe o que nenhuma zona do deck aceita).
  */
-const AUTO_ZONE_ORDER: readonly ZoneId[] = ['pantheon', 'material', 'main', 'tokens'];
+const AUTO_ZONE_ORDER: readonly ZoneId[] = ['pantheon', 'material', 'song', 'main', 'tokens'];
 
 /**
  * Zona onde a carta entra ao ser adicionada "ao deck": a primeira zona do
- * formato que a aceita (Pantheon, Material, Main e, por fim, Tokens). `null` se
+ * formato que a aceita (Pantheon, Material, Song, Main e, por fim, Tokens). `null` se
  * nenhuma a aceita ou se o ruleset não permite decidir.
  */
 export function autoZoneForCard(

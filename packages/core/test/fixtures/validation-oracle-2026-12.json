@@ -1,0 +1,161 @@
+{
+  "source": "POST https://api.gatcg.com/omnidex/decklist-validator",
+  "capturedAt": "2026-12-05",
+  "rulesets": "packages/gatcg-api/test/fixtures/decklist-rulesets-2026-12.json",
+  "cases": [
+    {
+      "id": "standard-valido-com-song-deck",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n2 Creative Tinder\n3 Inferno Slime\n1 Viridian Protective Trinket\n2 Reduce to Ash\n1 Tariff Ring\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "song-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n2 Creative Tinder\n3 Inferno Slime\n1 Viridian Protective Trinket\n2 Reduce to Ash\n1 Tariff Ring\n\n\n# Sideboard\n1 Chromatic\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "POINTS_LIMIT",
+            "deck": "sideboard",
+            "line": 36,
+            "message": "16/15"
+          },
+          {
+            "code": "LEGALITY_LIMIT",
+            "deck": "sideboard",
+            "card": "Chromatic",
+            "line": 45,
+            "message": "1/0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "song-no-main",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n1 Chromatic\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n2 Creative Tinder\n3 Inferno Slime\n1 Viridian Protective Trinket\n2 Reduce to Ash\n1 Tariff Ring\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "main",
+            "card": "Chromatic",
+            "line": 16
+          },
+          {
+            "code": "LEGALITY_LIMIT",
+            "deck": "main",
+            "card": "Chromatic",
+            "line": 16,
+            "message": "1/0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "token-no-sideboard",
+      "format": "STANDARD",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n1 Silvie, With the Pack\n1 Silvie, Slime Sovereign\n1 Beastbond Boots\n1 Heirloom of Libra\n1 Nullifying Lantern\n1 Wind Resonance Bauble\n1 Gaia's Blessing\n1 Horn of Beastcalling\n1 Stonescale Band\n1 Verdant Scepter\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Sideboard\n2 Creative Tinder\n3 Inferno Slime\n1 Viridian Protective Trinket\n2 Reduce to Ash\n1 Tariff Ring\n\n\n# Sideboard\n1 Atmos Shield\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "sideboard",
+            "card": "Atmos Shield",
+            "line": 45
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-casella-com-songs",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Casella, Volant Songstress\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Song Deck\n1 Chromatic\n1 Re:Spark\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "draft-songs-sem-casella",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Silvie, Wilds Whisperer\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Song Deck\n1 Chromatic\n1 Re:Spark\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "song",
+            "line": 26
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-casella-5-songs",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Casella, Volant Songstress\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Song Deck\n1 Chromatic\n1 Re:Spark\n1 Aiss Yustera\n1 Skyward Requiem\n1 Angel in Disguise\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "DECK_LIMIT",
+            "deck": "song",
+            "line": 26,
+            "message": "5/4"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-casella-song-repetida",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Casella, Volant Songstress\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n# Song Deck\n2 Chromatic\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "QUANTITY_LIMIT",
+            "deck": "song",
+            "card": "Chromatic",
+            "line": 26,
+            "message": "2/1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-casella-nao-song-no-song-deck",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Casella, Volant Songstress\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n\n# Song Deck\n1 Chromatic\n1 Baby Gray Slime\n",
+      "official": {
+        "valid": false,
+        "errors": [
+          {
+            "code": "INCORRECT_DECK",
+            "deck": "song",
+            "card": "Baby Gray Slime",
+            "line": 28
+          }
+        ]
+      }
+    },
+    {
+      "id": "draft-casella-sem-songs",
+      "format": "DRAFT",
+      "raw": "# Material Deck\n1 Spirit of Fire\n1 Casella, Volant Songstress\n\n# Main Deck\n3 Baby Gray Slime\n4 Baby Silver Slime\n4 Blissful Calling\n4 Dungeon Guide\n3 Escape the Wreckage\n4 Limitless Slime\n4 Baby Red Slime\n4 Creative Shock\n4 Cremation Ritual\n2 Reduce to Ash\n4 Slime Eruption\n4 Storm Slime\n4 Ethereal Slime\n3 Lustrous Slime\n3 Gaia's Songbird\n1 Slime King\n2 Tera Sight\n2 Verdant Slime\n1 Ghastly Slime\n",
+      "official": {
+        "valid": true,
+        "errors": []
+      }
+    }
+  ],
+  "catalogVersion": "c284cdedc62c6945"
+}

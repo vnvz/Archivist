@@ -243,9 +243,7 @@ function CodeExport({
     buildImageInput(
       deck,
       data,
-      displayZones(deck.format).filter(
-        (z) => !PERSONAL_ZONES.includes(z) && deck.zones[z].length > 0,
-      ),
+      displayZones(deck).filter((z) => !PERSONAL_ZONES.includes(z) && deck.zones[z].length > 0),
       true,
       formatLabel,
       validation.status === 'valid',
@@ -336,7 +334,7 @@ export function buildImageInput(
     };
   };
 
-  const sections = displayZones(deck.format)
+  const sections = displayZones(deck)
     .filter((zone) => zones.includes(zone) && deck.zones[zone].length > 0)
     .map((zone) => {
       // Mesma ordem do editor (core/domain/card-order.ts).
@@ -470,7 +468,7 @@ function ImageExport({
 }) {
   const { data, snapshot } = useCatalogContext();
   const ruleset = snapshot?.rulesets[deck.format] ?? null;
-  const available = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
+  const available = displayZones(deck).filter((z) => deck.zones[z].length > 0);
   const [zones, setZones] = useState<readonly ZoneId[]>(() =>
     available.filter((z) => !PERSONAL_ZONES.includes(z)),
   );

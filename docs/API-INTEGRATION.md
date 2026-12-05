@@ -75,6 +75,15 @@ adicionados quando houver uso).
 3. `legality_state=RESTRICTED` retorna o mesmo conjunto que `ANY` com limite (149 cartas): não há
    distinção prática de "restrita".
 4. `/option/search` → `set[].value` é o prefixo do set (ex.: `"PRD 1st"`, `"DOA Alter"`), não um ID.
+5. **2026-12-05** (atualização geral do índice em 2026-12-04): `cost.type` ganhou `"aria"`
+   (Songs, ex.: `chromatic`; `cost_memory`/`cost_reserve` nulos) e `legality` pode trazer um
+   formato com valor `null` (`dielectric-prelate`: `{"DRAFT": null, "STANDARD": {"limit": 0}}`).
+   Antes da correção, as 8 cartas eram descartadas (`rejectedCards`). Agora `aria` é um `kind`
+   de custo e o formato nulo é tratado como ausente (sem limite próprio). **Dúvida em aberto:** o
+   significado do `null` não está documentado. Fixture: `cards-2026-12.sample.json`.
+   Opções novas no mesmo dia: tipo `UNLOCKABLE`, subtipos `PROGRAM`, `SIGNATURE` e `SONG`, sets
+   `CBL`, `CBL 1st`, `CBLP`, `CBLEVP`, `CBLOS`, `PD-SKY`, `PD-HMO`, `ReC-SKY` e `ReC-MST`; o
+   ruleset ganhou a zona `song` (`GAME-RULES.md` §2).
 
 ### Coleções (`editions[].set`), verificado no snapshot de 2026-11-18
 - 64 coleções. O `id` é o identificador estável; o `prefix` é único por `id` (nenhum prefixo

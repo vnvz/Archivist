@@ -441,6 +441,26 @@ fica numa cópia local (como em todo conflito) e não se cria outra cópia a cad
   fechadas, exceto a versão do site, que só aceita o formato `x.y.z`; o número de linhas é
   limitado pelos limites de envio por origem e global de `record_usage`.
 
+## 12. Song Deck nos decks (2026-12-05, versão 1.0.0)
+
+Migração `supabase/migrations/20261205000000_deck_song_zone.sql`. **Aplicar no Supabase ANTES do
+deploy da 1.0.0.** Todo deck salvo pela 1.0.0 tem a zona `song`; sem a migração o banco recusa o
+envio (`deck.zones: unknown zone`) e a sincronização de decks termina com erro (nada se perde no
+navegador).
+
+- **O que muda:** só `user_records_limits()` (`create or replace`): `"song"` em `zones` e
+  `schemaVersions.deck` 5 → 6. `ur_zones_problem` já lê a lista de zonas desse JSON. Um teste
+  (`apps/web/test/record-limits.test.ts`) confere que nada mais mudou.
+- **Compatibilidade:** decks do esquema 5 (apps anteriores, sem a zona) continuam aceitos. Um app
+  anterior que baixe um deck do esquema 6 o recusa com a mensagem de versão mais nova, sem apagar
+  (como na zona `tokens`, esquema 3); a atualização do app resolve.
+- **Casos:** `supabase/checks/20261205_deck_song_zone_tests.sql` (deck real com Casella e
+  Chromatic aceito; zona song vazia aceita; esquema 5 sem a zona aceito; zona desconhecida e
+  quantidade 100 recusadas).
+- **Verificado sem banco (2026-12-05):** migração e casos passam no parser do PostgreSQL
+  (libpg-query 17); os corpos PL/pgSQL não foram analisados.
+- **Produção (2026-12-05):** migração aplicada pelo usuário no Supabase, antes do deploy.
+
 ## 11. Binders (2026-12-03, versão 0.15.0; spec 12)
 
 Migração `supabase/migrations/20261203000000_user_records_binder.sql`. **Aplicar no Supabase ANTES do

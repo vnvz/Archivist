@@ -1,6 +1,7 @@
 export * from './domain';
 export * from './catalog';
 export * from './rules/zone-eligibility';
+export * from './rules/zone-unlock';
 export * from './i18n';
 export * from './rules/validate-deck';
 export * from './rules/want-sections';

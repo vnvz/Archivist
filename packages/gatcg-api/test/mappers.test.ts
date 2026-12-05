@@ -8,6 +8,7 @@ import {
   parseSearchPage,
 } from '../src/mappers';
 import { ParseError } from '../src/parse';
+import cards202612 from './fixtures/cards-2026-12.sample.json';
 import cardsFixture from './fixtures/cards.sample.json';
 import rulesetsFixture from './fixtures/decklist-rulesets.json';
 
@@ -85,9 +86,31 @@ describe('parseCard (respostas reais)', () => {
   });
 });
 
+describe('parseCard (respostas reais de 2026-12-05)', () => {
+  const [chromatic, dielectricPrelate] = cards202612;
+
+  it('lê uma Song Unlockable com custo de aria', () => {
+    const card = parseCard(chromatic);
+    expect(card.types).toEqual(['UNLOCKABLE', 'ACTION']);
+    expect(card.subtypes).toEqual(['CLERIC', 'SKILL', 'SONG']);
+    expect(card.cost).toEqual({ kind: 'aria', value: 2 });
+    expect(getFormatLimit(card, 'STANDARD')).toBe(0);
+  });
+
+  it('trata uma legalidade nula por formato como formato sem limite próprio', () => {
+    const card = parseCard(dielectricPrelate);
+    expect(card.legality).toEqual({ STANDARD: { limit: 0 } });
+    expect(getFormatLimit(card, 'DRAFT')).toBeNull();
+  });
+});
+
 describe('parseCost', () => {
   it('retorna null para custo do tipo none', () => {
     expect(parseCost({ type: 'none', value: null }, 'cost')).toBeNull();
+  });
+
+  it('aceita o custo de aria (cartas Song, 2026-12-05)', () => {
+    expect(parseCost({ type: 'aria', value: '2' }, 'cost')).toEqual({ kind: 'aria', value: 2 });
   });
 
   it('rejeita valores não numéricos diferentes de X', () => {

@@ -152,6 +152,12 @@ const MIGRATIONS: Readonly<Record<number, (raw: Raw) => Raw>> = {
   3: (raw) => ({ ...raw, schemaVersion: 4, favorite: false }),
   // 4 → 5: sem pasta, sem tags e sem versões salvas.
   4: (raw) => ({ ...raw, schemaVersion: 5, folder: null, tags: [], versions: [] }),
+  // 5 → 6: adiciona a zona `song` (vazia). As versões salvas ganham a zona ao serem lidas.
+  5: (raw) => ({
+    ...raw,
+    schemaVersion: 6,
+    zones: isObject(raw['zones']) ? { ...raw['zones'], song: [] } : raw['zones'],
+  }),
 };
 
 export function parseStoredDeck(value: unknown): ParseStoredDeckResult {

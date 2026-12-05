@@ -9,7 +9,7 @@ import {
   countZone,
   encodeDeckBackup,
   matchesOrganization,
-  zonesForFormat,
+  visibleZones,
   type Deck,
   type DeckId,
   type FormatId,
@@ -520,7 +520,7 @@ function OrganizeForm(props: {
 function ZoneCounts({ deck }: { readonly deck: Deck }) {
   return (
     <dl className="zone-counts small">
-      {zonesForFormat(deck.format).map((zone) => (
+      {visibleZones(deck, null).map((zone) => (
         <div key={zone}>
           <dt>{ZONES[zone].label}</dt>
           <dd>{countZone(deck, zone)}</dd>

@@ -34,7 +34,7 @@ import {
 
 export function parseCost(value: unknown, path: string): CardCost | null {
   const obj = readObject(value, path);
-  const type = readEnum(obj, 'type', ['memory', 'reserve', 'none'], path);
+  const type = readEnum(obj, 'type', ['memory', 'reserve', 'aria', 'none'], path);
   if (type === 'none') return null;
   const raw = readString(obj, 'value', path);
   if (raw === 'X') return { kind: type, value: 'X' };
@@ -54,6 +54,9 @@ export function parseLegality(value: unknown, path: string): CardLegality | null
   const obj = readObject(value, path);
   const result: Record<string, FormatLimit> = {};
   for (const [format, entry] of Object.entries(obj)) {
+    // `{"DRAFT": null}` (dielectric-prelate, 2026-12-05): nenhum limite informado para o
+    // formato; tratado como a chave ausente (docs/API-INTEGRATION.md).
+    if (entry === null) continue;
     const entryObj = readObject(entry, `${path}.${format}`);
     result[format] = { limit: readNumber(entryObj, 'limit', `${path}.${format}`) };
   }

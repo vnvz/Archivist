@@ -57,12 +57,21 @@ export const GA_SET_TO_TCGPLAYER_GROUPS: Readonly<Record<string, readonly number
   PRDG: [24840],
   PRDDP: [24838],
   PRDEVP: [24841],
+  // .asphodel/cantabile (lançamento em 2026-12-11), conferido no TCGCSV em 2026-12-05.
+  CBL: [24904],
+  'CBL 1st': [24904],
+  // "CBLPD" no TCGplayer: como em RDOPD, um grupo para o set Pantheon e os Pantheon Decks.
+  CBLP: [24907],
+  'PD-SKY': [24907],
+  'PD-HMO': [24907],
   'ReC-SLM': [23486],
   'ReC-SHD': [23485],
   'ReC-HVF': [24075],
   'ReC-IDY': [24076],
   'ReC-BRV': [24458],
   'ReC-AUR': [24591],
+  'ReC-SKY': [24905],
+  'ReC-MST': [24906],
   // Event Packs: o GA tem um set; o TCGplayer, um grupo por coleção.
   EVP: [23125, 23436, 23784, 24252],
   // Promos de todos os anos ficam num grupo só: o nome desempata os números repetidos.

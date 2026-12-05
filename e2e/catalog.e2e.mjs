@@ -16,6 +16,12 @@ const report = createReport();
 const ok = report.ok;
 const browser = await launchBrowser();
 
+// Total de cartas do catálogo servido agora (muda a cada atualização do índice oficial).
+const health = await (await fetch(new URL('api/health', ROOT))).json();
+const CARDS = health.catalog.cardCount;
+const CARDS_LABEL = CARDS.toLocaleString('pt-BR');
+if (!Number.isInteger(CARDS) || CARDS < 1000) throw new Error(`catálogo inesperado: ${CARDS}`);
+
 const resultsCount = async (page) => {
   const t = await page.locator('#results-title').textContent();
   return Number(t.replace(/\D/g, ''));
@@ -36,10 +42,14 @@ const resultsCount = async (page) => {
   await page.locator('#results-title').waitFor({ timeout: 30000 });
   const loadMs = Date.now() - t0;
   const total = await resultsCount(page);
-  ok('catálogo completo carregado (sem cache)', total === 2535, `${total} cartas em ${loadMs} ms`);
+  ok('catálogo completo carregado (sem cache)', total === CARDS, `${total} cartas em ${loadMs} ms`);
   ok('estado de carregamento exibido', sawLoading);
   const status = await page.locator('.catalog-status').textContent();
-  ok('status do cabeçalho', /2\.535 cartas/.test(status) && !/offline/.test(status), status.trim());
+  ok(
+    'status do cabeçalho',
+    status.includes(`${CARDS_LABEL} cartas`) && !/offline/.test(status),
+    status.trim(),
+  );
 
   // Imagens reais na grade
   const tiles = page.locator('.card-grid > li');
@@ -93,8 +103,8 @@ const resultsCount = async (page) => {
   }
   const allRendered = await tiles.count();
   ok(
-    'todas as 2.535 cartas alcançáveis por rolagem',
-    allRendered === 2535,
+    `todas as ${CARDS_LABEL} cartas alcançáveis por rolagem`,
+    allRendered === CARDS,
     `${allRendered} em ${Date.now() - tScroll} ms`,
   );
   const domNodes = await page.evaluate(() => document.getElementsByTagName('*').length);
@@ -165,7 +175,7 @@ const resultsCount = async (page) => {
   ok('estado vazio', await page.locator('.empty-state').isVisible());
   await page.getByRole('button', { name: 'Limpar busca e filtros' }).click();
   await page.waitForTimeout(200);
-  ok('limpar busca restaura total', (await resultsCount(page)) === 2535);
+  ok('limpar busca restaura total', (await resultsCount(page)) === CARDS);
 
   // Filtros combinados
   const filters = page.locator('#catalog-filters');
@@ -190,7 +200,10 @@ const resultsCount = async (page) => {
   const fireChampOrAlly = await resultsCount(page);
   ok(
     'filtros combinam (E entre grupos, OU dentro)',
-    fire < 2535 && fireChampion < fire && fireChampOrAlly > fireChampion && fireChampOrAlly <= fire,
+    fire < CARDS &&
+      fireChampion < fire &&
+      fireChampOrAlly > fireChampion &&
+      fireChampOrAlly <= fire,
     `fire=${fire}, fire∧champion=${fireChampion}, fire∧(champion∨ally)=${fireChampOrAlly}`,
   );
   const toggleText = await page.locator('.filters-toggle').textContent();
@@ -389,7 +402,7 @@ const resultsCount = async (page) => {
   const offStatus = await page.locator('.catalog-status').textContent();
   ok(
     'modo offline com cache local',
-    /offline/.test(offStatus) && (await resultsCount(page)) === 2535,
+    /offline/.test(offStatus) && (await resultsCount(page)) === CARDS,
     offStatus.trim(),
   );
   await page.screenshot({ path: OUT + 'offline.png' });
@@ -437,7 +450,7 @@ const resultsCount = async (page) => {
   await page.unroute('**/api/**');
   await page.locator('.panel').getByRole('button', { name: 'Tentar novamente' }).click();
   await page.locator('#results-title').waitFor({ timeout: 15000 });
-  ok('"Tentar novamente" recupera após erro', (await resultsCount(page)) === 2535);
+  ok('"Tentar novamente" recupera após erro', (await resultsCount(page)) === CARDS);
   await ctx.close();
 }
 
@@ -464,7 +477,7 @@ const resultsCount = async (page) => {
   await page.locator('#results-title').waitFor({ timeout: 30000 });
   ok(
     'nova tentativa automática durante a sincronização',
-    n === 3 && (await resultsCount(page)) === 2535,
+    n === 3 && (await resultsCount(page)) === CARDS,
     `${n} chamadas a /meta, carregou em ${Date.now() - t0} ms; msg: "${waitMsg.trim().slice(0, 90)}…"`,
   );
   await ctx.close();

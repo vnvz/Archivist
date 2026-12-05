@@ -639,7 +639,8 @@ fica só para leitores de tela.
 
 - **Formato `x.y.z`**, regra e histórico em `CHANGELOG.md`. Beta (`0.y.z`) até o domínio
   próprio: `y` = atualização grande (fase nova do ROADMAP), `z` = melhorias, correções gerais e
-  hotfixes. A 1.0.0 é o lançamento com domínio próprio; daí em diante, `maior.geral.hotfix`.
+  hotfixes. A 1.0.0 (2026-12-05) é o lançamento com domínio próprio; daí em diante,
+  `maior.geral.hotfix`.
   Começou em `0.1.0` na primeira publicação; as versões anteriores a 0.4.5 foram atribuídas pelo
   histórico da `main`.
 - **Fonte única:** `version` de `apps/web/package.json`. O `vite.config.ts` injeta

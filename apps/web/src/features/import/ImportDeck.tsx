@@ -47,6 +47,7 @@ const DISPLAY_ORDER: readonly ZoneId[] = [
   'main',
   'pantheon',
   'sideboard',
+  'song',
   'tokens',
   'maybeboard',
 ];

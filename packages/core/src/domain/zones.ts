@@ -4,6 +4,9 @@
  * - `main`, `material` e `sideboard` correspondem às zonas oficiais usadas pelo
  *   validador oficial (`GET /omnidex/decklist-validator`).
  * - `pantheon` é a zona oficial de Boons do formato Pantheon (mesma fonte).
+ * - `song` é o Song Deck oficial (mesma fonte, desde 2026-12-04): Songs
+ *   Unlockable, liberado pelo `unlock` do ruleset (Casella, Volant Songstress
+ *   no Material Deck). Ver `zone-unlock.ts`.
  * - `tokens` é uma categoria de apoio, NÃO oficial, para cartas que o jogo gera
  *   ou que ficam fora dos decks (tipos TOKEN, MASTERY e STATUS — decisão do
  *   usuário em 2026-11-13). Não participa da legalidade.
@@ -15,6 +18,7 @@ export const ZONE_IDS = [
   'material',
   'sideboard',
   'pantheon',
+  'song',
   'tokens',
   'maybeboard',
 ] as const;
@@ -33,6 +37,7 @@ export const ZONES: Readonly<Record<ZoneId, ZoneDefinition>> = {
   material: { id: 'material', label: 'Material Deck', official: true },
   sideboard: { id: 'sideboard', label: 'Sideboard', official: true },
   pantheon: { id: 'pantheon', label: 'Pantheon', official: true },
+  song: { id: 'song', label: 'Song Deck', official: true },
   tokens: { id: 'tokens', label: 'Tokens', official: false },
   maybeboard: { id: 'maybeboard', label: 'Maybeboard', official: false },
 };

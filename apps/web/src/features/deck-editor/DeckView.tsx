@@ -31,7 +31,7 @@ import { editionImageUrl, rarityLabel } from '../catalog-browser/format';
 import { DEFAULT_LIST_ORGANIZATION, type ListOrganization } from '../../ui/list-organization';
 import type { Messages } from '../../i18n/en';
 import type { ApplyOptions } from './useDeckEditor';
-import { displayZones, type ZoneTargeting } from './zone-targeting';
+import type { ZoneTargeting } from './zone-targeting';
 import type { WantAddMode } from '../wantlists/AddToWantlist';
 import type { BinderAddMode } from '../binders/AddToBinder';
 import { beginCardDrag, dragEffect, isCardDrag, type CardDrag } from './card-drag';
@@ -199,7 +199,7 @@ export function DeckView({
 
   return (
     <div className="deck-view">
-      {displayZones(deck.format).map((zone) => {
+      {targeting.zones.map((zone) => {
         const groups = groupEntries(
           deck.zones[zone].map((entry) => view(entry, zone)),
           organization.groupBy,
@@ -375,7 +375,9 @@ function groupTitle(
     case 'cost':
       return label.cost.kind === 'reserve'
         ? t.reserveCost(String(label.cost.value))
-        : t.memoryCost(String(label.cost.value));
+        : label.cost.kind === 'aria'
+          ? t.ariaCost(String(label.cost.value))
+          : t.memoryCost(String(label.cost.value));
     case 'rarity':
       return facets ? rarityLabel(facets, label.rarity) : String(label.rarity);
     case 'set': {

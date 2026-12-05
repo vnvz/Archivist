@@ -130,12 +130,15 @@ function combinationGroup(
   };
 }
 
-/** Reserva antes de memória; valor crescente; X depois dos números. */
+/** Reserva, memória e aria, nesta ordem; valor crescente; X depois dos números. */
+const COST_KIND_ORDER: Readonly<Record<CardCost['kind'], number>> = {
+  reserve: 0,
+  memory: 1,
+  aria: 2,
+};
+
 function costRank(cost: CardCost): Rank {
-  return [
-    cost.kind === 'reserve' ? 0 : 1,
-    cost.value === 'X' ? Number.POSITIVE_INFINITY : cost.value,
-  ];
+  return [COST_KIND_ORDER[cost.kind], cost.value === 'X' ? Number.POSITIVE_INFINITY : cost.value];
 }
 
 /** Data de lançamento crescente (sem data por último), depois o prefixo. */

@@ -5,6 +5,7 @@ import { LEGALITY_ZONES, ZONES, isZoneId, type ZoneId } from '../domain/zones';
 import { DEFAULT_LOCALE, type Locale } from '../i18n';
 import { VALIDATION_MESSAGES, type Bound, type Op, type RuleFilter } from './validation-messages';
 import { cardZoneEligibility, ruleMatches, sideboardHomeZone } from './zone-eligibility';
+import { zoneUnlockCards, zoneUnlockState } from './zone-unlock';
 
 /**
  * Validação de um deck pelo ruleset oficial do formato
@@ -39,7 +40,8 @@ export type ValidationCode =
   | 'CARD_NOT_FOUND'
   | 'UNKNOWN_RULE'
   | 'NO_RULESET'
-  | 'EXCLUDED_ZONE';
+  | 'EXCLUDED_ZONE'
+  | 'UNSUPPORTED_ZONE';
 
 export interface ValidationCardRef {
   readonly cardId: CardId;
@@ -150,6 +152,7 @@ const KNOWN_ZONE_KEYS = new Set([
   'sideboardPoints',
   'countBonus',
   'points',
+  'unlock',
 ]);
 
 interface Resolved {
@@ -297,6 +300,7 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     );
   }
   const inZone = (zone: ZoneId) => resolved.get(zone) ?? [];
+  const nameOf = (entry: DeckEntry) => context.getCard(entry.cardId)?.name ?? entry.nameSnapshot;
   if (missing.length > 0) {
     incomplete = true;
     add({
@@ -312,7 +316,19 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
   const rulesetZones: ZoneId[] = [];
   for (const [key, rules] of Object.entries(ruleset.decks)) {
     if (!isZoneId(key) || !LEGALITY_ZONES.includes(key)) {
-      unknownRule(null, { kind: 'zone', key });
+      // Zona oficial que o app ainda não modela (ex.: `song`, Song Deck, 2026-12-05):
+      // o deck não tem como ter cartas nela. Se ela pode ficar vazia (contagem só com
+      // limite superior), está satisfeita, como no validador oficial: um deck sem
+      // `# Song Deck` é válido. Se exige cartas, a validação fica incompleta.
+      if (optionalZone(rules)) {
+        add({
+          severity: 'info',
+          code: 'UNSUPPORTED_ZONE',
+          zone: null,
+          cards: [],
+          message: t.unsupportedZone(ruleset.metadata.decks[key]?.name ?? key),
+        });
+      } else unknownRule(null, { kind: 'zone', key });
       continue;
     }
     rulesetZones.push(key);
@@ -340,6 +356,21 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     const rules = ruleset.decks[zone] ?? {};
     const items = inZone(zone);
     const name = label(zone);
+
+    // Zona liberada por uma carta (Song Deck: Casella, Volant Songstress no Material).
+    if (rules['unlock'] !== undefined) {
+      const state = zoneUnlockState(zone, deck.zones, ruleset, nameOf);
+      if (state === 'unknown') unknownRule(zone, { kind: 'rule', key: 'unlock', zone: name });
+      else if (state === 'locked' && items.length > 0) {
+        const unlockDeck = unlockDeckOf(rules['unlock']);
+        error(
+          'INCORRECT_DECK',
+          zone,
+          t.zoneLocked(name, zoneUnlockCards(zone, ruleset), unlockDeck ? label(unlockDeck) : null),
+          refs(items),
+        );
+      }
+    }
 
     // Total de cartas da zona (com bônus, ex.: Greater Boon of Proxia: +3 no Material).
     if (rules['count'] !== undefined) {
@@ -503,6 +534,25 @@ export function validateDeck(deck: Deck, context: ValidationContext): Validation
     format: deck.format,
     issues,
   };
+}
+
+/** Zona onde fica a carta que libera (`unlock[0].deck`), para a mensagem. */
+function unlockDeckOf(unlock: unknown): ZoneId | null {
+  const first: unknown = Array.isArray(unlock) ? unlock[0] : null;
+  const deck = typeof first === 'object' && first !== null ? (first as Rule)['deck'] : null;
+  return isZoneId(deck) ? deck : null;
+}
+
+/**
+ * Uma zona vazia satisfaz as regras dela? Só quando há `count` reconhecido que
+ * aceita 0. As outras chaves (whitelist, quantity, unlock…) restringem cartas
+ * presentes e não se aplicam a uma zona vazia; `expect` exige cartas, então
+ * a zona não é opcional.
+ */
+function optionalZone(rules: Rule): boolean {
+  if (rules['expect'] !== undefined || rules['countBonus'] !== undefined) return false;
+  const bounds = parseBounds(rules['count']);
+  return bounds !== null && bounds.every((bound) => satisfies(0, bound));
 }
 
 /** Soma dos `countBonus` ativos; `null` se a estrutura não for reconhecida. */

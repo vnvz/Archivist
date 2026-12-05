@@ -11,8 +11,9 @@ import { ZONE_IDS, type ZoneId } from './zones';
  * - 3: zona `tokens` (Tokens, Masteries e Status).
  * - 4: `favorite` (decks favoritos, Fase 7).
  * - 5: `folder`, `tags` e `versions` (organização e versões salvas, Fase 7).
+ * - 6: zona `song` (Song Deck, 2026-12-05).
  */
-export const DECK_SCHEMA_VERSION = 5;
+export const DECK_SCHEMA_VERSION = 6;
 
 export type DeckId = string;
 
@@ -125,11 +126,16 @@ export function countZone(deck: Deck, zone: ZoneId): number {
 }
 
 /**
- * Zonas usadas por um formato, na ordem de exibição. A zona Pantheon existe
- * apenas em decks criados para o formato Pantheon.
+ * Zonas que um formato pode usar, na ordem de exibição. A zona Pantheon existe
+ * apenas em decks do formato Pantheon; o Song Deck, nos demais (o ruleset do
+ * Pantheon não tem `song`, 2026-12-05). Se a zona Song aparece no editor
+ * depende também do deck: `visibleZones` (`rules/zone-unlock.ts`).
  */
 export function zonesForFormat(format: FormatId): readonly ZoneId[] {
-  return ZONE_IDS.filter((zone) => zone !== 'pantheon' || format === PANTHEON_FORMAT);
+  const pantheon = format === PANTHEON_FORMAT;
+  return ZONE_IDS.filter((zone) =>
+    zone === 'pantheon' ? pantheon : zone === 'song' ? !pantheon : true,
+  );
 }
 
 /**

@@ -4,11 +4,10 @@ import {
   autoZoneForCard,
   cardZoneEligibility,
   checkZoneMove,
-  zonesForFormat,
+  visibleZones,
   type CatalogCard,
   type Deck,
   type DeckRuleset,
-  type FormatId,
   type ZoneId,
 } from '@ga-deckbuilder/core';
 import { useCatalogContext } from '../../catalog/CatalogContext';
@@ -31,12 +30,20 @@ const DISPLAY_ORDER: readonly ZoneId[] = [
   'main',
   'pantheon',
   'sideboard',
+  'song',
   'tokens',
   'maybeboard',
 ];
 
-export function displayZones(format: FormatId): readonly ZoneId[] {
-  const zones = zonesForFormat(format);
+/**
+ * Zonas do deck na ordem de exibição. O Song Deck só aparece liberado (Casella,
+ * Volant Songstress no Material) ou com cartas; sem `ruleset`, só com cartas.
+ */
+export function displayZones(
+  deck: Pick<Deck, 'format' | 'zones'>,
+  ruleset: DeckRuleset | null | undefined = null,
+): readonly ZoneId[] {
+  const zones = visibleZones(deck, ruleset);
   return DISPLAY_ORDER.filter((zone) => zones.includes(zone));
 }
 
@@ -46,6 +53,8 @@ export type Resolution =
 
 export interface ZoneTargeting {
   readonly ruleset: DeckRuleset | null;
+  /** Zonas exibidas no editor (`displayZones`). */
+  readonly zones: readonly ZoneId[];
   /** Zona onde a carta entra com o destino atual, ou o motivo de não poder entrar. */
   readonly resolve: (card: CatalogCard, target: AddTarget) => Resolution;
   /** Zonas para onde a carta pode ser movida a partir de `from`. */
@@ -66,12 +75,12 @@ export type DropCheck =
 
 export function useZoneTargeting(deck: Deck): ZoneTargeting {
   const { snapshot } = useCatalogContext();
-  const { format } = deck;
+  const { format, zones: deckZones } = deck;
   const ruleset = snapshot?.rulesets[format] ?? null;
   const t = useI18n().m.targeting;
 
   return useMemo(() => {
-    const zones = displayZones(format);
+    const zones = displayZones({ format, zones: deckZones }, ruleset);
     const resolve = (card: CatalogCard, target: AddTarget): Resolution => {
       if (target !== 'deck') {
         // Sideboard segue o ruleset (só cartas de Main/Material; Pantheon não tem).
@@ -115,10 +124,11 @@ export function useZoneTargeting(deck: Deck): ZoneTargeting {
 
     return {
       ruleset,
+      zones,
       resolve,
       moveTargets: (card, from) => zones.filter((zone) => dropCheck(card, from, zone).ok),
       isMisplaced: (card, zone) => !allowed(card, zone),
       dropCheck,
     };
-  }, [ruleset, format, t]);
+  }, [ruleset, format, deckZones, t]);
 }

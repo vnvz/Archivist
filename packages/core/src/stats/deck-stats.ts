@@ -1,4 +1,4 @@
-import { getDefaultEdition, type CardId, type CatalogCard } from '../domain/card';
+import { getDefaultEdition, type CardCost, type CardId, type CatalogCard } from '../domain/card';
 import type { DeckEntry } from '../domain/deck';
 
 /**
@@ -37,7 +37,7 @@ export interface ZoneStats {
   readonly distinct: number;
   readonly copies: readonly { readonly copies: number; readonly cards: number }[];
   /** Tipo de custo das cartas com custo: um só, misto ou nenhum. */
-  readonly costKind: 'memory' | 'reserve' | 'mixed' | null;
+  readonly costKind: CardCost['kind'] | 'mixed' | null;
   readonly floatingMemory: FloatingMemoryCount;
 }
 
@@ -52,7 +52,7 @@ export function zoneStats(
   const types = new Map<string, number>();
   const rarities = new Map<string, number>();
   const copies = new Map<number, number>();
-  const costKinds = new Set<'memory' | 'reserve'>();
+  const costKinds = new Set<CardCost['kind']>();
   let total = 0;
   let unknown = 0;
   let costSum = 0;
