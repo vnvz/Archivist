@@ -48,7 +48,7 @@ describe('zonas', () => {
   it('Maybeboard não é oficial e não participa da legalidade', () => {
     expect(ZONES.maybeboard.official).toBe(false);
     expect(LEGALITY_ZONES).not.toContain('maybeboard');
-    expect(LEGALITY_ZONES).toEqual(['main', 'material', 'sideboard', 'pantheon']);
+    expect(LEGALITY_ZONES).toEqual(['main', 'material', 'sideboard', 'pantheon', 'song']);
   });
 
   it('isZoneId reconhece apenas zonas conhecidas', () => {

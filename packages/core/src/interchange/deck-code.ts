@@ -31,6 +31,7 @@ const ZONE_LETTERS: Readonly<Record<ZoneId, string>> = {
   main: 'D',
   sideboard: 'S',
   pantheon: 'P',
+  song: 'N',
   tokens: 'T',
   maybeboard: 'Y',
 };

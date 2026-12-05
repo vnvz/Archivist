@@ -298,6 +298,7 @@ const ZONE_ORDER: readonly ZoneId[] = [
   'main',
   'pantheon',
   'sideboard',
+  'song',
   'tokens',
   'maybeboard',
 ];
@@ -342,7 +343,9 @@ export function buildClaudePack(input: ClaudePackInput): ClaudePackResult {
     for (const deck of input.decks) {
       const ruleset = input.rulesets(deck.format);
       const report = validateDeck(deck, { ruleset, getCard, locale });
-      const issues = report.issues.filter((issue) => issue.code !== 'EXCLUDED_ZONE');
+      const issues = report.issues.filter(
+        (issue) => issue.code !== 'EXCLUDED_ZONE' && issue.code !== 'UNSUPPORTED_ZONE',
+      );
       const errorCount = issues.filter((issue) => issue.severity === 'error').length;
       const status =
         report.status === 'valid'

@@ -58,7 +58,7 @@ export function PriceDetails({
   const { m } = useI18n();
   const t = m.prices;
   const updated = usePriceDate();
-  const zones = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
+  const zones = displayZones(deck).filter((z) => deck.zones[z].length > 0);
   const totalCopies = result ? result.total.pricedCopies + result.total.missingCopies : 0;
 
   return (

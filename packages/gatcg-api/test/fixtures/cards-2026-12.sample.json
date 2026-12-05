@@ -1,0 +1,163 @@
+[
+  {
+    "classes": [
+      "CLERIC"
+    ],
+    "cost_memory": null,
+    "cost_reserve": null,
+    "cost": {
+      "type": "aria",
+      "value": "2"
+    },
+    "created_at": "2026-12-05T00:43:21.492Z",
+    "default_edition": "7e6iIFjtqV",
+    "durability": null,
+    "effect": "*(Remove two **aria** counters from your champion to pay for this card's **aria** cost.)*\n\n**On Premiere:** For each non-exalted element, put a **buff** counter on up to one ally of that element.\n\nPrevent the next 3 damage that would be dealt to up to one target ally this turn. ",
+    "effect_raw": "(Remove two aria counters from your champion to pay for this card's aria cost.)\n\nOn Premiere: For each non-exalted element, put a buff counter on up to one ally of that element.\n\nPrevent the next 3 damage that would be dealt to up to one target ally this turn. ",
+    "element": "NORM",
+    "elements": [
+      "NORM"
+    ],
+    "flavor": null,
+    "last_update": "2026-12-05T00:43:21.492Z",
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "level": null,
+    "life": null,
+    "name": "Chromatic",
+    "power": null,
+    "referenced_by": [],
+    "references": [],
+    "rule": [
+      {
+        "title": "",
+        "date_added": "2026-12-01",
+        "description": "On Premiere triggers when the card is activated. The trigger is put onto the effects stack and resolves before the card with the On Premiere ability."
+      },
+      {
+        "title": "",
+        "date_added": "2026-12-01",
+        "description": "If an effect increases the cost to activate a Song card by N, that card costs N additional aria counters to activate. If the increase is represented by N in a reserve cost bubble, the Song card instead has an additional reserve cost of N that must be paid to activate it."
+      },
+      {
+        "title": "",
+        "date_added": "2026-12-01",
+        "description": "\"For each non-exalted element in the game, Chromatic’s controller chooses an ally of that element and puts a buff counter on it. An ally with multiple non-exalted elements can receive multiple buff counters this way.\""
+      }
+    ],
+    "slug": "chromatic",
+    "speed": true,
+    "subtypes": [
+      "CLERIC",
+      "SKILL",
+      "SONG"
+    ],
+    "types": [
+      "UNLOCKABLE",
+      "ACTION"
+    ],
+    "uuid": "GyWSMnMM1Y",
+    "editions": [
+      {
+        "uuid": "7e6iIFjtqV",
+        "card_id": "GyWSMnMM1Y",
+        "slug": "chromatic-rec-sky",
+        "image": "/cards/images/7e6iIFjtqV.jpg",
+        "collector_number": "014",
+        "rarity": 3,
+        "set": {
+          "created_at": "2026-12-05T00:43:21.492+00:00",
+          "id": "09949ed9b4",
+          "language": "EN",
+          "last_update": "2026-12-05T00:43:21.492+00:00",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "release_date": "2026-12-11T00:00:00"
+        },
+        "configuration": "default",
+        "orientation": null,
+        "is_default": true,
+        "illustrator": "十尾",
+        "effect": null,
+        "effect_raw": null,
+        "flavor": null,
+        "other_orientations": []
+      }
+    ]
+  },
+  {
+    "classes": [
+      "CLERIC"
+    ],
+    "cost_memory": null,
+    "cost_reserve": 3,
+    "cost": {
+      "type": "reserve",
+      "value": "3"
+    },
+    "created_at": "2026-12-05T00:43:21.492Z",
+    "default_edition": "7gQuih2v5h",
+    "durability": null,
+    "effect": "**Intercept** *(Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)*\n\n[Class Bonus] **On Death:** Deal **X** damage to each ally your opponents control, where **X** is the amount of arcane element cards in your banishment. **X** is capped at 4.",
+    "effect_raw": "Intercept (Whenever your champion is attacked while this ally is awake, you may redirect that attack to this ally.)\n\n[Class Bonus] On Death: Deal X damage to each ally your opponents control, where X is the amount of arcane element cards in your banishment. X is capped at 4.",
+    "element": "ARCANE",
+    "elements": [
+      "ARCANE"
+    ],
+    "flavor": null,
+    "last_update": "2026-12-05T00:43:21.492Z",
+    "legality": {
+      "DRAFT": null,
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "level": null,
+    "life": 3,
+    "name": "Dielectric Prelate",
+    "power": 3,
+    "referenced_by": [],
+    "references": [],
+    "rule": [],
+    "slug": "dielectric-prelate",
+    "speed": null,
+    "subtypes": [
+      "CLERIC",
+      "HUMAN"
+    ],
+    "types": [
+      "ALLY"
+    ],
+    "uuid": "fDxocV0saf",
+    "editions": [
+      {
+        "uuid": "7gQuih2v5h",
+        "card_id": "fDxocV0saf",
+        "slug": "dielectric-prelate-rec-sky",
+        "image": "/cards/images/7gQuih2v5h.jpg",
+        "collector_number": "032",
+        "rarity": 3,
+        "set": {
+          "created_at": "2026-12-05T00:43:21.492+00:00",
+          "id": "09949ed9b4",
+          "language": "EN",
+          "last_update": "2026-12-05T00:43:21.492+00:00",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "release_date": "2026-12-11T00:00:00"
+        },
+        "configuration": "default",
+        "orientation": null,
+        "is_default": true,
+        "illustrator": "Chu",
+        "effect": null,
+        "effect_raw": null,
+        "flavor": null,
+        "other_orientations": []
+      }
+    ]
+  }
+]

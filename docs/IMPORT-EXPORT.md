@@ -153,7 +153,8 @@ Verificado por teste do `core`; a tela de importação em lote não tem e2e.
 
 ```
 GADB1;{nome};{formato};{zona};{zona}…
-zona    = letra (M Material, D Main, S Sideboard, P Pantheon, T Tokens, Y Maybeboard)
+zona    = letra (M Material, D Main, S Sideboard, P Pantheon, N Song Deck, T Tokens, Y Maybeboard)
+          (N desde a 1.0.0; um app anterior recusa o código com "zona inválida", sem importar pela metade)
           + entradas separadas por ","
 entrada = uuid oficial da carta (10 caracteres) + quantidade [+ "*" + uuid da edição]
 ```

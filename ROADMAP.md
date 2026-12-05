@@ -1337,6 +1337,32 @@ usuário em 2026-12-04; especificação em
 
 ------------------------------------------------------------------------
 
+## Lançamento 1.0 e atualização do índice de 2026-12-04
+
+**Versão 1.0.0 (2026-12-05):** o site sai da beta com o domínio próprio
+(pedido do usuário em 2026-12-05). Junto, a correção dos efeitos da
+atualização geral do índice do Grand Archive (`CHANGELOG.md`):
+
+-   [x] Catálogo: custo `aria` e `legality` nula por formato aceitos
+    (8 cartas descartadas → 0; 2.791 cartas). Fixture e testes com as
+    respostas reais (`API-INTEGRATION.md` §3, divergência 5).
+-   [x] Validação: zona `song` (Song Deck) do ruleset novo não deixa mais
+    todo deck de Standard e Draft "incompleto"; conferido no validador
+    oficial (oráculo `validation-oracle-2026-12.json`, os 26 casos antigos
+    mantêm o resultado com o ruleset novo).
+-   [x] **Song Deck como zona do deck** (pedido do usuário em 2026-12-05,
+    prioridade máxima): aparece com a Casella, Volant Songstress (Lv.1) no
+    Material; `unlock` e `subtypes` interpretados e conferidos no oráculo
+    (6 casos de Draft); esquema do deck 6; Omnidex `# Song Deck`, código
+    do deck (`N`), imagem, estatísticas; migração
+    `20261205000000_deck_song_zone.sql` (aplicada pelo usuário em
+    2026-12-05, antes do deploy); e2e `e2e/song-deck.e2e.mjs`.
+-   [x] Preços: sets novos mapeados (`PRICES.md` §3).
+-   [ ] Depois do lançamento de .asphodel/cantabile (2026-12-11):
+    conferir no relatório de preços quantas edições dos sets novos casam.
+
+------------------------------------------------------------------------
+
 ## Backlog futuro --- ideias sem compromisso de implementação
 
 Estas ideias não fazem parte do escopo obrigatório inicial. Só devem ser
@@ -1530,7 +1556,12 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-04 (versão do site: 0.16.1, beta).
+-   **Última atualização:** 2026-12-05 (versão do site: 1.0.0).
+-   **Versão 1.0.0** (2026-12-05): fim da beta com o domínio próprio e
+    correção da atualização do índice de 2026-12-04 (custo de aria,
+    Song Deck como zona do deck, preços dos sets novos). Pendente:
+    registrar os casos de `supabase/checks/20261205_deck_song_zone_tests.sql`
+    e conferir os preços depois de 2026-12-11.
 -   **Fase 29 implementada** (2026-12-04, versão 0.16.0): tela
     Metagame (pacote Markdown para um Projeto do app do Claude), só
     para administradores, e link do painel de administração no menu da

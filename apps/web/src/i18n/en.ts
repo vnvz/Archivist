@@ -549,7 +549,9 @@ export const en = {
         : 'Search for cards on the left and press + to add them. Each card goes to the right zone automatically.',
     hint: (pantheon: boolean) =>
       '“Deck” puts each card in the zone the official format rules accept: Champions and Regalia in the Material Deck' +
-      (pantheon ? ', Boons in the Pantheon zone' : '') +
+      (pantheon
+        ? ', Boons in the Pantheon zone'
+        : ', Songs in the Song Deck (unlocked by Casella, Volant Songstress in the Material Deck)') +
       ', Tokens, Masteries and Statuses in Tokens, and everything else in the Main Deck.',
     deckName: 'Deck name',
     undo: 'Undo',
@@ -1208,6 +1210,7 @@ export const en = {
     },
     reserveCost: (value: string) => `Reserve ${value}`,
     memoryCost: (value: string) => `Memory ${value}`,
+    ariaCost: (value: string) => `Aria ${value}`,
     none: {
       type: 'No type',
       element: 'No element',

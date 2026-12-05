@@ -209,15 +209,17 @@ describe('metadados', () => {
     expect(canChangeFormat('PANTHEON', 'PANTHEON')).toBe(true);
   });
 
-  it('zonesForFormat só inclui Pantheon no formato Pantheon', () => {
+  it('zonesForFormat: Pantheon só no formato Pantheon; Song Deck só fora dele', () => {
     expect(zonesForFormat('STANDARD')).toEqual([
       'main',
       'material',
       'sideboard',
+      'song',
       'tokens',
       'maybeboard',
     ]);
     expect(zonesForFormat('PANTHEON')).toContain('pantheon');
+    expect(zonesForFormat('PANTHEON')).not.toContain('song');
   });
 
   it('setNotes e touchDeck', () => {

@@ -1,0 +1,314 @@
+[
+  {
+    "id": "PGEOxsS9ns",
+    "slug": "casella-volant-songstress",
+    "name": "Casella, Volant Songstress",
+    "types": ["CHAMPION"],
+    "subtypes": ["CLERIC", "ANGEL", "HUMAN"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "memory",
+      "value": 1
+    },
+    "level": 1,
+    "power": null,
+    "life": 19,
+    "durability": null,
+    "speed": null,
+    "effectText": "A deck with this card in it unlocks the Song deck. (It's an unordered private deck consisting of a maximum of four different Song cards.)\n\nOn Enter: Empower 2.\n\nInherited Effect — If you would empower an amount, you may put that many aria counters on Casella instead.\n\n",
+    "effectMarkup": "A deck with this card in it unlocks the Song deck. *(It's an unordered private deck consisting of a maximum of four different Song cards.)*\n\n**On Enter:** **Empower 2**.\n\n**Inherited Effect —** If you would **empower** an amount, you may put that many **aria** counters on Casella instead.\n\n",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "SICf6jrnSS",
+    "editions": [
+      {
+        "id": "SICf6jrnSS",
+        "slug": "casella-volant-songstress-rec-sky",
+        "collectorNumber": "002",
+        "rarity": 1,
+        "set": {
+          "id": "09949ed9b4",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/SICf6jrnSS.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  },
+  {
+    "id": "GyWSMnMM1Y",
+    "slug": "chromatic",
+    "name": "Chromatic",
+    "types": ["UNLOCKABLE", "ACTION"],
+    "subtypes": ["CLERIC", "SKILL", "SONG"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "aria",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "(Remove two aria counters from your champion to pay for this card's aria cost.)\n\nOn Premiere: For each non-exalted element, put a buff counter on up to one ally of that element.\n\nPrevent the next 3 damage that would be dealt to up to one target ally this turn. ",
+    "effectMarkup": "*(Remove two **aria** counters from your champion to pay for this card's **aria** cost.)*\n\n**On Premiere:** For each non-exalted element, put a **buff** counter on up to one ally of that element.\n\nPrevent the next 3 damage that would be dealt to up to one target ally this turn. ",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "7e6iIFjtqV",
+    "editions": [
+      {
+        "id": "7e6iIFjtqV",
+        "slug": "chromatic-rec-sky",
+        "collectorNumber": "014",
+        "rarity": 3,
+        "set": {
+          "id": "09949ed9b4",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/7e6iIFjtqV.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  },
+  {
+    "id": "KSPb0OSqiu",
+    "slug": "re-spark",
+    "name": "Re:Spark",
+    "types": ["UNLOCKABLE", "ACTION"],
+    "subtypes": ["CLERIC", "SPELL", "SONG"],
+    "classes": ["CLERIC"],
+    "elements": ["FIRE"],
+    "cost": {
+      "kind": "aria",
+      "value": 2
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "On Premiere: Draw a card, then discard a card.\n\nDeal 2+X damage to target champion, where X is the amount of times you've activated a card named Re:Spark this game. X is capped at 3.",
+    "effectMarkup": "**On Premiere: **Draw a card, then discard a card.\n\nDeal 2+**X** damage to target champion, where **X** is the amount of times you've activated a card named CARDNAME this game. **X** is capped at 3.",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "3oslndPI62",
+    "editions": [
+      {
+        "id": "3oslndPI62",
+        "slug": "re-spark-cbl",
+        "collectorNumber": "026",
+        "rarity": 4,
+        "set": {
+          "id": "b27af6edca",
+          "name": ".asphodel/cantabile",
+          "prefix": "CBL",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/3oslndPI62.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": "\"Burning and burning and burning brightly.\"",
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  },
+  {
+    "id": "494zcdJQbw",
+    "slug": "aiss-yustera",
+    "name": "Aiss Yustera",
+    "types": ["UNLOCKABLE", "ACTION"],
+    "subtypes": ["CLERIC", "SKILL", "SONG"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "aria",
+      "value": 5
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "On Premiere: The next ally card you activate this turn costs (2) less to activate. (Trigger this ability when you activate \"Aiss Yustera\" for the first time each game.)\n\nIf your influence is seven or less, scavenge 7 for an ally card. (A player’s influence is equal to the total amount of cards in their hand and memory.)",
+    "effectMarkup": "**On Premiere:** The next ally card you activate this turn costs (2) less to activate. *(Trigger this ability when you activate \"CARDNAME\" for the first time each game.)*\n\nIf your **influence** is seven or less, **scavenge 7** for an ally card. *(A player’s **influence** is equal to the total amount of cards in their hand and memory.)*",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "NtlPAOIoLn",
+    "editions": [
+      {
+        "id": "NtlPAOIoLn",
+        "slug": "aiss-yustera-rec-sky",
+        "collectorNumber": "013",
+        "rarity": 3,
+        "set": {
+          "id": "09949ed9b4",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/NtlPAOIoLn.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  },
+  {
+    "id": "B2M4UK3UB2",
+    "slug": "skyward-requiem",
+    "name": "Skyward Requiem",
+    "types": ["UNLOCKABLE", "ACTION"],
+    "subtypes": ["CLERIC", "SKILL", "SONG"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "aria",
+      "value": 1
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "(Unlockable — This card can only be registered in an unlockable deck.)\n\nOn Premiere: Empower 2.\n\nYou may remove three aria counters from your champion. If you do, draw a card into your memory.",
+    "effectMarkup": "*(Unlockable — This card can only be registered in an unlockable deck.)*\n\n**On Premiere:** **Empower 2**.\n\nYou may remove three **aria** counters from your champion. If you do, draw a card into your memory.",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "S1GqQOXFNZ",
+    "editions": [
+      {
+        "id": "S1GqQOXFNZ",
+        "slug": "skyward-requiem-rec-sky",
+        "collectorNumber": "015",
+        "rarity": 3,
+        "set": {
+          "id": "09949ed9b4",
+          "name": "Re:Collection Sky's Cantatrice",
+          "prefix": "ReC-SKY",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/S1GqQOXFNZ.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  },
+  {
+    "id": "3TSih3nbDE",
+    "slug": "angel-in-disguise",
+    "name": "Angel in Disguise",
+    "types": ["UNLOCKABLE", "ACTION"],
+    "subtypes": ["CLERIC", "SKILL", "SONG"],
+    "classes": ["CLERIC"],
+    "elements": ["NORM"],
+    "cost": {
+      "kind": "aria",
+      "value": 4
+    },
+    "level": null,
+    "power": null,
+    "life": null,
+    "durability": null,
+    "speed": "fast",
+    "effectText": "On Premiere: As a Spell, return up to one target regalia object you don't control with memory cost 1 or less to its owner's material deck. If an object with memory cost 1 was returned this way, its controller draws a card into their memory.\n\nFinale — If there are four or more face up cards in your Song deck, recover 4.",
+    "effectMarkup": "**On Premiere:** As a Spell, return up to one target regalia object you don't control with memory cost 1 or less to its owner's material deck. If an object with memory cost 1 was returned this way, its controller draws a card into their memory.\n\n***Finale —*** If there are four or more face up cards in your Song deck, **recover 4**.",
+    "flavor": null,
+    "legality": {
+      "STANDARD": {
+        "limit": 0
+      }
+    },
+    "rulings": [],
+    "defaultEditionId": "cEC62130u5",
+    "editions": [
+      {
+        "id": "cEC62130u5",
+        "slug": "angel-in-disguise-cbl",
+        "collectorNumber": "024",
+        "rarity": 4,
+        "set": {
+          "id": "b27af6edca",
+          "name": ".asphodel/cantabile",
+          "prefix": "CBL",
+          "language": "EN",
+          "releaseDate": "2026-12-11T00:00:00"
+        },
+        "imagePath": "/cards/images/cEC62130u5.jpg",
+        "configuration": "default",
+        "orientation": null,
+        "isDefault": true,
+        "illustrator": "十尾\n",
+        "effectText": null,
+        "flavor": null,
+        "otherFaces": []
+      }
+    ],
+    "lastUpdate": "2026-12-05T00:43:21.492Z"
+  }
+]

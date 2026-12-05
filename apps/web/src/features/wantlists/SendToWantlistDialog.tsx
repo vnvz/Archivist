@@ -37,7 +37,7 @@ export function SendToWantlistDialog({ open, onClose, deck }: SendToWantlistDial
 function SendForm({ deck, onClose }: { readonly deck: Deck; readonly onClose: () => void }) {
   const { m } = useI18n();
   const t = m.sendToWantlist;
-  const available = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
+  const available = displayZones(deck).filter((z) => deck.zones[z].length > 0);
   const [zones, setZones] = useState<readonly ZoneId[]>(() =>
     available.filter((z) => !PERSONAL_ZONES.includes(z)),
   );

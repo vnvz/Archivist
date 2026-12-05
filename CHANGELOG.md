@@ -8,17 +8,18 @@ atual aparece no rodapé e vem do campo `version` de
 
 Três números, `x.y.z`.
 
-**Beta (`0.y.z`, atual).** O site está em beta até ter domínio próprio;
-o primeiro número fica em `0` até lá.
+**Desde a 1.0.0 (2026-12-05, atual):** `maior.geral.hotfix`, em que
 
-1.  **`y`** --- atualização grande: uma fase nova do `ROADMAP.md` ou um
-    recurso que muda o que o site faz. Zera o `z`.
-2.  **`z`** --- melhorias, correções gerais e hotfixes.
+1.  **maior** --- atualização grande: uma fase nova do `ROADMAP.md` ou um
+    recurso que muda o que o site faz;
+2.  **geral** --- melhorias e correções gerais;
+3.  **hotfix** --- correção pontual e urgente.
 
-**1.0.0** --- lançamento com domínio próprio. A partir daí, a regra
-completa: `maior.geral.hotfix`, em que maior = atualização grande, geral
-= melhorias e correções gerais e hotfix = correção pontual e urgente.
-Cada número zera os que vêm depois dele.
+Cada número zera os que vêm depois dele. A 1.0.0 é o lançamento com o
+domínio próprio (https://archivist.moe).
+
+**Beta (`0.y.z`, de 0.1.0 a 0.16.1):** `y` = atualização grande e `z` =
+melhorias, correções gerais e hotfixes.
 
 A contagem começa na primeira publicação do site, `0.1.0`. Os pacotes
 internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
@@ -32,6 +33,40 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
+
+## 1.0.0 (2026-12-05)
+
+**Lançamento 1.0** com o domínio próprio, https://archivist.moe: o site
+sai da beta e passa a numerar `maior.geral.hotfix`. Junto, a correção da
+atualização geral do índice do Grand Archive (2026-12-04):
+
+-   **Cartas novas que não apareciam:** as 7 Songs de .asphodel/cantabile
+    (Chromatic, Re:Spark e outras) usam um custo novo, o de **aria**, e
+    eram descartadas na leitura do catálogo; Dielectric Prelate vinha com
+    a legalidade do Draft vazia e também era descartada. Agora entram
+    (catálogo com 2.791 cartas e nenhuma descartada), e o custo aparece
+    como "Aria" no detalhe da carta e no agrupamento por custo.
+-   **Song Deck:** a zona nova das regras oficiais. Aparece no editor
+    quando a **Casella, Volant Songstress** (Lv.1) está no Material Deck;
+    "Adicionar ao deck" leva as Songs para ela. Até 4 Songs, 1 cópia de
+    cada; uma Song no Sideboard vale 3 pontos. Songs sem a Casella são
+    acusadas pela validação (a zona continua visível, nada some). Entra
+    na exportação e na importação do Omnidex (`# Song Deck`), no código do
+    deck, na imagem, nas estatísticas e na sincronização. Conferido no
+    validador oficial.
+-   **Decks voltaram a aparecer como válidos:** com a zona nova nas
+    regras oficiais, todo deck de Standard e Draft tinha passado a ficar
+    "incompleto". Um deck sem Song Deck é válido, como no oficial.
+-   **Preços dos sets novos:** .asphodel/cantabile, o Pantheon e os
+    Pantheon Decks (Sky's Cantatrice e Hemomancer) e os Re:Collection de
+    Casella e Beatrice ligados aos grupos certos do TCGplayer. Hoje só há
+    produtos selados nesses grupos; os preços das cartas aparecem quando
+    elas forem listadas, a partir do lançamento (2026-12-11).
+-   **Contas:** a sincronização exige a migração
+    `20261205000000_deck_song_zone.sql` no banco, aplicada antes do deploy.
+-   **Testes ponta a ponta:** novo `e2e:song-deck`; o teste do catálogo lê o total de cartas do
+    servidor em vez de esperar 2.535 fixas, que quebravam a cada
+    atualização do índice.
 
 ## 0.16.1 (2026-12-04)
 

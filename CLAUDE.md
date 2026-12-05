@@ -51,10 +51,9 @@ de exportação que o inclua.
     `docs/API-INTEGRATION.md`, `docs/GAME-RULES.md` e
     `docs/IMPORT-EXPORT.md`: contêm o que já foi verificado com
     respostas reais e as dúvidas em aberto.
--   **Versão do site:** em beta (`0.y.z`) até o domínio próprio, que
-    será a 1.0.0. Na beta, `y` = atualização grande (fase nova do
-    ROADMAP) e `z` = melhorias, correções gerais e hotfixes; a partir
-    da 1.0, `maior.geral.hotfix`. Fonte única em
+-   **Versão do site:** `maior.geral.hotfix` desde a 1.0.0
+    (2026-12-05, lançamento com o domínio próprio archivist.moe; antes
+    disso, beta `0.y.z`). Fonte única em
     `apps/web/package.json`, aparece no rodapé. Ao entregar uma
     mudança, suba o número certo e registre a entrada em
     `CHANGELOG.md` (regra completa lá).

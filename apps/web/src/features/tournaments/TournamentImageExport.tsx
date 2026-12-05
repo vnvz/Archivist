@@ -29,7 +29,7 @@ import {
 } from './tournament-image';
 
 /** Zonas da decklist na imagem (as oficiais; Tokens e Maybeboard ficam fora). */
-const DECK_ZONES: readonly ZoneId[] = ['material', 'main', 'sideboard', 'pantheon'];
+const DECK_ZONES: readonly ZoneId[] = ['material', 'main', 'sideboard', 'pantheon', 'song'];
 
 interface Options {
   readonly name: boolean;

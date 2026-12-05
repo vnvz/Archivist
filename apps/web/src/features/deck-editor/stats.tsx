@@ -97,8 +97,9 @@ export function useStatsSummary(deck: Deck): string | null {
 
 /** Detalhes das estatísticas, abertos pela faixa de resumo do deck (`DeckSummary`). */
 export function StatsDetails({ deck }: { readonly deck: Deck }) {
-  const { data } = useCatalogContext();
-  const zones = displayZones(deck.format).filter((z) => deck.zones[z].length > 0);
+  const { data, snapshot } = useCatalogContext();
+  const ruleset = snapshot?.rulesets[deck.format] ?? null;
+  const zones = displayZones(deck).filter((z) => deck.zones[z].length > 0);
   const [chosen, setChosen] = useState<ZoneId>('main');
   const zone = zones.includes(chosen) ? chosen : (zones[0] ?? 'main');
   const entries = deck.zones[zone];
@@ -113,7 +114,7 @@ export function StatsDetails({ deck }: { readonly deck: Deck }) {
   return (
     <div className="deck-stats-details">
       <div className="deck-stats__zones small" aria-label={t.zonesLabel}>
-        {displayZones(deck.format).map((z) => (
+        {displayZones(deck, ruleset).map((z) => (
           <span key={z}>
             {ZONES[z].label} <strong>{countZone(deck, z)}</strong>
           </span>

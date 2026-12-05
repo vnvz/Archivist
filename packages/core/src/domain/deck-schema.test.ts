@@ -93,6 +93,30 @@ describe('parseStoredDeck', () => {
     expect(result.migrated).toBe(true);
   });
 
+  it('migra o esquema 5 para o 6: zona song vazia, deck e versões salvas preservados', () => {
+    const zones5 = { ...v1.zones, tokens: [] };
+    const v5 = {
+      ...v1,
+      schemaVersion: 5,
+      revision: 3,
+      favorite: false,
+      folder: 'Casella',
+      tags: ['draft'],
+      versions: [{ id: 'v', label: 'antes', createdAt: NOW, format: 'STANDARD', zones: zones5 }],
+      zones: zones5,
+    };
+    const result = parseStoredDeck(v5);
+    if (!result.ok) throw new Error(result.message);
+    expect(DECK_SCHEMA_VERSION).toBe(6);
+    expect(result.migrated).toBe(true);
+    expect(result.deck.schemaVersion).toBe(6);
+    expect(result.deck.zones.song).toEqual([]);
+    expect(result.deck.zones.main).toEqual([SLIME_ENTRY]);
+    expect(result.deck.versions[0]?.zones.song).toEqual([]);
+    expect(result.deck.folder).toBe('Casella');
+    expect(result.deck.revision).toBe(3);
+  });
+
   it('lê versões salvas e rejeita versão com zonas inválidas', () => {
     const base = {
       ...v1,

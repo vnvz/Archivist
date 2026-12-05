@@ -60,6 +60,13 @@ Fixtures reais: `packages/prices-api/test/fixtures/` (ver o README de lá).
 prefixo usa também vão para o relatório: em 2026-11-23, os dois Re:Collection Lite e quatro sets
 ainda não lançados no GA (24904 .asphodel/cantabile, 24905, 24906, 24907).
 
+**2026-12-05:** com os sets novos no catálogo, mapeados pelo nome e pelos produtos de cada grupo:
+`CBL` e `CBL 1st` → 24904 (`CBL1E`); `CBLP`, `PD-SKY` e `PD-HMO` → 24907 (`CBLPD`, que lista
+"Pantheon Deck: Casella, Sky's Cantarice" e "Pantheon Deck: Dante, Hemomancer", como em RDOPD);
+`ReC-SKY` → 24905 (`ReC: SKL`); `ReC-MST` → 24906 (`ReC: MSD`). Sem grupo: `CBLEVP` e `CBLOS`.
+Os quatro grupos só têm produtos selados até o lançamento (2026-12-11), então as edições caem em
+"número" no relatório. **Pendente:** depois do lançamento, conferir no relatório quantas casam.
+
 ### 3.1 Sets novos: inferência automática (0.5.1, 2026-11-24)
 
 Um set do GA ausente da tabela é mapeado sozinho no build (`core/prices/infer.ts`), com o mesmo

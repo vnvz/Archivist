@@ -23,9 +23,11 @@ export type FormatId = string;
 /**
  * Custo da carta (campo `cost` da API).
  * `value` é número ou `'X'`. Cartas com `cost.type === 'none'` têm `cost = null`.
+ * `aria`: custo pago com contadores de aria do Champion (cartas Unlockable/Song de
+ * .asphodel/cantabile, visto na API em 2026-12-05; `cost_memory` e `cost_reserve` vêm nulos).
  */
 export interface CardCost {
-  readonly kind: 'memory' | 'reserve';
+  readonly kind: 'memory' | 'reserve' | 'aria';
   readonly value: number | 'X';
 }
 

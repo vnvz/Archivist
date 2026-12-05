@@ -20,9 +20,9 @@ const APP_ZONES: readonly ZoneId[] = ['tokens', 'maybeboard'];
 export function omnidexExportZones(deck: Deck, ruleset: DeckRuleset | null): readonly ZoneId[] {
   const official: ZoneId[] = ruleset
     ? (Object.keys(ruleset.metadata.decks).filter((z) => z in ZONES) as ZoneId[])
-    : ['material', 'main', 'pantheon', 'sideboard'];
+    : ['material', 'main', 'pantheon', 'sideboard', 'song'];
   // Zonas com cartas fora do ruleset (ex.: Sideboard num deck Pantheon) não somem em silêncio.
-  const extra = (['material', 'main', 'pantheon', 'sideboard'] as const).filter(
+  const extra = (['material', 'main', 'pantheon', 'sideboard', 'song'] as const).filter(
     (z) => !official.includes(z) && deck.zones[z].length > 0,
   );
   return [...official, ...extra, ...APP_ZONES];

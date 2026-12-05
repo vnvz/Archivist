@@ -11,8 +11,14 @@ import {
 /** Termos do jogo ficam em inglês, como na API e nas cartas impressas. */
 export function formatCost(cost: CardCost | null): string {
   if (!cost) return '—';
-  return `${cost.value} (${cost.kind === 'memory' ? 'Memory' : 'Reserve'})`;
+  return `${cost.value} (${COST_KIND_NAMES[cost.kind]})`;
 }
+
+const COST_KIND_NAMES: Readonly<Record<CardCost['kind'], string>> = {
+  memory: 'Memory',
+  reserve: 'Reserve',
+  aria: 'Aria',
+};
 
 export function formatSpeed(speed: CatalogCard['speed']): string | null {
   if (speed === null) return null;

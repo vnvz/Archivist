@@ -548,7 +548,9 @@ export const ptBR: Messages = {
         : 'Busque cartas à esquerda e clique em + para adicioná-las. Cada carta vai para a zona certa automaticamente.',
     hint: (pantheon) =>
       '“Deck” coloca cada carta na zona que as regras oficiais do formato aceitam: Champions e Regalias no Material Deck' +
-      (pantheon ? ', Boons na zona Pantheon' : '') +
+      (pantheon
+        ? ', Boons na zona Pantheon'
+        : ', Songs no Song Deck (liberado pela Casella, Volant Songstress no Material Deck)') +
       ', Tokens, Masteries e Status em Tokens e as demais no Main Deck.',
     deckName: 'Nome do deck',
     undo: 'Desfazer',
@@ -1205,6 +1207,7 @@ export const ptBR: Messages = {
     },
     reserveCost: (value: string) => `Reserva ${value}`,
     memoryCost: (value: string) => `Memória ${value}`,
+    ariaCost: (value: string) => `Aria ${value}`,
     none: {
       type: 'Sem tipo',
       element: 'Sem elemento',
