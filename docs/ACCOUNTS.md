@@ -459,7 +459,10 @@ navegador).
   quantidade 100 recusadas).
 - **Verificado sem banco (2026-12-05):** migração e casos passam no parser do PostgreSQL
   (libpg-query 17); os corpos PL/pgSQL não foram analisados.
-- **Produção (2026-12-05):** migração aplicada pelo usuário no Supabase, antes do deploy.
+- **Produção (2026-12-05):** migração aplicada pelo usuário no Supabase, antes do deploy. Casos de
+  `supabase/checks/20261205_deck_song_zone_tests.sql` rodados no banco real pelo usuário
+  (2026-12-05): **5 de 5 "ok"** (zona desconhecida recusada com `deck.zones: unknown zone`;
+  quantidade 100 com `deck.zones: invalid card entry`).
 
 ## 11. Binders (2026-12-03, versão 0.15.0; spec 12)
 
@@ -488,6 +491,41 @@ ficam só no navegador e aparecem como recusados no menu da conta, sem perda.
 - **Verificado sem banco (2026-12-03):** os comandos SQL da migração e dos casos passam no parser do
   PostgreSQL (libpg-query 17); os corpos PL/pgSQL **não** foram analisados nesta entrega.
 - **Produção (2026-12-03):** migração aplicada pelo usuário no Supabase, antes do deploy da 0.15.0.
-  O resultado dos casos de `supabase/checks/20261203_user_records_binder_tests.sql` ainda não foi
-  registrado aqui.
+  Casos de `supabase/checks/20261203_user_records_binder_tests.sql` rodados no banco real pelo
+  usuário (2026-12-05): **18 de 18 "ok"** (entradas inválidas recusadas com
+  `binder.entries: invalid entry`; 4.001 entradas com `not a list or too many`; chave de topo
+  desconhecida com `unknown field`; notas longas com `binder.notes`; ~5 MB com
+  `content: too large`; `kind` desconhecido com `kind: unknown`).
 
+## 13. Políticas com duas contas e `anon` (2026-12-05)
+
+Pendência das Fases 22 (links curtos) e 25 (fotos de torneio): conferir no banco real que uma conta
+não enxerga nem altera os dados de outra e que o visitante sem login (`anon`) só abre um link pelo
+id.
+
+- **Pela API pública, como `anon` (2026-12-05, feito pelo Claude com a chave publicável do site):**
+  leitura recusada (`42501`) em `user_records`, `shared_links`, `user_profiles`, `user_storage`,
+  `user_write_rate`, `admins`, `feedback`, `feedback_rate`, `usage_daily` e `usage_visitors`;
+  execução recusada em `admin_dashboard`, `am_i_admin`, `delete_my_account`, `record_usage`,
+  `submit_feedback`, `share_preview_upload_allowed`, `tournament_photo_upload_allowed`,
+  `user_records_limits` e nos `ur_*_problem`; `get_shared_link` com id inexistente devolve `[]`;
+  listar `share-previews` e `tournament-photos` devolve `[]`; URL pública de `tournament-photos`
+  não serve arquivo.
+- **Duas contas:** `supabase/checks/20261205_rls_two_accounts_tests.sql`, no mesmo modelo dos
+  outros casos (subtransação sempre desfeita; nada fica gravado). A = conta mais antiga, com os
+  dados criados como A; B = id aleatório; `anon`. Cobre registros, links (tabela e
+  `get_shared_link`, que não devolve dono nem id), imagens das prévias, fotos de torneio, perfil,
+  painel e tabelas internas.
+- **Primeira rodada (2026-12-05, pelo usuário no banco real): 32 de 35 "ok", nenhuma falha de
+  segurança.** As 3 falhas e 2 acertos pelo motivo errado vieram do script:
+  - "A lista a própria imagem" contou 3: a conta A já tinha 2 imagens reais de links curtos.
+  - "B não apaga" (prévias e fotos) deu erro: o Supabase proíbe qualquer `DELETE` direto em
+    `storage.objects` ("Direct deletion from storage tables is not allowed"), então a política
+    de exclusão não roda por SQL.
+  - "B não grava/cria em nome de A" passou, mas pela chave estrangeira de `user_write_rate` (B
+    era um id inexistente), não pela RLS.
+- **Script revisado (mesmo dia):** B é a segunda conta real; recusa por permissão (`42501`) sai
+  como `negado` e qualquer outro motivo como `erro` (a chave estrangeira faria o caso falhar);
+  o caso da imagem conta só o arquivo do teste; a exclusão no Storage é provada pelas políticas
+  (`pg_policies`): o filtro da exclusão é igual ao da leitura, já testada, e vale só para
+  `authenticated`. **Segunda rodada: resultado ainda não registrado.**

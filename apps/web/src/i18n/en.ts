@@ -58,11 +58,64 @@ export const en = {
   },
 
   moved: {
-    label: 'New address',
-    title: 'Archivist now lives at archivist.moe.',
-    body: 'Decks saved only on this device will not appear at the new address. If you do not have an account, use “Export all decks” in My decks to download a backup, then import that file at archivist.moe (Import decklist). With an account, just sign in there.',
-    open: 'Go to archivist.moe',
-    dismiss: 'Dismiss',
+    title: 'Archivist moved to archivist.moe',
+    body: 'This address is no longer in use. What you saved here stays in this browser and does not show up at the new address on its own.',
+    withAccount: 'With an account: just sign in at archivist.moe. Everything synced is there.',
+    withoutAccount:
+      'Without an account: download the full backup (decks, wantlists, binders, tierlists and tournaments), open archivist.moe and restore the file in Backup.',
+    download: 'Download full backup',
+    downloading: 'Preparing backup…',
+    downloaded: 'Backup downloaded. Now restore it at archivist.moe.',
+    downloadFailed: 'The backup could not be created. Try again.',
+    open: 'Go to archivist.moe and restore',
+  },
+
+  backup: {
+    title: 'Backup',
+    intro:
+      'Everything saved in this browser in one file: decks, wantlists, binders, tierlists, tournaments and the photos of your tournament lists. Settings such as theme and language are not included.',
+    downloadTitle: 'Download a backup',
+    download: 'Download full backup',
+    downloading: 'Preparing backup…',
+    downloaded: (summary: string) => `Backup downloaded: ${summary}.`,
+    empty: 'Nothing is saved in this browser yet.',
+    missingPhotos: (n: number) =>
+      `${plural(n, 'tournament photo is', 'tournament photos are')} not in this browser and stayed out of the file.`,
+    unreadable: (n: number) =>
+      `${plural(n, 'item', 'items')} from a newer version of the site stayed out of the file.`,
+    downloadFailed: 'The backup could not be created. Try again.',
+    restoreTitle: 'Restore a backup',
+    restoreHint:
+      'Adds what is in the file to this browser. Nothing here is replaced: items that already exist stay as they are, so restoring the same file twice is safe.',
+    chooseFile: 'Choose backup file',
+    fileTooLarge: 'This file is too large to be a backup.',
+    fileUnreadable: 'The file could not be read.',
+    deckBackup: 'This is a decks-only backup. Open it in Import decklist.',
+    openImport: 'Import decklist',
+    notBackup: 'This file is not an Archivist backup.',
+    newerVersion:
+      'This backup comes from a newer version of the site. Reload the page and try again.',
+    kinds: {
+      deck: (n: number) => plural(n, 'deck', 'decks'),
+      wantlist: (n: number) => plural(n, 'wantlist', 'wantlists'),
+      tierlist: (n: number) => plural(n, 'tierlist', 'tierlists'),
+      tournament: (n: number) => plural(n, 'tournament', 'tournaments'),
+      binder: (n: number) => plural(n, 'binder', 'binders'),
+    },
+    photos: (n: number) => plural(n, 'photo', 'photos'),
+    fileFrom: (date: string) => `Backup from ${date}.`,
+    willAdd: (summary: string) => `Will be added: ${summary}.`,
+    nothingNew: 'Everything in this file is already in this browser.',
+    alreadyHere: (n: number) =>
+      `${plural(n, 'item is', 'items are')} already here and will be kept as they are.`,
+    rejected: (n: number) =>
+      `${plural(n, 'item', 'items')} in the file could not be read and will be left out.`,
+    restore: 'Restore',
+    restoring: 'Restoring…',
+    restored: (summary: string) => `Restored: ${summary}.`,
+    failed: (n: number) => `${plural(n, 'item', 'items')} could not be saved. Try again.`,
+    goToDecks: 'Go to My decks',
+    restoreLink: 'Restore a full backup',
   },
 
   home: {

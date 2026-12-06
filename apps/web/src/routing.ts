@@ -21,6 +21,7 @@ import { flushSync } from 'react-dom';
  *   #/tierlists   lista de tierlists (features/tierlists)
  *   #/tierlists/:id          editor de tierlist
  *   #/tierlists/share/:code  tierlist compartilhada por link (somente leitura)
+ *   #/backup      backup completo deste navegador: baixar e restaurar (features/backup)
  *   #/counter     contador de dano de dois jogadores, em tela cheia (features/damage-counter)
  *   #/admin       painel de administração, só leitura (features/admin; link só no menu
  *                 da conta, para administradores)
@@ -42,6 +43,7 @@ export type Route =
   | { readonly name: 'admin' }
   | { readonly name: 'metagame' }
   | { readonly name: 'counter' }
+  | { readonly name: 'backup' }
   | { readonly name: 'print'; readonly source: PrintSource }
   | { readonly name: 'tierlists' }
   | { readonly name: 'tierlist'; readonly id: string }
@@ -64,6 +66,7 @@ export function parseRoute(hash: string): Route {
   if (first === 'admin') return { name: 'admin' };
   if (first === 'metagame') return { name: 'metagame' };
   if (first === 'counter') return { name: 'counter' };
+  if (first === 'backup') return { name: 'backup' };
   if (first === 'tournaments') {
     if (!second) return { name: 'tournaments' };
     try {
@@ -150,6 +153,8 @@ export function routeHref(route: Route): string {
       return '#/metagame';
     case 'counter':
       return '#/counter';
+    case 'backup':
+      return '#/backup';
     case 'tournaments':
       return '#/tournaments';
     case 'tournament':
