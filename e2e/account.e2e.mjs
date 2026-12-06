@@ -611,6 +611,43 @@ try {
     (await a.page.evaluate(() => localStorage.getItem('archivist-auth'))) === null,
   );
 
+  // Tablet (760–979 px): o cabeçalho fica em uma linha só, com o botão "Entrar" (A, que
+  // saiu) ou o avatar (B). Em 2026-12-05, em produção, "Sign in" ia até 844 px numa tela
+  // de 768. Além de não rolar, exige folga: as fontes do Linux da CI saíram ~39 px mais
+  // largas que as do Windows (e2e:decks em 768 px).
+  for (const [who, device] of [
+    ['Entrar', a],
+    ['avatar', b],
+  ]) {
+    for (const lang of ['en', 'pt-BR']) {
+      await device.page.locator('.language-select select').selectOption(lang);
+      for (const width of [760, 768, 979]) {
+        await device.page.setViewportSize({ width, height: 1024 });
+        const fit = await device.page.evaluate(() => {
+          const nav = document.querySelector('.app-nav').getBoundingClientRect();
+          const end = document.querySelector('.app-header__end').getBoundingClientRect();
+          return {
+            scrollWidth: document.documentElement.scrollWidth,
+            width: document.documentElement.clientWidth,
+            slack: Math.round(end.left - nav.right),
+            oneLine: Math.abs(nav.top + nav.height / 2 - (end.top + end.height / 2)) < 4,
+          };
+        });
+        ok(
+          `${width} ${lang} (${who}): cabeçalho em uma linha, sem rolagem e com folga`,
+          fit.scrollWidth <= fit.width && fit.oneLine && fit.slack >= 40,
+          JSON.stringify(fit),
+        );
+      }
+    }
+    await device.page.locator('.language-select select').selectOption('pt-BR');
+  }
+  await a.page.setViewportSize({ width: 768, height: 1024 });
+  await a.page.screenshot({
+    path: `${SHOTS}account-tablet.png`,
+    clip: { x: 0, y: 0, width: 768, height: 80 },
+  });
+
   // Celular: avatar e painel cabem na tela.
   await b.page.setViewportSize({ width: 360, height: 760 });
   await b.page.locator('.account__toggle').click();

@@ -1402,8 +1402,21 @@ ganha a importação desse arquivo. Formato e regras em
     backup e link para `archivist.moe/#/backup`).
 -   [x] `e2e/backup.e2e.mjs` (31 verificações) e `e2e/admin.e2e.mjs`
     (38 verificações).
--   [ ] Depois do deploy: abrir `archivist-ga.vercel.app` e conferir o
-    bloqueio e o download no endereço real.
+-   [x] Conferido em produção depois do deploy (2026-12-05): no endereço
+    real `archivist-ga.vercel.app` o bloqueio abre, Esc não fecha, o
+    download gera um backup válido e o link leva a
+    `archivist.moe/#/backup`; em `archivist.moe` não há bloqueio.
+
+### Correções da 1.1.1 (2026-12-05)
+
+-   [x] Cabeçalho em 760–979 px: o botão Entrar/avatar passava da tela
+    (768 px → página de 844 px, medido em produção). Idioma e conta só com
+    ícone nessa faixa; `e2e:account` confere 760, 768 e 979 px com folga
+    mínima de 40 px (fontes do Linux da CI ~39 px mais largas).
+-   [x] `/api/usage` com a coleta desativada responde 204, não 503 (o
+    erro aparecia no console de quem visita e quebrava `e2e:decks` na CI).
+-   [x] CI (`e2e`) verde de novo: falhava desde 2026-12-03 por esses dois
+    motivos.
 
 ------------------------------------------------------------------------
 
@@ -1600,7 +1613,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-05 (versão do site: 1.1.0).
+-   **Última atualização:** 2026-12-05 (versão do site: 1.1.1).
 -   **Versão 1.1.0** (2026-12-05): backup completo (`#/backup`) e endereço
     antigo desativado com o backup no aviso; e2e do backup e do painel.
 -   **Versão 1.0.0** (2026-12-05): fim da beta com o domínio próprio e

@@ -7,7 +7,7 @@ type Env = Readonly<Record<string, string | undefined>>;
  * Monta a coleta de uso a partir das variáveis de ambiente (todas só do servidor; ver
  * `apps/server/.env.example`): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e `FEEDBACK_ORIGIN_SALT`
  * (as mesmas do formulário de contato). Sem alguma delas, ou com `USAGE_ENABLED=false`,
- * `/api/usage` responde 503 e nada é gravado.
+ * `/api/usage` responde 204 e nada é gravado.
  */
 export function loadUsageDeps(env: Env, logger?: UsageDeps['logger']): UsageDeps {
   const read = (key: string) => env[key]?.trim() || null;

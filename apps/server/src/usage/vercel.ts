@@ -10,6 +10,11 @@ import { handleUsage, type UsageDeps } from './handler';
 let deps: UsageDeps | null = null;
 
 export function POST(request: Request): Promise<Response> {
-  deps ??= loadUsageDeps(process.env, console);
+  if (!deps) {
+    deps = loadUsageDeps(process.env, console);
+    // Desativada responde 204 (sem erro no navegador): o aviso fica no log da função.
+    if (!deps.store)
+      console.warn('[usage] Contagem de uso desativada (veja apps/server/.env.example)');
+  }
   return handleUsage(request, deps);
 }
