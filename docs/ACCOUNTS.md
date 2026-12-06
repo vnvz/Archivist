@@ -528,4 +528,9 @@ id.
   como `negado` e qualquer outro motivo como `erro` (a chave estrangeira faria o caso falhar);
   o caso da imagem conta só o arquivo do teste; a exclusão no Storage é provada pelas políticas
   (`pg_policies`): o filtro da exclusão é igual ao da leitura, já testada, e vale só para
-  `authenticated`. **Segunda rodada: resultado ainda não registrado.**
+  `authenticated`.
+- **Segunda rodada (2026-12-05, pelo usuário no banco real): 40 de 40 "ok".** B é uma conta
+  real; as gravações em nome de A (registro e link) agora são barradas pela própria RLS ("new
+  row violates row-level security policy"), não pela chave estrangeira; a imagem da prévia
+  conta 1; as exclusões no Storage saem `negado` pelo gatilho do Supabase e as políticas de
+  exclusão têm o mesmo filtro da leitura e valem só para `authenticated`.
