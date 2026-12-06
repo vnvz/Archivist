@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BASE, collectErrors, createReport, launchBrowser } from './lib.mjs';
+import { BASE, SHOTS, collectErrors, createReport, launchBrowser } from './lib.mjs';
 
 const report = createReport();
 const { ok } = report;
@@ -301,8 +301,16 @@ let backupPath = '';
     'backup baixado pelo bloqueio é válido',
     JSON.parse(readFileSync(path, 'utf8')).format === 'archivist-backup',
   );
-  await blocker.getByText('Backup baixado. Agora restaure em archivist.moe.').waitFor();
+  const done = blocker.getByText('Backup baixado. Agora restaure em archivist.moe.');
+  await done.waitFor();
   ok('confirma o download', true);
+  const gap =
+    (await done.boundingBox()).y -
+    (await blocker
+      .locator('.moved-blocker__actions')
+      .evaluate((e) => e.getBoundingClientRect().bottom));
+  ok('confirmação afastada dos botões', gap >= 8, `${Math.round(gap)} px`);
+  await page.screenshot({ path: `${SHOTS}moved-blocker.png` });
   const violations = await audit(page);
   ok('axe no bloqueio', violations.length === 0, violations.join(' | '));
   await ctx.close();
