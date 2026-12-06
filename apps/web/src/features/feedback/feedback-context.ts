@@ -33,6 +33,8 @@ export function routePattern(route: Route): string {
       return '#/metagame';
     case 'counter':
       return '#/counter';
+    case 'backup':
+      return '#/backup';
     case 'tierlists':
       return '#/tierlists';
     case 'tierlist':

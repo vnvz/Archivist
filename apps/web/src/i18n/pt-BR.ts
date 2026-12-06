@@ -54,11 +54,65 @@ export const ptBR: Messages = {
   },
 
   moved: {
-    label: 'Novo endereço',
-    title: 'O Archivist agora está em archivist.moe.',
-    body: 'Os decks salvos só neste aparelho não aparecem no novo endereço. Se você não tem conta, use “Exportar todos os decks” em Meus decks para baixar um backup e importe o arquivo em archivist.moe (Importar decklist). Com conta, é só entrar lá.',
-    open: 'Ir para archivist.moe',
-    dismiss: 'Dispensar',
+    title: 'O Archivist mudou para archivist.moe',
+    body: 'Este endereço não está mais em uso. O que você salvou aqui fica neste navegador e não aparece sozinho no novo endereço.',
+    withAccount: 'Com conta: é só entrar em archivist.moe. Tudo o que foi sincronizado está lá.',
+    withoutAccount:
+      'Sem conta: baixe o backup completo (decks, wantlists, binders, tierlists e torneios), abra archivist.moe e restaure o arquivo em Backup.',
+    download: 'Baixar backup completo',
+    downloading: 'Preparando o backup…',
+    downloaded: 'Backup baixado. Agora restaure em archivist.moe.',
+    downloadFailed: 'Não foi possível gerar o backup. Tente de novo.',
+    open: 'Ir para archivist.moe e restaurar',
+  },
+
+  backup: {
+    title: 'Backup',
+    intro:
+      'Tudo o que está salvo neste navegador num arquivo só: decks, wantlists, binders, tierlists, torneios e as fotos das listas dos torneios. Preferências como tema e idioma não entram.',
+    downloadTitle: 'Baixar um backup',
+    download: 'Baixar backup completo',
+    downloading: 'Preparando o backup…',
+    downloaded: (summary: string) => `Backup baixado: ${summary}.`,
+    empty: 'Ainda não há nada salvo neste navegador.',
+    missingPhotos: (n: number) =>
+      `${plural(n, 'foto de torneio não está', 'fotos de torneio não estão')} neste navegador e ${n === 1 ? 'ficou' : 'ficaram'} fora do arquivo.`,
+    unreadable: (n: number) =>
+      `${plural(n, 'item', 'itens')} de uma versão mais nova do site ${n === 1 ? 'ficou' : 'ficaram'} fora do arquivo.`,
+    downloadFailed: 'Não foi possível gerar o backup. Tente de novo.',
+    restoreTitle: 'Restaurar um backup',
+    restoreHint:
+      'Acrescenta o que está no arquivo a este navegador. Nada daqui é substituído: o que já existe fica como está, então restaurar o mesmo arquivo duas vezes não estraga nada.',
+    chooseFile: 'Escolher arquivo de backup',
+    fileTooLarge: 'Este arquivo é grande demais para ser um backup.',
+    fileUnreadable: 'Não foi possível ler o arquivo.',
+    deckBackup: 'Este é um backup só de decks. Abra-o em Importar decklist.',
+    openImport: 'Importar decklist',
+    notBackup: 'Este arquivo não é um backup do Archivist.',
+    newerVersion:
+      'Este backup veio de uma versão mais nova do site. Recarregue a página e tente de novo.',
+    kinds: {
+      deck: (n: number) => plural(n, 'deck', 'decks'),
+      wantlist: (n: number) => plural(n, 'wantlist', 'wantlists'),
+      tierlist: (n: number) => plural(n, 'tierlist', 'tierlists'),
+      tournament: (n: number) => plural(n, 'torneio', 'torneios'),
+      binder: (n: number) => plural(n, 'binder', 'binders'),
+    },
+    photos: (n: number) => plural(n, 'foto', 'fotos'),
+    fileFrom: (date: string) => `Backup de ${date}.`,
+    willAdd: (summary: string) => `Vai entrar: ${summary}.`,
+    nothingNew: 'Tudo o que está neste arquivo já está neste navegador.',
+    alreadyHere: (n: number) =>
+      `${plural(n, 'item já está', 'itens já estão')} aqui e ${n === 1 ? 'fica' : 'ficam'} como ${n === 1 ? 'está' : 'estão'}.`,
+    rejected: (n: number) =>
+      `${plural(n, 'item do arquivo não pôde', 'itens do arquivo não puderam')} ser ${n === 1 ? 'lido e vai ficar' : 'lidos e vão ficar'} de fora.`,
+    restore: 'Restaurar',
+    restoring: 'Restaurando…',
+    restored: (summary: string) => `Restaurado: ${summary}.`,
+    failed: (n: number) =>
+      `${plural(n, 'item não pôde', 'itens não puderam')} ser ${n === 1 ? 'salvo' : 'salvos'}. Tente de novo.`,
+    goToDecks: 'Ir para Meus decks',
+    restoreLink: 'Restaurar um backup completo',
   },
 
   home: {

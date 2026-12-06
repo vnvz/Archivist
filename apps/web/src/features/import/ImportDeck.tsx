@@ -77,6 +77,9 @@ export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
     <section className="import-page" aria-labelledby="import-title">
       <div className="page-header">
         <h2 id="import-title">{t.title}</h2>
+        <a className="button button--ghost button--compact" href={routeHref({ name: 'backup' })}>
+          {m.backup.restoreLink}
+        </a>
         <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
           {t.myDecks}
         </a>

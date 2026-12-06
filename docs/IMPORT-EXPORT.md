@@ -149,6 +149,7 @@ código por linha (`encodeDeckBackup`). Em Importar decklist, um texto com mais 
 (`splitDeckCodes`) vira importação em lote: cada linha cria um deck novo; cartas fora do catálogo
 ficam de fora (contadas no resultado) e linhas inválidas são contadas como falhas. Não leva
 pastas, tags, favoritos nem versões salvas (o código não os representa). Limite de 200 KB por texto.
+Para levar tudo (inclusive pastas, tags e versões), use o backup completo (§10).
 Verificado por teste do `core`; a tela de importação em lote não tem e2e.
 
 ```
@@ -560,3 +561,72 @@ nomes dos oponentes, retrospecto com bye/no show/sem Champion, fora do catálogo
 `#`, seções vazias, determinismo em `en` e `pt-BR`) e `e2e/metagame.e2e.mjs` (download real com dois
 decks escolhidos, filtros, ações desativadas sem seleção, conta comum e sem conta, axe nos três temas,
 360 px).
+
+## 10. Backup completo (2026-12-05, versão 1.1.0)
+
+Tela **Backup** (`#/backup`; `web/features/backup`). Formato e regras em
+`core/interchange/full-backup.ts`; leitura e gravação no navegador em
+`web/features/backup/full-backup-io.ts`.
+
+### 10.1 Formato
+
+Arquivo `archivist-backup-AAAA-MM-DD.json`:
+
+```json
+{
+  "format": "archivist-backup",
+  "version": 1,
+  "exportedAt": "2026-12-05T12:00:00.000Z",
+  "records": { "deck": [], "wantlist": [], "tierlist": [], "tournament": [], "binder": [] },
+  "photos": [{ "photoId": "…", "mime": "image/webp", "data": "<base64>" }]
+}
+```
+
+-   Cada registro vai **como o app o grava**, o mesmo valor que a sincronização envia ao banco.
+    Na volta, passa pelos mesmos leitores (`parseStoredDeck`, `parseStoredWantlist`,
+    `parseStoredTierlist`, `parseStoredTournament`, `parseStoredBinder`): registro inválido, de
+    versão mais nova ou com id repetido no arquivo é contado e fica de fora, nunca gravado pela
+    metade.
+-   Fotos: só as citadas por um torneio do arquivo, em base64, `image/webp` ou `image/jpeg`, até
+    o mesmo 1 MB do bucket (`TOURNAMENT_PHOTO_LIMITS.bucketBytes`). Foto citada que não está
+    no navegador (ex.: só na conta) fica de fora e é avisada.
+-   Não entram: preferências (tema, idioma), bases de sincronização, registros ilegíveis do
+    navegador (contados no aviso).
+-   `version` maior que a do app: recusado com o aviso de versão mais nova.
+
+### 10.2 Restauração
+
+1.  Lê o arquivo (até 400 MB) e mostra a prévia: o que vai entrar, o que já existe, o que foi
+    recusado.
+2.  Grava só ids que **não existem** no navegador (incluindo os ilegíveis), com `save(valor,
+    null)`. Um id que aparecer nesse meio-tempo é recusado pelo repositório: nada é
+    sobrescrito. Restaurar o mesmo arquivo duas vezes não muda nada.
+3.  Fotos antes dos torneios que as citam; foto que já está aqui não é regravada.
+4.  Avisa a interface e a sincronização (eventos `saved`): com conta, o que entrou sobe para a
+    conta.
+
+Um texto (não JSON) com códigos de deck é o backup antigo, só de decks (§3): a tela indica
+Importar decklist.
+
+**Com conta:** quem tem conta não precisa do backup: basta entrar no novo endereço. Se alguém
+com conta restaurar o arquivo **antes** da primeira sincronização trazer os mesmos registros, o
+mesmo id existe no navegador (restaurado) e na conta, sem base comum: a sincronização guarda as
+duas versões, como em qualquer edição em dois dispositivos (`core/sync`). Nada se perde, mas
+aparecem cópias com "(outro dispositivo)".
+
+### 10.3 Endereço antigo
+
+Em `archivist-ga.vercel.app` (`pwa/MovedNotice.tsx`, só nesse hostname), um `<dialog>` aberto
+com `showModal()` deixa o resto da página inerte e ignora Esc. Oferece **Baixar backup
+completo** e o link `https://archivist.moe/#/backup`. O navegador guarda os dados por endereço,
+então esse arquivo é o caminho de quem não tem conta.
+
+### 10.4 Testes
+
+`core/interchange/full-backup.test.ts` (ida e volta, recusas por registro e por foto, arquivos
+que não são backup, versão mais nova, plano que nunca sobrescreve, foto só com torneio novo,
+restaurar duas vezes). `e2e/backup.e2e.mjs`: dados reais criados pela interface e um torneio com
+foto (256 valores de byte, conferidos byte a byte depois da restauração), restauração num
+navegador vazio em 390 px, segunda restauração, backup só de decks, JSON qualquer, versão mais
+nova, bloqueio no endereço antigo (servido pelo servidor local por interceptação de rede: o app
+vê o hostname real, sem nenhum desvio no código), axe na tela nos três temas e no bloqueio.

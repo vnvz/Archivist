@@ -34,6 +34,23 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.1.0 (2026-12-05)
+
+-   **Backup completo:** nova tela **Backup** (`#/backup`, link em Importar decklist). Baixa
+    num arquivo só tudo o que está no navegador: decks, wantlists, binders, tierlists, torneios
+    e as fotos das listas dos torneios. A restauração mostra uma prévia e **nunca sobrescreve**:
+    o que já existe no navegador fica como está, então restaurar o mesmo arquivo duas vezes não
+    muda nada. Registros que não passam na leitura do app (corrompidos ou de versão mais nova)
+    ficam de fora e são contados. O backup antigo, só de decks, continua em Importar decklist.
+-   **Endereço antigo desativado:** em `archivist-ga.vercel.app` o site fica bloqueado por um
+    aviso que não fecha, com o botão **Baixar backup completo** e o link para restaurar em
+    archivist.moe. Quem tem conta só precisa entrar no novo endereço (decisão do usuário em
+    2026-12-05).
+-   **Testes ponta a ponta:** `e2e:backup` (ida e volta com foto conferida byte a byte, prévia,
+    segunda restauração, arquivos que não são backup, bloqueio no endereço antigo servido por
+    interceptação de rede, axe nos três temas) e `e2e:admin` (painel de administração com o
+    banco simulado: números, período, atualizar, saúde, recusa, erro, sem login, celular, axe).
+
 ## 1.0.0 (2026-12-05)
 
 **Lançamento 1.0** com o domínio próprio, https://archivist.moe: o site
