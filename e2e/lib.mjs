@@ -102,7 +102,12 @@ export function createReport() {
 /** Coleta erros de console, exceções e falhas de rede de uma página. */
 export function collectErrors(page, label) {
   const errors = [];
-  page.on('console', (m) => m.type() === 'error' && errors.push(`[${label}] ${m.text()}`));
+  // "Failed to load resource: ... 503" não diz qual recurso: o endereço vem em `location()`.
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    const url = /^Failed to load resource/.test(m.text()) ? m.location()?.url : '';
+    errors.push(`[${label}] ${m.text()}${url ? ` (${url})` : ''}`);
+  });
   page.on('pageerror', (e) => errors.push(`[${label}] pageerror: ${e.message}`));
   page.on('requestfailed', (r) =>
     errors.push(`[${label}] requestfailed: ${r.url()} ${r.failure()?.errorText}`),

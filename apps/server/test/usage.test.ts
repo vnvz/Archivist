@@ -127,8 +127,13 @@ describe('POST /api/usage', () => {
     expect(response.headers.get('retry-after')).toBe('3600');
   });
 
-  it('503 sem destino configurado ou se o destino falhar (e registra o erro)', async () => {
-    expect((await handleUsage(post(valid), deps(null), 'x')).status).toBe(503);
+  it('sem destino configurado: 204 e nada é gravado (desativar não é falha)', async () => {
+    expect((await handleUsage(post(valid), deps(null), 'x')).status).toBe(204);
+    // O corpo continua validado: desativado não aceita qualquer coisa calado.
+    expect((await handleUsage(post('{"events":[]}'), deps(null), 'x')).status).toBe(400);
+  });
+
+  it('503 se o destino falhar (e registra o erro)', async () => {
     const errors: string[] = [];
     const failing: UsageStore = { record: () => Promise.reject(new Error('banco fora do ar')) };
     const response = await handleUsage(

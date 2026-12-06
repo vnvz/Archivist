@@ -26,8 +26,8 @@ describe('rota POST /api/usage', () => {
     );
   const valid = JSON.stringify({ events: [{ event: 'page_view', dim: 'catalog' }] });
 
-  it('sem destino configurado responde 503 (nada é gravado)', async () => {
-    expect((await post(createApp(noCatalog), valid)).status).toBe(503);
+  it('sem destino configurado responde 204 (nada é gravado)', async () => {
+    expect((await post(createApp(noCatalog), valid)).status).toBe(204);
   });
 
   it('com destino: 204 e o lote chega ao destino com o IP só como código', async () => {

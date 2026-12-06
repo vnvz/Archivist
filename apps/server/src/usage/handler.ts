@@ -13,11 +13,13 @@ import { clientIp, hashOrigin } from '../feedback/handler';
  * Vercel.
  *
  * Respostas:
- * - 204 lote contado (ou ignorado: pedido de não rastrear / dispositivo que pediu privacidade);
+ * - 204 lote contado (ou ignorado: pedido de não rastrear, ou coleta desativada neste servidor:
+ *   desligar a contagem é uma escolha, não uma falha, e não deve virar erro no console de quem
+ *   visita);
  * - 400 corpo inválido ou sem nenhum evento conhecido;
  * - 405 método; 413 corpo grande; 415 tipo de conteúdo;
  * - 429 limite de envios (com `Retry-After`);
- * - 503 destino não configurado ou fora do ar (o navegador ignora a resposta).
+ * - 503 destino configurado, mas a gravação falhou (o navegador ignora a resposta).
  */
 
 export type RecordOutcome = 'ok' | 'rate-limited';
@@ -36,7 +38,7 @@ export interface UsageStore {
 }
 
 export interface UsageDeps {
-  /** `null` = coleta desativada ou não configurada: responde 503 sem tentar gravar. */
+  /** `null` = coleta desativada ou não configurada: responde 204 sem gravar nada. */
   readonly store: UsageStore | null;
   /** Segredo do HMAC (o mesmo do formulário de contato: `FEEDBACK_ORIGIN_SALT`). */
   readonly salt: string;
@@ -88,7 +90,7 @@ export async function handleUsage(
   const events = parseUsageBatch(body);
   if (!events) return reply(400);
 
-  if (!deps.store) return reply(503);
+  if (!deps.store) return reply(204);
   const day = (deps.now?.() ?? new Date()).toISOString().slice(0, 10);
   const agent = (request.headers.get('user-agent') ?? '').slice(0, 300);
   let outcome: RecordOutcome;

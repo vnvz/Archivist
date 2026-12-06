@@ -255,6 +255,18 @@
   }
 }
 
+/* Tablet em uma linha (760–979 px, ver layout.css): também só o ícone, para caber. */
+@media (min-width: 760px) and (max-width: 979px) {
+  .account__toggle {
+    width: 40px;
+    padding: 0;
+  }
+
+  .account__toggle-text {
+    display: none;
+  }
+}
+
 /* Excluir conta: ação destrutiva separada das demais, em vermelho. */
 .account__panel .account__delete {
   margin-top: var(--space-1);
