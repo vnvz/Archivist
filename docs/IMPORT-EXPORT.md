@@ -617,7 +617,10 @@ aparecem cópias com "(outro dispositivo)".
 ### 10.3 Endereço antigo
 
 Em `archivist-ga.vercel.app` (`pwa/MovedNotice.tsx`, só nesse hostname), um `<dialog>` aberto
-com `showModal()` deixa o resto da página inerte e ignora Esc. Oferece **Baixar backup
+com `showModal()` deixa o resto da página inerte e não fecha: `closedby="none"` faz o navegador
+ignorar Esc e clique fora, e, se fechar por outro caminho (navegador sem `closedby`), reabre na
+hora. Cancelar o evento `cancel` sozinho não basta: o Chrome só deixa recusar um Esc por
+interação, e o segundo seguido fechava o aviso (1.1.2). Oferece **Baixar backup
 completo** e o link `https://archivist.moe/#/backup`. O navegador guarda os dados por endereço,
 então esse arquivo é o caminho de quem não tem conta.
 
@@ -628,5 +631,5 @@ que não são backup, versão mais nova, plano que nunca sobrescreve, foto só c
 restaurar duas vezes). `e2e/backup.e2e.mjs`: dados reais criados pela interface e um torneio com
 foto (256 valores de byte, conferidos byte a byte depois da restauração), restauração num
 navegador vazio em 390 px, segunda restauração, backup só de decks, JSON qualquer, versão mais
-nova, bloqueio no endereço antigo (servido pelo servidor local por interceptação de rede: o app
+nova, bloqueio no endereço antigo (Esc várias vezes seguidas e reabertura; servido pelo servidor local por interceptação de rede: o app
 vê o hostname real, sem nenhum desvio no código), axe na tela nos três temas e no bloqueio.
