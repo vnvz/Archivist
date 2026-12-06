@@ -20,6 +20,7 @@ export * from './interchange/tierlist-code';
 export * from './interchange/share-link';
 export * from './interchange/tournament-export';
 export * from './interchange/claude-pack';
+export * from './interchange/full-backup';
 export * from './stats/deck-stats';
 export * from './stats/draw-odds';
 export * from './stats/sample-hand';

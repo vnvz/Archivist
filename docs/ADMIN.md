@@ -165,14 +165,18 @@ Política de Privacidade ainda descreve o que é medido. O TypeScript não acusa
 - `e2e/account.e2e.mjs`: conta comum não vê o link; admin vê e abre `#/admin`; função ausente
   (404) não vê.
 
-**Não coberto ainda:** o SQL da migração (sem banco local de teste), o painel em si e um e2e
-(`e2e/admin.e2e.mjs`, que simularia o `admin_dashboard` na rede do navegador, como o
-`e2e/account.e2e.mjs`).
+- `e2e/admin.e2e.mjs` (2026-12-05, versão 1.1.0): o painel com o `admin_dashboard` simulado na
+  rede do navegador, com as mesmas chaves da função SQL e a mesma recusa (`42501`). Confere os
+  números de cada indicador, as seções, os nomes de provedores e tipos, a saúde com o total de
+  cartas do servidor real, a troca de período (pede 7 dias ao banco), Atualizar, que a tela não
+  entra nas contagens de uso, conta comum recusada, falha com Tentar novamente, sem login,
+  desktop e 390 px sem rolagem horizontal e axe nos três temas.
+
+**Não coberto ainda:** o SQL da migração (sem banco local de teste).
 
 ## 8. Pendências e ideias
 
 - Aplicar a migração, cadastrar o admin e conferir com dados reais (§6).
-- E2E do painel; verificar contraste nos três temas com `bun run e2e:a11y`.
 - Alertas (por exemplo, e-mail se o catálogo passar de 48 h ou se os erros dispararem). Hoje o
   painel só mostra; quem avisa é você abrindo a página.
 - Eventos de wantlists, tierlists e torneios (hoje só contam como telas abertas).

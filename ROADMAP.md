@@ -711,9 +711,10 @@ Funcionamento e configuração: `docs/ACCOUNTS.md`.
     `https://*.supabase.co`.
 -   [x] Verificado: `bun run check` e `e2e:account` (19 verificações,
     Supabase simulado na rede do navegador).
--   [ ] Configurar o projeto Supabase, Google, Discord e as variáveis
+-   [x] Configurar o projeto Supabase, Google, Discord e as variáveis
     na Vercel (passo a passo em `docs/ACCOUNTS.md` §3) e conferir o
-    login real com os dois provedores.
+    login real com os dois provedores (confirmado pelo usuário em
+    2026-12-05, com todas as contas, em archivist.moe).
 -   [x] Excluir a conta e os dados da nuvem pelo próprio app
     (2026-11-18, pedido do usuário): função `delete_my_account` no
     banco, confirmação explícita, opção de apagar também os dados do
@@ -721,8 +722,9 @@ Funcionamento e configuração: `docs/ACCOUNTS.md`.
     migração `20261118000100_delete_my_account.sql` no Supabase.
 -   [x] Revisão de segurança do repositório público (2026-11-18,
     `docs/QUALITY.md` §4.1): nenhum segredo no código ou histórico;
-    erro do login passou a mostrar só mensagens próprias. Pendente
-    (painel do Supabase): desativar o login por e-mail e senha.
+    erro do login passou a mostrar só mensagens próprias. Login por
+    e-mail e senha desativado no Supabase (conferido em 2026-12-05 em
+    `/auth/v1/settings`: só Google e Discord ativos).
 -   [x] Limite de gravações por conta (300 e 10 MB por minuto) no
     banco, com aviso e retomada automática no app. Requer rodar a
     migração `20261118000200_write_rate_limit.sql` no Supabase.
@@ -755,10 +757,13 @@ usuário em 2026-11-19.)*
     rodapé, nas telas de erro e em `#/feedback`. Verificado:
     `bun run check` e `e2e:feedback` (23 verificações, destino
     simulado).
--   [ ] Configurar na Vercel e no Supabase (`docs/DEPLOYMENT.md`
+-   [x] Configurar na Vercel e no Supabase (`docs/DEPLOYMENT.md`
     §2.1: migração `20261119000000_feedback.sql`, chave secreta, sal,
-    Resend) e conferir um envio real num deploy de preview (o runtime
-    Bun da Vercel não pôde ser testado localmente).
+    Resend). Envio real em produção (2026-12-05, autorizado pelo
+    usuário): `POST /api/feedback` respondeu 201, que só sai depois de
+    gravar no banco (sem a configuração seria 503).
+-   [x] E-mail desse envio recebido (confirmado pelo usuário em
+    2026-12-05).
 -   [x] Filtro de palavrões nos nomes (2026-11-19,
     `docs/DECK-VALIDATION.md` §8): função pura em `core/moderation`
     (inglês e português, contra leetspeak, acentos, letras parecidas,
@@ -915,9 +920,13 @@ Documentação: `docs/PRICES.md` e `docs/ARCHITECTURE.md` §5.16.
     unitário em cada carta; "qualquer versão" usa a versão mais barata.
     Fora das exportações. Verificado com testes do `core` (fixtures
     reais) e `e2e:prices`/`e2e:wantlist`.
--   Pendente: conferir no deploy da Vercel (primeiro build com preços) e
-    num celular real; confirmar a inferência quando .asphodel/cantabile
-    sair e copiar as linhas para a tabela.
+-   Deploy com preços conferido (2026-12-05: `/api/prices/meta` de
+    produção, esquema 2, 4.864 edições); celular real conferido pelo
+    usuário (2026-12-05). Pendente: confirmar a inferência quando
+    .asphodel/cantabile sair e copiar as linhas para a tabela. Em
+    2026-12-05 os sets novos (CBL, PD-SKY, PD-HMO, ReC-SKY, ReC-MST)
+    estão como `no-number-match`: grupo ligado, só produtos selados à
+    venda; `CBLEVP` segue sem grupo (`PRICES.md` §3).
 
 ------------------------------------------------------------------------
 
@@ -1022,9 +1031,10 @@ compartilhar por link. *(Pedido do usuário; especificação em
 -   [x] Imagem, texto, código `GATL1` e link com "Salvar uma cópia".
 -   [x] Verificado (2026-11-24, versão 0.9.0): `bun run check` e
     `e2e:tierlists` (32 verificações) e as demais suítes e2e.
--   **Pendente (antes do deploy):** rodar a migração
-    `supabase/migrations/20261124000000_user_records_tierlist.sql` no
-    Supabase (`docs/DEPLOYMENT.md` §2.2).
+-   [x] Migração `supabase/migrations/20261124000000_user_records_tierlist.sql`
+    aplicada em produção. Conferido em 2026-12-05: os casos de
+    `20261129_server_side_validation_tests.sql`, rodados no banco real
+    em 2026-11-29, aceitaram "tierlist real" (o `kind` só passa com ela).
 -   Fora: votação, médias, comentários e itens que não são cartas
     (arquétipos, decks).
 
@@ -1051,8 +1061,11 @@ Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
 -   [x] Conferência real (2026-11-27, pelo usuário): links colados nas
     redes sociais mostram a prévia (migração e variáveis aplicadas em
     produção).
--   **Pendente:** conferir as políticas com dois usuários e `anon` no
-    banco real.
+-   [x] `anon` no banco real (2026-12-05, `docs/ACCOUNTS.md` §13):
+    tabela recusada; o link só abre pelo id (`get_shared_link`).
+-   [x] Duas contas, primeira rodada no banco real (2026-12-05): nenhuma
+    falha de segurança; o script foi revisado (`docs/ACCOUNTS.md` §13).
+    Pendente: registrar a segunda rodada.
 -   Fora: `<iframe>` e links de tierlist (decisão do usuário).
 
 ------------------------------------------------------------------------
@@ -1152,11 +1165,16 @@ estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
 -   [x] Exportar o torneio como imagem (0.13.2, 2026-11-28), a partir de
     referência do usuário: rodadas com selos e comentários, decklist
     opcional, nomes dos oponentes desligados por padrão.
--   Pendente: aplicar as migrações
-    `20261127000000_user_records_tournament.sql` e
-    `20261127000100_tournament_photos.sql` no Supabase antes do deploy
-    e conferir as políticas do bucket com dois usuários e `anon`
-    (`docs/ACCOUNTS.md` §9).
+-   [x] Migrações `20261127000000_user_records_tournament.sql` e
+    `20261127000100_tournament_photos.sql` aplicadas em produção.
+    Conferido em 2026-12-05: "torneio real" aceito nos casos de
+    2026-11-29 e `tournament_photo_upload_allowed` existe no banco
+    (`anon` recebe "permission denied", não "função inexistente").
+-   [x] `anon` sem acesso às fotos pela API pública (2026-12-05,
+    `docs/ACCOUNTS.md` §13).
+-   [x] Políticas com duas contas, primeira rodada (2026-12-05): nenhuma
+    falha de segurança (`docs/ACCOUNTS.md` §13). Pendente: registrar a
+    segunda rodada do script revisado.
 
 ------------------------------------------------------------------------
 
@@ -1180,10 +1198,14 @@ está saudável, sem coletar dados pessoais (`docs/ADMIN.md`). Versão
 -   [x] Testes unitários passando: `core/usage`, `server/usage`,
     `web/usage` (teste da rota Elysia e do painel em si ainda não
     rodados).
--   Pendente: aplicar a migração no Supabase e cadastrar o admin; rodar
-    `bun run check`; conferir no navegador (desktop e celular, claro e
-    escuro) com dados reais; e2e do painel (`e2e/admin.e2e.mjs`) não
-    escrito.
+-   [x] Migração aplicada e admin cadastrado (2026-12-04: casos de
+    `am_i_admin` conferidos; em 2026-12-05 `admin_dashboard` responde
+    "permission denied" ao `anon`, ou seja, existe no banco).
+-   [x] e2e do painel (`e2e/admin.e2e.mjs`, 2026-12-05, versão 1.1.0):
+    38 verificações, desktop e 390 px, axe nos três temas
+    (`docs/ADMIN.md` §7).
+-   [x] Conferido no navegador com os dados reais de produção (usuário,
+    2026-12-05).
 
 ### Correção de segurança: validação no servidor (spec 10, 0.14.2)
 
@@ -1210,8 +1232,8 @@ caracteres); o SQL é rodado pelo usuário em produção.
 -   [x] Diagnóstico, migração e verificação rodados em produção pelo
     usuário (2026-11-29): nada existente fora das regras; 25 de 25
     casos ok (`ACCOUNTS.md` §10.5).
--   Pendente: conferir no site, depois do deploy, a criação de um link
-    curto com imagem (envio real pelo Storage com a política nova).
+-   [x] Link curto com imagem criado no site (envio real pelo Storage
+    com a política nova), conferido pelo usuário em 2026-12-05.
 
 ### Link do painel no menu da conta (spec 13 parte A, 0.15.1)
 
@@ -1292,7 +1314,8 @@ usuário em 2026-12-03; especificação em `docs/specs/12-BINDER.md`.)*
 -   [x] Sincronização (`kind 'binder'`), migração do Supabase
     `20261203000000_user_records_binder.sql` e casos em
     `supabase/checks/20261203_user_records_binder_tests.sql`.
-    Aplicada no Supabase pelo usuário em 2026-12-03, antes do deploy
+    Aplicada no Supabase pelo usuário em 2026-12-03, antes do deploy;
+    casos conferidos no banco real em 2026-12-05, 18 de 18 "ok"
     (`ACCOUNTS.md` §11).
 -   [x] Rotas `#/binders` e `#/binders/:id`, ícone, link no desktop,
     página inicial (até 3 binders), i18n.
@@ -1357,9 +1380,30 @@ atualização geral do índice do Grand Archive (`CHANGELOG.md`):
     do deck (`N`), imagem, estatísticas; migração
     `20261205000000_deck_song_zone.sql` (aplicada pelo usuário em
     2026-12-05, antes do deploy); e2e `e2e/song-deck.e2e.mjs`.
+-   [x] Casos de `supabase/checks/20261205_deck_song_zone_tests.sql` no
+    banco real: 5 de 5 "ok" (2026-12-05, `ACCOUNTS.md` §12).
 -   [x] Preços: sets novos mapeados (`PRICES.md` §3).
 -   [ ] Depois do lançamento de .asphodel/cantabile (2026-12-11):
     conferir no relatório de preços quantas edições dos sets novos casam.
+
+## Backup completo e endereço antigo desativado (versão 1.1.0)
+
+Decisão do usuário em 2026-12-05: o endereço antigo fica inutilizável, com
+um aviso no meio da tela e o botão de exportar tudo, e o novo endereço
+ganha a importação desse arquivo. Formato e regras em
+`docs/IMPORT-EXPORT.md` §10.
+
+-   [x] `core/interchange/full-backup.ts`: arquivo com decks, wantlists,
+    tierlists, torneios, binders e fotos; leitura pelos mesmos leitores da
+    sincronização; plano de restauração que nunca sobrescreve. 6 testes.
+-   [x] Tela `#/backup` (baixar e restaurar com prévia), link em Importar
+    decklist; textos em inglês e português.
+-   [x] Bloqueio em `archivist-ga.vercel.app` (diálogo modal que não fecha,
+    backup e link para `archivist.moe/#/backup`).
+-   [x] `e2e/backup.e2e.mjs` (31 verificações) e `e2e/admin.e2e.mjs`
+    (38 verificações).
+-   [ ] Depois do deploy: abrir `archivist-ga.vercel.app` e conferir o
+    bloqueio e o download no endereço real.
 
 ------------------------------------------------------------------------
 
@@ -1556,12 +1600,14 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-05 (versão do site: 1.0.0).
+-   **Última atualização:** 2026-12-05 (versão do site: 1.1.0).
+-   **Versão 1.1.0** (2026-12-05): backup completo (`#/backup`) e endereço
+    antigo desativado com o backup no aviso; e2e do backup e do painel.
 -   **Versão 1.0.0** (2026-12-05): fim da beta com o domínio próprio e
     correção da atualização do índice de 2026-12-04 (custo de aria,
-    Song Deck como zona do deck, preços dos sets novos). Pendente:
-    registrar os casos de `supabase/checks/20261205_deck_song_zone_tests.sql`
-    e conferir os preços depois de 2026-12-11.
+    Song Deck como zona do deck, preços dos sets novos). Casos do banco
+    conferidos (5 de 5 "ok", 2026-12-05). Pendente: conferir os preços
+    depois de 2026-12-11.
 -   **Fase 29 implementada** (2026-12-04, versão 0.16.0): tela
     Metagame (pacote Markdown para um Projeto do app do Claude), só
     para administradores, e link do painel de administração no menu da
@@ -1569,17 +1615,18 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Domínio próprio concluído** (2026-12-02, 0.14.3): https://archivist.moe
     é o endereço oficial (repositório atualizado). Pendências:
     configurar Supabase (Site URL e Redirect URLs) e Google (origens e
-    domínios) com o novo endereço (`ACCOUNTS.md` §3); **decidir o que
-    fazer com `archivist-ga.vercel.app`**: redirecionar para o novo ou
-    manter os dois com aviso para exportar o backup. Não redirecionar
-    sem decidir: IndexedDB e service worker são por origem, e usuários
-    sem conta perderiam os decks locais. **Aviso feito (0.14.3):** no
+    domínios) com o novo endereço (`ACCOUNTS.md` §3), feito: login com
+    todos os provedores conferido pelo usuário em archivist.moe
+    (2026-12-05). **Endereço antigo decidido (2026-12-05, 1.1.0):** fica
+    inutilizável, com o backup completo no aviso; sem redirecionamento
+    automático (IndexedDB e service worker são por origem, e quem não tem
+    conta perderia os dados locais). **Aviso feito (0.14.3):** no
     endereço antigo o app mostra uma faixa pedindo a quem não tem conta
     que exporte os decks (código do deck) e importe em archivist.moe
     e indica o novo botão "Exportar todos os decks" (backup em lote,
     importado de uma vez em Importar decklist)
-    (`pwa/MovedNotice.tsx`, só aparece em `archivist-ga.vercel.app`,
-    dispensável). Falta decidir se haverá redirecionamento no futuro.
+    (`pwa/MovedNotice.tsx`, só aparece em `archivist-ga.vercel.app`).
+    Desde a 1.1.0 a faixa virou o bloqueio com o backup completo.
 -   **Fase 3 concluída** (2026-11-13): criar, renomear, duplicar,
     excluir e editar decks; adição a partir do catálogo; persistência
     em IndexedDB com salvamento automático, migração de esquema e
@@ -1617,8 +1664,8 @@ Atualize esta seção conforme o desenvolvimento avançar.
     editor de deck, imagem e texto).
 -   **Fase 13 implementada** (2026-11-18): conta opcional (Google e
     Discord pelo Supabase) e sincronização de decks e wantlists.
-    Pendente: configurar o projeto Supabase e os provedores
-    (`docs/ACCOUNTS.md` §3) e conferir o login real.
+    Supabase e provedores configurados; login real conferido pelo
+    usuário com todas as contas (2026-12-05).
 -   **Página inicial** (2026-11-18): `#/` apresenta o Archivist
     (recursos, atalhos, decks recentes); a marca do cabeçalho leva a
     ela.
@@ -1628,20 +1675,23 @@ Atualize esta seção conforme o desenvolvimento avançar.
     push; licença MIT e `SECURITY.md`.
 -   **Fase 14 em andamento** (2026-11-19): repositório privado sem
     referências no site; formulário de contato e filtro de nomes
-    implementados (falta configurar o formulário na Vercel/Supabase e
-    conferir em produção).
+    implementados. Formulário conferido em produção (2026-12-05):
+    gravação no banco e e-mail recebido.
 -   **Fase 28 implementada** (2026-12-03, versão 0.15.0): Binder
     (coleção pessoal) e preço do Curio Foil. Migração
     `20261203000000_user_records_binder.sql` aplicada no Supabase pelo
-    usuário (2026-12-03). Pendente: registrar o resultado dos casos de
-    `supabase/checks/` e conferir a sincronização em produção.
+    usuário (2026-12-03). Casos de `supabase/checks/` conferidos no banco
+    real (18 de 18 "ok", 2026-12-05). Sincronização em produção
+    conferida pelo usuário (2026-12-05).
 -   **Fase 27 especificada** (2026-12-02): wantlist para lojas
     (TCGplayer e CoreTCG), `docs/specs/11-WANTLIST-PARA-LOJAS.md`. Não
     iniciada; aguarda a confirmação do usuário (spec §8) e a validação do
     Mass Entry (spec §2.1).
 -   **Fase 17 implementada** (2026-11-23, versão 0.5.0): preços do
     TCGplayer (via TCGCSV) no detalhe da carta e no deck, com moeda
-    local. Pendente: conferir o primeiro deploy com preços na Vercel.
+    local. Deploy com preços conferido em 2026-12-05 (`/api/prices/meta`
+    de produção: 4.864 edições com preço); celular real conferido pelo
+    usuário (2026-12-05).
 -   **Fase 18 concluída** (2026-11-24, versão 0.6.0): agrupar e
     ordenar a lista do deck, no editor e no deck compartilhado.
 -   **Fase 19 concluída** (2026-11-24, versão 0.7.0): mão de exemplo
@@ -1649,7 +1699,8 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 20 concluída** (2026-11-24, versão 0.8.0): Print & Play
     (impressão de proxies). Pendente: medição manual com régua.
 -   **Fase 21 concluída** (2026-11-24, versão 0.9.0): tierlists.
-    Pendente: migração do Supabase antes do deploy.
+    Migração aplicada em produção (conferido em 2026-12-05: os
+    casos de 2026-11-29 aceitaram "tierlist real" e "torneio real").
 -   **Fase 22 implementada** (2026-11-24, versão 0.10.0): links curtos
     com prévia. Links conferidos nas redes sociais (2026-11-27).
 -   **Fase 23 concluída** (2026-11-24, versão 0.11.0): revisão de design
@@ -1660,5 +1711,6 @@ Atualize esta seção conforme o desenvolvimento avançar.
     na CI e relatórios de erro).
 
 -   **Fase 25 concluída** (2026-11-27, versão 0.13.0): log pessoal
-    de torneios (spec 09). Migrações do Supabase escritas, ainda não
-    aplicadas (ver Fase 25).
+    de torneios (spec 09). Migrações aplicadas em produção (conferido
+    em 2026-12-05, ver Fase 25). Políticas com duas contas conferidas
+    (primeira rodada; segunda rodada do script revisado pendente).
