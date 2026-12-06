@@ -62,6 +62,7 @@ const TierlistEditor = lazyNamed(
   () => import('./features/tierlists/TierlistEditor'),
   'TierlistEditor',
 );
+const BackupPage = lazyNamed(() => import('./features/backup/BackupPage'), 'BackupPage');
 const AdminPage = lazyNamed(() => import('./features/admin/AdminPage'), 'AdminPage');
 const MetagamePage = lazyNamed(() => import('./features/metagame/MetagamePage'), 'MetagamePage');
 const SharedTierlist = lazyNamed(
@@ -96,6 +97,7 @@ export function App() {
     admin: m.admin.title,
     metagame: m.metagame.title,
     counter: undefined, // a tela define o próprio título
+    backup: m.backup.title,
     print: undefined, // a tela usa o nome do deck
     tierlists: m.tierlists.title,
     tournaments: m.tournaments.title,
@@ -175,7 +177,8 @@ export function App() {
                 route.name === 'decks' ||
                 route.name === 'deck' ||
                 route.name === 'import' ||
-                route.name === 'print'
+                route.name === 'print' ||
+                route.name === 'backup'
               }
               icon={<DecksIcon />}
             >
@@ -263,6 +266,7 @@ export function App() {
             {route.name === 'binders' && <BinderList />}
             {route.name === 'binder' && <BinderEditor key={route.id} id={route.id} />}
             {route.name === 'counter' && <DamageCounter />}
+            {route.name === 'backup' && <BackupPage />}
             {route.name === 'tierlists' && <TierlistList />}
             {route.name === 'tournaments' && <TournamentList />}
             {route.name === 'tournament' && <TournamentEditor key={route.id} id={route.id} />}
