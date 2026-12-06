@@ -34,6 +34,23 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.1.1 (2026-12-05)
+
+-   **Cabeçalho no tablet:** entre 760 e 979 px, onde o cabeçalho fica em uma linha, o botão
+    **Entrar** (ou o avatar) passava da tela: em 768 px a página ficava com 844 px de largura
+    e rolava para o lado. O idioma e a conta passam a mostrar só o ícone, como no celular (os
+    nomes continuam nos rótulos acessíveis), e o menu ficou um pouco mais justo, com folga
+    para fontes mais largas.
+-   **Contagens de uso desativadas** não geram mais erro no console de quem visita: com a
+    coleta desligada, `/api/usage` responde 204 (nada a fazer) em vez de 503; o 503 fica só
+    para falha real ao gravar.
+-   **Aviso do endereço antigo:** a confirmação "Backup baixado…" ganhou espaço em relação
+    aos botões.
+-   **Testes:** a verificação automática no GitHub voltava a falhar desde 2026-12-03 por esses
+    dois motivos e passa de novo. O `e2e:account` confere o cabeçalho em 760, 768 e 979 px
+    (com o botão Entrar e com o avatar, nos dois idiomas) e os erros de carregamento nos
+    testes passam a mostrar o endereço que falhou.
+
 ## 1.1.0 (2026-12-05)
 
 -   **Backup completo:** nova tela **Backup** (`#/backup`, link em Importar decklist). Baixa

@@ -10,6 +10,12 @@
   margin-top: var(--space-3);
 }
 
+/* Mensagem depois do download (ou da falha): afastada dos botões. */
+.moved-blocker__status p,
+.moved-blocker .alert {
+  margin: var(--space-3) 0 0;
+}
+
 /* Tela de backup completo (src/features/backup/BackupPage.tsx). */
 .backup-page {
   display: grid;

@@ -208,7 +208,7 @@ pendentes no aparelho. Detalhes em `docs/ACCOUNTS.md` §9.
 
 `api/usage.ts` (contagens anônimas) e o painel `#/admin` (`docs/ADMIN.md`). Reaproveitam as
 variáveis do formulário de contato (§2.1): `SUPABASE_URL`, `SUPABASE_SECRET_KEY` e
-`FEEDBACK_ORIGIN_SALT`. Sem elas, `/api/usage` responde 503 e nada é contado.
+`FEEDBACK_ORIGIN_SALT`. Sem elas, `/api/usage` responde 204 e nada é contado (a função avisa no log).
 
 **Antes do deploy da 0.14.0:**
 
@@ -295,7 +295,7 @@ Arquivos de texto são comprimidos com gzip; o catálogo é pré-comprimido pelo
 | `RESEND_API_KEY` (servidor/função) | vazio | Opcional: cada relato também vai por e-mail |
 | `FEEDBACK_EMAIL` (servidor/função) | vazio | Destinatário desses e-mails (o da conta do Resend, sem domínio próprio). Aceita também o nome antigo `FEEDBACK_SECURITY_EMAIL` |
 | `FEEDBACK_EMAIL_FROM` (servidor/função) | `Archivist <onboarding@resend.dev>` | Remetente |
-| `USAGE_ENABLED` (servidor/função) | `true` | `false`: nada é contado e `/api/usage` responde 503 (§2.5) |
+| `USAGE_ENABLED` (servidor/função) | `true` | `false`: nada é contado e `/api/usage` responde 204 (§2.5) |
 
 Sem as três primeiras do formulário, `/api/feedback` responde 503 e o app avisa que o formulário
 está indisponível (o resto funciona normalmente).

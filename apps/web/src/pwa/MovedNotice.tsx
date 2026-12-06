@@ -71,7 +71,7 @@ function MovedBlocker() {
             {t.open}
           </a>
         </div>
-        <div role="status" aria-live="polite">
+        <div className="moved-blocker__status" role="status" aria-live="polite">
           {state === 'done' && <p>{t.downloaded}</p>}
         </div>
         {state === 'error' && (

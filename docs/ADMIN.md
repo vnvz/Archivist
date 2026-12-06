@@ -156,7 +156,7 @@ Política de Privacidade ainda descreve o que é medido. O TypeScript não acusa
 - `packages/core/src/usage/usage.test.ts`: validação do lote (descarta texto livre e dimensões
   fora da lista, corta no limite), sinais de privacidade, aparelho, agregações e a leitura da
   resposta do banco.
-- `apps/server/test/usage.test.ts`: o handler (204, 400, 405, 413, 415, 429, 503; DNT/GPC;
+- `apps/server/test/usage.test.ts`: o handler (204, inclusive desativado; 400, 405, 413, 415, 429, 503 na falha; DNT/GPC;
   o IP nunca chega ao destino; o código de visitante muda por dia) e o destino Supabase.
 - `apps/server/test/usage-route.test.ts`: a rota `POST /api/usage` no Elysia.
 - `apps/web/test/usage.test.ts`: quando o site mede e quais telas contam.
