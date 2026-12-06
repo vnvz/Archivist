@@ -34,6 +34,13 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.1.2 (2026-12-05)
+
+-   **Aviso do endereço antigo não fecha mais com Esc:** apertar Esc duas vezes seguidas
+    fechava o aviso em `archivist-ga.vercel.app` (o Chrome só deixa um diálogo recusar o
+    primeiro Esc sem clique no meio). O aviso agora usa `closedby="none"` e, se fechar por
+    qualquer outro caminho, reabre na hora. O teste aperta Esc várias vezes seguidas.
+
 ## 1.1.1 (2026-12-05)
 
 -   **Cabeçalho no tablet:** entre 760 e 979 px, onde o cabeçalho fica em uma linha, o botão

@@ -1065,7 +1065,7 @@ Documentação: `docs/ARCHITECTURE.md` §5.23, `docs/IMPORT-EXPORT.md`
     tabela recusada; o link só abre pelo id (`get_shared_link`).
 -   [x] Duas contas, primeira rodada no banco real (2026-12-05): nenhuma
     falha de segurança; o script foi revisado (`docs/ACCOUNTS.md` §13).
-    Pendente: registrar a segunda rodada.
+    Segunda rodada: 40 de 40 "ok" (2026-12-05).
 -   Fora: `<iframe>` e links de tierlist (decisão do usuário).
 
 ------------------------------------------------------------------------
@@ -1173,8 +1173,8 @@ estatísticas e exportação (`docs/specs/09-LOG-DE-TORNEIOS.md`). Versão
 -   [x] `anon` sem acesso às fotos pela API pública (2026-12-05,
     `docs/ACCOUNTS.md` §13).
 -   [x] Políticas com duas contas, primeira rodada (2026-12-05): nenhuma
-    falha de segurança (`docs/ACCOUNTS.md` §13). Pendente: registrar a
-    segunda rodada do script revisado.
+    falha de segurança (`docs/ACCOUNTS.md` §13). Segunda rodada do script
+    revisado: 40 de 40 "ok" (2026-12-05).
 
 ------------------------------------------------------------------------
 
@@ -1416,7 +1416,15 @@ ganha a importação desse arquivo. Formato e regras em
 -   [x] `/api/usage` com a coleta desativada responde 204, não 503 (o
     erro aparecia no console de quem visita e quebrava `e2e:decks` na CI).
 -   [x] CI (`e2e`) verde de novo: falhava desde 2026-12-03 por esses dois
-    motivos.
+    motivos. Conferido em produção depois do deploy (2026-12-05).
+
+### Correção da 1.1.2 (2026-12-05)
+
+-   [x] O aviso do endereço antigo fechava com dois Esc seguidos (achado
+    pelo usuário: o Chrome só deixa recusar um Esc por interação).
+    `closedby="none"` e reabertura se fechar; `e2e:backup` aperta Esc
+    várias vezes e testa a reabertura (sem a correção, as duas
+    verificações falham).
 
 ------------------------------------------------------------------------
 
@@ -1613,7 +1621,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-05 (versão do site: 1.1.1).
+-   **Última atualização:** 2026-12-05 (versão do site: 1.1.2).
 -   **Versão 1.1.0** (2026-12-05): backup completo (`#/backup`) e endereço
     antigo desativado com o backup no aviso; e2e do backup e do painel.
 -   **Versão 1.0.0** (2026-12-05): fim da beta com o domínio próprio e
@@ -1726,4 +1734,4 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 25 concluída** (2026-11-27, versão 0.13.0): log pessoal
     de torneios (spec 09). Migrações aplicadas em produção (conferido
     em 2026-12-05, ver Fase 25). Políticas com duas contas conferidas
-    (primeira rodada; segunda rodada do script revisado pendente).
+    (2026-12-05: segunda rodada do script revisado, 40 de 40 "ok").

@@ -8,7 +8,7 @@ export const NEW_ORIGIN = 'https://archivist.moe';
 /**
  * Bloqueio no endereço antigo (decisão do usuário em 2026-12-05): o site mudou para
  * archivist.moe e este endereço deixa de ser usável. Um diálogo modal que não fecha
- * (`showModal` deixa o resto da página inerte; Esc é ignorado) oferece o backup completo
+ * (`showModal` deixa o resto da página inerte) oferece o backup completo
  * e o caminho para restaurá-lo no novo endereço. Como o navegador guarda os dados por
  * endereço, quem não tem conta só leva os dados assim.
  */
@@ -50,8 +50,16 @@ function MovedBlocker() {
       ref={dialog}
       className="modal moved-blocker"
       aria-labelledby={titleId}
-      // Não fecha: Esc dispara `cancel`, que é cancelado.
+      // Não fecha. `closedby="none"`: o navegador ignora Esc e clique fora. Cancelar o
+      // `cancel` sozinho não basta: o Chrome só deixa cancelar uma vez por interação, e o
+      // segundo Esc seguido fecha o diálogo sem perguntar (achado pelo usuário, 2026-12-05).
+      // Se fechar mesmo assim (navegador sem `closedby`), reabre na hora.
+      closedby="none"
       onCancel={(event) => event.preventDefault()}
+      onClose={() => {
+        const element = dialog.current;
+        if (element && !element.open) element.showModal();
+      }}
     >
       <div className="modal__body">
         <h2 id={titleId}>{t.title}</h2>

@@ -283,8 +283,25 @@ let backupPath = '';
   await blocker.waitFor();
   ok('bloqueio aparece no endereço antigo', await blocker.evaluate((d) => d.open));
   ok('é modal (resto da página inerte)', await blocker.evaluate((d) => d.matches(':modal')));
-  await page.keyboard.press('Escape');
-  ok('Esc não fecha', await blocker.evaluate((d) => d.open));
+  // Várias vezes seguidas: o Chrome só deixa cancelar o primeiro Esc sem interação no meio
+  // (o segundo fechava o bloqueio; achado pelo usuário em 2026-12-05).
+  let openAfterEsc = true;
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(100);
+    openAfterEsc &&= await blocker.evaluate((d) => d.open && d.matches(':modal'));
+  }
+  ok('Esc não fecha, nem apertado várias vezes', openAfterEsc);
+  // Rede de segurança para navegadores sem `closedby`: se fechar, reabre modal.
+  const reopened = await blocker.evaluate(async (d) => {
+    d.removeAttribute('closedby');
+    d.close();
+    await new Promise((r) => setTimeout(r, 50));
+    const result = d.open && d.matches(':modal');
+    d.setAttribute('closedby', 'none');
+    return result;
+  });
+  ok('se fechar por outro caminho, reabre', reopened);
   ok(
     'link leva à restauração no novo endereço',
     (await blocker
