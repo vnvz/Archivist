@@ -1433,11 +1433,12 @@ ganha a importação desse arquivo. Formato e regras em
     47592901212): sem snapshot, nova tentativa em 30 s, dobrando até
     15 min (`CatalogService`, 4 testes novos; sem a correção, 3 falham).
 -   [x] `e2e:print` confere o tamanho das páginas do PDF (A4 e Carta).
--   Print & Play impresso (2026-12-10): Carta conferida pelo usuário,
-    medida correta. Em A4 um usuário relatou cartas menores, mas a medida
-    enviada (62,97 × 88,11 mm) está dentro de 0,11 mm do padrão e o PDF
-    em A4 sai com página e carta corretas; suspeita: escala ou papel da
-    impressora. Aguarda detalhes do usuário.
+-   [x] Print & Play impresso (2026-12-10): Carta conferida pelo usuário,
+    medida correta. Em A4 um usuário relatou cartas menores; a causa foi
+    imprimir com "ajustar à página" (confirmado pelo usuário), não o app:
+    a medida enviada (62,97 × 88,11 mm) está a 0,11 mm do padrão e o PDF
+    em A4 sai com página e carta corretas. A dica da tela já pede escala
+    100%.
 
 ------------------------------------------------------------------------
 
@@ -1731,7 +1732,8 @@ Atualize esta seção conforme o desenvolvimento avançar.
 -   **Fase 19 concluída** (2026-11-24, versão 0.7.0): mão de exemplo
     e chances de compra.
 -   **Fase 20 concluída** (2026-11-24, versão 0.8.0): Print & Play
-    (impressão de proxies). Pendente: medição manual com régua.
+    (impressão de proxies). Impressão real conferida pelo usuário
+    (2026-12-10; em A4, só com escala 100%).
 -   **Fase 21 concluída** (2026-11-24, versão 0.9.0): tierlists.
     Migração aplicada em produção (conferido em 2026-12-05: os
     casos de 2026-11-29 aceitaram "tierlist real" e "torneio real").
