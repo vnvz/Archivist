@@ -1426,6 +1426,19 @@ ganha a importação desse arquivo. Formato e regras em
     várias vezes e testa a reabertura (sem a correção, as duas
     verificações falham).
 
+### Correção da 1.1.3 (2026-12-10)
+
+-   [x] Primeira sincronização do catálogo que falha não deixa mais o
+    servidor em 503 por 24 h (achado na CI de 2026-12-07, run
+    47592901212): sem snapshot, nova tentativa em 30 s, dobrando até
+    15 min (`CatalogService`, 4 testes novos; sem a correção, 3 falham).
+-   [x] `e2e:print` confere o tamanho das páginas do PDF (A4 e Carta).
+-   Print & Play impresso (2026-12-10): Carta conferida pelo usuário,
+    medida correta. Em A4 um usuário relatou cartas menores, mas a medida
+    enviada (62,97 × 88,11 mm) está dentro de 0,11 mm do padrão e o PDF
+    em A4 sai com página e carta corretas; suspeita: escala ou papel da
+    impressora. Aguarda detalhes do usuário.
+
 ------------------------------------------------------------------------
 
 ## Backlog futuro --- ideias sem compromisso de implementação
@@ -1621,7 +1634,7 @@ Atualize esta seção conforme o desenvolvimento avançar.
     completo e as imagens reais. Limitação conhecida: ao ver o verso
     de uma carta dupla-face, só a imagem muda; o texto exibido é o da
     frente (o snapshot guarda apenas nome e imagem do verso).
--   **Última atualização:** 2026-12-05 (versão do site: 1.1.2).
+-   **Última atualização:** 2026-12-10 (versão do site: 1.1.3).
 -   **Versão 1.1.0** (2026-12-05): backup completo (`#/backup`) e endereço
     antigo desativado com o backup no aviso; e2e do backup e do painel.
 -   **Versão 1.0.0** (2026-12-05): fim da beta com o domínio próprio e

@@ -34,6 +34,17 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.1.3 (2026-12-10)
+
+-   **Catálogo volta sozinho se a primeira sincronização falhar:** quando o servidor sobe sem
+    catálogo salvo e a busca das cartas falha (ex.: a fonte oficial demora demais), ele ficava
+    respondendo "indisponível" até o ciclo seguinte, 24 h depois. Agora tenta de novo em 30 s,
+    dobrando a espera até 15 min, até conseguir; os preços vêm logo em seguida. Com um catálogo
+    já salvo nada muda (ele continua sendo servido enquanto a atualização tenta de novo no ciclo
+    normal).
+-   **Testes:** o `e2e:print` também confere o tamanho das páginas do PDF gerado pelo navegador
+    (A4: 209,89 × 297,01 mm; Carta: 215,90 × 279,40 mm), além da carta de 63 × 88 mm.
+
 ## 1.1.2 (2026-12-05)
 
 -   **Aviso do endereço antigo não fecha mais com Esc:** apertar Esc duas vezes seguidas

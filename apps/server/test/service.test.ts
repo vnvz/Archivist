@@ -1,6 +1,6 @@
 import { describe, expect, it, mock } from 'bun:test';
 import { isCatalogSnapshot, type CatalogSnapshot } from '@ga-deckbuilder/core';
-import { CatalogService } from '../src/catalog/service';
+import { CatalogService, type Timers } from '../src/catalog/service';
 import { MemorySnapshotStore } from '../src/catalog/store';
 import { makeSnapshot, silentLogger } from './helpers';
 
@@ -90,6 +90,116 @@ describe('CatalogService', () => {
     expect(JSON.parse(encoded?.json ?? '')).toEqual(snapshot);
     const unzipped = new TextDecoder().decode(Bun.gunzipSync(encoded?.gzip ?? new Uint8Array()));
     expect(unzipped).toBe(encoded?.json ?? '');
+  });
+});
+
+/** Temporizador manual: guarda as esperas pedidas e dispara quando o teste mandar. */
+function fakeTimers() {
+  const pending = new Map<number, { callback: () => void; ms: number }>();
+  let next = 1;
+  const timers: Timers = {
+    setTimeout: (callback, ms) => {
+      const id = next++;
+      pending.set(id, { callback, ms });
+      return id;
+    },
+    clearTimeout: (handle) => void pending.delete(handle as number),
+  };
+  return {
+    timers,
+    delays: () => [...pending.values()].map((t) => t.ms),
+    /** Dispara todas as esperas pendentes e aguarda a sincronização que elas iniciarem. */
+    async fire(catalog: CatalogService) {
+      const due = [...pending.entries()];
+      pending.clear();
+      for (const [, t] of due) t.callback();
+      await catalog.refresh();
+    },
+  };
+}
+
+describe('CatalogService: novas tentativas sem snapshot', () => {
+  function failing(times: number) {
+    let calls = 0;
+    return mock(() => {
+      calls += 1;
+      return calls <= times
+        ? Promise.reject(new Error(`timeout ${calls}`))
+        : Promise.resolve(makeSnapshot({ version: 'v2', generatedAt: NOW.toISOString() }));
+    });
+  }
+
+  function build(sync: () => Promise<CatalogSnapshot>, stored: CatalogSnapshot | null = null) {
+    const clock = fakeTimers();
+    const onSynced = mock(() => {});
+    const catalog = new CatalogService({
+      sync,
+      store: new MemorySnapshotStore(stored),
+      refreshIntervalMs: DAY,
+      now: () => NOW,
+      logger: silentLogger,
+      onSynced,
+      retry: { baseMs: 1000, maxMs: 4000 },
+      timers: clock.timers,
+    });
+    return { catalog, clock, onSynced };
+  }
+
+  it('tenta de novo com espera crescente até a primeira sincronização dar certo', async () => {
+    const sync = failing(4);
+    const { catalog, clock, onSynced } = build(sync);
+
+    await catalog.init();
+    expect(catalog.status().ready).toBe(false);
+    expect(catalog.status().lastError?.message).toBe('timeout 1');
+    expect(clock.delays()).toEqual([1000]);
+
+    await clock.fire(catalog);
+    expect(clock.delays()).toEqual([2000]);
+    await clock.fire(catalog);
+    expect(clock.delays()).toEqual([4000]);
+    await clock.fire(catalog);
+    expect(clock.delays()).toEqual([4000]); // teto
+
+    await clock.fire(catalog);
+    expect(sync).toHaveBeenCalledTimes(5);
+    expect(catalog.status().ready).toBe(true);
+    expect(catalog.status().lastError).toBeNull();
+    expect(onSynced).toHaveBeenCalledTimes(1); // preços são avisados
+    expect(clock.delays()).toEqual([]);
+  });
+
+  it('não agenda nova tentativa quando já há snapshot para servir', async () => {
+    const old = makeSnapshot({ generatedAt: new Date(NOW.getTime() - 2 * DAY).toISOString() });
+    const { catalog, clock } = build(failing(10), old);
+
+    await catalog.init();
+    await catalog.refresh();
+
+    expect(catalog.getMeta()?.version).toBe('v1');
+    expect(clock.delays()).toEqual([]);
+  });
+
+  it('não acumula tentativas e cancela a pendente quando outra sincronização dá certo', async () => {
+    const sync = failing(2);
+    const { catalog, clock } = build(sync);
+
+    await catalog.init();
+    await catalog.refresh(); // ex.: o ciclo periódico falha de novo
+    expect(clock.delays()).toEqual([1000]);
+
+    await catalog.refresh(); // ciclo periódico dá certo antes da nova tentativa
+    expect(catalog.status().ready).toBe(true);
+    expect(clock.delays()).toEqual([]);
+  });
+
+  it('stop() cancela a nova tentativa pendente', async () => {
+    const { catalog, clock } = build(failing(10));
+
+    await catalog.init();
+    expect(clock.delays()).toEqual([1000]);
+    catalog.stop();
+    expect(clock.delays()).toEqual([]);
   });
 });
 

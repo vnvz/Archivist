@@ -117,7 +117,8 @@ web: loadCatalog ◄────────────────────
 
 1. **Servidor** (`apps/server`): na inicialização carrega o snapshot salvo em disco; se não
    existir ou tiver mais de `CATALOG_REFRESH_HOURS`, sincroniza com a API oficial. Repete a
-   sincronização periodicamente. Falhas mantêm o snapshot anterior. Detalhes em
+   sincronização periodicamente. Falhas mantêm o snapshot anterior; se ainda não
+   houver snapshot nenhum, tenta de novo em 30 s, dobrando até 15 min. Detalhes em
    `API-INTEGRATION.md` §5.
 2. **Frontend** (`loadCatalog`, em `core`): entrega imediatamente o snapshot do IndexedDB, consulta
    `/api/catalog/meta` e só baixa `/api/catalog` (~640 KB gzip) se a versão mudou. Sem

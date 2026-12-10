@@ -17,7 +17,32 @@ export interface CatalogServiceOptions {
   readonly logger: Logger;
   /** Chamado após cada sincronização bem-sucedida (ex.: refazer o casamento de preços). */
   readonly onSynced?: (snapshot: CatalogSnapshot) => void;
+  /**
+   * Novas tentativas quando a sincronização falha e ainda não há snapshot
+   * nenhum para servir: espera `baseMs`, dobrando a cada falha até `maxMs`.
+   * Padrão: 30 s a 15 min.
+   */
+  readonly retry?: { readonly baseMs: number; readonly maxMs: number };
+  /** Temporizador das novas tentativas (injetável nos testes). */
+  readonly timers?: Timers;
 }
+
+export interface Timers {
+  setTimeout(callback: () => void, ms: number): unknown;
+  clearTimeout(handle: unknown): void;
+}
+
+const DEFAULT_RETRY = { baseMs: 30_000, maxMs: 15 * 60_000 };
+
+const globalTimers: Timers = {
+  setTimeout: (callback, ms) => {
+    const handle = setTimeout(callback, ms);
+    // Não segura o processo vivo só por causa de uma nova tentativa.
+    (handle as { unref?: () => void }).unref?.();
+    return handle;
+  },
+  clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+};
 
 /** Corpo pré-serializado do snapshot, servido sem retrabalho a cada requisição. */
 export interface EncodedSnapshot {
@@ -42,6 +67,9 @@ export interface CatalogStatus {
  *   velho, sincroniza com a API oficial.
  * - Em caso de falha na sincronização, mantém o snapshot anterior (os clientes
  *   continuam atendidos) e registra o erro em `status().lastError`.
+ * - Se a falha acontece sem snapshot nenhum (as rotas respondem 503), tenta de
+ *   novo com espera crescente até conseguir, em vez de esperar o próximo ciclo
+ *   de `refreshIntervalMs`.
  * - Sincronizações simultâneas são unificadas em uma só.
  */
 export class CatalogService {
@@ -49,6 +77,8 @@ export class CatalogService {
   private inFlight: Promise<void> | null = null;
   private lastError: CatalogStatus['lastError'] = null;
   private timer: ReturnType<typeof setInterval> | null = null;
+  private retryHandle: unknown = null;
+  private retryAttempt = 0;
 
   constructor(private readonly options: CatalogServiceOptions) {}
 
@@ -83,6 +113,7 @@ export class CatalogService {
   stop(): void {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    this.cancelRetry();
   }
 
   refresh(): Promise<void> {
@@ -124,6 +155,8 @@ export class CatalogService {
       const previous = this.current?.snapshot.version;
       this.setCurrent(snapshot);
       this.lastError = null;
+      this.retryAttempt = 0;
+      this.cancelRetry();
       const seconds = ((now().getTime() - started) / 1000).toFixed(1);
       logger.info(
         `Sincronização concluída em ${seconds} s: ${snapshot.cards.length} cartas, versão ` +
@@ -141,7 +174,29 @@ export class CatalogService {
     } catch (error) {
       this.lastError = { message: describe(error), at: now().toISOString() };
       logger.error(`Falha na sincronização do catálogo: ${describe(error)}`);
+      if (!this.current) this.scheduleRetry();
     }
+  }
+
+  private scheduleRetry(): void {
+    if (this.retryHandle !== null) return;
+    const { baseMs, maxMs } = this.options.retry ?? DEFAULT_RETRY;
+    const delay = Math.min(maxMs, baseMs * 2 ** this.retryAttempt);
+    this.retryAttempt += 1;
+    this.options.logger.warn(
+      `Sem catálogo para servir; nova tentativa em ${Math.round(delay / 1000)} s.`,
+    );
+    const timers = this.options.timers ?? globalTimers;
+    this.retryHandle = timers.setTimeout(() => {
+      this.retryHandle = null;
+      void this.refresh();
+    }, delay);
+  }
+
+  private cancelRetry(): void {
+    if (this.retryHandle === null) return;
+    (this.options.timers ?? globalTimers).clearTimeout(this.retryHandle);
+    this.retryHandle = null;
   }
 
   private setCurrent(snapshot: CatalogSnapshot): void {

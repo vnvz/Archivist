@@ -159,6 +159,21 @@ const printButton = (page) => page.getByRole('button', { name: 'Imprimir', exact
     );
     const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
     ok(`PDF (${paper}): 8 páginas, sem página em branco sobrando`, pages === 8, `${pages} páginas`);
+    // Tamanho da página do PDF em pontos (1 pt = 25,4 / 72 mm): é o papel que o sistema de
+    // impressão recebe; se não for o escolhido, a impressora encolhe as cartas para caber.
+    const boxes = [
+      ...pdf.matchAll(/\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/g),
+    ].map((m) => [
+      (Number(m[3]) - Number(m[1])) * (25.4 / 72),
+      (Number(m[4]) - Number(m[2])) * (25.4 / 72),
+    ]);
+    const [paperW, paperH] = paper === 'a4' ? [210, 297] : [215.9, 279.4];
+    ok(
+      `PDF (${paper}): páginas no tamanho do papel (${paperW} × ${paperH} mm)`,
+      boxes.length > 0 &&
+        boxes.every(([bw, bh]) => Math.abs(bw - paperW) <= 0.5 && Math.abs(bh - paperH) <= 0.5),
+      [...new Set(boxes.map(([bw, bh]) => `${bw.toFixed(2)} × ${bh.toFixed(2)} mm`))].join(', '),
+    );
     await page.emulateMedia({ media: 'screen' });
   }
   ok('desktop: sem erros no console', errors.length === 0, errors.join(' | '));
