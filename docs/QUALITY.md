@@ -137,5 +137,5 @@ Feita ao publicar as contas. Resultado:
 | --- | --- |
 | Edge (Chromium) — Windows | Todos os testes ponta a ponta |
 | Chrome | Mesmo motor do Edge; não testado à parte |
-| Print & Play (2026-11-24) | Edge headless: carta de 63 × 88 mm medida com mídia de impressão (A4 e Carta) e PDF gerado pelo navegador com 8 páginas para 72 cartas. Impressão real conferida pelo usuário (2026-12-10): Carta com a medida certa; em A4 as cartas só saíram menores com "ajustar à página" ligado. **Pendente:** conferir a impressão em Firefox e Safari |
+| Print & Play (2026-11-24) | Edge headless: carta de 63 × 88 mm medida com mídia de impressão (A4 e Carta) e PDF gerado pelo navegador com 8 páginas para 72 cartas. Impressão real conferida pelo usuário em Chrome, Firefox e Safari (2026-12-10): Carta com a medida certa; em A4 as cartas só saíram menores com "ajustar à página" ligado |
 | Firefox, Safari | **Não testados** (sem os navegadores no ambiente). Recursos usados existem em ambos: `<dialog>`, IndexedDB, `IntersectionObserver`, canvas `toBlob`, `CanvasRenderingContext2D.roundRect` (Firefox ≥ 112, Safari ≥ 16), Web Share com arquivos (Safari; no Firefox o botão "Compartilhar" não aparece) |
