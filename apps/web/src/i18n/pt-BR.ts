@@ -1574,6 +1574,8 @@ export const ptBR: Messages = {
     downloadImage: 'Baixar imagem',
     share: 'Compartilhar',
     shareFailed: 'Não foi possível compartilhar. Baixe a imagem.',
+    downloadFailed:
+      'Não foi possível gerar o arquivo da imagem. Tente de novo ou use Compartilhar.',
     sizeNote: (size) => `${size} px, PNG. Imagens das cartas: Grand Archive.`,
     presets: {
       stories: 'Stories e Reels',

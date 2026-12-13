@@ -103,7 +103,7 @@ export function TournamentImageExport({ tournament }: { readonly tournament: Tou
     | { phase: 'ready'; missing: readonly string[]; height: number }
     | { phase: 'error'; message: string }
   >({ phase: 'rendering' });
-  const [shareError, setShareError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const byName = useMemo(() => championsByName(data), [data]);
   // `labelOf` muda a cada render: a prévia depende só do texto do formato.
   const formatLabel = labelOf(tournament.format);
@@ -281,7 +281,7 @@ export function TournamentImageExport({ tournament }: { readonly tournament: Tou
               className="button"
               disabled={!ready}
               onClick={() => {
-                setShareError(null);
+                setActionError(null);
                 void toBlob()
                   .then((blob) =>
                     navigator.share({
@@ -291,7 +291,7 @@ export function TournamentImageExport({ tournament }: { readonly tournament: Tou
                   )
                   .catch((error: unknown) => {
                     if (!(error instanceof DOMException && error.name === 'AbortError'))
-                      setShareError(x.shareFailed);
+                      setActionError(x.shareFailed);
                   });
               }}
             >
@@ -302,12 +302,21 @@ export function TournamentImageExport({ tournament }: { readonly tournament: Tou
             type="button"
             className={canShare ? 'button button--secondary' : 'button'}
             disabled={!ready}
-            onClick={() => void toBlob().then((blob) => download(blob, fileName))}
+            onClick={() => {
+              setActionError(null);
+              void toBlob().then(
+                (blob) => download(blob, fileName),
+                (error: unknown) => {
+                  console.error(error);
+                  setActionError(x.downloadFailed);
+                },
+              );
+            }}
           >
             {x.downloadImage}
           </button>
         </div>
-        {shareError && <p className="alert small">{shareError}</p>}
+        {actionError && <p className="alert small">{actionError}</p>}
         {ready && <p className="muted small">{t.imageSize(`${width}×${height}`)}</p>}
       </div>
     </div>

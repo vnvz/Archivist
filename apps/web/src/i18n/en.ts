@@ -1582,6 +1582,7 @@ export const en = {
     downloadImage: 'Download image',
     share: 'Share',
     shareFailed: 'Could not share. Download the image instead.',
+    downloadFailed: 'Could not create the image file. Try again or use Share.',
     sizeNote: (size: string) => `${size} px, PNG. Card images: Grand Archive.`,
     presets: {
       stories: 'Stories and Reels',

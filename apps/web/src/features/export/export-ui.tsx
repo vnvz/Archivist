@@ -92,7 +92,7 @@ export function ImageExportView({
     | { phase: 'ready'; missing: readonly string[]; tileWidth: number }
     | { phase: 'error'; message: string }
   >({ phase: 'rendering' });
-  const [shareError, setShareError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const t = useI18n().m.exporter;
 
   useEffect(() => {
@@ -221,12 +221,19 @@ export function ImageExportView({
             type="button"
             className="button"
             disabled={!ready}
-            onClick={() =>
-              void toBlob().then((blob) => {
-                track('feature', 'export-image');
-                download(blob, fileName);
-              })
-            }
+            onClick={() => {
+              setActionError(null);
+              void toBlob().then(
+                (blob) => {
+                  track('feature', 'export-image');
+                  download(blob, fileName);
+                },
+                (error: unknown) => {
+                  console.error(error);
+                  setActionError(t.downloadFailed);
+                },
+              );
+            }}
           >
             {t.downloadImage}
           </button>
@@ -236,7 +243,7 @@ export function ImageExportView({
               className="button button--secondary"
               disabled={!ready}
               onClick={() => {
-                setShareError(null);
+                setActionError(null);
                 void toBlob()
                   .then((blob) =>
                     navigator.share({
@@ -246,7 +253,7 @@ export function ImageExportView({
                   )
                   .catch((error: unknown) => {
                     if (!(error instanceof DOMException && error.name === 'AbortError')) {
-                      setShareError(t.shareFailed);
+                      setActionError(t.shareFailed);
                     }
                   });
               }}
@@ -255,7 +262,7 @@ export function ImageExportView({
             </button>
           )}
         </div>
-        {shareError && <p className="alert small">{shareError}</p>}
+        {actionError && <p className="alert small">{actionError}</p>}
         <p className="muted small">{t.sizeNote(`${width}×${height}`)}</p>
       </div>
     </div>

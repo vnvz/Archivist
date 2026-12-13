@@ -34,6 +34,13 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.1.4 (2026-12-13)
+
+-   **Baixar imagem avisa quando falha:** se o arquivo PNG não puder ser gerado, os botões
+    "Baixar imagem" (deck, wantlist, tierlist e torneio) agora mostram um aviso em vez de
+    não fazer nada. Investigação de um relato no Opera GX para celular, onde o botão não
+    respondia.
+
 ## 1.1.3 (2026-12-10)
 
 -   **Catálogo volta sozinho se a primeira sincronização falhar:** quando o servidor sobe sem
