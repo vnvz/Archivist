@@ -1,6 +1,6 @@
 # Regras de construção de decks — fontes e achados
 
-> Estado: **implementado** (Fase 4, 2026-11-13): o motor interpreta o ruleset oficial — ver
+> Estado: **implementado** (2026-11-13): o motor interpreta o ruleset oficial — ver
 > `DECK-VALIDATION.md`. Não implemente nada que não esteja confirmado aqui com fonte.
 
 ## 1. Fontes oficiais
@@ -22,7 +22,7 @@ explicam a intenção e servem para mensagens ao usuário.
 - Main deck: **mínimo 60**, sem máximo (TRG: o jogador precisa conseguir embaralhar sozinho);
   **até 4 cópias** por nome.
 - Material deck: **até 12**, **1 cópia** por nome; deve conter **ao menos 1 Champion Spirit de
-  nível 0** (confirmado pelo ruleset e pelo usuário).
+  nível 0** (confirmado pelo ruleset e pelo mantenedor).
 - Sideboard: até **15 cartas** e **15 pontos**: cartas de main valem 1, Champion/Regalia valem 3.
 - Ruleset: main aceita custo de **reserva** e bloqueia `CHAMPION`, `MASTERY`, `REGALIA`, `TOKEN`,
   `UNLOCKABLE`; material aceita `CHAMPION`/`REGALIA` com custo de **memória**.
@@ -76,7 +76,7 @@ Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
 
 ## 4. Dúvidas e lacunas registradas
 
-1. ~~Champion nível 0 × Spirit nível 0~~ — **resolvido (2026-11-13):** o usuário confirmou que a
+1. ~~Champion nível 0 × Spirit nível 0~~ — **resolvido (2026-11-13):** o mantenedor confirmou que a
    regra exige um **Champion Spirit de nível 0** no Material Deck, como no ruleset oficial
    (`expect: classes ["SPIRIT"], level 0, types ["CHAMPION"], count >= 1`).
 2. **Restrição elemental** (cartas do main exigirem elementos do Champion): **não encontrada**
@@ -91,11 +91,11 @@ Os 26 casos de 2026-11-13, com o texto enviado e a resposta, estão em
    Material aceita CHAMPION/REGALIA de custo de **memória**. Evidências: (a) aplicada ao catálogo
    completo (2.535 cartas), a regra separa as cartas sem sobreposição — 1.977 só no Main, 511 só no
    Material (283 Regalia Item, 133 Champions, 93 Regalia Weapon…), 0 em ambos e 47 em nenhum
-   (tokens, Masteries, Status); (b) o usuário confirmou que Champions, Spirits e cartas de custo de
+   (tokens, Masteries, Status); (b) o mantenedor confirmou que Champions, Spirits e cartas de custo de
    memória são exclusivas do Material Deck. Usada para direcionar cartas ao adicionar e restringir
    movimentações (`core/rules/zone-eligibility.ts`); chaves desconhecidas ⇒ "indeterminado", nunca
    palpite. Como os conjuntos são disjuntos, **mover uma carta diretamente entre Main e Material é
-   sempre bloqueado** (`checkZoneMove`, pedido do usuário em 2026-11-19), mesmo sem ruleset ou com
+   sempre bloqueado** (`checkZoneMove`, pedido do mantenedor em 2026-11-19), mesmo sem ruleset ou com
    a carta fora do catálogo; Sideboard e Maybeboard seguem aceitando cartas de ambos.
 5. Formatos "Team Standard" e "3v3" mencionados no TRG não foram analisados.
 6. **Condições "[Class Bonus]" e "[Nome Bonus]"** (ex.: "[Class Bonus] Floating Memory",
@@ -124,10 +124,10 @@ Usado pela Mão de exemplo (`core/rules/opening-hand.ts`, `core/stats/draw-odds.
 - **Draw Phase:** "The turn player immediately draws a card" (1 carta).
 - **Deck vazio:** tentar comprar de um deck vazio faz o jogador perder (Ending the Game, regra 5).
 - **Outros formatos:** as regras só tratam de Standard, Draft e Pantheon; "Team Standard" e "3v3"
-  (§4, item 5) não aparecem. A Mão de exemplo só simula esses três (decisão do usuário,
+  (§4, item 5) não aparecem. A Mão de exemplo só simula esses três (decisão de projeto,
   2026-11-24); nos demais, avisa que não está disponível.
 - **Memória:** cartas que o Spirit compra "into your memory" contam como vistas nas probabilidades
-  (decisão do usuário, 2026-11-24); a simulação as mostra num bloco "Memória" à parte.
+  (decisão de projeto, 2026-11-24); a simulação as mostra num bloco "Memória" à parte.
 - **Não simulados:** Glimpse (escolha do jogador), compras e buscas de outras cartas, Recollection.
 
 ### Spirits nível 0 do catálogo (snapshot `8cdc2dac0020330e`, 2026-11-24)
@@ -194,7 +194,7 @@ Proxia's Vault, Double-Faced Cards e Sleeves and Plastic Protectors, lidas em 20
   double-faced card" (inclusive no Sideboard). **Lacuna:** a página do Vault não diz se isso muda
   para uma dupla-face que esteja no Vault; hoje nenhuma das 13 é dupla-face.
 - **Tamanho da carta:** as fontes oficiais lidas não dão a medida em mm (o TRG fala só em
-  "standard authorized card dimensions"). O usuário confirmou em 2026-11-24 que as cartas de GA
+  "standard authorized card dimensions"). O mantenedor confirmou em 2026-11-24 que as cartas de GA
   têm o **tamanho Standard** de TCG, 63 × 88 mm, usado na impressão.
 - **Não confirmado:** a página "What is Proxia's Vault?" de gatcg.com (404 em 2026-11-24) e a função
   "Print and Play" do Index (página montada no navegador, não lida). A documentação da API diz que

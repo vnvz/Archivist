@@ -1,88 +1,101 @@
 # Archivist
 
-**Archivist** (antes "Grand Archive Deckbuilder"; novo nome em 2026-11-18) é um deckbuilder web,
-rápido e leve, para **Grand Archive TCG**: criar, editar, validar, importar,
-exportar e compartilhar decklists. Os dados de cartas vêm da
-[API oficial](https://api-docs.gatcg.com/).
+**Archivist** is a fast, lightweight web deckbuilder for **Grand Archive TCG**.
 
-**No ar:** https://archivist.moe/
+**Use it at https://archivist.moe/** — no install or sign-up needed.
 
-> Projeto em desenvolvimento — fase atual e próximos passos em [`ROADMAP.md`](ROADMAP.md).
-> Projeto de fã, não afiliado oficialmente a Grand Archive.
+[Leia em português](README.pt-BR.md)
 
-## Requisitos
+> Fan project, not affiliated with or endorsed by Grand Archive TCG.
 
-- [Bun](https://bun.sh/) **1.2 ou superior** (runtime, gerenciador de pacotes e testes).
-  Node.js não é necessário.
+## Features
 
-## Primeiros passos
+- **Deckbuilding** with separate Main Deck, Material Deck, Sideboard and Maybeboard (the
+  Maybeboard never counts toward legality or competitive exports).
+- **Card search** with filters by type, element, cost, rarity, set and more, using the
+  [official card database](https://api-docs.gatcg.com/) and official card images.
+- **Deck validation** per format (Standard, Pantheon, Draft…), based on the official rules, with
+  specific errors and warnings.
+- **Import and export**: Omnidex text format, plain text, shareable links and codes, deck images
+  for social media and a full JSON backup.
+- **Stats**: cost curve, elements, types, rarity, sample hand and draw odds.
+- **More tools**: wantlists, binders (collection tracking), tierlists, tournament log,
+  Print & Play proxies, a damage counter and TCGplayer reference prices.
+- **Works offline** and installs as an app. Your data stays in your browser; an optional account
+  (Google or Discord) syncs it across devices.
+- English and Brazilian Portuguese.
+
+## Running locally
+
+Requirements: [Bun](https://bun.sh/) 1.2 or newer (Node.js is not needed).
 
 ```bash
-bun install        # instala dependências de todos os workspaces
-bun run dev        # inicia o servidor (http://localhost:3000) e o frontend (http://localhost:5173)
+bun install   # install dependencies for all workspaces
+bun run dev   # server on http://localhost:3000 and web app on http://localhost:5173
 ```
 
-Na primeira execução o servidor baixa o catálogo da API oficial (~50 s); depois ele fica salvo
-em `apps/server/data/` e é atualizado a cada 24 h. Configurações opcionais em
-`apps/server/.env.example`.
+On the first run the server downloads the card catalog from the official API (about a minute);
+it is then cached in `apps/server/data/` and refreshed every 24 hours. Every setting is
+optional; see [`apps/server/.env.example`](apps/server/.env.example). Accounts, the contact form
+and short links need a Supabase project of your own
+([`docs/ACCOUNTS.md`](docs/ACCOUNTS.md)); without one, the app runs local-only.
 
-## Comandos
+### Commands
 
-| Comando | O que faz |
+| Command | What it does |
 | --- | --- |
-| `bun run dev` | Inicia servidor e frontend em modo desenvolvimento |
-| `bun run dev:web` / `dev:server` | Inicia só o frontend / só o servidor |
-| `bun run start` | Build de produção + servidor entregando o site e a API num só serviço (http://localhost:3000) — ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) |
-| `bun run build:static` | Build para hospedagem estática (Vercel): frontend + catálogo sincronizado em `apps/web/dist/catalog/` |
-| `bun run preview:static` | Serve `apps/web/dist` com as reescritas e cabeçalhos do `vercel.json` (http://localhost:3000) |
-| `bun run brand:assets` | Regera `og.png` (prévia do link), `apple-touch-icon.png` e os ícones do app instalável (`icon-*.png`) em `apps/web/public/` a partir de `apps/web/scripts/brand-assets.html` (usa o Edge/Chrome dos e2e) |
-| `bun run start:server` | Inicia só a API, sem recarga automática |
-| `bun run build` | Type-check + build de produção do frontend (`apps/web/dist`) |
-| `bun run preview` | Serve o build de produção localmente |
-| `bun test` | Executa todos os testes (Bun Test) |
-| `bun run typecheck` | Type-check de todos os workspaces |
-| `bun run lint` | ESLint |
-| `bun run format` / `format:check` | Prettier (aplicar / verificar) |
-| `bun run check` | Tudo acima em sequência — **deve passar antes de concluir uma tarefa** |
-| `bun run e2e` | Testes ponta a ponta em navegador headless (catálogo, decks, importação, exportação, estatísticas, organização, acessibilidade, idiomas, conforto de uso, wantlist, arrastar e soltar, conta e app instalável). Requer `bun run dev` (ou `bun run start` com `E2E_BASE_URL=http://localhost:3000/`) e Edge ou Chrome instalado (`E2E_BROWSER_PATH` para outro caminho) |
-| `bun run e2e:pwa` | App instalável e offline; só contra um build de produção (ver [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) §1.1) |
-| `bun run e2e:responsive` | Sem rolagem horizontal em celular, tablet e desktop |
-| `bun run perf` | Mede o carregamento (primeira visita e retorno, desktop e celular) |
+| `bun run dev` | Server and web app in development mode |
+| `bun run start` | Production build served with the API on a single port (http://localhost:3000) |
+| `bun run build:static` | Static build with the catalog and prices baked in (used for Vercel) |
+| `bun run check` | Type-check, lint, formatting, unit tests and build; **must pass before any change** |
+| `bun test` | Unit tests |
+| `bun run e2e` | End-to-end tests in headless Edge or Chrome (needs `bun run dev` running) |
 
-## Estrutura
+## Project structure
 
 ```
-apps/web/            Frontend React + Vite
-apps/server/         Servidor Bun + Elysia (catálogo da API oficial, REST)
-packages/core/       Domínio puro: cartas, decks, zonas, catálogo, contratos de import/export
-packages/gatcg-api/  Cliente da API oficial (HTTP, validação e mapeamento)
-supabase/            Migrações do banco das contas (Supabase)
-e2e/                 Testes ponta a ponta (navegador headless)
-docs/                Documentação técnica
+apps/web/              React + Vite front end
+apps/server/           Bun + Elysia server: keeps and serves the official catalog snapshot
+api/                   Vercel functions (contact form, usage counts, short-link previews)
+packages/core/         Pure domain: cards, decks, rules, stats, import/export
+packages/gatcg-api/    Client for the official Grand Archive API
+packages/prices-api/   TCGplayer prices (via TCGCSV) and exchange rates
+supabase/              Database migrations and checks for optional accounts
+e2e/                   End-to-end tests
+docs/                  Technical documentation (in Portuguese)
 ```
 
-Detalhes em [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+## Documentation
 
-## Documentação
+The technical docs are written in Brazilian Portuguese:
 
-- [`CLAUDE.md`](CLAUDE.md) — instruções para agentes de desenvolvimento
-- [`ROADMAP.md`](ROADMAP.md) — fases e status
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura, decisões e convenções
-- [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md) — API oficial: endpoints, modelos, cache, erros
-- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — como publicar (Vercel, um serviço ou frontend + API separados)
-- [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md) — contas opcionais (Google/Discord) e sincronização: funcionamento e configuração
-- [`docs/QUALITY.md`](docs/QUALITY.md) — testes, medições de carregamento, acessibilidade, segurança e navegadores
-- [`docs/GAME-RULES.md`](docs/GAME-RULES.md) — regras de construção, fontes e dúvidas
-- [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md) — design da validação
-- [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md) — formatos (Omnidex, texto, JSON, imagem; wantlists em §5)
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): architecture, decisions and conventions
+- [`docs/API-INTEGRATION.md`](docs/API-INTEGRATION.md): official API, cache and error handling
+- [`docs/GAME-RULES.md`](docs/GAME-RULES.md) and [`docs/DECK-VALIDATION.md`](docs/DECK-VALIDATION.md):
+  deck construction rules, sources and validation
+- [`docs/IMPORT-EXPORT.md`](docs/IMPORT-EXPORT.md): Omnidex, text, JSON and image formats
+- [`docs/PRICES.md`](docs/PRICES.md): reference prices and exchange rates
+- [`docs/ACCOUNTS.md`](docs/ACCOUNTS.md): optional accounts and sync
+- [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md): how to deploy
+- [`docs/QUALITY.md`](docs/QUALITY.md): tests, performance, accessibility, security
+- [`CHANGELOG.md`](CHANGELOG.md): release history
 
-## Licença
+Some code comments mention internal design notes ("spec 09", "Fase 16"); those notes are not
+part of this repository, and the docs above describe the resulting behavior.
 
-Código sob a licença [MIT](LICENSE). Nomes, textos e imagens das cartas de Grand Archive TCG
-pertencem aos seus donos e não fazem parte da licença. Para reportar uma falha de segurança, veja
-[`SECURITY.md`](SECURITY.md).
+## Contributing
 
-## Créditos
+Bug reports and suggestions are welcome through the [contact form](https://archivist.moe/#/feedback)
+or GitHub issues. For code changes, keep `bun run check` passing and add tests for rules,
+import/export and persistence changes.
 
-Desenvolvimento: maintainer (lead dev; Omnidex). O Archivist é um projeto de fã, sem vínculo oficial
-com Grand Archive TCG.
+To report a **security issue**, please don't open a public issue: see [`SECURITY.md`](SECURITY.md).
+
+## License
+
+Code under the [MIT License](LICENSE). Grand Archive TCG card names, text and images belong to
+their owners and are not covered by this license.
+
+## Credits
+
+Development: maintainer (lead dev; Omnidex). Card data and images from the official Grand Archive API.

@@ -17,9 +17,3 @@ apps/server/data/
 # Capturas geradas pelos testes ponta a ponta
 e2e/screenshots/
 apps/web/scripts/.brand-assets.tmp.html
-
-# Material de referência local (imagens, prints), nunca publicado
-referências/
-
-# Saídas locais de sessões com o Claude (rascunhos, previews), nunca publicadas
-Claude outputs/

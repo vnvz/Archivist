@@ -3,7 +3,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/store';
 
 /*
- * Gráficos do painel de administração em SVG e CSS puros: sem biblioteca (CLAUDE.md §2). Cada
+ * Gráficos do painel de administração em SVG e CSS puros: sem biblioteca. Cada
  * gráfico traz os mesmos números numa tabela recolhida, para leitor de tela e para conferir
  * valores exatos, e distingue as séries por traço (cheio × tracejado), não só por cor.
  */

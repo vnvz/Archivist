@@ -61,7 +61,7 @@ Conclusões:
   validador oficial reage a uma seção `# Tokens` **não foi testado**; não exportá-la.
 - Exportar **uma linha por carta**, quantidades agregadas.
 
-### 2.2 Exemplo real fornecido pelo usuário
+### 2.2 Exemplo real
 
 `packages/core/test/fixtures/omnidex/silvie-slime.standard.txt` (deck Standard com Silvie): 12
 cartas no Material, 60 no Main e 5 linhas no Sideboard. Usa nomes com vírgula
@@ -76,10 +76,10 @@ a carta existente é "Reduce to Ash". Bom caso de teste para cartas não reconhe
   (Para validação de legalidade por nome isso não muda o resultado, mas muda estatísticas.)
 
 ### 2.4 Pendências antes de declarar compatibilidade
-- [x] Formato aceito pela importação do Omnidex — confirmado pelo usuário em 2026-11-13 com a
+- [x] Formato aceito pela importação do Omnidex — confirmado pelo mantenedor em 2026-11-13 com a
       decklist de exemplo (`packages/core/test/fixtures/omnidex/silvie-slime.standard.txt`).
 - [x] Saída do exportador conferida no validador oficial (26 decklists, mesmo resultado do texto
-      original); formato confirmado pelo usuário na importação do Omnidex.
+      original); formato confirmado pelo mantenedor na importação do Omnidex.
 - [ ] Obter um exemplo exportado pelo próprio Omnidex para verificar ordem das seções, linhas em
       branco e eventuais comentários.
 - [ ] Testar o cabeçalho da zona Pantheon.
@@ -136,11 +136,11 @@ separadas por linha em branco. Zonas vazias são omitidas. Copiar ou baixar `.tx
 - **Compatibilidade verificada (2026-11-13):** as 26 decklists de `validation-oracle.json`,
   importadas e exportadas pelo app, receberam do `POST /omnidex/decklist-validator` exatamente o
   mesmo resultado (válido/erros) que o texto original; nos testes, exportar e reimportar preserva
-  zonas e quantidades. O usuário confirmou que o formato é aceito pela importação do Omnidex.
+  zonas e quantidades. O mantenedor confirmou que o formato é aceito pela importação do Omnidex.
 
 ## 3. Código do deck (substitui texto simples e JSON)
 
-Decisão do usuário (2026-11-13): em vez de exportar texto simples e JSON de backup, o app gera um
+Decisão de projeto (2026-11-13): em vez de exportar texto simples e JSON de backup, o app gera um
 **código do deck** que pode ser copiado e colado em **Decks → Importar decklist** para recriar o
 deck. Implementação: `core/interchange/deck-code.ts`, testes em `export.test.ts`.
 
@@ -194,7 +194,7 @@ apps de mensagem mostra o nome do deck, um resumo ("Champion · Formato · Main 
 `core/interchange/share-link.ts`) e a imagem da decklist (1200×630). Só com conta; não listado
 (sem busca, descoberta nem indexação: `noindex`). O link de §3.1, sem conta, continua igual.
 
-- **Foto do momento** (decisão do usuário): o link guarda o código `GADB1` e a imagem como
+- **Foto do momento** (decisão de projeto): o link guarda o código `GADB1` e a imagem como
   estavam ao criar; "Atualizar link" reenvia os dois e mantém o id. "Revogar" apaga a imagem
   (API do Storage) e a linha.
 - **Imagem:** `renderDeckImage` no formato `link` (1200×630, layout largo; não aparece na escolha
@@ -218,7 +218,7 @@ PNG (`toBlob`); "Compartilhar" usa o Web Share API quando o navegador aceita arq
 oficiais (500×700 JPG, `Access-Control-Allow-Origin: *`) são carregadas com
 `crossOrigin='anonymous'`, então o canvas pode ser exportado.
 
-Formatos (referências do usuário em `referências/ref_exported_*`):
+Formatos:
 
 | Opção | Proporção | Layout | Arquivo (2×) |
 | --- | --- | --- | --- |
@@ -228,7 +228,7 @@ Formatos (referências do usuário em `referências/ref_exported_*`):
 | X e Facebook | 16:9 | 1600×900 | 3200×1800 |
 
 **Qualidade (2026-11-24, versão 0.5.4).** O arquivo sai sempre em 2× o tamanho do layout
-(decisão do usuário: sem opção na interface), nítido em telas de alta densidade, no Discord e em
+(decisão de projeto: sem opção na interface), nítido em telas de alta densidade, no Discord e em
 tela cheia; Instagram e WhatsApp reduzem para ~1080 px de qualquer forma. As cartas são reduzidas
 de 500×700 em etapas (metade por passo) com suavização alta (`features/export/image-resample.ts`),
 o que acabou com o serrilhado da grade e do Champion em destaque. A arte do cabeçalho, que a fonte
@@ -345,7 +345,7 @@ Mesmo gerador, formatos e temas da imagem do deck (§4), com: título = nome da 
 mesma regra do texto, seção vazia omitida; sem o ruleset, uma seção única "Procurando") com a arte
 da versão pedida (ou a edição padrão, se for qualquer versão), ×quantidade, o nome e, abaixo, a
 versão e a observação; sem carta de destaque. No lugar das estatísticas do deck, um painel **Raridade**
-(pedido do usuário em 2026-11-18) com as cópias por raridade, no visual dos blocos de contagem do
+(pedido do mantenedor em 2026-11-18) com as cópias por raridade, no visual dos blocos de contagem do
 deck: conta a raridade da versão pedida ou, em "qualquer versão", a da edição padrão (a arte que
 aparece na imagem) — a mesma regra das estatísticas do deck (`zoneStats`). Cartas fora do catálogo
 ficam num bloco "fora do catálogo". No 16:9 o painel fica na coluna da esquerda; nos outros
@@ -501,14 +501,14 @@ prévia, escolha e soma).
 
 ## 9. Pacote de metagame para o Claude (2026-12-04, versão 0.16.0)
 
-Função **pessoal do mantenedor** (spec 13, parte B): tela **Metagame** (`#/metagame`), só para contas
+Função **pessoal do mantenedor**: tela **Metagame** (`#/metagame`), só para contas
 em `admins` (`docs/ADMIN.md` §1). Gera um arquivo Markdown para o conhecimento de um Projeto do app do
 Claude; a conversa acontece lá, **sem chamada à API da Anthropic** e sem servidor. As listas sugeridas
 voltam pelo importador que já existe (**Decks → Importar decklist**, §2.5).
 
 Arquivo: `archivist-claude-AAAA-MM-DD.md` (data local), `text/markdown;charset=utf-8`; também
-**Copiar**. O nome do arquivo cita o Claude porque as instruções do Projeto (apêndice §8 da spec)
-procuram por ele; a interface não cita.
+**Copiar**. O nome do arquivo cita o Claude porque as instruções do Projeto procuram por ele; a
+interface não cita.
 
 ### 9.1 Formato (`core/interchange/claude-pack.ts`, `buildClaudePack`)
 
@@ -546,12 +546,12 @@ uma nota com `` ``` `` ou `#` não quebra a estrutura.
 | --- | --- | --- |
 | Decks | nenhum marcado | Busca por nome, filtro por pasta, "Marcar todos" e "Desmarcar todos" (agem nos decks visíveis) |
 | Wantlists, log de torneios, binders | todos marcados | Caixa geral por lista (parcial quando só alguns estão marcados) e "Escolher um a um" recolhível (0.16.1). Itens novos entram por padrão |
-| Maybeboard dos decks | **ligado** | Marcado "não faz parte do deck". O pacote não é exportação competitiva (decisão do usuário, 2026-12-04) |
+| Maybeboard dos decks | **ligado** | Marcado "não faz parte do deck". O pacote não é exportação competitiva (decisão de projeto, 2026-12-04) |
 | Notas dos decks | ligado | |
 | Nomes dos oponentes | **desligado** | Dados de outras pessoas |
 
 **Nunca entram:** fotos de torneios, código da lista usada, e-mails ou ids de conta, preços (mudam todo
-dia; ficam fora nesta versão), tierlists (decisão do usuário, 2026-12-04). O resumo mostra o tamanho
+dia; ficam fora nesta versão), tierlists (decisão de projeto, 2026-12-04). O resumo mostra o tamanho
 estimado (KB e caracteres) e avisa acima de 500 KB, sugerindo tirar os binders.
 
 ### 9.3 Testes

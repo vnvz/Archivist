@@ -1,7 +1,7 @@
-# Preços do TCGplayer (Fase 17)
+# Preços do TCGplayer
 
-> Estado (2026-11-23): **implementado na versão 0.5.0**. Especificação original em
-> [`PRICES-SPEC.md`](PRICES-SPEC.md); este documento descreve o que foi construído e verificado.
+> Estado (2026-11-23): **implementado na versão 0.5.0**. Este documento descreve o que foi
+> construído e verificado.
 
 O detalhe da carta mostra o preço da **edição exibida**; o editor de deck e o deck compartilhado
 mostram o **preço do deck**; o editor da wantlist mostra o **preço da wantlist** (0.5.3). Os valores vêm do TCGplayer em USD e podem ser convertidos para a
@@ -196,7 +196,7 @@ TCGplayer é de outra carta.
   cada (PRD 137, PTM 102, RDO 121, SP4 27), 315 com preço, 0 sem edição. `PriceMatchReport.curio`
   e o log do servidor contam ligados, com preço e os que sobraram.
 - **Tamanho:** 415 KB cru / 97 KB gzip (esquema 1) → 455 / 106 com o Curio → 695 / 144 com
-  `productName` e `groupId` (campos da Fase 27, na mesma subida de esquema). Fica num arquivo só.
+  `productName` e `groupId` (campos para a futura wantlist para lojas, na mesma subida de esquema). Fica num arquivo só.
   Caches e snapshots do esquema 1 são descartados e baixados de novo; no build estático, um deploy
   anterior no esquema 1 não serve de reserva (se o TCGCSV falhar nesse build, o site fica sem preços
   até o próximo).

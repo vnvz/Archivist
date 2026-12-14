@@ -1,6 +1,6 @@
 # Validação de decks
 
-> Estado: **implementada** (Fase 4, 2026-11-13) em `packages/core/src/rules/validate-deck.ts`.
+> Estado: **implementada** (2026-11-13) em `packages/core/src/rules/validate-deck.ts`.
 > Regras e fontes: `GAME-RULES.md`.
 
 ## 1. Princípio
@@ -123,7 +123,7 @@ cada edição (sem limites de taxa documentados).
 
 ## 8. Nomes (filtro de palavrões, 2026-11-19)
 
-Não é regra do jogo: é moderação dos nomes escolhidos pelo usuário. Pedido e decisões do usuário
+Não é regra do jogo: é moderação dos nomes escolhidos pelo usuário. Decisões
 em 2026-11-19 (bloquear ao salvar, lista própria, sem checagem no Supabase).
 
 - **Onde:** `core/moderation/name-check.ts` (`checkName(texto)` → `{ ok }` ou
@@ -143,7 +143,7 @@ em 2026-11-19 (bloquear ao salvar, lista própria, sem checagem no Supabase).
   com nome recusado é exibido (e salvo) como "Deck compartilhado". Na importação, um nome
   recusado vindo do código é sinalizado na prévia e trocado pelo nome padrão, a menos que a
   pessoa digite outro; as cartas nunca são descartadas.
-- **Sem checagem no servidor/Supabase** (decisão do usuário): os registros na nuvem são privados
+- **Sem checagem no servidor/Supabase** (decisão de projeto): os registros na nuvem são privados
   de cada conta e o compartilhamento não passa pelo servidor. Recusar nomes no banco travaria a
   sincronização de dados antigos. Se um dia houver decks públicos guardados no servidor, o filtro
   precisa ir para lá também.

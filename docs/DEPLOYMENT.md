@@ -3,7 +3,7 @@
 > Estado (2026-12-02): **domínio próprio https://archivist.moe/** (comprado na Porkbun, configurado
 > na Vercel como domínio de produção; `www.archivist.moe` redireciona, 308, para o sem `www`). O
 > endereço `archivist-ga.vercel.app` **continua ativo**, sem redirecionamento (IndexedDB e service
-> worker são por origem: ver pendência no `ROADMAP.md`).
+> worker são por origem).
 >
 > Histórico (2026-11-18): publicado em https://archivist-ga.vercel.app/ — Vercel (plano Hobby,
 > gratuito), projeto `archivist` (repositório `vnvz/Archivist`), sem servidor contínuo (seção 2).

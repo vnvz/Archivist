@@ -10,7 +10,7 @@ Três números, `x.y.z`.
 
 **Desde a 1.0.0 (2026-12-05, atual):** `maior.geral.hotfix`, em que
 
-1.  **maior** --- atualização grande: uma fase nova do `ROADMAP.md` ou um
+1.  **maior** --- atualização grande: um recurso novo grande ou um
     recurso que muda o que o site faz;
 2.  **geral** --- melhorias e correções gerais;
 3.  **hotfix** --- correção pontual e urgente.
@@ -86,7 +86,7 @@ do histórico da `main`, quando a versão passou a aparecer no site.
     ficam de fora e são contados. O backup antigo, só de decks, continua em Importar decklist.
 -   **Endereço antigo desativado:** em `archivist-ga.vercel.app` o site fica bloqueado por um
     aviso que não fecha, com o botão **Baixar backup completo** e o link para restaurar em
-    archivist.moe. Quem tem conta só precisa entrar no novo endereço (decisão do usuário em
+    archivist.moe. Quem tem conta só precisa entrar no novo endereço (decisão de projeto em
     2026-12-05).
 -   **Testes ponta a ponta:** `e2e:backup` (ida e volta com foto conferida byte a byte, prévia,
     segunda restauração, arquivos que não são backup, bloqueio no endereço antigo servido por
@@ -144,8 +144,8 @@ atualização geral do índice do Grand Archive (2026-12-04):
 
 ## 0.16.0 (2026-12-04)
 
-Fase 29 --- **Metagame**: pacote para estudar o metagame num Projeto
-do app do Claude (spec 13, parte B). Função pessoal do mantenedor: só
+**Metagame**: pacote para estudar o metagame num Projeto
+do app do Claude. Função pessoal do mantenedor: só
 administradores veem.
 
 -   **Tela "Metagame"** (`#/metagame`), aberta pelo menu da conta:
@@ -173,11 +173,11 @@ administradores veem.
     `20261204000000_am_i_admin.sql`), que responde só sobre a própria
     conta. Sem a função ou com qualquer erro, o item fica escondido. O
     acesso ao painel continua decidido pelo banco. Migração aplicada
-    no Supabase pelo usuário em 2026-12-04.
+    no Supabase pelo mantenedor em 2026-12-04.
 
 ## 0.15.0 (2026-12-03)
 
-Fase 28 --- **Binder**: a sua coleção de cartas (spec 12).
+**Binder**: a sua coleção de cartas.
 
 -   **Binders com nome**, como as wantlists: cada entrada guarda carta,
     edição, acabamento (Normal, Foil, Curio Foil), condição (NM, LP,
@@ -194,7 +194,7 @@ Fase 28 --- **Binder**: a sua coleção de cartas (spec 12).
     sem preço contadas à parte.
 -   **Preço do Curio Foil:** o TCGplayer lista cada Curio como produto
     à parte (`(Curio Foil)` e `(Interference Curio Foil)`); o snapshot de
-    preços passa ao esquema 2 com essas variantes e, para a Fase 27, o
+    preços passa ao esquema 2 com essas variantes e, para a futura wantlist para lojas, o
     nome do produto e o grupo de cada edição.
 -   **Exportar e importar:** texto próprio e CSV (UTF-8 com BOM,
     separador por idioma, proteção contra fórmulas; com os ids oficiais,
@@ -248,12 +248,11 @@ Domínio próprio: o site passa a ter o endereço oficial https://archivist.moe.
     vê uma faixa pedindo que, sem conta, exporte os decks antes de
     mudar (os decks locais não passam para o novo endereço).
 -   **Sem redirecionamento** do `archivist-ga.vercel.app`, que continua
-    no ar: IndexedDB e service worker são por origem (pendência no
-    `ROADMAP.md`).
+    no ar: IndexedDB e service worker são por origem.
 
 ## 0.14.2 (2026-11-29)
 
-Correção de segurança (spec 10): o servidor deixa de confiar no que o navegador grava.
+Correção de segurança: o servidor deixa de confiar no que o navegador grava.
 
 -   **Validação no banco:** decks, wantlists, tierlists e torneios
     gravados na conta passam por formato e tetos de sanidade (ids de
@@ -341,7 +340,7 @@ Correção de segurança (spec 10): o servidor deixa de confiar no que o navegad
 
 ## 0.13.1 (2026-11-28)
 
-Redesign do log de torneios, a partir de referências de layout enviadas pelo usuário.
+Redesign do log de torneios, a partir de referências de layout do mantenedor.
 
 -   Lista com cartões maiores: arte do Champion usado, data, etiquetas
     (formato, local, finalizado), retrospecto e colocação ("5º / 24").
@@ -364,7 +363,7 @@ Redesign do log de torneios, a partir de referências de layout enviadas pelo us
 
 ## 0.13.0 (2026-11-27)
 
-Fase 25 do `ROADMAP.md`: log pessoal de torneios (spec 09).
+Log pessoal de torneios.
 
 -   Nova área **Torneios**: registre cada torneio (data, formato, local,
     colocação, deck usado) e as rodadas: resultado (vitória, derrota,
@@ -385,7 +384,7 @@ Fase 25 do `ROADMAP.md`: log pessoal de torneios (spec 09).
 
 ## 0.12.0 (2026-11-27)
 
-Fase 24 do `ROADMAP.md` (polimento de produto), segunda parte.
+Polimento de produto, segunda parte.
 
 -   Excluir deck, wantlist ou tierlist não pede mais confirmação: o item
     some na hora e o aviso oferece "Desfazer" por 8 s. A exclusão só é
@@ -404,8 +403,7 @@ Fase 24 do `ROADMAP.md` (polimento de produto), segunda parte.
     pessoais, visto só nos registros da hospedagem; política de
     privacidade atualizada.
 -   Interno: CSS dividido por área (`src/styles/`), e2e de importar,
-    editar, exportar e acessibilidade na CI, `bun.lock` atualizado e
-    verificações reais registradas no ROADMAP.
+    editar, exportar e acessibilidade na CI, `bun.lock` atualizado.
 
 ## 0.11.6 (2026-11-27)
 
@@ -629,7 +627,7 @@ Revisão de design e usabilidade.
 
 ## 0.5.0 (2026-11-23)
 
--   Preços do TCGplayer (Fase 17, via TCGCSV): preço da edição exibida
+-   Preços do TCGplayer (via TCGCSV): preço da edição exibida
     no detalhe da carta (Normal e Foil, link para o TCGplayer, aviso
     quando a carta não é encontrada) e preço do deck no editor e no
     deck compartilhado (Tokens e Maybeboard fora do total).
@@ -646,7 +644,7 @@ Revisão de design e usabilidade.
 
 ## 0.4.5 (2026-11-19)
 
--   Ajustes a partir de feedbacks (Fase 16, PR #6): busca por tipo,
+-   Ajustes a partir de feedbacks (PR #6): busca por tipo,
     classe e subtipo (F02); Sideboard em pontos (F05); menu "Adicionar
     em…" no detalhe da carta (F06); modos Editar / Visualizar (F01);
     wantlist separada em Material Deck e Main Deck (F04).
@@ -672,7 +670,7 @@ Revisão de design e usabilidade.
 
 ## 0.4.0 (2026-11-19)
 
--   Contador de dano em `#/counter` (Fase 15, PR #5).
+-   Contador de dano em `#/counter` (PR #5).
 
 ## 0.3.2 (2026-11-19)
 
@@ -685,7 +683,7 @@ Revisão de design e usabilidade.
 ## 0.3.0 (2026-11-19)
 
 -   Repositório privado, formulário de contato e filtro de palavrões nos
-    nomes (Fase 14, PR #2 e `d892efd`).
+    nomes (PR #2 e `d892efd`).
 
 ## 0.2.5 (2026-11-19)
 
@@ -713,7 +711,7 @@ Revisão de design e usabilidade.
 ## 0.2.0 (2026-11-18)
 
 -   Contas opcionais (Google/Discord) e sincronização de decks e
-    wantlists (Fase 13, `cafb4c8`).
+    wantlists (`cafb4c8`).
 
 ## 0.1.2 (2026-11-18)
 
@@ -727,7 +725,7 @@ Revisão de design e usabilidade.
 
 ## 0.1.0 (2026-11-18)
 
--   Primeira publicação como Archivist (`f6b7e0c`): Fases 0 a 12
+-   Primeira publicação como Archivist (`f6b7e0c`): etapas iniciais
     (catálogo, decks, validação, importação/exportação, estatísticas,
     organização, identidade visual, idiomas, conforto de uso e
     wantlist).

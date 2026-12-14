@@ -10,12 +10,12 @@
 - **Login sem senha**, pelo Google ou pelo Discord (OAuth). O app não guarda nem vê senhas; o
   Supabase cuida do login, dos tokens e da sessão.
 - **Com conta**, decks e wantlists sincronizam entre dispositivos. No primeiro login, o que já
-  estava no navegador sobe para a conta automaticamente (decisão do usuário, 2026-11-18).
+  estava no navegador sobe para a conta automaticamente (decisão de projeto, 2026-11-18).
 - **Local-first:** o app lê e grava sempre no navegador; a sincronização copia nos dois sentidos
   em segundo plano. Funciona offline e sincroniza quando a conexão volta.
 - **Sair** mantém os dados no navegador (só encerra a sessão neste navegador).
 
-Escolhas (decididas pelo usuário em 2026-11-18): Supabase (Google e Discord nativos, Postgres
+Escolhas (decididas pelo mantenedor em 2026-11-18): Supabase (Google e Discord nativos, Postgres
 com regras de acesso por usuário, plano gratuito; o site continua estático na Vercel), conta
 opcional, envio automático dos dados locais no primeiro login.
 
@@ -336,7 +336,7 @@ ordem, antes do deploy da 0.13.0.**
 - **Limitação:** fotos locais que deixaram de ser usadas por um torneio vindo de outro aparelho (foto
   trocada lá) ficam no navegador até "apagar os dados deste navegador".
 
-## 10. Validação no servidor (2026-11-29, versão 0.14.2; spec 10)
+## 10. Validação no servidor (2026-11-29, versão 0.14.2)
 
 Origem: um usuário de teste editou o armazenamento do navegador (IndexedDB) com uma extensão e
 a sincronização gravou conteúdo arbitrário na nuvem. O banco só conferia dono, tamanho e versão.
@@ -357,13 +357,13 @@ que lê como não confiável.
   20 tags, 5.000 cartas por tierlist, limites de texto dos torneios etc. Marca de exclusão não
   tem conteúdo. Recusa: `hint = 'invalid_record'`.
 - **Os tetos são sanidade, não regra de jogo.** Legalidade do deck e existência da carta no
-  catálogo continuam fora do banco (`CLAUDE.md` §7): a validação de formato segue informativa,
+  catálogo continuam fora do banco: a validação de formato segue informativa,
   só no app (`docs/DECK-VALIDATION.md`).
 - **Fonte única:** a migração guarda os tetos num JSON (`user_records_limits()`), cópia de
   `RECORD_LIMITS`; `apps/web/test/record-limits.test.ts` falha se divergirem. Os leitores do app
   (`parseStoredDeck` e equivalentes) aplicam os mesmos tetos e a interface não deixa passar deles
   (quantidade máxima 99, até 500 cartas por zona, notas com no máximo 10.000 caracteres).
-- **Cota de 20 MB por conta** (decisão do usuário, 2026-11-29): soma dos registros, mantida num
+- **Cota de 20 MB por conta** (decisão de projeto, 2026-11-29): soma dos registros, mantida num
   contador (`user_storage`, só os gatilhos mexem). Uma gravação que aumenta a conta acima da cota
   é recusada (`hint = 'storage_quota'`); diminuir ou excluir sempre passa. O limite de 2.000
   registros ganhou `hint = 'record_limit'`.
@@ -388,7 +388,7 @@ fica numa cópia local (como em todo conflito) e não se cria outra cópia a cad
 
 - **`/s/:id` não confia no banco:** título e descrição passam pelo mesmo filtro de nomes do app
   (`checkName`) antes de ir para a página; se recusados, viram "Shared deck" e uma descrição
-  vazia (decisão do usuário: filtrar na saída, sem impedir a gravação). A imagem só entra se o
+  vazia (decisão de projeto: filtrar na saída, sem impedir a gravação). A imagem só entra se o
   caminho for `<uuid>/<id do link>.jpg`; o redirecionamento só acontece para um código GADB1.
 - **CSP:** no build, o `index.html` ganha uma política só de `connect-src` com o host exato do
   projeto Supabase (`apps/web/config/csp.ts`); o cabeçalho de `vercel.json` continua com o
@@ -417,12 +417,12 @@ fica numa cópia local (como em todo conflito) e não se cria outra cópia a cad
   funções que não são de gatilho; a ferramenta não analisa funções `returns trigger` (falha
   igual nas migrações já em produção), então os quatro gatilhos não foram analisados por ela.
   Testes do app: leitores com tetos, acordo SQL × `RECORD_LIMITS`, `/s/:id`, servidor e e2e.
-- **Diagnóstico em produção (2026-11-29, rodado pelo usuário):** as funções de validação
+- **Diagnóstico em produção (2026-11-29, rodado pelo mantenedor):** as funções de validação
   (cópias em `pg_temp`) compilaram e rodaram. Dos 41 registros não excluídos (14 contas),
   **nenhum** seria recusado; nenhuma conta passa de 20 MB (a maior tem 35.063 bytes); nenhum link
   com código fora do GADB1 ou imagem fora do caminho; nenhuma imagem órfã; nenhuma marca de
   exclusão com conteúdo. Nada a migrar antes de aplicar.
-- **Migração aplicada e verificada em produção (2026-11-29, rodado pelo usuário):** os 25 casos
+- **Migração aplicada e verificada em produção (2026-11-29, rodado pelo mantenedor):** os 25 casos
   de §10.4 passo 3 deram "ok". Registros reais dos quatro tipos aceitos, inclusive um de versão
   mais nova com campo novo; quantidade 1e15, 100 e 1,5, `cardId` inválido, zona desconhecida,
   `id` divergente, conteúdo grande (100 mil entradas, ~5 MB), notas acima do teto, campo
@@ -459,12 +459,12 @@ navegador).
   quantidade 100 recusadas).
 - **Verificado sem banco (2026-12-05):** migração e casos passam no parser do PostgreSQL
   (libpg-query 17); os corpos PL/pgSQL não foram analisados.
-- **Produção (2026-12-05):** migração aplicada pelo usuário no Supabase, antes do deploy. Casos de
-  `supabase/checks/20261205_deck_song_zone_tests.sql` rodados no banco real pelo usuário
+- **Produção (2026-12-05):** migração aplicada pelo mantenedor no Supabase, antes do deploy. Casos de
+  `supabase/checks/20261205_deck_song_zone_tests.sql` rodados no banco real pelo mantenedor
   (2026-12-05): **5 de 5 "ok"** (zona desconhecida recusada com `deck.zones: unknown zone`;
   quantidade 100 com `deck.zones: invalid card entry`).
 
-## 11. Binders (2026-12-03, versão 0.15.0; spec 12)
+## 11. Binders (2026-12-03, versão 0.15.0)
 
 Migração `supabase/migrations/20261203000000_user_records_binder.sql`. **Aplicar no Supabase ANTES do
 deploy da 0.15.0.** Sem ela, o banco recusa as linhas `binder` (`kind` fora da lista): os binders
@@ -490,20 +490,20 @@ ficam só no navegador e aparecem como recusados no menu da conta, sem perda.
   `kind`; teste em `core/sync/sync.test.ts`).
 - **Verificado sem banco (2026-12-03):** os comandos SQL da migração e dos casos passam no parser do
   PostgreSQL (libpg-query 17); os corpos PL/pgSQL **não** foram analisados nesta entrega.
-- **Produção (2026-12-03):** migração aplicada pelo usuário no Supabase, antes do deploy da 0.15.0.
+- **Produção (2026-12-03):** migração aplicada pelo mantenedor no Supabase, antes do deploy da 0.15.0.
   Casos de `supabase/checks/20261203_user_records_binder_tests.sql` rodados no banco real pelo
-  usuário (2026-12-05): **18 de 18 "ok"** (entradas inválidas recusadas com
+  mantenedor (2026-12-05): **18 de 18 "ok"** (entradas inválidas recusadas com
   `binder.entries: invalid entry`; 4.001 entradas com `not a list or too many`; chave de topo
   desconhecida com `unknown field`; notas longas com `binder.notes`; ~5 MB com
   `content: too large`; `kind` desconhecido com `kind: unknown`).
 
 ## 13. Políticas com duas contas e `anon` (2026-12-05)
 
-Pendência das Fases 22 (links curtos) e 25 (fotos de torneio): conferir no banco real que uma conta
+Pendência dos links curtos e das fotos de torneio: conferir no banco real que uma conta
 não enxerga nem altera os dados de outra e que o visitante sem login (`anon`) só abre um link pelo
 id.
 
-- **Pela API pública, como `anon` (2026-12-05, feito pelo Claude com a chave publicável do site):**
+- **Pela API pública, como `anon` (2026-12-05, com a chave publicável do site):**
   leitura recusada (`42501`) em `user_records`, `shared_links`, `user_profiles`, `user_storage`,
   `user_write_rate`, `admins`, `feedback`, `feedback_rate`, `usage_daily` e `usage_visitors`;
   execução recusada em `admin_dashboard`, `am_i_admin`, `delete_my_account`, `record_usage`,
@@ -516,7 +516,7 @@ id.
   dados criados como A; B = id aleatório; `anon`. Cobre registros, links (tabela e
   `get_shared_link`, que não devolve dono nem id), imagens das prévias, fotos de torneio, perfil,
   painel e tabelas internas.
-- **Primeira rodada (2026-12-05, pelo usuário no banco real): 32 de 35 "ok", nenhuma falha de
+- **Primeira rodada (2026-12-05, pelo mantenedor no banco real): 32 de 35 "ok", nenhuma falha de
   segurança.** As 3 falhas e 2 acertos pelo motivo errado vieram do script:
   - "A lista a própria imagem" contou 3: a conta A já tinha 2 imagens reais de links curtos.
   - "B não apaga" (prévias e fotos) deu erro: o Supabase proíbe qualquer `DELETE` direto em
@@ -529,7 +529,7 @@ id.
   o caso da imagem conta só o arquivo do teste; a exclusão no Storage é provada pelas políticas
   (`pg_policies`): o filtro da exclusão é igual ao da leitura, já testada, e vale só para
   `authenticated`.
-- **Segunda rodada (2026-12-05, pelo usuário no banco real): 40 de 40 "ok".** B é uma conta
+- **Segunda rodada (2026-12-05, pelo mantenedor no banco real): 40 de 40 "ok".** B é uma conta
   real; as gravações em nome de A (registro e link) agora são barradas pela própria RLS ("new
   row violates row-level security policy"), não pela chave estrangeira; a imagem da prévia
   conta 1; as exclusões no Storage saem `negado` pelo gatilho do Supabase e as políticas de

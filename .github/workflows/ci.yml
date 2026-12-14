@@ -1,5 +1,5 @@
 # Verificação contínua: a cada push e pull request para a main, roda a mesma
-# verificação exigida localmente antes de concluir uma tarefa (CLAUDE.md):
+# verificação exigida localmente antes de concluir uma mudança (`bun run check`):
 # type-check, lint, formatação, testes e build.
 #
 # Depois, um subconjunto rápido dos testes ponta a ponta (importar, editar,

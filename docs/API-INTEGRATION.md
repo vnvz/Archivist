@@ -112,7 +112,7 @@ adicionados quando houver uso).
 - Verificação ao vivo (2026-11-13): o catálogo completo foi lido pelo cliente real —
   **2.535/2.535 cartas aceitas, 0 rejeitadas**, IDs únicos.
 
-## 5. Cache e atualização (implementado na Fase 1)
+## 5. Cache e atualização
 
 **Decisão (2026-11-13):** o catálogo é obtido pelo **servidor Elysia** (`apps/server`) e servido ao
 frontend como um snapshot único. O frontend não chama a API oficial para dados de catálogo.

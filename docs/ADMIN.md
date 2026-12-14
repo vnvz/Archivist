@@ -10,17 +10,17 @@ Uma página, `#/admin`, para o mantenedor ver **como o site está sendo usado e 
 É **somente leitura** e mostra só **números agregados**: nenhum e-mail, nome, deck ou texto de
 relato.
 
-- **Link só para administradores (0.15.1, spec 13 parte A).** O menu da conta (foto do perfil)
+- **Link só para administradores (0.15.1).** O menu da conta (foto do perfil)
   mostra "Painel de administração", depois de "Meus links", apenas quando a função
   `am_i_admin()` responde `true` para a conta logada. O site pergunta **uma vez por login**
   (`apps/web/src/account/admin-status.ts`), guarda a resposta em memória e a esquece ao sair ou
   trocar de conta. Qualquer erro (sem rede, função não aplicada, `42501`) esconde o link. Quem
   digita o endereço sem ser administrador continua vendo "esta conta não tem acesso".
 - **Quem pode ver é decidido pelo banco**, não pela tela (§4). Esconder o link é só conforto.
-- Migração `20261204000000_am_i_admin.sql` **aplicada no Supabase pelo usuário em 2026-12-04**, com
+- Migração `20261204000000_am_i_admin.sql` **aplicada no Supabase pelo mantenedor em 2026-12-04**, com
   os casos de `supabase/checks/20261204_am_i_admin_tests.sql` conferidos ("tudo certo").
 
-### 1.1 Outras funções de administrador: Metagame (0.16.0, spec 13 parte B)
+### 1.1 Outras funções de administrador: Metagame (0.16.0)
 
 O menu da conta também mostra **"Metagame"** (`#/metagame`) para administradores: monta o pacote
 Markdown para o projeto de metagame do mantenedor (`docs/IMPORT-EXPORT.md` §9). Aqui o bloqueio é
@@ -29,7 +29,7 @@ isso é aceitável: a tela lê apenas os dados deste aparelho (IndexedDB) e não
 não há nada a proteger no banco. Quem burlar a tela só exporta os próprios dados. Ela também não conta
 uso (`page_view` nem `feature`).
 
-Escolhas do usuário (2026-11-28): contagens anônimas agregadas (em vez de usar só os dados que já
+Decisões de projeto (2026-11-28): contagens anônimas agregadas (em vez de usar só os dados que já
 existem no banco) e login Google/Discord com lista de administradores no banco (em vez de token).
 
 ## 2. O que o painel mostra

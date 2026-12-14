@@ -1,7 +1,7 @@
 # Arquitetura
 
-> Estado: **Fase 3 concluída — criação, edição e persistência de decks**. Este documento descreve a estrutura atual e as decisões que
-> orientam as próximas fases. Atualize-o sempre que uma decisão mudar.
+> Este documento descreve a estrutura atual e as decisões que orientam o projeto. Atualize-o
+> sempre que uma decisão mudar.
 
 ## 1. Stack
 
@@ -101,7 +101,7 @@ apps/server ──► @ga-deckbuilder/prices-api ──► gatcg-api (HttpClient
 - `prices-api` depende de `core` (tipos) e `gatcg-api`; só o servidor/build o usa. O navegador
   nunca fala com o TCGCSV nem com o Frankfurter (§5.16).
 - **Somente o servidor fala com a API oficial** para dados de catálogo. O frontend fala com o
-  servidor (REST) e acessa `api.gatcg.com` apenas para imagens de cartas (Fase 2).
+  servidor (REST) e acessa `api.gatcg.com` apenas para imagens de cartas.
 - Tipos trocados entre servidor e frontend (`CatalogSnapshot`, `CatalogMeta`, `PriceSnapshot`,
   `PriceMeta`) ficam em `core`.
 
@@ -162,7 +162,7 @@ Protector entrava sem ter essa edição).
 
 ## 4. Módulos e responsabilidades
 
-| Módulo | Responsabilidade | Fase |
+| Módulo | Responsabilidade | Etapa |
 | --- | --- | --- |
 | `core/domain` | `CatalogCard`, `Deck`, `DeckEntry`, zonas, helpers puros | 0 |
 | `core/domain/deck-ops.ts` | Operações puras de deck (adicionar, quantidade, mover, renomear, formato, duplicar) | 3 |
@@ -258,22 +258,22 @@ Protector entrava sem ter essa edição).
   (detecta edição em outra aba e prepara sincronização futura).
 - **Uma entrada por carta em cada zona**; quantidades inteiras ≥ 1. A mesma carta pode estar em
   zonas diferentes. As operações não impõem regras do jogo (limites de cópias etc.): isso é
-  validação (Fase 4) — um deck em construção pode estar temporariamente ilegal.
-- **Zona `tokens`** (decisão do usuário, 2026-11-13): categoria de apoio, não oficial, para
+  validação — um deck em construção pode estar temporariamente ilegal.
+- **Zona `tokens`** (decisão de projeto, 2026-11-13): categoria de apoio, não oficial, para
   cartas geradas pelo jogo ou fora dos decks — tipos **TOKEN, MASTERY e STATUS** (47 cartas no
   catálogo de 2026-11-13). Existe em todos os formatos, não conta para a legalidade e não entra
   em exportações competitivas por padrão.
 - Todas as zonas existem em todo deck (listas vazias). **A zona `pantheon` só existe em decks
-  criados no formato PANTHEON** (decisão do usuário, 2026-11-13): o formato Pantheon é escolhido
+  criados no formato PANTHEON** (decisão de projeto, 2026-11-13): o formato Pantheon é escolhido
   na criação e não pode ser trocado depois, nem para outro formato nem a partir de outro, para que
   cartas da zona Pantheon nunca fiquem escondidas. Trocas entre STANDARD e DRAFT são livres.
-- **Destino ao adicionar** (revisado pelo usuário em 2026-11-13): o padrão "Deck" coloca cada
+- **Destino ao adicionar** (revisado pelo mantenedor em 2026-11-13): o padrão "Deck" coloca cada
   carta na zona que o **ruleset oficial** do formato aceita (Pantheon → Material → Main, nessa
   ordem; ver `GAME-RULES.md` §4.4) e, por fim, TOKEN/MASTERY/STATUS em Tokens. Sideboard e
   Maybeboard são escolhidos explicitamente. "Mover" oferece apenas zonas que aceitam a carta;
   decks antigos com carta em zona proibida mostram "zona incorreta". Sem catálogo (sem ruleset),
   nada é restringido — exceto a troca direta **Main ↔ Material**, sempre bloqueada
-  (`checkZoneMove` em `core/rules/zone-eligibility.ts`; pedido do usuário em 2026-11-19).
+  (`checkZoneMove` em `core/rules/zone-eligibility.ts`; pedido do mantenedor em 2026-11-19).
 - **Arrastar e soltar** (2026-11-19, `deck-editor/card-drag.ts`): com mouse, cartas do catálogo
   podem ser arrastadas para qualquer zona (adiciona 1 cópia) e cartas do deck entre zonas (move
   todas as cópias; com Shift, uma). Usa a API nativa do navegador (sem dependência) e as mesmas
@@ -323,13 +323,13 @@ gzip). Versão = hash do conteúdo, usada como ETag e para o cache do cliente.
   `apps/web/test/indexeddb-binder-repository.test.ts` abre um banco v5 com deck, wantlist, tierlist,
   torneio, foto e base de sincronização e confere que tudo continua lá depois da atualização.
 
-### 5.4 Validação (Fase 4)
+### 5.4 Validação
 Baseada no **ruleset oficial em JSON** (`GET /omnidex/decklist-validator?format=`), já incluído no
 snapshot do catálogo. Chaves desconhecidas ⇒ "validação incompleta", nunca "deck legal".
 Implementada e conferida contra o validador oficial com 26 decklists reais
 (`DECK-VALIDATION.md`). Roda no navegador, a cada alteração, sem chamadas de rede.
 
-### 5.5 Exportação de imagem (Fase 5)
+### 5.5 Exportação de imagem
 Canvas 2D nativo + `canvas.toBlob()`. Imagens da API com CORS `*` (`crossOrigin = 'anonymous'`).
 Visual do tema do site (redesenho de 2026-11-15): as cores são uma cópia dos tokens de
 `styles/tokens.css` em `PALETTES` (`deck-image.ts`), em versão escura e clara, porque o canvas não lê
@@ -409,7 +409,7 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   fonte raiz em percentual (`base.css`), e com ela tudo o que é medido em `rem`; alturas de
   controles e alvos de toque são em px e não mudam. Cabeçalho e menus seguem a escala; só a barra
   de abas em pílula do rodapé divide a escala de volta (`styles/phone-scale.css`, último da
-  cascata), a pedido do usuário. Os
+  cascata), a pedido do mantenedor. Os
   campos de texto ficam em 16 px (o Safari do iPhone amplia a página ao focar campos menores).
 - Contraste conferido pelo `e2e:a11y` (axe, WCAG 2.1 AA) nos três temas, inclusive com o tema
   trocado pelo menu, com o menu aberto e com o Nightframe padrão do celular.
@@ -422,12 +422,12 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
 
 ### 5.7 Idiomas da interface (2026-11-14)
 
-> **Textos sem detalhes técnicos** (decisão do usuário, 2026-11-24): a interface não cita como as
+> **Textos sem detalhes técnicos** (decisão de projeto, 2026-11-24): a interface não cita como as
 > coisas funcionam por dentro (serviços, bibliotecas, "API", "servidor", "IndexedDB", "cache",
 > endereços como `api.gatcg.com`). Diz o que importa para quem usa ("dados oficiais de Grand
 > Archive", "salvo neste aparelho"). Marcas que a pessoa reconhece e usa ficam (TCGplayer,
 > Omnidex, Google, Discord). Exceção: Privacidade e Termos, que precisam nomear os serviços.
-- **Inglês por padrão** (decisão do usuário), com português (pt-BR) no seletor do cabeçalho, ao
+- **Inglês por padrão** (decisão de projeto), com português (pt-BR) no seletor do cabeçalho, ao
   lado do botão de tema. A escolha fica no `localStorage` (`ga-locale`); `public/prefs-init.js`
   aplica o `lang` do `<html>` antes do app carregar. Sem detecção automática do idioma do
   navegador: quem não escolheu vê inglês.
@@ -452,7 +452,7 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   principais (com um controle que prova que o detector acha português), roda o axe em inglês e
   testa a troca de idioma.
 
-### 5.8 Conforto de uso (Fase 11, 2026-11-14)
+### 5.8 Conforto de uso (2026-11-14)
 - **Desfazer/refazer** (`features/deck-editor/edit-history.ts`, funções puras com testes): cada
   operação do editor guarda o conteúdo anterior (nome, formato, cartas, notas), até 100 passos.
   Versões salvas, favorito, pasta e tags ficam fora, para que desfazer uma carta não apague uma
@@ -490,10 +490,10 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
 
 ### 5.9 Wantlist (2026-11-16)
 
-Seção própria (`#/wants`), decidida pelo usuário: várias wantlists com nome; cada carta pode
+Seção própria (`#/wants`), decidida pelo mantenedor: várias wantlists com nome; cada carta pode
 pedir **qualquer versão** ou uma **edição oficial** (coleção + número de colecionador, com a arte
 certa), mais uma **observação livre** para o que a API não informa (foil, idioma, estado — a API
-não tem campo de acabamento). Sem validação nem estatísticas (decisão do usuário: estatísticas
+não tem campo de acabamento). Sem validação nem estatísticas (decisão de projeto: estatísticas
 são do deckbuilder).
 
 - **Modelo** (`core/domain/wantlist.ts`): entrada = carta (id oficial) + versão (`editionId`,
@@ -524,7 +524,7 @@ são do deckbuilder).
 - **Celular:** com três links na navegação, o status do catálogo em dia mostra só o ponto verde
   (o resumo fica no `title` e para leitor de tela); carregando ou offline, o texto curto continua.
 
-### 5.10 Contas e sincronização (Fase 13, 2026-11-18)
+### 5.10 Contas e sincronização (2026-11-18)
 
 Conta opcional com login pelo Google ou Discord (Supabase Auth, OAuth com PKCE) e sincronização
 local-first de decks e wantlists com a tabela `user_records` (RLS por conta). Detalhes,
@@ -540,9 +540,9 @@ configuração e limites em [`ACCOUNTS.md`](ACCOUNTS.md).
 ### 5.11 Formulário de contato (2026-11-19)
 
 Canal para qualquer visitante (com ou sem conta) reportar bugs, mandar sugestões, pedidos e
-relatos de segurança, já que o repositório passou a ser privado. Decisões do usuário
+relatos de segurança, já que o repositório passou a ser privado. Decisões de projeto
 (2026-11-19): relatos gravados no Supabase e lidos pelo painel; **todos** também vão por e-mail
-ao mantenedor (no início, só os de Segurança; mudado a pedido do usuário no mesmo dia). O e-mail
+ao mantenedor (no início, só os de Segurança; mudado a pedido do mantenedor no mesmo dia). O e-mail
 é só aviso: se falhar, o relato continua gravado.
 
 ```
@@ -585,7 +585,7 @@ navegador ──POST /api/feedback──▶ função da Vercel (api/feedback.ts)
 ### 5.12 Contador de dano (2026-11-19)
 
 Ferramenta de mesa para o celular: dano de dois jogadores, de 0 a 99, sem ligação com decks,
-Champion ou validação. Especificação do usuário (2026-11-19).
+Champion ou validação. Especificação do mantenedor (2026-11-19).
 
 - **Onde fica a lógica:** `web/features/damage-counter/counter-state.ts` (puro: limites, ±1,
   repetição de ±5 em função do tempo pressionado — `holdRepeats` —, zerar e desfazer, nomes) e
@@ -605,7 +605,7 @@ Champion ou validação. Especificação do usuário (2026-11-19).
   inicial e campos inválidos são corrigidos. Nome vazio = nome padrão no idioma atual.
 - **Tela acesa:** `useWakeLock` (Screen Wake Lock API) pede o bloqueio ao abrir, de novo quando a
   aba volta a ficar visível, e solta ao sair. Sem a API ou se o pedido falhar, nada muda.
-- **Visual** (2026-11-19, pedido do usuário): cada jogador tem uma cor (`--player`: jogador 1
+- **Visual** (2026-11-19, pedido do mantenedor): cada jogador tem uma cor (`--player`: jogador 1
   `--focus`, azulado; jogador 2 `--accent`, dourado) que aparece como uma "fumaça" atrás do
   número — nuvens de `radial-gradient` desfocadas, como o brilho ambiente do site —, sobre o fundo
   do tema (no Nightframe, o resto da tela continua preto puro). Vidro na linguagem do site: o número
@@ -639,7 +639,7 @@ fica só para leitores de tela.
 ### 5.14 Versão do site (2026-11-19)
 
 - **Formato `x.y.z`**, regra e histórico em `CHANGELOG.md`. Beta (`0.y.z`) até o domínio
-  próprio: `y` = atualização grande (fase nova do ROADMAP), `z` = melhorias, correções gerais e
+  próprio: `y` = atualização grande (recurso novo), `z` = melhorias, correções gerais e
   hotfixes. A 1.0.0 (2026-12-05) é o lançamento com domínio próprio; daí em diante,
   `maior.geral.hotfix`.
   Começou em `0.1.0` na primeira publicação; as versões anteriores a 0.4.5 foram atribuídas pelo
@@ -650,7 +650,7 @@ fica só para leitores de tela.
 - **Onde aparece:** última linha do rodapé ("Versão 0.4.6") e no contexto técnico do formulário
   de contato como `0.4.6 (abc1234)`.
 - **Testes:** `web/test/version.test.ts` (formato e entrada no CHANGELOG) e `e2e/ajustes.e2e.mjs`.
-- **Crédito do lead dev (0.11.3, `docs/specs/07-CREDITOS.md`):** nome, plataforma e link do perfil
+- **Crédito do lead dev (0.11.3):** nome, plataforma e link do perfil
   ficam em `web/src/credits.ts`; o papel ("Lead dev:") é a chave `app.footerCredit` dos
   dicionários. Páginas legais, `index.html`, `package.json`, README, SECURITY e LICENSE repetem o
   nome à mão, e `web/test/credits.test.ts` confere que batem.
@@ -670,7 +670,7 @@ fica só para leitores de tela.
 - **Acessibilidade:** `aria-expanded` e `aria-controls` no botão; texto visível igual ao nome.
 - **Testes:** `web/test/catalog-pane.test.ts` e `e2e/ajustes.e2e.mjs` (desktop e celular).
 
-### 5.16 Preços do TCGplayer (Fase 17, 2026-11-23)
+### 5.16 Preços do TCGplayer (2026-11-23)
 
 Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
 
@@ -696,9 +696,8 @@ Detalhes, verificações e cobertura em [`PRICES.md`](PRICES.md).
 - **Testes:** `core/prices/*.test.ts` (fixtures reais), `prices-api/test`,
   `server/test/prices.test.ts`, `web/test/prices.test.ts` e `e2e/prices.e2e.mjs`.
 
-### 5.17 Agrupar e ordenar a lista do deck (Fase 18, 2026-11-24)
+### 5.17 Agrupar e ordenar a lista do deck (2026-11-24)
 
-Especificação: [`specs/05-AGRUPAR-ORDENAR.md`](specs/05-AGRUPAR-ORDENAR.md).
 
 - **O quê:** seletores "Agrupar por" (Nenhum, Tipo, Custo, Elemento, Classe, Raridade, Coleção) e
   "Ordenar por" (Padrão, Nome, Custo, Quantidade, Raridade, Coleção) na barra do editor e do deck
@@ -708,7 +707,7 @@ Especificação: [`specs/05-AGRUPAR-ORDENAR.md`](specs/05-AGRUPAR-ORDENAR.md).
 - **Domínio** (`core/domain/deck-grouping.ts`, puro): `groupEntries` recebe entradas já
   resolvidas (carta e edição exibida) e devolve grupos ordenados, cada um com chave estável,
   `GroupLabel` (dados, não texto) e cópias. Regras: combinação **exata** de tipos, elementos ou
-  classes (decisão do usuário em 2026-11-24: a carta aparece uma vez e os grupos somam o total);
+  classes (decisão de projeto em 2026-11-24: a carta aparece uma vez e os grupos somam o total);
   ordem dos valores pelas listas oficiais (`/option/search`, via facetas), elementos simples antes
   das combinações; custo por reserva antes de memória, valor crescente, X depois; raridade e
   coleção pela edição exibida (coleção pela data de lançamento do set). Sem o atributo ("Sem
@@ -728,7 +727,7 @@ Especificação: [`specs/05-AGRUPAR-ORDENAR.md`](specs/05-AGRUPAR-ORDENAR.md).
 
 ### 5.18 Topo do deck enxuto (2026-11-24)
 
-Pedido do usuário: o topo do editor estava carregado (no celular, nenhuma carta na primeira tela).
+Pedido do mantenedor: o topo do editor estava carregado (no celular, nenhuma carta na primeira tela).
 
 - **Faixa de resumo** (`features/deck-editor/DeckSummary.tsx`): validade, estatísticas, preço e
   Mão de exemplo (§5.19) numa linha, com os itens encolhendo e o texto quebrando dentro deles (no
@@ -749,9 +748,9 @@ Pedido do usuário: o topo do editor estava carregado (no celular, nenhuma carta
   deck começa em y≈296 (antes 586). No celular (390 px), as primeiras cartas aparecem na primeira
   tela.
 
-### 5.19 Mão de exemplo (Fase 19, 2026-11-24)
+### 5.19 Mão de exemplo (2026-11-24)
 
-Especificação: [`specs/01-MAO-DE-EXEMPLO.md`](specs/01-MAO-DE-EXEMPLO.md); regras e tabela dos
+Regras e tabela dos
 Spirits em [`GAME-RULES.md`](GAME-RULES.md) §5.
 
 - **Onde:** quarto item da faixa de resumo do deck (§5.18), no editor e no deck compartilhado
@@ -773,11 +772,11 @@ Spirits em [`GAME-RULES.md`](GAME-RULES.md) §5.
   do próprio bloco no celular.
 - **Formatos:** só Standard, Draft e Pantheon (`isSimulatedFormat`); nos outros o painel avisa.
 - **Testes:** `core/rules/opening-hand.test.ts` (os 31 Spirits reais), `core/stats/draw-odds.test.ts`
-  (valores da spec), `core/stats/sample-hand.test.ts` e `e2e/sample-hand.e2e.mjs`.
+  (valores de referência), `core/stats/sample-hand.test.ts` e `e2e/sample-hand.e2e.mjs`.
 
-### 5.20 Mesa de teste (Fase 19, 2026-11-24)
+### 5.20 Mesa de teste (2026-11-24)
 
-Pedido do usuário: abrir a mão de exemplo numa tela nova que simula o seu lado de uma mesa.
+Pedido do mantenedor: abrir a mão de exemplo numa tela nova que simula o seu lado de uma mesa.
 
 - **Tela:** `features/sample-hand/PlayTable.tsx`, um `<dialog>` em tela cheia aberto por "Abrir mesa"
   no painel da Mão de exemplo (as chances continuam no painel). Começa com a mesma mão do painel
@@ -799,8 +798,8 @@ Pedido do usuário: abrir a mão de exemplo numa tela nova que simula o seu lado
 - **Diálogos aninhados:** a lista de uma pilha e o detalhe da carta abrem dentro da mesa. O evento
   `close` não sobe no DOM, mas o React o repassa aos `onClose` dos diálogos ancestrais; por isso
   `Modal`, `CardDetailDialog` e a mesa só reagem ao próprio `close` (`ui/dialog-events.ts`).
-  Sem isso, fechar a lista (clique fora, Esc ou "Fechar") fechava a mesa junto (bug relatado pelo
-  usuário em 2026-11-24).
+  Sem isso, fechar a lista (clique fora, Esc ou "Fechar") fechava a mesa junto (bug relatado em
+  2026-11-24).
 - **Menu das cartas:** `position: fixed`, calculado junto da carta (abaixo, ou acima se não couber;
   encostado à direita perto da borda) e recalculado ao rolar ou redimensionar, para não ser cortado
   pela caixa da lista nem fechar quando o navegador rola a carta tocada para a vista. O vidro dos
@@ -808,9 +807,9 @@ Pedido do usuário: abrir a mão de exemplo numa tela nova que simula o seu lado
 - **Testes:** `core/table/play-table.test.ts` e a parte "Mesa" de `e2e/sample-hand.e2e.mjs` (menu,
   arraste, repouso, turno, pilha, Esc, celular e axe nos três temas).
 
-### 5.21 Print & Play (Fase 20, 2026-11-24)
+### 5.21 Print & Play (2026-11-24)
 
-Especificação: [`specs/06-PRINT-AND-PLAY.md`](specs/06-PRINT-AND-PLAY.md); saída descrita em
+Saída descrita em
 [`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §4.1; política de proxies em [`GAME-RULES.md`](GAME-RULES.md) §6.
 
 - **Decisão: página de impressão, não gerador de PDF.** HTML com CSS de impressão (`@page` com o
@@ -829,15 +828,15 @@ Especificação: [`specs/06-PRINT-AND-PLAY.md`](specs/06-PRINT-AND-PLAY.md); sa�
   impressão (A4 e Carta), PDF gerado pelo navegador com o número de páginas da prévia, deck
   compartilhado, links inválidos, celular e axe. Falta a conferência manual com régua (`QUALITY.md` §5).
 
-### 5.22 Tierlists (Fase 21, 2026-11-24)
+### 5.22 Tierlists (2026-11-24)
 
-Especificação: [`specs/04-TIERLISTS.md`](specs/04-TIERLISTS.md); código e imagem em
+Código e imagem em
 [`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §6; sincronização em [`ACCOUNTS.md`](ACCOUNTS.md) §7.
 
 - **Modelo** (`core/domain/tierlist.ts`): tiers (1 a 10, rótulo de até 12 caracteres, **cor
-  livre** `#rrggbb`, decisão do usuário), `placements` por tier e `unranked`. Invariante: cada
+  livre** `#rrggbb`, decisão de projeto), `placements` por tier e `unranked`. Invariante: cada
   carta uma vez (todas as operações a preservam; a leitura de um registro que a quebre mantém só a
-  primeira posição, sem perder a carta). Cada nível de Champion é uma carta (decisão do usuário).
+  primeira posição, sem perder a carta). Cada nível de Champion é uma carta (decisão de projeto).
   O rótulo usa texto preto ou branco, o de maior contraste: com preto puro, o pior caso dá ~4,58:1
   (testado sobre toda a faixa de cinzas e cores primárias).
 - **Persistência:** object store `tierlists` (banco do usuário v4, `persistence/user-db.ts`;
@@ -871,9 +870,9 @@ Especificação: [`specs/04-TIERLISTS.md`](specs/04-TIERLISTS.md); código e ima
   `web/test/routing.test.ts` e `e2e/tierlists.e2e.mjs` (criar, menu, teclado, arrastar,
   desfazer, editar tiers, persistência, imagem, texto, link e cópia, celular e axe nos três temas).
 
-### 5.23 Links curtos com prévia (Fase 22, 2026-11-24)
+### 5.23 Links curtos com prévia (2026-11-24)
 
-Especificação: [`specs/03-LINKS-COM-PREVIA.md`](specs/03-LINKS-COM-PREVIA.md); formato e página em
+Formato e página em
 [`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §3.2; banco e Storage em [`ACCOUNTS.md`](ACCOUNTS.md) §8;
 publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
 
@@ -891,13 +890,13 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   embutir); "Meus links" no menu da conta (`account/MyLinksDialog.tsx`: copiar, abrir o deck,
   revogar; "Atualizar" fica no deck, que tem o que é preciso para gerar a imagem). Excluir a conta
   apaga antes as imagens dos links. Sem conexão, os botões ficam desativados com o motivo.
-- **Fora:** `<iframe>` (`/embed/:id`) e links de tierlist (decisão do usuário, 2026-11-24).
+- **Fora:** `<iframe>` (`/embed/:id`) e links de tierlist (decisão de projeto, 2026-11-24).
 - **Testes:** `core/interchange/share-link.test.ts`, `apps/server/test/share-page.test.ts` (id
   válido, inexistente, malformado, nome com HTML, erro do Supabase, leitor REST, variáveis) e
   `e2e/sharelinks.e2e.mjs` (Supabase simulado: sem conta, criar, imagem JPEG ≤ 400 KB, código para
   embutir, reabrir, atualizar, "Meus links", revogar, limite de 200, axe).
 
-### 5.24 Revisão de design e UX (Fase 23, 2026-11-24)
+### 5.24 Revisão de design e UX (2026-11-24)
 
 - **Tema (`apps/web/src/styles/tokens.css`):** cores, sombras e véus sobre a arte só como variáveis no
   `:root` (exceções documentadas: brilho foil e folha do Print & Play, iguais em qualquer tema).
@@ -918,7 +917,7 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   `a11y`, `i18n`, `counter`, `wantlist`).
 - **Cabeçalho (0.11.2):** barra fixa no topo, sem o subtítulo da marca. A partir de 1100 px, grade
   `1fr auto 1fr` (navegação, marca, preferências): a marca fica no centro da página. Abaixo disso,
-  a disposição clássica (marca à esquerda). Testados e descartados pelo usuário: cápsula flutuante
+  a disposição clássica (marca à esquerda). Testados e descartados pelo mantenedor: cápsula flutuante
   e subtítulo embaixo da marca. O Contador é item da navegação só no celular
   (`.app-nav__link--phone`); a rota abre em qualquer tela.
 - **Página inicial (0.11.2):** `Home.tsx` carrega as três listas (decks, wantlists, tierlists) e
@@ -938,9 +937,9 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   - **Hub (`HomeHub.tsx`):** até 4 decks em cartões, sem ações, e até 3 wantlists e 3 tierlists
     em linhas, mais recentes primeiro.
 
-### 5.25 Log de torneios (Fase 25, 2026-11-27)
+### 5.25 Log de torneios (2026-11-27)
 
-Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); exportação em
+Exportação em
 [`IMPORT-EXPORT.md`](IMPORT-EXPORT.md) §7; sincronização e fotos em [`ACCOUNTS.md`](ACCOUNTS.md) §9.
 
 - **Modelo** (`core/domain/tournament.ts`): torneio (nome, data local `YYYY-MM-DD`, formato,
@@ -948,7 +947,7 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   normal/playoff, oponente, Champion do oponente — carta do catálogo ou nome digitado —, deck do
   oponente, Bo1/Bo3, placar opcional em jogos, quem começou o jogo 1, resultado
   vitória/derrota/empate/bye, comentário). O tipo do resultado chama `RoundResult` (o nome
-  `MatchResult` da spec já existia no core, em preços). Rótulo vazio = "Rodada N" pela posição.
+  `MatchResult` já existia no core, em preços). Rótulo vazio = "Rodada N" pela posição.
   Limites em `TOURNAMENT_LIMITS`; **limites da foto em `TOURNAMENT_PHOTO_LIMITS`** (fonte única;
   um teste confere que a migração do bucket usa os mesmos valores).
 - **Regras** (`core/domain/tournament-ops.ts`, puras): bye limpa oponente, Champion, deck,
@@ -970,12 +969,12 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   evento, lista usada, rodadas e estatísticas do torneio), formulário de rodada em diálogo
   (`RoundForm.tsx`: opções em `radiogroup`, placar com − e +, Champion com sugestões do catálogo e
   os já registrados primeiro, alvos de toque de 44 px). **Navegação:** item "Torneios"; no celular
-  ocupa o lugar de Tierlists na barra de abas (decisão do usuário; Tierlists segue pela página
+  ocupa o lugar de Tierlists na barra de abas (decisão de projeto; Tierlists segue pela página
   inicial e por `#/tierlists`).
 - **Lista usada:** decklist salva (cópia congelada em código GADB1, do deck atual ou de uma versão;
   abre em `#/share/:code`) ou foto (`tournament-photo.ts`: orientação certa, sem metadados, WebP ou
   JPEG, até 2000 px e ~800 KB).
-- **Redesign (0.13.1, 2026-11-28)**, a partir de referências de layout do usuário: cartões com a
+- **Redesign (0.13.1, 2026-11-28)**, a partir de referências de layout do mantenedor: cartões com a
   arte do Champion (`ChampionTile.tsx`: só a ilustração, recortada da imagem oficial, com a borda
   na cor do elemento), topo do torneio com o deck e o retrospecto, rodadas em cartões com selos
   (dado, 1º/2º, resultado) e comentário recolhível, barra fixa no rodapé (foto, "Adicionar
@@ -983,8 +982,8 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   carrossel de Champions) e botão "+" flutuante na lista do celular. Mesmo visual no desktop,
   numa coluna centralizada. **Esquema v2:** resultado `noShow` (vitória à parte, como o bye; sem
   dado, placar nem quem começou; fora das estatísticas por Champion) e `finished` (só leitura até
-  reabrir; substitui Editar/Visualizar nesta tela). Decisões do usuário de 2026-11-28.
-- **Imagem do torneio (0.13.2, 2026-11-28)**, referência do usuário: `tournament-image.ts` desenha
+  reabrir; substitui Editar/Visualizar nesta tela). Decisões de projeto de 2026-11-28.
+- **Imagem do torneio (0.13.2, 2026-11-28)**, referência do mantenedor: `tournament-image.ts` desenha
   no canvas com a paleta, as fontes e a escala 2× da imagem do deck (`export/deck-image.ts`, que
   ganhou as cores de derrota e empate). Largura de 1080 px lógicos e altura pelo conteúdo
   (comentários quebram em até 6 linhas). Cabeçalho com a arte do Champion usado (mesmo recorte do
@@ -996,7 +995,7 @@ Especificação: [`specs/09-LOG-DE-TORNEIOS.md`](specs/09-LOG-DE-TORNEIOS.md); e
   antigo), `web/test/indexeddb-tournament-repository.test.ts`, `tournament-photo*.test.ts`,
   `routing.test.ts` e `e2e/tournaments.e2e.mjs` (desktop e celular, axe).
 
-### 5.20 Painel de administração e contagens de uso (Fase 26, 2026-11-28)
+### 5.20 Painel de administração e contagens de uso (2026-11-28)
 
 Detalhes e passo a passo em `docs/ADMIN.md`.
 
@@ -1023,7 +1022,7 @@ Detalhes e passo a passo em `docs/ADMIN.md`.
   com a tabela de dados recolhida.
 - **Segurança:** a decisão de quem vê é do banco, não da tela. Esconder a rota é só conforto.
 
-### 5.27 Validação no servidor (spec 10, 2026-11-29)
+### 5.27 Validação no servidor (2026-11-29)
 
 O cliente nunca é confiável: quem tem conta grava direto na API do Supabase com o próprio token,
 e o armazenamento do navegador pode ser editado. Detalhes em `ACCOUNTS.md` §10.
@@ -1046,9 +1045,9 @@ e o armazenamento do navegador pode ser editado. Detalhes em `ACCOUNTS.md` §10.
 - **CSP:** `apps/web/config/csp.ts` põe no `index.html` do build um `connect-src` com o host exato
   do Supabase, somado ao cabeçalho de `vercel.json`.
 
-### 5.28 Binder (Fase 28, 2026-12-03)
+### 5.28 Binder (2026-12-03)
 
-Coleção pessoal em vários binders com nome (spec `docs/specs/12-BINDER.md`), no mesmo molde das
+Coleção pessoal em vários binders com nome, no mesmo molde das
 wantlists.
 
 - **Modelo (`core/domain/binder.ts`):** entrada = `cardId` + `editionId` (obrigatória) + `finish`
@@ -1072,9 +1071,9 @@ wantlists.
   pelo produto Curio do snapshot, `PRICES.md` §5.1); a condição não altera o preço; cópias sem preço
   ficam fora do total e são contadas à parte.
 
-### 5.29 Metagame: pacote para o Claude (Fase 29, 2026-12-04)
+### 5.29 Metagame: pacote para o Claude (2026-12-04)
 
-Função pessoal do mantenedor (spec `docs/specs/13-EXPORTAR-PARA-O-CLAUDE.md`). A ponte com o app do
+Função pessoal do mantenedor. A ponte com o app do
 Claude é um **arquivo**: nenhuma API da Anthropic, servidor, migração ou dependência nova.
 
 - **Domínio (`core/interchange/claude-pack.ts`):** `buildClaudePack` é puro e recebe catálogo,
@@ -1095,7 +1094,7 @@ Claude é um **arquivo**: nenhuma API da Anthropic, servidor, migração ou depe
 
 - **Desenvolvimento:** `bun run dev` inicia servidor (porta 3000) e Vite (5173). O Vite encaminha
   `/api` para o servidor (`apps/web/vite.config.ts`).
-- **Produção (Vercel, decisão do usuário em 2026-11-16):** sem servidor contínuo. O build
+- **Produção (Vercel, decisão de projeto em 2026-11-16):** sem servidor contínuo. O build
   (`bun run build:static`) gera o frontend e roda a mesma sincronização do servidor
   (`syncCatalog`) uma vez, gravando `catalog/snapshot.json` e `catalog/meta.json` no `dist`. O
   `vercel.json` reescreve `/api/catalog` e `/api/catalog/meta` para esses arquivos, então o
@@ -1127,4 +1126,4 @@ Claude é um **arquivo**: nenhuma API da Anthropic, servidor, migração ou depe
 2. Regras de negócio novas cobertas por testes unitários em `core`.
 3. Integrações novas testadas com fixtures reais e cenários de erro.
 4. UI com estados de carregamento, vazio e erro; navegável por teclado.
-5. Documentação e `ROADMAP.md` atualizados; limitações registradas.
+5. Documentação e `CHANGELOG.md` atualizados; limitações registradas.

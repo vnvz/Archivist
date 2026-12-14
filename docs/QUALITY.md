@@ -1,6 +1,6 @@
 # Qualidade: medições, acessibilidade e navegadores
 
-> Revisão da Fase 8 (2026-11-14). Números medidos com o build de produção servido localmente
+> Revisão de qualidade (2026-11-14). Números medidos com o build de produção servido localmente
 > (`bun run start`), Edge headless. Em rede real os tempos de download serão maiores; os bytes não.
 
 ## 1. Testes
@@ -79,12 +79,12 @@ suíte completa continua local.
   (validado, nunca executado); nomes vindos do link são texto escapado pelo React.
 - Foto de perfil: redesenhada no navegador (sem metadados), formato e tamanho conferidos também
   pelo banco (`user_profiles`, RLS).
-- Repositório (privado desde 2026-11-19): licença MIT, `SECURITY.md` com relato privado de
+- Repositório (público; privado entre 2026-11-19 e 2026-12-14): licença MIT, `SECURITY.md` com relato privado de
   vulnerabilidades pelo formulário de contato do site (tipo "Segurança", enviado por e-mail ao
   mantenedor), *secret scanning* e Dependabot ativos, verificação automática (`ci.yml`) a cada
   push.
 - Entrada: decks salvos são validados ao ler (`deck-schema.ts`); importação limitada a 200 KB.
-- **Modelo de ameaça (spec 10, 2026-11-29): o cliente nunca é confiável.** O banco valida o
+- **Modelo de ameaça (2026-11-29): o cliente nunca é confiável.** O banco valida o
   conteúdo de cada registro e aplica cotas (20 MB e 2.000 registros por conta); os leitores do
   app aplicam os mesmos tetos (`RECORD_LIMITS`) ao que vem do navegador e da nuvem; a página
   pública `/s/:id` refiltra o que publica. Fora de escopo, por decisão: legalidade do deck e
@@ -137,5 +137,5 @@ Feita ao publicar as contas. Resultado:
 | --- | --- |
 | Edge (Chromium) — Windows | Todos os testes ponta a ponta |
 | Chrome | Mesmo motor do Edge; não testado à parte |
-| Print & Play (2026-11-24) | Edge headless: carta de 63 × 88 mm medida com mídia de impressão (A4 e Carta) e PDF gerado pelo navegador com 8 páginas para 72 cartas. Impressão real conferida pelo usuário em Chrome, Firefox e Safari (2026-12-10): Carta com a medida certa; em A4 as cartas só saíram menores com "ajustar à página" ligado |
+| Print & Play (2026-11-24) | Edge headless: carta de 63 × 88 mm medida com mídia de impressão (A4 e Carta) e PDF gerado pelo navegador com 8 páginas para 72 cartas. Impressão real conferida pelo mantenedor em Chrome, Firefox e Safari (2026-12-10): Carta com a medida certa; em A4 as cartas só saíram menores com "ajustar à página" ligado |
 | Firefox, Safari | **Não testados** (sem os navegadores no ambiente). Recursos usados existem em ambos: `<dialog>`, IndexedDB, `IntersectionObserver`, canvas `toBlob`, `CanvasRenderingContext2D.roundRect` (Firefox ≥ 112, Safari ≥ 16), Web Share com arquivos (Safari; no Firefox o botão "Compartilhar" não aparece) |
