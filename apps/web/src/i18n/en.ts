@@ -31,9 +31,6 @@ export const en = {
     navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive sources.',
     footerFan: 'Fan project, not official.',
-    footerCredit: 'Lead dev:',
-    footerCreditProfile: (name: string, platform: string) =>
-      `${name}, ${platform} profile, opens in a new tab`,
     version: (version: string) => `Version ${version}`,
     privacy: 'Privacy',
     terms: 'Terms',

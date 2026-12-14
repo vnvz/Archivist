@@ -98,4 +98,4 @@ their owners and are not covered by this license.
 
 ## Credits
 
-Development: maintainer (lead dev; Omnidex). Card data and images from the official Grand Archive API.
+Card data and images from the official Grand Archive API.

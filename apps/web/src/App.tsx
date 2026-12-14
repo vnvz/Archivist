@@ -36,7 +36,6 @@ import { LanguageSelect } from './ui/LanguageSelect';
 import { ThemeMenu } from './ui/ThemeMenu';
 import { useDocumentTitle } from './ui/useDocumentTitle';
 import { appRelease } from './version';
-import { CREDITS } from './credits';
 import { DeletionToast } from './ui/DeletionToast';
 import { ShortcutsButton } from './ui/ShortcutsDialog';
 import { isUsagePage, track } from './usage/usage';
@@ -288,25 +287,6 @@ export function App() {
               {m.app.footerFan} {m.app.footerData}
             </p>
             <p className="app-footer__meta">
-              <span className="app-footer__credit">
-                {m.app.footerCredit}{' '}
-                {CREDITS.profileUrl ? (
-                  <a
-                    href={CREDITS.profileUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={m.app.footerCreditProfile(CREDITS.name, CREDITS.platform)}
-                  >
-                    {CREDITS.name}
-                  </a>
-                ) : (
-                  CREDITS.name
-                )}{' '}
-                ({CREDITS.platform})
-              </span>
-              <span className="app-footer__sep" aria-hidden="true">
-                ·
-              </span>
               <a href="/privacy.html">{m.app.privacy}</a>
               <span className="app-footer__sep" aria-hidden="true">
                 ·

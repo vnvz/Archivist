@@ -703,23 +703,8 @@ async function quickAdd(page, card, wantlist) {
         (label === 'desktop' || tabbar === null || box.y + box.height <= tabbar.y),
       JSON.stringify({ box, tabbar }),
     );
-    // Crédito do lead dev (spec 07): nome visível; se virar link, abre em nova aba com noopener.
-    const credit = page.locator('.app-footer__credit');
     ok(
-      `Crédito ${label}: rodapé mostra "Lead dev: maintainer (Omnidex)"`,
-      (await credit.innerText()) === 'Lead dev: maintainer (Omnidex)',
-      await credit.innerText(),
-    );
-    const creditLink = credit.locator('a');
-    if ((await creditLink.count()) > 0) {
-      ok(
-        `Crédito ${label}: link externo com target e rel`,
-        (await creditLink.getAttribute('target')) === '_blank' &&
-          ((await creditLink.getAttribute('rel')) ?? '').includes('noopener'),
-      );
-    }
-    ok(
-      `Crédito ${label}: sem rolagem horizontal`,
+      `Rodapé ${label}: sem rolagem horizontal`,
       await page.evaluate(
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       ),

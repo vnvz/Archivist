@@ -96,5 +96,4 @@ pertencem aos seus donos e não fazem parte da licença.
 
 ## Créditos
 
-Desenvolvimento: maintainer (lead dev; Omnidex). Dados e imagens das cartas da API oficial de Grand
-Archive.
+Dados e imagens das cartas da API oficial de Grand Archive.

@@ -5,7 +5,7 @@
 If you find a security problem in Archivist (for example, a way to read or change another
 account's decks), please report it privately through the site's contact form:
 <https://archivist.moe/#/feedback>, choosing the **Security** type, with the steps to
-reproduce it. Security reports go straight to the maintainer's (maintainer) email and are never published.
+reproduce it. Security reports go straight to the maintainer's email and are never published.
 You'll get an answer as soon as possible (leave a contact email in the form), and the fix will be
 credited to you if you want.
 
@@ -17,7 +17,7 @@ live site.
 Se você encontrar um problema de segurança no Archivist (por exemplo, um jeito de ler ou alterar os
 decks de outra conta), reporte em particular pelo formulário de contato do site:
 <https://archivist.moe/#/feedback>, escolhendo o tipo **Segurança**, com os passos para
-reproduzir. Relatos de segurança vão direto para o e-mail do mantenedor (maintainer) e nunca são publicados. A
+reproduzir. Relatos de segurança vão direto para o e-mail do mantenedor e nunca são publicados. A
 resposta vem assim que possível (deixe um e-mail de contato no formulário), e a correção leva o
 seu crédito, se você quiser.
 

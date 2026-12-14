@@ -34,6 +34,12 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 1.2.0 (2026-12-14)
+
+-   **Rodapé sem o crédito nominal:** o rodapé deixa de mostrar o nome do lead dev, e os termos
+    de uso e a política de privacidade citam só "o mantenedor". Os termos têm data nova; nada
+    mudou no que eles permitem ou proíbem.
+
 ## 1.1.4 (2026-12-13)
 
 -   **Baixar imagem avisa quando falha:** se o arquivo PNG não puder ser gerado, os botões
@@ -456,10 +462,9 @@ Polimento de produto, segunda parte.
 
 ## 0.11.3 (2026-11-26)
 
--   Créditos: o rodapé mostra "Lead dev: maintainer (Omnidex)", e as
-    páginas de privacidade e termos identificam o mantenedor (maintainer,
-    lead dev). Autor registrado nos metadados do site, no README, no
-    SECURITY e na LICENSE.
+-   Créditos: o rodapé passa a mostrar o crédito do lead dev, e as
+    páginas de privacidade e termos identificam o mantenedor
+    (removido na 1.2.0).
 
 ## 0.11.2 (2026-11-24)
 
