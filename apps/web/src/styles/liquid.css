@@ -20,10 +20,19 @@
     isolation: isolate;
   }
 
-  /* O item ativo não tem fundo próprio: quem marca é a lente. */
+  /*
+   * Nenhum link tem fundo próprio, nem no hover: quem marca é a lente. Um fundo de hover
+   * por cima dela (opaco, mais escuro que a lente nos temas escuros) a escondia e fazia
+   * parecer que ela parava "atrás" do botão.
+   */
+  .app-header .app-nav__link,
+  .app-header .app-nav__link:hover,
   .app-header .app-nav__link[aria-current='page'] {
     background: none;
     box-shadow: none;
+  }
+
+  .app-header .app-nav__link[aria-current='page'] {
     color: var(--accent);
   }
 
@@ -40,7 +49,7 @@
     pointer-events: none;
     background:
       radial-gradient(120% 90% at 30% 0%, var(--glass-shine), transparent 65%),
-      linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass-lens);
+      linear-gradient(var(--accent-soft), var(--accent-soft)), var(--nav-lens);
     box-shadow:
       inset 0 1px 0 var(--glass-spec),
       inset 0 0 0 1px var(--accent-line),
@@ -83,7 +92,7 @@
   }
 }
 
-/* Cápsula flutuante: um pouco menos de respiro nos links, para a marca ficar no centro. */
+/* 1100 px ou mais: um pouco menos de respiro nos links, para a marca caber no centro. */
 @media (min-width: 1100px) {
   .app-header .app-nav__link {
     padding-inline: 12px;
@@ -91,62 +100,20 @@
 }
 
 /*
- * Desktop largo: o cabeçalho se descola das bordas e flutua como uma cápsula de vidro.
- * Respiro de 12 px em volta (incluído em `--header-offset`, para os painéis fixos e a
- * rolagem até âncoras), e a navegação e os botões a 12 px da borda: raios concêntricos.
+ * Cabeçalho de ponta a ponta (desktop, 760 px ou mais). Teve uma fase de cápsula flutuante
+ * no começo da 2.0; voltou às bordas da tela por decisão do mantenedor. Do vidro fica o
+ * filete especular no alto e uma linha dourada fina embaixo, que firma quando o conteúdo
+ * passa por baixo, junto com a sombra (só onde a rolagem dirige animações).
  */
-@media (min-width: 1100px) {
-  :root {
-    --header-float: 12px;
-    --header-offset: calc(var(--header-h, 0px) + var(--header-float));
-  }
-
-  /*
-   * Largura: 12 px das bordas até 1440 px, depois centrada. Mais estreita que isso, a
-   * navegação não cabe na coluna dela e a marca sai do centro (e2e/responsive.e2e.mjs).
-   */
-  .app-header {
-    top: var(--header-float);
-    margin: var(--header-float) max(12px, (100vw - 1440px) / 2) 0;
-    padding-inline: var(--space-3);
-    border: 1px solid var(--glass-rim);
-    border-radius: 999px;
-  }
-
+@media (min-width: 760px) {
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .app-header {
-      border-color: transparent;
+      border-bottom-color: transparent;
       box-shadow:
         inset 0 1px 0 var(--glass-spec),
-        inset 0 -1px 0 var(--glass-shine),
-        inset 0 0 0 1px var(--glass-gold-rim),
-        var(--glass-lift);
+        inset 0 -1px 0 var(--glass-gold-rim);
     }
 
-    .app-header::before {
-      border-radius: inherit;
-      /* Reflexo da "lente": luz entrando pelo alto, à esquerda. */
-      background:
-        radial-gradient(60% 140% at 22% -30%, var(--glass-shine), transparent 70%),
-        var(--glass-header);
-    }
-
-    /*
-     * Borda de rolagem: o conteúdo some num esmaecido antes de chegar ao respiro acima
-     * da cápsula (sem isso, as linhas passam "por fora" do vidro). Fixo na tela; o
-     * cabeçalho não tem transform/filter, então `fixed` vale para a janela.
-     */
-    .app-header::after {
-      content: '';
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: -2;
-      height: calc(var(--header-float) + var(--header-h, 64px) / 2);
-      pointer-events: none;
-      background: linear-gradient(var(--bg) 35%, transparent);
-    }
-
-    /* A sombra cresce quando o conteúdo passa por baixo (só onde a rolagem dirige animações). */
     @supports (animation-timeline: scroll()) {
       .app-header {
         animation: header-lift linear both;
@@ -161,16 +128,15 @@
   to {
     box-shadow:
       inset 0 1px 0 var(--glass-spec),
-      inset 0 -1px 0 var(--glass-shine),
-      inset 0 0 0 1px var(--accent-line),
+      inset 0 -1px 0 var(--accent-line),
       var(--glass-lift-strong);
   }
 }
 
 /*
- * Cabeçalho corrente (ui/running-head.ts): ao rolar o editor, a marca no centro da cápsula
+ * Cabeçalho corrente (ui/running-head.ts): ao rolar o editor, a marca no centro do cabeçalho
  * dá lugar ao nome do deck, como o título no alto das páginas de um livro. Só onde a marca
- * fica no centro (1280 px ou mais, glass.css); a marca volta ao receber foco do teclado.
+ * fica no centro (1340 px ou mais, glass.css); a marca volta ao receber foco do teclado.
  * Com o título, a coluna do meio vira o espaço que sobra entre a navegação e as
  * preferências: nome comprido corta com reticências, sem empurrar nada para fora.
  */
@@ -178,7 +144,7 @@
   display: none;
 }
 
-@media (min-width: 1280px) {
+@media (min-width: 1340px) {
   .app-header[data-running] {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
@@ -325,22 +291,18 @@
 
 /* "Mais contraste": borda firme, sem reflexo nem filete dourado translúcido. */
 @media (prefers-contrast: more) {
-  .app-header,
-  .app-header .app-nav::before {
-    border-color: var(--text);
-    box-shadow: inset 0 0 0 1px var(--text);
+  .app-header {
+    border-bottom-color: var(--text);
+    box-shadow: none;
     animation: none;
   }
 
-  .app-header::after,
+  .app-header .app-nav::before {
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+
   .intro-cards__card .foil::before,
   .card-detail__art .card-frame::after {
-    display: none;
-  }
-}
-
-@media print {
-  .app-header::after {
     display: none;
   }
 }

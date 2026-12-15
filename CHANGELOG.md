@@ -43,9 +43,9 @@ Redesenho do site inteiro: uma linguagem de livro e de arquivo, com vidro só na
 -   **Ornamento com contenção:** molduras retas de filete duplo, rubricas numeradas (o
     numeral em vermelho, como nos manuscritos), um ✧ como marca do site e o dourado reservado
     para ação e estado ativo.
--   **Cabeçalho em vidro:** no desktop ele flutua como uma cápsula, com uma lente que desliza
-    até o link apontado e uma sombra que cresce ao rolar. No editor, ao rolar, o nome do deck
-    sobe para o centro do cabeçalho.
+-   **Cabeçalho em vidro:** de ponta a ponta da tela, com uma lente que desliza até o link
+    apontado e uma sombra que cresce ao rolar. No editor, ao rolar, o nome do deck sobe para o
+    centro do cabeçalho.
 -   **Cartas com luz:** no topo da página inicial e no detalhe da carta, o reflexo segue o
     ponteiro e a carta inclina levemente (só o reflexo com "reduzir movimento").
 -   **Página inicial nova:** o nome grande com Champions do catálogo, os números do catálogo,

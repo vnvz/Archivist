@@ -921,8 +921,8 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
 - **Cabeçalho (0.11.2):** barra fixa no topo, sem o subtítulo da marca. A partir de 1100 px, grade
   `1fr auto 1fr` (navegação, marca, preferências): a marca fica no centro da página. Abaixo disso,
   a disposição clássica (marca à esquerda). Testados e descartados pelo mantenedor: cápsula flutuante
-  e subtítulo embaixo da marca. (Na 2.0.0 a cápsula flutuante voltou, aprovada pelo mantenedor com
-  a lente deslizante, e a grade passou a valer a partir de 1280 px; ver §5.30.) O Contador é item da navegação só no celular
+  e subtítulo embaixo da marca. (A 2.0.0 testou de novo a cápsula flutuante e o mantenedor
+  preferiu o cabeçalho de ponta a ponta; a grade passou a valer a partir de 1340 px; ver §5.30.) O Contador é item da navegação só no celular
   (`.app-nav__link--phone`); a rota abre em qualquer tela.
 - **Página inicial (0.11.2):** `Home.tsx` carrega as três listas (decks, wantlists, tierlists) e
   escolhe entre a apresentação (nada salvo) e o hub. Enquanto as listas carregam, nada é mostrado,
@@ -1126,16 +1126,18 @@ atrás do leque da página inicial).
 
 **Vidro líquido** (`styles/liquid.css`):
 
-- A partir de 1100 px o cabeçalho se descola das bordas e vira uma cápsula flutuante (12 px das
-  bordas até 1440 px, depois centrada), com reflexo especular dourado no alto, raios concêntricos
-  e um esmaecido acima dele (o conteúdo some antes de passar por fora do vidro). A sombra cresce
-  com a rolagem (`animation-timeline: scroll()`, onde houver suporte). A grade de três colunas
-  com a marca no centro vale a partir de 1280 px; entre 1100 e 1279 px, a disposição clássica.
+- O cabeçalho vai de ponta a ponta da tela (uma fase de cápsula flutuante foi testada e
+  descartada pelo mantenedor), com um filete especular no alto e uma linha dourada fina embaixo,
+  que firma junto com a sombra quando o conteúdo passa por baixo (`animation-timeline: scroll()`,
+  onde houver suporte). A grade de três colunas com a marca no centro vale a partir de 1340 px:
+  mais estreito, a navegação em inglês (~560 px) não cabe na coluna dela e a marca sai do centro.
 - **Lente deslizante** (`ui/nav-lens.ts`): uma só lente de vidro desliza até o link apontado
-  (mouse ou foco de teclado) e volta ao da página atual; o item ativo não tem fundo próprio.
+  (mouse ou foco de teclado) e volta ao da página atual. Nenhum link tem fundo próprio, nem no
+  hover: um fundo de hover por cima da lente a escondia nos temas escuros. A lente usa
+  `--nav-lens`, mais clara que o hover comum.
 - **Cabeçalho corrente** (`ui/running-head.ts`): no editor, quando o título do deck passa por
-  baixo do cabeçalho, o centro da cápsula troca a marca por "nome do deck · formato", como o
-  título no alto das páginas de um livro (só a partir de 1280 px; a marca volta ao receber foco;
+  baixo do cabeçalho, o centro dele troca a marca por "nome do deck · formato", como o
+  título no alto das páginas de um livro (só a partir de 1340 px; a marca volta ao receber foco;
   nome comprido corta com reticências). Só visual: o título continua na página.
 - **Luz que segue o ponteiro** (`ui/pointer-light.ts`): no leque da página inicial e na carta do
   diálogo de detalhe, um reflexo acompanha o ponteiro e a carta inclina até ~7°, com a sombra se
@@ -1167,15 +1169,19 @@ que letras o site foi composto, com o ano em algarismos romanos). O aviso comple
 fã fica no rodapé da página inicial (antes repetido acima dele); nas outras telas continua a faixa
 fina.
 
-**Telas 4:3 e intermediárias:** o cabeçalho compacto em uma linha (só o emblema, idioma só com o
-globo) vale de 760 a 1099 px, o que inclui 1024×768 (antes quebrava em duas linhas); nessa faixa a
-navegação não tem a trilha em volta, só a lente. Conferido sem rolagem horizontal em 800×600,
-844×390, 1024×768, 1100×825, 1280×800 e 1280×960; `e2e:account` e `e2e:binders` medem o cabeçalho
-também em 1024 e 1099 px.
+**Telas 4:3 e intermediárias:** de 760 a 1339 px o cabeçalho fica em uma linha, com o idioma só
+no globo; até 1099 px a marca vira só o emblema e a navegação perde a trilha em volta (fica só a
+lente). Isso inclui 1024×768 (antes quebrava em duas linhas) e 1100–1339 px com o botão da conta.
+Conferido sem rolagem horizontal em 800×600, 844×390, 1024×768, 1100×825, 1280×800 e 1280×960;
+`e2e:account` e `e2e:binders` medem o cabeçalho também em 1024 e 1099 px.
+
+**Fontes no build:** o Vite não embute fontes como `data:` (`assetsInlineLimit` em
+`vite.config.ts`): o subconjunto pequeno da Alice virava `data:` e a CSP de produção
+(`font-src 'self'`) o bloqueava.
 
 **Tokens novos** (`tokens.css`, nos três temas): `--iris`, `--wash-gold`, `--wash-iris`,
 `--ornament`, `--ornament-active`, `--star`, `--rubric`, `--grain-opacity` (grão de papel só no
-tema claro), `--glass-spec`, `--glass-gold-rim`, `--glass-lift`, `--glass-lift-strong`,
+tema claro), `--glass-spec`, `--glass-gold-rim`, `--glass-lift-strong`, `--nav-lens`,
 `--font-heading` e as durações `--dur-fast`/`--dur-base`/`--dur-slow` (140/220/420 ms).
 
 ## 6. Execução e implantação
