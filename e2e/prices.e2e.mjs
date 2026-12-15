@@ -25,7 +25,12 @@ async function audit(page, selector) {
       Promise.all(
         document
           .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          // Só as do relógio: as guiadas pela rolagem (cabeçalho, planisfério) não terminam sozinhas.
+          .filter(
+            (a) =>
+              a.timeline instanceof DocumentTimeline &&
+              a.effect?.getComputedTiming().iterations !== Infinity,
+          )
           .map((a) => a.finished.catch(() => undefined)),
       ),
       new Promise((resolve) => setTimeout(resolve, 2000)),

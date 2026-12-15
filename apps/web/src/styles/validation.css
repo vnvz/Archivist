@@ -159,8 +159,31 @@
   font-weight: 600;
 }
 
-/* O ícone não se separa da palavra ("✓ Válido"). */
-.deck-summary__item--validation .deck-summary__title {
+/*
+ * O ícone não se separa da palavra ("✓ Válido") e "Mão de exemplo" não quebra no meio:
+ * esses dois itens não encolhem abaixo do título (antes o título do status passava da
+ * borda do item em 1024–1280 px e "Sample / hand" ficava em duas linhas). Quem quebra
+ * linha são as estatísticas e o preço.
+ */
+.deck-summary__item--validation,
+.deck-summary__item--hand {
+  flex: none;
+}
+
+/* Estatísticas e preço dividem o espaço que sobra por igual, com linhas equilibradas
+ * (em 1024 px o preço quebrava em três linhas ao lado de estatísticas mais largas). */
+.deck-summary__item--stats,
+.deck-summary__item--price {
+  flex: 1 1 0;
+}
+
+.deck-summary__item--stats .deck-summary__text,
+.deck-summary__item--price .deck-summary__text {
+  text-wrap: balance;
+}
+
+.deck-summary__item--validation .deck-summary__title,
+.deck-summary__item--hand .deck-summary__title {
   white-space: nowrap;
 }
 

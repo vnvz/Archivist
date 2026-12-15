@@ -18,7 +18,8 @@ Segue a stack preferencial definida nas instruções do projeto:
 | Type-check | `tsc --noEmit` (TypeScript 5.8, modo estrito) | Em uso |
 
 Princípio: **nenhuma dependência sem justificativa**. Dependências de runtime: `react` e
-`react-dom` (web), `@fontsource-variable/cinzel` (web: fonte dos títulos, ver §5.6) e `elysia`
+`react-dom` (web), `@fontsource-variable/cinzel` e `@fontsource/alice` (web: fontes da marca e
+dos títulos, ver §5.6) e `elysia`
 (servidor). Validação de JSON externo, cliente HTTP, cache
 (IndexedDB), roteamento (hash), comunicação entre abas (`BroadcastChannel`) e compressão usam
 APIs nativas do navegador/Bun.
@@ -391,9 +392,13 @@ de propósito. Detalhes e medições em `IMPORT-EXPORT.md` §4.
   cor da barra do navegador (`<meta name="theme-color">`; o Nightframe padrão do celular tem uma
   meta própria). É um arquivo externo, não inline, porque a CSP só permite scripts da própria
   origem.
-- Fonte dos títulos: **Cinzel** (OFL-1.1) via `@fontsource-variable/cinzel`, empacotada pelo
-  Vite e servida pelo próprio site (sem Google Fonts: nada de requisição a terceiros nem
-  mudança na CSP). Só o subconjunto latino é baixado (~26 KB, `font-display: swap`); o texto
+- Fontes (OFL-1.1), empacotadas pelo Vite e servidas pelo próprio site (sem Google Fonts:
+  nada de requisição a terceiros nem mudança na CSP), só o subconjunto latino (`unicode-range`,
+  `font-display: swap`). **Cinzel** (`@fontsource-variable/cinzel`, ~26 KB, `--font-display`)
+  na marca e nos numerais romanos das rubricas: emblema e nome do cabeçalho, nome grande da
+  página inicial e inicial do avatar. **Alice** (`@fontsource/alice`, ~26 KB, `--font-heading`, desde
+  a 2.0.0) nos títulos de página, diálogo e seção. A Alice só tem o peso normal: os títulos
+  usam `font-weight: 400` e `font-synthesis: none` (negrito sintético borraria). O texto
   corrido continua na fonte do sistema.
 - Lista de decks: a faixa de cada cartão mostra a arte do Champion de maior nível do Material
   Deck (`features/decks/deck-champion.ts`, mesmo critério da exportação em imagem), usando a
@@ -901,8 +906,8 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
   Escala de controles: `--control-h` (40 px, padrão de botões, campos, seletores e trilho dos
   grupos segmentados), `--control-h-sm` (32 px: compactos, "fantasma", chips) e `--control-h-lg`
   (44 px: atalhos da página inicial); `--control-font` e `--control-font-sm`.
-- **Títulos em três níveis:** página/diálogo (fonte de exibição, 1,5rem), seção (fonte de
-  exibição, 1,125rem: zonas, seções da página inicial, rulings, prévia de impressão) e rótulo
+- **Títulos em três níveis:** página/diálogo (serifa de leitura, 1,75rem), seção (serifa de
+  leitura, 1,25rem: zonas, seções da página inicial, rulings, prévia de impressão) e rótulo
   (sem serifa, maiúsculas, apagado: `.field__label`, grupos, blocos de estatística, mão de
   exemplo, mesa). Classe genérica `.section-title` para títulos de seção novos.
 - **Campos:** um seletor base cobre todo campo digitável (inclusive `type="number"` e `input`
@@ -916,7 +921,8 @@ publicação em [`DEPLOYMENT.md`](DEPLOYMENT.md) §2.3.
 - **Cabeçalho (0.11.2):** barra fixa no topo, sem o subtítulo da marca. A partir de 1100 px, grade
   `1fr auto 1fr` (navegação, marca, preferências): a marca fica no centro da página. Abaixo disso,
   a disposição clássica (marca à esquerda). Testados e descartados pelo mantenedor: cápsula flutuante
-  e subtítulo embaixo da marca. O Contador é item da navegação só no celular
+  e subtítulo embaixo da marca. (A 2.0.0 testou de novo a cápsula flutuante e o mantenedor
+  preferiu o cabeçalho de ponta a ponta; a grade passou a valer a partir de 1340 px; ver §5.30.) O Contador é item da navegação só no celular
   (`.app-nav__link--phone`); a rota abre em qualquer tela.
 - **Página inicial (0.11.2):** `Home.tsx` carrega as três listas (decks, wantlists, tierlists) e
   escolhe entre a apresentação (nada salvo) e o hub. Enquanto as listas carregam, nada é mostrado,
@@ -1087,6 +1093,108 @@ Claude é um **arquivo**: nenhuma API da Anthropic, servidor, migração ou depe
   `aria-live` (`CopyButton` ganhou `onCopied`). Sem contagem de uso (`metagame` fora de `USAGE_PAGES`).
   Wantlists, torneios e binders guardam só os ids **deixados de fora** (`PickList`): itens novos entram
   por padrão, e sem exclusões a lista passada ao pacote é a mesma referência (nada é refeito à toa).
+
+### 5.30 Linguagem ornamental e vidro líquido (2.0.0, 2026-12-15)
+
+Redesenho do site inteiro (por isso a versão maior). Partiu da linguagem visual do site do
+ElysiaJS (o estilo, não as cores), foi conferido contra referências históricas (impressão
+de livros: Aldo Manúcio, Doves Press, Kelmscott, Tschichold, Bringhurst; rubricação de
+manuscritos; atlas celestes de Cellarius e Bayer; fichários de biblioteca; os princípios de
+Owen Jones em *The Grammar of Ornament*) e aplica os princípios do Liquid Glass da Apple só na
+camada de navegação. A paleta continua a do "Arquivo noturno" (§5.6), com um lavanda (`--iris`).
+
+**Regras de contenção** (o que vale para qualquer tela nova):
+
+1. Ornamento marca a estrutura (uma seção, um canto, uma abertura), nunca existe sozinho.
+   No máximo um ornamento de destaque por altura de tela; nas telas de uso, uma ideia por tela.
+2. Três tintas, três funções: **dourado** para a ação e o estado ativo (botões, links, item
+   atual, filetes de douração); **vermelho de rubrica** (`--rubric`) só nos numerais das seções;
+   **lavanda** como segunda tinta, para detalhes (ícones dos pilares). Marcadores e filetes de
+   apoio ficam neutros (`--border-strong`, `--ornament`).
+3. Douração é chapada: a palavra em destaque (`.ink`) é dourado liso, sem degradê.
+4. Molduras são retas, de filete duplo (como as de capa), com cantos iguais.
+5. Vidro só na navegação (cabeçalho, lente, menus, diálogos). O conteúdo fica em superfícies
+   firmes, que é onde mora o ornamento. Nada de vidro sobre vidro.
+6. A Alice não tem versaletes nem algarismos de texto: nada de versalete ou itálico sintético.
+
+**Primitivos** (`ui/Ornaments.tsx` + `styles/ornaments.css`, decorativos, ocultos do leitor de
+tela): `Sparkle` (✧, a "marca do impressor"; também como máscara CSS `--sparkle-mask`); `Frame`
+(moldura de filete duplo: borda e uma linha interna, ícone opcional no alto); `Rubric` (numeral
+romano em Cinzel na tinta de rubrica, filete neutro e rótulo em maiúsculas espaçadas); `Orrery`
+(planisfério inspirado na *Harmonia Macrocosmica* de Cellarius, em filete neutro e bem apagado
+atrás do leque da página inicial).
+
+**Vidro líquido** (`styles/liquid.css`):
+
+- O cabeçalho vai de ponta a ponta da tela (uma fase de cápsula flutuante foi testada e
+  descartada pelo mantenedor), com um filete especular no alto e uma linha dourada fina embaixo,
+  que firma junto com a sombra quando o conteúdo passa por baixo (`animation-timeline: scroll()`,
+  onde houver suporte). A grade de três colunas com a marca no centro vale a partir de 1340 px:
+  mais estreito, a navegação em inglês (~560 px) não cabe na coluna dela e a marca sai do centro.
+- **Lente deslizante** (`ui/nav-lens.ts`): uma só lente de vidro desliza até o link apontado
+  (mouse ou foco de teclado) e volta ao da página atual. Nenhum link tem fundo próprio, nem no
+  hover: um fundo de hover por cima da lente a escondia nos temas escuros. A lente usa
+  `--nav-lens`, mais clara que o hover comum.
+- **Cabeçalho corrente** (`ui/running-head.ts`): no editor, quando o título do deck passa por
+  baixo do cabeçalho, o centro dele troca a marca por "nome do deck · formato", como o
+  título no alto das páginas de um livro (só a partir de 1340 px; a marca volta ao receber foco;
+  nome comprido corta com reticências). Só visual: o título continua na página.
+- **Luz que segue o ponteiro** (`ui/pointer-light.ts`): no leque da página inicial e na carta do
+  diálogo de detalhe, um reflexo acompanha o ponteiro e a carta inclina até ~7°, com a sombra se
+  deslocando ao contrário. Um ouvinte por contêiner, atualizado uma vez por quadro, só com
+  ponteiro fino; com "reduzir movimento" fica só o reflexo.
+- O planisfério gira poucos graus com a rolagem (`animation-timeline: view()`).
+- Acessibilidade: "reduzir transparência" deixa as superfícies opacas (glass.css); "mais
+  contraste" troca o reflexo e o filete dourado por uma borda firme; "reduzir movimento" desliga
+  inclinação, giro e o crescer da lente. Os testes e2e que esperam animações terminarem ignoram
+  as guiadas pela rolagem (`a.timeline instanceof DocumentTimeline`), que só terminam rolando.
+
+**Página inicial (apresentação):** "Archivist" enorme em Cinzel sob um céu estático, com o leque
+de Champions logo abaixo (sem cobrir o nome); números do catálogo separados por ✧; uma declaração
+em serifa com uma só expressão em dourado; quatro pilares em `Frame`, com o texto começando na
+mesma altura (subgrid); o índice de recursos em **abas** (padrão de abas da WAI-ARIA, ativação
+automática, setas/Home/End; as inativas "a seco", com filete sem cor, e a ativa com filete
+dourado); e o convite final, sem moldura. Seções numeradas por rubricas de I a V. Em telas baixas
+entre 700 e 899 px (800×600, celular deitado) o topo volta às duas colunas, para o "Novo deck"
+ficar à vista.
+
+**Hub e lista de decks:** os cartões de deck viram fichas de catálogo, com um número de chamada
+decorativo (`features/decks/call-number.ts`: formato, primeira palavra do Champion e um número
+estável derivado do id; oculto do leitor de tela). No hub, o furo da haste da gaveta fecha a
+ficha, e cada linha (nome, Champion, data) fica sobre um filete, como as pautas das fichas
+(as pautas acompanham as linhas; uma grade de fundo cruzava o texto e foi descartada). Listas
+vazias do hub: um ✧ sobre uma linha em serifa. A faixa de boas-vindas usa a mesma moldura de
+filete duplo, com um ferro de canto (arco e losango) em cada canto interno, o único lugar do site
+com eles: na encadernação, o filete corre pelas bordas e o ferro marca os cantos.
+
+**Rodapé:** só na página inicial, um mapa do site (marca e três colunas) e um colofão (✧ e o mote
+"Vanitas vanitatum et omnia vanitas", marcado como latim para o leitor de tela, igual nos dois
+idiomas). O aviso completo de projeto de
+fã fica no rodapé da página inicial (antes repetido acima dele); nas outras telas continua a faixa
+fina.
+
+**Telas 4:3 e intermediárias:** de 760 a 1339 px o cabeçalho fica em uma linha, com o idioma só
+no globo; até 1099 px a marca vira só o emblema e a navegação perde a trilha em volta (fica só a
+lente). Isso inclui 1024×768 (antes quebrava em duas linhas) e 1100–1339 px com o botão da conta.
+Conferido sem rolagem horizontal em 800×600, 844×390, 1024×768, 1100×825, 1280×800 e 1280×960;
+`e2e:account` e `e2e:binders` medem o cabeçalho também em 1024 e 1099 px.
+
+**Legendas e polimento:** as artes sorteadas do índice e do convite final levam uma legenda
+(`.art-caption`, "Arte: nome da carta") no canto, sobre a arte, como a legenda do leque. Uma
+auditoria de geometria (sobreposição de irmãos, filho saindo do pai, texto cortado, padding
+assimétrico e conteúdo fora do centro em botões, em 1440, 1280, 1024, 800 e 390 px, temas
+escuro e claro, em todas as telas principais) guiou os ajustes listados no CHANGELOG da 2.0.0.
+Nas capturas de página inteira o brilho de fundo (fixo) só cobre a primeira tela, o que parece
+uma "emenda" que não existe na rolagem real.
+
+**Fontes no build:** o Vite não embute fontes como `data:` (`assetsInlineLimit` em
+`vite.config.ts`): o subconjunto pequeno da Alice virava `data:` e a CSP de produção
+(`font-src 'self'`) o bloqueava.
+
+**Tokens novos** (`tokens.css`, nos três temas): `--iris`, `--wash-gold`, `--wash-iris`,
+`--ornament`, `--ornament-active`, `--star`, `--rubric`, `--grain-opacity` (grão de papel só no
+tema claro), `--glass-spec`, `--glass-gold-rim`, `--glass-lift-strong`, `--nav-lens`,
+`--font-heading` e as durações `--dur-fast`/`--dur-base`/`--dur-slow` (140/220/420 ms).
 
 ## 6. Execução e implantação
 

@@ -21,6 +21,7 @@
 @import './stats.css'; /* Estatísticas do deck */
 @import './organize.css'; /* Favoritos, pastas, tags e versões do deck */
 @import './glass.css'; /* Linguagem visual de vidro */
+@import './ornaments.css'; /* Molduras, colchetes, divisores ✧, lavagens e destaque em gradiente */
 @import './motion.css'; /* Animações de abrir e fechar */
 @import './cards.css'; /* Cartas: foil, carregamento, tamanhos e cores por elemento */
 @import './transitions.css'; /* Troca de tela e troca de tema */
@@ -43,4 +44,5 @@
 @import './moved-notice.css'; /* Aviso de mudança de endereço */
 @import './compact-short.css'; /* Editores em telas baixas (4:3 pequenas) */
 @import './microinteractions.css'; /* Microinterações */
+@import './liquid.css'; /* Vidro líquido na navegação, lente deslizante e luz que segue o ponteiro */
 @import './phone-scale.css'; /* Texto menor no celular (por último: compensa os menus) */

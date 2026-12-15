@@ -48,9 +48,11 @@ body::before {
 /*
  * Desktop largo: cabeçalho em três colunas — navegação à esquerda, marca no centro
  * da página e preferências à direita. As laterais têm a mesma largura (`1fr`), então
- * a marca fica centralizada. Abaixo de 1100 px, a disposição clássica (marca à esquerda).
+ * a marca fica centralizada. Abaixo de 1340 px, a disposição clássica (marca à esquerda):
+ * mais estreito, a navegação em inglês (~560 px) não cabe na coluna dela e a marca sai do
+ * centro (medido em e2e/responsive.e2e.mjs).
  */
-@media (min-width: 1100px) {
+@media (min-width: 1340px) {
   .app-header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;

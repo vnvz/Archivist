@@ -38,33 +38,60 @@ body {
   color: var(--text);
 }
 
-/* Títulos de página e de diálogo na fonte de exibição. */
-.brand,
-.page-header h2,
-.modal__body > h2,
-.card-detail__header h2,
-.deck-card__name {
+/* Marca na Cinzel (identidade). */
+.brand {
   font-family: var(--font-display);
   font-weight: 600;
   letter-spacing: 0.02em;
 }
 
+/*
+ * Títulos de página e de diálogo na serifa de leitura. A Alice só tem o peso normal: sem
+ * negrito sintético (ficaria borrado), o peso vem do tamanho.
+ */
+.page-header h2,
+.modal__body > h2,
+.card-detail__header h2,
+.deck-card__name {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.005em;
+}
+
 .page-header h2 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
 }
 
 a {
   color: var(--accent);
+  /* Sublinhado de livro: fino, afastado da linha de base e meio apagado até o hover. */
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+
+/* Sem palavra sozinha na última linha dos parágrafos (onde o navegador sabe fazer). */
+p {
+  text-wrap: pretty;
 }
 
 a:hover {
   color: var(--accent-strong);
+  text-decoration-color: currentColor;
 }
 
 #app {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
 }
 
 h1,

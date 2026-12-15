@@ -34,6 +34,43 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 2.0.0 (2026-12-15)
+
+Redesenho do site inteiro: uma linguagem de livro e de arquivo, com vidro só na navegação.
+
+-   **Tipografia:** títulos de página, diálogo e seção numa serifa de leitura (Alice); a
+    Cinzel fica na marca e nos numerais das seções.
+-   **Ornamento com contenção:** molduras retas de filete duplo, rubricas numeradas (o
+    numeral em vermelho, como nos manuscritos), um ✧ como marca do site e o dourado reservado
+    para ação e estado ativo.
+-   **Cabeçalho em vidro:** de ponta a ponta da tela, com uma lente que desliza até o link
+    apontado e uma sombra que cresce ao rolar. No editor, ao rolar, o nome do deck sobe para o
+    centro do cabeçalho.
+-   **Cartas com luz:** no topo da página inicial e no detalhe da carta, o reflexo segue o
+    ponteiro e a carta inclina levemente (só o reflexo com "reduzir movimento").
+-   **Página inicial nova:** o nome grande com Champions do catálogo, os números do catálogo,
+    uma frase sobre o que o site faz, quatro princípios, o índice de recursos em abas e um
+    convite final. Rodapé com mapa do site e colofão.
+-   **Decks como fichas de biblioteca:** os cartões do hub e da lista de decks ganham um número
+    de chamada; no hub, cada linha da ficha fica sobre a sua pauta e a saudação ganha ferros
+    de canto na moldura. Listas vazias ficam com um ✧ no lugar da caixa tracejada.
+-   **Telas menores:** em 1024×768 o cabeçalho cabe em uma linha (antes eram duas), e em
+    telas baixas como 800×600 o botão "Novo deck" aparece sem rolar.
+-   **Legendas nas artes sorteadas:** a faixa do índice de recursos e a arte do convite final
+    dizem qual carta está ali ("Arte: …"), como a legenda do leque no topo.
+-   **Colofão:** o rodapé da página inicial fecha com "Vanitas vanitatum et omnia vanitas".
+-   **Polimento geral** (auditoria de alinhamento em 5 tamanhos de tela e 2 temas): os pilares
+    da página inicial alinham com a coluna do texto, o convite final não tem mais recuo, a
+    faixa do índice perde o canto assimétrico que sobrou, o colofão ganha o respiro que uma
+    regra do rodapé apagava, as ações do cartão de deck ficam em colunas, a faixa de resumo
+    do editor não estoura em 1024–1280 px, o formulário de wantlist não passa da borda do
+    detalhe da carta em 800 px, os links do topo da importação ficam juntos, o texto de
+    apresentação das listas tem o mesmo respiro em todas, a classe do Champion não quebra
+    sozinha numa linha e os ferros de canto não encostam no título no celular.
+-   **Testes:** os e2e que esperam animações terminarem ignoram as guiadas pela rolagem; o
+    teste de duplicar deck espera a cópia abrir antes de conferir (corrida antiga do teste);
+    o cabeçalho de uma linha é medido também em 1024 e 1099 px.
+
 ## 1.2.0 (2026-12-14)
 
 -   **Rodapé sem o crédito nominal:** o rodapé deixa de mostrar o nome do lead dev, e os termos

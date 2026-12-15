@@ -1,7 +1,7 @@
 // Verificação ponta a ponta da seção Binder (spec 12): criar, adicionar pelo "+" e pelo detalhe
 // da carta, mudar quantidade/edição/acabamento/condição, persistir, valor de referência,
 // exportar texto/CSV, importar com prévia, catálogo, lista (renomear, duplicar, excluir com
-// desfazer), axe nos três temas e larguras de 360/390/768 e 760–979 px.
+// desfazer), axe nos três temas e larguras de 360/390/768 e 760–1099 px.
 // Requer `bun run dev` (com /api/prices, para o valor). Uso: bun run e2e:binders
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -31,7 +31,12 @@ async function audit(page, selector = 'body') {
       Promise.all(
         document
           .getAnimations()
-          .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+          // Só as do relógio: as guiadas pela rolagem (cabeçalho, planisfério) não terminam sozinhas.
+          .filter(
+            (a) =>
+              a.timeline instanceof DocumentTimeline &&
+              a.effect?.getComputedTiming().iterations !== Infinity,
+          )
           .map((a) => a.finished.catch(() => undefined)),
       ),
       new Promise((resolve) => setTimeout(resolve, 2000)),
@@ -486,8 +491,8 @@ for (const width of [360, 390, 768]) {
   await ctx.close();
 }
 
-// ---------- Cabeçalho do desktop com o link novo (760–979 px) ----------
-for (const width of [760, 860, 979]) {
+// ---------- Cabeçalho do desktop com o link novo (760–1099 px) ----------
+for (const width of [760, 860, 979, 1024, 1099]) {
   const ctx = await browser.newContext({ viewport: { width, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(`${BASE}#/binders`);

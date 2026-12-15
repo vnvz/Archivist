@@ -77,12 +77,15 @@ export function ImportDeck({ into = null }: { readonly into?: DeckId | null }) {
     <section className="import-page" aria-labelledby="import-title">
       <div className="page-header">
         <h2 id="import-title">{t.title}</h2>
-        <a className="button button--ghost button--compact" href={routeHref({ name: 'backup' })}>
-          {m.backup.restoreLink}
-        </a>
-        <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
-          {t.myDecks}
-        </a>
+        {/* Os dois links juntos à direita (soltos, o do meio flutuava no centro da linha). */}
+        <div className="page-header__actions">
+          <a className="button button--ghost button--compact" href={routeHref({ name: 'backup' })}>
+            {m.backup.restoreLink}
+          </a>
+          <a className="button button--ghost button--compact" href={routeHref({ name: 'decks' })}>
+            {t.myDecks}
+          </a>
+        </div>
       </div>
       {data && snapshot ? (
         <Importer data={data} rulesets={snapshot.rulesets} into={into} />

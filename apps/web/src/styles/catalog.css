@@ -158,7 +158,9 @@
 
 .welcome__title {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis: none;
   font-size: 1.35rem;
 }
 

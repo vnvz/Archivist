@@ -31,6 +31,12 @@ export const en = {
     navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive sources.',
     footerFan: 'Fan project, not official.',
+    footerSiteMap: 'Site map',
+    footerBuild: 'Build',
+    footerCollect: 'Collect',
+    footerPlay: 'Play',
+    // Colofão da página inicial: o mote em latim (Eclesiastes 1:2), igual nos dois idiomas.
+    colophon: 'Vanitas vanitatum et omnia vanitas',
     version: (version: string) => `Version ${version}`,
     privacy: 'Privacy',
     terms: 'Terms',
@@ -122,6 +128,8 @@ export const en = {
     facts: ['Free', 'No sign-up required', 'Works offline'],
     heroCardsLabel: 'Champions from the catalog',
     heroCaption: (names: readonly string[]) => `Drawn from the catalog: ${names.join(' · ')}`,
+    /** Legenda das artes sorteadas (índice e convite final): qual carta está ali. */
+    artCaption: (name: string) => `Art: ${name}`,
     statsLabel: 'The catalog today',
     statCards: 'cards',
     statChampions: 'Champions',
@@ -144,6 +152,33 @@ export const en = {
     createBinder: 'Create a binder',
     noTierlists: 'No tierlists yet.',
     createTierlist: 'Create a tierlist',
+    statement: [
+      { text: 'A deckbuilder that checks your deck ' },
+      { text: 'against the official rules', ink: true },
+      { text: ' while you build, and takes the list ' },
+      { text: 'wherever you play' },
+      { text: '.' },
+    ],
+    pillarsLabel: 'Why Archivist',
+    rubrics: ['The catalog today', 'What it is', 'Principles', 'The index', 'Begin here'],
+    pillars: [
+      {
+        title: 'Official catalog',
+        text: 'Every card from the official database, with the official images, refreshed daily.',
+      },
+      {
+        title: 'Rules as you build',
+        text: 'Errors and warnings name the rule and the cards involved, for the format you pick.',
+      },
+      {
+        title: 'Anywhere you play',
+        text: 'Omnidex, plain text, an image, a link or Print & Play, from the same list.',
+      },
+      {
+        title: 'Yours, on any device',
+        text: 'Saved in your browser with no sign-up. Install it to use offline, or sign in to sync.',
+      },
+    ],
     featuresTitle: 'Everything Archivist does',
     groups: [
       {

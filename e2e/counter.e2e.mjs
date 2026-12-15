@@ -26,7 +26,12 @@ const live = page.locator('.counter p[aria-live="polite"]');
 
 /** A troca de tela usa View Transitions; durante a animação (~160 ms) a página não recebe toques. */
 const settle = () =>
-  page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'));
+  page.waitForFunction(() =>
+    document
+      .getAnimations()
+      // As guiadas pela rolagem ficam sempre "rodando"; só as do relógio contam.
+      .every((a) => !(a.timeline instanceof DocumentTimeline) || a.playState !== 'running'),
+  );
 
 async function hold(locator, ms) {
   const box = await locator.boundingBox();
@@ -376,7 +381,12 @@ async function audit(selector) {
     Promise.all(
       document
         .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        // Só as do relógio: as guiadas pela rolagem (cabeçalho, planisfério) não terminam sozinhas.
+        .filter(
+          (a) =>
+            a.timeline instanceof DocumentTimeline &&
+            a.effect?.getComputedTiming().iterations !== Infinity,
+        )
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );

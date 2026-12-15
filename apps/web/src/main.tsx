@@ -2,8 +2,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { registerServiceWorker } from './pwa/register';
-// Fonte dos títulos (Cinzel, OFL-1.1), servida pelo próprio site: ~26 KB, só quando usada.
+// Fontes servidas pelo próprio site, baixadas só quando usadas (OFL-1.1): Cinzel na marca
+// (~26 KB) e Alice nos títulos (~26 KB, só o subconjunto latino que a página usa).
 import '@fontsource-variable/cinzel';
+import '@fontsource/alice';
 // Folha de estilo por área, na ordem da cascata (styles/index.css).
 import './styles/index.css';
 import { installErrorReporting } from './errors/report-errors';

@@ -46,8 +46,28 @@
   --surface-glass: rgba(23, 27, 38, 0.8);
   --glass-track: rgba(255, 255, 255, 0.04);
   --glass-lens: rgba(255, 255, 255, 0.07);
+  /* Lente da navegação: mais clara que o hover comum, para ler qual link está sob ela. */
+  --nav-lens: rgba(255, 255, 255, 0.15);
+  /* Vidro líquido: reflexo especular no alto da borda e filete dourado (liquid.css). */
+  --glass-spec: rgba(255, 240, 200, 0.24);
+  --glass-gold-rim: rgba(217, 184, 103, 0.24);
+  --glass-lift-strong: 0 18px 44px -12px rgba(0, 0, 0, 0.85);
   --ambient-a: rgba(217, 184, 103, 0.09);
   --ambient-b: rgba(96, 120, 210, 0.08);
+  /*
+   * Linguagem ornamental (styles/ornaments.css): lavagens de cor nos cantos dos painéis,
+   * o lavanda que acompanha o dourado, filetes dos ornamentos e o destaque em gradiente
+   * de palavras-chave nos títulos.
+   */
+  --iris: #b3b8f2;
+  --wash-gold: rgba(217, 184, 103, 0.15);
+  --wash-iris: rgba(132, 144, 234, 0.15);
+  --ornament: #434b63;
+  --ornament-active: rgba(235, 205, 130, 0.7);
+  --star: rgba(236, 230, 214, 0.5);
+  --grain-opacity: 0;
+  /* Filetes das fichas de catálogo: margem em vermelho de rubrica e pautas apagadas. */
+  --rubric: #e88b7d;
   --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-2: 0 12px 28px -14px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.3);
   --shadow-3: 0 28px 64px -24px rgba(0, 0, 0, 0.85);
@@ -71,7 +91,13 @@
   --radius: 12px;
   --radius-lg: 16px;
   --radius-card: 4.5% / 3.2%;
+  /* Cinzel na marca e nos numerais romanos das rubricas; títulos na serifa de leitura. */
   --font-display: 'Cinzel Variable', 'Cinzel', Georgia, 'Times New Roman', serif;
+  --font-heading: 'Alice', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  /* Durações: resposta imediata, troca de estado e entrada de seção. */
+  --dur-fast: 0.14s;
+  --dur-base: 0.22s;
+  --dur-slow: 0.42s;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -127,8 +153,20 @@
   --surface-glass: rgba(255, 253, 248, 0.76);
   --glass-track: rgba(33, 30, 24, 0.05);
   --glass-lens: rgba(255, 255, 255, 0.85);
+  --nav-lens: rgba(255, 255, 255, 0.92);
+  --glass-spec: rgba(255, 255, 255, 0.95);
+  --glass-gold-rim: rgba(160, 120, 30, 0.22);
+  --glass-lift-strong: 0 18px 40px -12px rgba(60, 45, 15, 0.45);
   --ambient-a: rgba(200, 160, 60, 0.12);
   --ambient-b: rgba(120, 150, 220, 0.1);
+  --iris: #4b519e;
+  --wash-gold: rgba(160, 120, 30, 0.12);
+  --wash-iris: rgba(90, 100, 200, 0.1);
+  --ornament: #c2b597;
+  --ornament-active: rgba(120, 91, 14, 0.65);
+  --star: rgba(120, 91, 14, 0.35);
+  --grain-opacity: 0.05;
+  --rubric: #a63a2d;
   --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
   --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
   --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);
@@ -168,8 +206,20 @@
     --surface-glass: rgba(255, 253, 248, 0.76);
     --glass-track: rgba(33, 30, 24, 0.05);
     --glass-lens: rgba(255, 255, 255, 0.85);
+    --nav-lens: rgba(255, 255, 255, 0.92);
+    --glass-spec: rgba(255, 255, 255, 0.95);
+    --glass-gold-rim: rgba(160, 120, 30, 0.22);
+    --glass-lift-strong: 0 18px 40px -12px rgba(60, 45, 15, 0.45);
     --ambient-a: rgba(200, 160, 60, 0.12);
     --ambient-b: rgba(120, 150, 220, 0.1);
+    --iris: #4b519e;
+    --wash-gold: rgba(160, 120, 30, 0.12);
+    --wash-iris: rgba(90, 100, 200, 0.1);
+    --ornament: #c2b597;
+    --ornament-active: rgba(120, 91, 14, 0.65);
+    --star: rgba(120, 91, 14, 0.35);
+    --grain-opacity: 0.05;
+    --rubric: #a63a2d;
     --shadow-1: 0 1px 2px rgba(60, 45, 15, 0.08);
     --shadow-2: 0 12px 28px -16px rgba(60, 45, 15, 0.35), 0 2px 6px rgba(60, 45, 15, 0.08);
     --shadow-3: 0 28px 64px -24px rgba(40, 30, 10, 0.45);

@@ -1,0 +1,308 @@
+/* ---------- Vidro líquido: a camada de navegação ---------- */
+
+/*
+ * Segue os princípios do Liquid Glass da Apple, sem tentar imitar a refração:
+ * - o vidro é só da camada de navegação (cabeçalho, lente, menus, diálogos); o conteúdo
+ *   (molduras, rubricas, cartas) fica em superfícies firmes, onde mora o ornamento;
+ * - nada de vidro sobre vidro: a trilha da navegação dentro do cabeçalho é um preenchimento;
+ * - o dourado entra como reflexo especular na borda, não como tinta no vidro inteiro;
+ * - raios concêntricos (cápsula = metade da altura; a interna = externa − respiro);
+ * - a sombra cresce quando o conteúdo passa por baixo (rolagem);
+ * - uma só lente que desliza e se transforma entre os links, em vez de um fundo por item.
+ * Com "reduzir transparência", glass.css já deixa tudo opaco; com "mais contraste", a
+ * borda fica firme e o reflexo some (fim do arquivo).
+ */
+
+/* Lente deslizante da navegação (600 px ou mais; no celular a navegação é a barra de abas). */
+@media (min-width: 600px) {
+  .app-header .app-nav {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /*
+   * Nenhum link tem fundo próprio, nem no hover: quem marca é a lente. Um fundo de hover
+   * por cima dela (opaco, mais escuro que a lente nos temas escuros) a escondia e fazia
+   * parecer que ela parava "atrás" do botão.
+   */
+  .app-header .app-nav__link,
+  .app-header .app-nav__link:hover,
+  .app-header .app-nav__link[aria-current='page'] {
+    background: none;
+    box-shadow: none;
+  }
+
+  .app-header .app-nav__link[aria-current='page'] {
+    color: var(--accent);
+  }
+
+  .app-header .app-nav::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 3px;
+    bottom: 3px;
+    left: 0;
+    width: var(--lens-w, 0px);
+    translate: var(--lens-x, 0px) 0;
+    border-radius: 999px;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 90% at 30% 0%, var(--glass-shine), transparent 65%),
+      linear-gradient(var(--accent-soft), var(--accent-soft)), var(--nav-lens);
+    box-shadow:
+      inset 0 1px 0 var(--glass-spec),
+      inset 0 0 0 1px var(--accent-line),
+      var(--shadow-1);
+    opacity: 0;
+    scale: 0.92 0.8;
+    transition:
+      translate var(--dur-slow) var(--ease-settle),
+      width var(--dur-slow) var(--ease-settle),
+      scale var(--dur-base) var(--ease-settle),
+      opacity var(--dur-fast) ease-out;
+  }
+
+  /* "Materializa" crescendo da luz, em vez de só aparecer. */
+  .app-header .app-nav[data-lens]::before {
+    opacity: 1;
+    scale: 1;
+  }
+
+  .app-header .app-nav[data-lens-still]::before {
+    transition: none;
+  }
+}
+
+/*
+ * 760–1099 px (cabeçalho compacto em uma linha, layout.css): sem a trilha em volta dos
+ * links, só a lente. A borda e o respiro da trilha tiravam a folga mínima do cabeçalho
+ * (medida em e2e/account.e2e.mjs com o botão da conta em inglês).
+ */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .app-header .app-nav {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .app-header .app-nav::before {
+    top: 0;
+    bottom: 0;
+  }
+}
+
+/* 1100 px ou mais: um pouco menos de respiro nos links, para a marca caber no centro. */
+@media (min-width: 1100px) {
+  .app-header .app-nav__link {
+    padding-inline: 12px;
+  }
+}
+
+/*
+ * Cabeçalho de ponta a ponta (desktop, 760 px ou mais). Teve uma fase de cápsula flutuante
+ * no começo da 2.0; voltou às bordas da tela por decisão do mantenedor. Do vidro fica o
+ * filete especular no alto e uma linha dourada fina embaixo, que firma quando o conteúdo
+ * passa por baixo, junto com a sombra (só onde a rolagem dirige animações).
+ */
+@media (min-width: 760px) {
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .app-header {
+      border-bottom-color: transparent;
+      box-shadow:
+        inset 0 1px 0 var(--glass-spec),
+        inset 0 -1px 0 var(--glass-gold-rim);
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .app-header {
+        animation: header-lift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 160px;
+      }
+    }
+  }
+}
+
+@keyframes header-lift {
+  to {
+    box-shadow:
+      inset 0 1px 0 var(--glass-spec),
+      inset 0 -1px 0 var(--accent-line),
+      var(--glass-lift-strong);
+  }
+}
+
+/*
+ * Cabeçalho corrente (ui/running-head.ts): ao rolar o editor, a marca no centro do cabeçalho
+ * dá lugar ao nome do deck, como o título no alto das páginas de um livro. Só onde a marca
+ * fica no centro (1340 px ou mais, glass.css); a marca volta ao receber foco do teclado.
+ * Com o título, a coluna do meio vira o espaço que sobra entre a navegação e as
+ * preferências: nome comprido corta com reticências, sem empurrar nada para fora.
+ */
+.running-head {
+  display: none;
+}
+
+@media (min-width: 1340px) {
+  .app-header[data-running] {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .app-header .brand {
+    transition:
+      opacity var(--dur-base) ease,
+      translate var(--dur-base) var(--ease-settle);
+  }
+
+  .app-header[data-running] .brand:not(:focus-within) {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+
+  .running-head {
+    grid-area: brand;
+    justify-self: center;
+    display: block;
+    min-width: 0;
+    max-width: min(100%, 40ch);
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--font-heading);
+    font-size: 1.0625rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text);
+    pointer-events: none;
+    animation: running-in var(--dur-base) var(--ease-settle);
+  }
+
+  .app-header:has(.brand:focus-within) .running-head {
+    opacity: 0;
+  }
+}
+
+@keyframes running-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/* Reflexo e inclinação que seguem o ponteiro (ui/pointer-light.ts). */
+.intro-cards__card,
+.card-detail__art .card-frame {
+  --px: 0.5;
+  --py: 0.3;
+}
+
+.intro-cards__card .foil::before,
+.card-detail__art .card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    farthest-corner circle at calc(var(--px) * 100%) calc(var(--py) * 100%),
+    rgba(255, 250, 235, 0.55) 0%,
+    rgba(255, 250, 235, 0.16) 22%,
+    transparent 58%
+  );
+  transition: opacity var(--dur-base) ease-out;
+}
+
+.card-detail__art .card-frame {
+  position: relative;
+}
+
+.intro-cards__card[data-lit] .foil::before,
+.card-detail__art .card-frame[data-lit]::after {
+  opacity: 1;
+}
+
+/* Com o ponteiro em cima, o reflexo foil acompanha a luz, no sentido contrário. */
+.intro-cards__card[data-lit] .foil::after {
+  background-position: calc(20% + var(--px) * 50%) calc(20% + var(--py) * 50%);
+  transition: opacity var(--dur-fast) ease-out;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-cards__card,
+  .card-detail__art .card-frame {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition:
+      translate 0.35s var(--ease-settle),
+      rotate 0.35s var(--ease-settle),
+      transform 0.6s var(--ease-settle);
+  }
+
+  /* Enquanto acompanha o ponteiro, a inclinação responde rápido; ao sair, assenta devagar. */
+  .intro-cards__card[data-lit],
+  .card-detail__art .card-frame[data-lit] {
+    transition:
+      translate 0.35s var(--ease-settle),
+      rotate 0.35s var(--ease-settle),
+      transform 0.1s linear;
+  }
+
+  /* A sombra se desloca contra a inclinação: a carta parece erguida da mesa. */
+  .intro-cards__card[data-lit] {
+    box-shadow:
+      calc((0.5 - var(--px)) * 28px) calc((0.5 - var(--py)) * 28px + 18px) 40px -12px
+        rgba(0, 0, 0, 0.6),
+      var(--shadow-3);
+  }
+}
+
+/* O planisfério gira uns poucos graus com a rolagem (só onde o navegador sabe fazer). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* O orrery gira uns poucos graus enquanto o herói passa pela tela. */
+    .intro-cards__orrery {
+      animation: orrery-turn linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes orrery-turn {
+  from {
+    rotate: -6deg;
+  }
+
+  to {
+    rotate: 14deg;
+  }
+}
+
+/* "Reduzir movimento": a regra global (`*`) não alcança pseudo-elementos. */
+@media (prefers-reduced-motion: reduce) {
+  .app-header .app-nav::before {
+    transition: opacity var(--dur-fast) ease-out;
+    scale: 1;
+  }
+}
+
+/* "Mais contraste": borda firme, sem reflexo nem filete dourado translúcido. */
+@media (prefers-contrast: more) {
+  .app-header {
+    border-bottom-color: var(--text);
+    box-shadow: none;
+    animation: none;
+  }
+
+  .app-header .app-nav::before {
+    box-shadow: inset 0 0 0 1px var(--text);
+  }
+
+  .intro-cards__card .foil::before,
+  .card-detail__art .card-frame::after {
+    display: none;
+  }
+}

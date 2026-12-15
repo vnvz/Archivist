@@ -178,8 +178,8 @@ input[type='radio'] {
 
 /*
  * Títulos em três níveis (o mesmo em todas as telas):
- * 1. Página e diálogo: fonte de exibição, 1,5rem (`.page-header h2`, no início do arquivo).
- * 2. Seção: fonte de exibição, 1,125rem — zonas do deck e da wantlist, seções da página
+ * 1. Página e diálogo: serifa de leitura, 1,75rem (`.page-header h2`, em base.css).
+ * 2. Seção: serifa de leitura, 1,25rem — zonas do deck e da wantlist, seções da página
  *    inicial, rulings, prévia de impressão. Contagens ao lado ficam na fonte do texto.
  * 3. Rótulo: sem serifa, pequeno, em maiúsculas e apagado — campos e grupos dentro de
  *    uma seção (agrupamentos do deck, blocos de estatística, mão de exemplo, mesa).
@@ -188,10 +188,11 @@ input[type='radio'] {
 .deck-zone__title,
 .print-preview-title,
 .card-detail__info section > h3 {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.005em;
   line-height: 1.25;
 }
 

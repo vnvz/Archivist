@@ -125,7 +125,6 @@ export function Home() {
         />
       )}
 
-      <p className="home__fan muted small">{t.fanNote}</p>
       <CreateDeckDialog open={creating} onClose={() => setCreating(false)} />
     </div>
   );

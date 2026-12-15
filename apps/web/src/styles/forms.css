@@ -45,6 +45,14 @@
   margin: 0;
 }
 
+/*
+ * Parágrafo de apresentação logo abaixo do título da página: o mesmo respiro em todas as
+ * listas (antes, de ~14 px nas wantlists e Binders a ~36 px nos decks e no backup).
+ */
+.page-header + p.muted {
+  margin: 0 0 var(--space-4);
+}
+
 .alert {
   padding: var(--space-3);
   border-radius: var(--radius);

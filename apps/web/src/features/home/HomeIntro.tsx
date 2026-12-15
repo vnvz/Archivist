@@ -1,9 +1,13 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { getDefaultEdition } from '@ga-deckbuilder/core';
 import { useCatalogContext, type CatalogData } from '../../catalog/CatalogContext';
+import type { Messages } from '../../i18n/en';
 import { useI18n } from '../../i18n/store';
 import { routeHref, type Route } from '../../routing';
 import { BannerArt } from '../../ui/BannerArt';
+import { CatalogIcon, DevicesIcon, RulesIcon, ShareIcon } from '../../ui/icons';
+import { Frame, Orrery, Rubric } from '../../ui/Ornaments';
+import { usePointerLight } from '../../ui/pointer-light';
 import { editionImageUrl } from '../catalog-browser/format';
 import { elementAccent } from '../stats/element-colors';
 import { foilTier, type FoilTier } from '../../ui/foil';
@@ -32,10 +36,10 @@ interface Showcased {
 }
 
 /**
- * Apresentação para quem chega pela primeira vez (nada salvo): o que o site é, com
- * Champions de verdade do catálogo (sorteados a cada visita) no topo, nos grupos e no
- * convite final; os números do catálogo; um índice de tudo o que o site faz, agrupado
- * pelo momento de uso; e um convite para o primeiro deck.
+ * Apresentação para quem chega pela primeira vez (nada salvo): o nome grande com
+ * Champions de verdade do catálogo (sorteados a cada visita) na frente, os números do
+ * catálogo, uma declaração do que o site é, quatro pilares em moldura dupla, um índice de
+ * tudo o que o site faz em abas (um grupo por momento de uso) e um convite final.
  */
 export function HomeIntro(props: { readonly actions: ReactNode; readonly closing: ReactNode }) {
   const { m } = useI18n();
@@ -50,12 +54,12 @@ export function HomeIntro(props: { readonly actions: ReactNode; readonly closing
   return (
     <>
       <section className="home__hero intro-hero" aria-labelledby="home-title">
+        <h2 id="home-title" className="intro-hero__title">
+          {t.title}
+        </h2>
+        <HeroCards cards={hero} />
         <div className="intro-hero__text">
-          <p className="intro-hero__eyebrow">{t.eyebrow}</p>
-          <h2 id="home-title" className="intro-hero__title">
-            {t.title}
-          </h2>
-          <p className="intro-hero__lead">{t.lead}</p>
+          <p className="intro-hero__tagline">{t.eyebrow}</p>
           <div className="home__actions intro-hero__actions">{props.actions}</div>
           <ul className="intro-hero__facts">
             {t.facts.map((fact) => (
@@ -63,35 +67,175 @@ export function HomeIntro(props: { readonly actions: ReactNode; readonly closing
             ))}
           </ul>
         </div>
-        <HeroCards cards={hero} />
       </section>
 
       <CatalogNumbers data={data} />
 
+      <section className="intro-statement">
+        <Rubric numeral="II" className="intro-statement__rubric">
+          {t.rubrics[1]}
+        </Rubric>
+        <p className="intro-statement__text">
+          {t.statement.map((part, i) =>
+            part.ink ? (
+              <span key={i} className="ink">
+                {part.text}
+              </span>
+            ) : (
+              part.text
+            ),
+          )}
+        </p>
+        <p className="intro-statement__lead">{t.lead}</p>
+      </section>
+
+      <section className="intro-pillars" aria-labelledby="home-pillars">
+        <h3 id="home-pillars" className="visually-hidden">
+          {t.pillarsLabel}
+        </h3>
+        <Rubric numeral="III" className="intro-pillars__rubric">
+          {t.rubrics[2]}
+        </Rubric>
+        <ul className="intro-pillars__list">
+          {t.pillars.map((pillar, i) => (
+            <Frame key={pillar.title} as="li" icon={PILLAR_ICONS[i]} className="intro-pillar">
+              <h4 className="intro-pillar__title">{pillar.title}</h4>
+              <p className="intro-pillar__text">{pillar.text}</p>
+            </Frame>
+          ))}
+        </ul>
+      </section>
+
       <section className="intro-features" aria-labelledby="home-features">
+        <Rubric numeral="IV" className="intro-features__rubric">
+          {t.rubrics[3]}
+        </Rubric>
         <h3 id="home-features" className="intro-features__title">
           {t.featuresTitle}
         </h3>
-        {t.groups.map((group, i) => {
-          const art = showcase[HERO_CARDS + i];
+        <FeatureTabs groups={t.groups} arts={showcase.slice(HERO_CARDS, HERO_CARDS + 4)} />
+      </section>
+
+      <section className="intro-closing">
+        <div className="intro-closing__art" style={elementAccent(closingArt?.elements ?? [])}>
+          {closingArt && (
+            <>
+              <BannerArt imageUrl={closingArt.imageUrl} />
+              <span className="art-caption">{t.artCaption(closingArt.name)}</span>
+            </>
+          )}
+        </div>
+        <div className="intro-closing__body">
+          <Rubric numeral="V">{t.rubrics[4]}</Rubric>
+          <h3 id="home-closing" className="intro-closing__title">
+            {t.closingTitle}
+          </h3>
+          <p className="intro-closing__text">{t.closingText}</p>
+          <div className="home__actions intro-closing__actions">{props.closing}</div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** Ícones dos pilares, na ordem de `m.home.pillars`. */
+const PILLAR_ICONS = [
+  <CatalogIcon key="c" />,
+  <RulesIcon key="r" />,
+  <ShareIcon key="s" />,
+  <DevicesIcon key="d" />,
+];
+
+type Group = Messages['home']['groups'][number];
+
+/**
+ * Índice de recursos em abas: à esquerda os quatro grupos (número, nome e resumo), com
+ * filete dourado no ativo; à direita, numa moldura, a arte de um Champion e os recursos do
+ * grupo. Os painéis inativos ficam no documento, ocultos (`hidden`). Setas, Home e End
+ * trocam de aba (padrão de abas da WAI-ARIA, ativação automática).
+ */
+function FeatureTabs({
+  groups,
+  arts,
+}: {
+  readonly groups: readonly Group[];
+  readonly arts: readonly (Showcased | undefined)[];
+}) {
+  const { m } = useI18n();
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const select = (index: number) => {
+    const next = (index + groups.length) % groups.length;
+    setActive(next);
+    tabs.current[next]?.focus();
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const moves: Record<string, number> = {
+      ArrowDown: active + 1,
+      ArrowRight: active + 1,
+      ArrowUp: active - 1,
+      ArrowLeft: active - 1,
+      Home: 0,
+      End: groups.length - 1,
+    };
+    const target = moves[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    select(target);
+  };
+
+  return (
+    <div className="intro-tabs">
+      <div className="intro-tabs__list" role="tablist" aria-labelledby="home-features">
+        {groups.map((group, i) => (
+          <button
+            key={group.title}
+            ref={(element) => {
+              tabs.current[i] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`home-tab-${i}`}
+            className="intro-tab"
+            aria-selected={i === active}
+            aria-controls={`home-panel-${i}`}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+            onKeyDown={onKeyDown}
+          >
+            <span className="intro-tab__number" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span className="intro-tab__title">{group.title}</span>
+            <span className="intro-tab__intro">{group.intro}</span>
+          </button>
+        ))}
+      </div>
+      <Frame className="intro-tabs__frame" panelClassName="intro-tabs__panel">
+        {groups.map((group, i) => {
+          const art = arts[i];
           return (
-            <div key={group.title} className="intro-group">
-              <div className="intro-group__head">
-                <span className="intro-group__number" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
+            <div
+              key={group.title}
+              id={`home-panel-${i}`}
+              className="intro-group"
+              role="tabpanel"
+              aria-labelledby={`home-tab-${i}`}
+              hidden={i !== active}
+            >
+              <div className="intro-group__art" style={elementAccent(art?.elements ?? [])}>
+                <BannerArt imageUrl={art?.imageUrl} />
+                <span className="intro-group__name" aria-hidden="true">
+                  {group.title}
                 </span>
-                <h4 className="intro-group__title">{group.title}</h4>
-                <p className="intro-group__intro">{group.intro}</p>
-                <div className="intro-group__art" style={elementAccent(art?.elements ?? [])}>
-                  <BannerArt imageUrl={art?.imageUrl} />
-                </div>
+                {art && <span className="art-caption">{m.home.artCaption(art.name)}</span>}
               </div>
               <ul className="intro-group__items">
                 {group.items.map((item) => {
                   const route = item.link ? LINKS[item.link] : undefined;
                   return (
                     <li key={item.title} className="intro-feature">
-                      <h5 className="intro-feature__title">{item.title}</h5>
+                      <h4 className="intro-feature__title">{item.title}</h4>
                       <p className="intro-feature__text">{item.text}</p>
                       {route && item.action && (
                         <a className="intro-feature__link" href={routeHref(route)}>
@@ -108,25 +252,8 @@ export function HomeIntro(props: { readonly actions: ReactNode; readonly closing
             </div>
           );
         })}
-      </section>
-
-      <section
-        className="intro-closing"
-        aria-labelledby="home-closing"
-        style={elementAccent(closingArt?.elements ?? [])}
-      >
-        <div className="intro-closing__art" aria-hidden="true">
-          {closingArt && <BannerArt imageUrl={closingArt.imageUrl} />}
-        </div>
-        <div className="intro-closing__body">
-          <h3 id="home-closing" className="intro-closing__title">
-            {t.closingTitle}
-          </h3>
-          <p className="intro-closing__text">{t.closingText}</p>
-          <div className="home__actions intro-closing__actions">{props.closing}</div>
-        </div>
-      </section>
-    </>
+      </Frame>
+    </div>
   );
 }
 
@@ -170,9 +297,12 @@ function pickChampions(data: CatalogData | null, seed: number, count: number): S
 function HeroCards({ cards }: { readonly cards: readonly Showcased[] }) {
   const { m } = useI18n();
   const middle = cards[1];
+  const fan = useRef<HTMLDivElement>(null);
+  usePointerLight(fan, { selector: '.intro-cards__card', maxTilt: 7 });
   return (
     <figure className="intro-cards" style={elementAccent(middle?.elements ?? [])}>
-      <div className="intro-cards__fan" role="img" aria-label={m.home.heroCardsLabel}>
+      <Orrery className="intro-cards__orrery" />
+      <div className="intro-cards__fan" role="img" aria-label={m.home.heroCardsLabel} ref={fan}>
         {Array.from({ length: HERO_CARDS }, (_, i) => {
           const card = cards[i];
           return (
@@ -214,6 +344,9 @@ function CatalogNumbers({ data }: { readonly data: CatalogData | null }) {
   }, [data, t]);
   return (
     <section className="intro-numbers" aria-label={t.statsLabel}>
+      <Rubric numeral="I" className="intro-numbers__rubric">
+        {t.rubrics[0]}
+      </Rubric>
       <dl className="intro-numbers__list">
         {stats.map((stat) => (
           <div key={stat.label} className="intro-numbers__item">

@@ -125,5 +125,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // Fontes sempre como arquivo: o Vite embutia o subconjunto pequeno da Alice (< 4 KB) como
+    // `data:`, e a CSP de produção (`font-src 'self'`) bloqueava. Demais assets seguem o padrão.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
   },
 });

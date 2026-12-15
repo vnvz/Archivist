@@ -611,7 +611,7 @@ try {
     (await a.page.evaluate(() => localStorage.getItem('archivist-auth'))) === null,
   );
 
-  // Tablet (760–979 px): o cabeçalho fica em uma linha só, com o botão "Entrar" (A, que
+  // Tablet (760–1099 px): o cabeçalho fica em uma linha só, com o botão "Entrar" (A, que
   // saiu) ou o avatar (B). Em 2026-12-05, em produção, "Sign in" ia até 844 px numa tela
   // de 768. Além de não rolar, exige folga: as fontes do Linux da CI saíram ~39 px mais
   // largas que as do Windows (e2e:decks em 768 px).
@@ -621,7 +621,7 @@ try {
   ]) {
     for (const lang of ['en', 'pt-BR']) {
       await device.page.locator('.language-select select').selectOption(lang);
-      for (const width of [760, 768, 979]) {
+      for (const width of [760, 768, 979, 1024, 1099]) {
         await device.page.setViewportSize({ width, height: 1024 });
         const fit = await device.page.evaluate(() => {
           const nav = document.querySelector('.app-nav').getBoundingClientRect();
