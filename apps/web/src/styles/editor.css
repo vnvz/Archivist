@@ -152,8 +152,16 @@
     column-gap: var(--space-2);
   }
 
+  /* Só a seta: um botão quadrado, com a seta no centro e na altura do título. */
   .editor-header__back {
-    padding-inline: var(--space-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 1.125rem;
+    line-height: 1;
   }
 
   .editor-header__back-text {

@@ -21,7 +21,7 @@ import { navigate, routeHref } from '../../routing';
 import { BannerArt } from '../../ui/BannerArt';
 import { BrandMark } from '../../ui/BrandMark';
 import { CopyIcon, FolderIcon, PencilIcon, TrashIcon } from '../../ui/icons';
-import { callNumber } from './call-number';
+import { callNumber, championLine } from './call-number';
 import { deckChampion } from './deck-champion';
 import { elementAccent } from '../stats/element-colors';
 import { useDeckValidation } from '../deck-editor/validation';
@@ -362,7 +362,7 @@ function DeckCard(props: {
           {deck.name}
         </a>
         <p className="deck-card__champion small">
-          {champion ? [champion.name, champion.classes].filter(Boolean).join(' · ') : t.noChampion}
+          {champion ? championLine(champion) : t.noChampion}
         </p>
         {(deck.folder || deck.tags.length > 0) && (
           <p className="deck-card__org small">

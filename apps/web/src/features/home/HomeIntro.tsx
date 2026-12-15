@@ -117,12 +117,13 @@ export function HomeIntro(props: { readonly actions: ReactNode; readonly closing
       </section>
 
       <section className="intro-closing">
-        <div
-          className="intro-closing__art"
-          aria-hidden="true"
-          style={elementAccent(closingArt?.elements ?? [])}
-        >
-          {closingArt && <BannerArt imageUrl={closingArt.imageUrl} />}
+        <div className="intro-closing__art" style={elementAccent(closingArt?.elements ?? [])}>
+          {closingArt && (
+            <>
+              <BannerArt imageUrl={closingArt.imageUrl} />
+              <span className="art-caption">{t.artCaption(closingArt.name)}</span>
+            </>
+          )}
         </div>
         <div className="intro-closing__body">
           <Rubric numeral="V">{t.rubrics[4]}</Rubric>
@@ -160,6 +161,7 @@ function FeatureTabs({
   readonly groups: readonly Group[];
   readonly arts: readonly (Showcased | undefined)[];
 }) {
+  const { m } = useI18n();
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const select = (index: number) => {
@@ -226,6 +228,7 @@ function FeatureTabs({
                 <span className="intro-group__name" aria-hidden="true">
                   {group.title}
                 </span>
+                {art && <span className="art-caption">{m.home.artCaption(art.name)}</span>}
               </div>
               <ul className="intro-group__items">
                 {group.items.map((item) => {

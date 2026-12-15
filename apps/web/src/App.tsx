@@ -321,41 +321,13 @@ export function App() {
           {route.name === 'home' && (
             <p className="app-footer__colophon">
               <Sparkle className="app-footer__device" />
-              {m.app.colophon(romanYear(new Date().getFullYear()))}
+              <span lang="la">{m.app.colophon}</span>
             </p>
           )}
         </footer>
       </PricesProvider>
     </CatalogProvider>
   );
-}
-
-/** Ano em algarismos romanos, para o colofão (ex.: 2026 → MMXXVI). */
-function romanYear(year: number): string {
-  const numerals: readonly [number, string][] = [
-    [1000, 'M'],
-    [900, 'CM'],
-    [500, 'D'],
-    [400, 'CD'],
-    [100, 'C'],
-    [90, 'XC'],
-    [50, 'L'],
-    [40, 'XL'],
-    [10, 'X'],
-    [9, 'IX'],
-    [5, 'V'],
-    [4, 'IV'],
-    [1, 'I'],
-  ];
-  let rest = year;
-  let out = '';
-  for (const [value, symbol] of numerals) {
-    while (rest >= value) {
-      out += symbol;
-      rest -= value;
-    }
-  }
-  return out;
 }
 
 /** Mapa do site no rodapé da página inicial: a marca e as seções em três colunas. */

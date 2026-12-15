@@ -35,7 +35,8 @@ export const en = {
     footerBuild: 'Build',
     footerCollect: 'Collect',
     footerPlay: 'Play',
-    colophon: (year: string) => `Set in Cinzel and Alice, ${year}.`,
+    // Colofão da página inicial: o mote em latim (Eclesiastes 1:2), igual nos dois idiomas.
+    colophon: 'Vanitas vanitatum et omnia vanitas',
     version: (version: string) => `Version ${version}`,
     privacy: 'Privacy',
     terms: 'Terms',
@@ -127,6 +128,8 @@ export const en = {
     facts: ['Free', 'No sign-up required', 'Works offline'],
     heroCardsLabel: 'Champions from the catalog',
     heroCaption: (names: readonly string[]) => `Drawn from the catalog: ${names.join(' · ')}`,
+    /** Legenda das artes sorteadas (índice e convite final): qual carta está ali. */
+    artCaption: (name: string) => `Art: ${name}`,
     statsLabel: 'The catalog today',
     statCards: 'cards',
     statChampions: 'Champions',

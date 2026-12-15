@@ -198,11 +198,16 @@ a.deck-card__name:focus-visible {
   background: currentColor;
 }
 
+/*
+ * Ações em colunas iguais: num cartão estreito elas quebram em 2×2 alinhadas (antes, em
+ * linha com quebra, "Excluir" ia para a direita e as linhas ficavam desencontradas).
+ */
 .deck-card__actions {
   position: relative;
   z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(132px, calc(50% - 2px)), 1fr));
+  justify-items: start;
   gap: 2px;
   margin-top: auto;
   padding: var(--space-1) var(--space-2);
@@ -222,10 +227,6 @@ a.deck-card__name:focus-visible {
   width: 16px;
   height: 16px;
   flex: none;
-}
-
-.deck-card__actions .button--danger-text {
-  margin-left: auto;
 }
 
 .deck-card--unreadable .deck-card__body {

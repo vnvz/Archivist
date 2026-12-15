@@ -1161,11 +1161,15 @@ ficar à vista.
 **Hub e lista de decks:** os cartões de deck viram fichas de catálogo, com um número de chamada
 decorativo (`features/decks/call-number.ts`: formato, primeira palavra do Champion e um número
 estável derivado do id; oculto do leitor de tela). No hub, o furo da haste da gaveta fecha a
-ficha. Listas vazias do hub: um ✧ sobre uma linha em serifa. A faixa de boas-vindas usa a mesma
-moldura de filete duplo.
+ficha, e cada linha (nome, Champion, data) fica sobre um filete, como as pautas das fichas
+(as pautas acompanham as linhas; uma grade de fundo cruzava o texto e foi descartada). Listas
+vazias do hub: um ✧ sobre uma linha em serifa. A faixa de boas-vindas usa a mesma moldura de
+filete duplo, com um ferro de canto (arco e losango) em cada canto interno, o único lugar do site
+com eles: na encadernação, o filete corre pelas bordas e o ferro marca os cantos.
 
-**Rodapé:** só na página inicial, um mapa do site (marca e três colunas) e um colofão (✧ e com
-que letras o site foi composto, com o ano em algarismos romanos). O aviso completo de projeto de
+**Rodapé:** só na página inicial, um mapa do site (marca e três colunas) e um colofão (✧ e o mote
+"Vanitas vanitatum et omnia vanitas", marcado como latim para o leitor de tela, igual nos dois
+idiomas). O aviso completo de projeto de
 fã fica no rodapé da página inicial (antes repetido acima dele); nas outras telas continua a faixa
 fina.
 
@@ -1174,6 +1178,14 @@ no globo; até 1099 px a marca vira só o emblema e a navegação perde a trilha
 lente). Isso inclui 1024×768 (antes quebrava em duas linhas) e 1100–1339 px com o botão da conta.
 Conferido sem rolagem horizontal em 800×600, 844×390, 1024×768, 1100×825, 1280×800 e 1280×960;
 `e2e:account` e `e2e:binders` medem o cabeçalho também em 1024 e 1099 px.
+
+**Legendas e polimento:** as artes sorteadas do índice e do convite final levam uma legenda
+(`.art-caption`, "Arte: nome da carta") no canto, sobre a arte, como a legenda do leque. Uma
+auditoria de geometria (sobreposição de irmãos, filho saindo do pai, texto cortado, padding
+assimétrico e conteúdo fora do centro em botões, em 1440, 1280, 1024, 800 e 390 px, temas
+escuro e claro, em todas as telas principais) guiou os ajustes listados no CHANGELOG da 2.0.0.
+Nas capturas de página inteira o brilho de fundo (fixo) só cobre a primeira tela, o que parece
+uma "emenda" que não existe na rolagem real.
 
 **Fontes no build:** o Vite não embute fontes como `data:` (`assetsInlineLimit` em
 `vite.config.ts`): o subconjunto pequeno da Alice virava `data:` e a CSP de produção

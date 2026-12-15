@@ -12,7 +12,7 @@ import {
   type Wantlist,
 } from '@ga-deckbuilder/core';
 import { useAccount } from '../../account/account';
-import { callNumber } from '../decks/call-number';
+import { callNumber, championLine } from '../decks/call-number';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { routeHref, type Route } from '../../routing';
@@ -158,9 +158,7 @@ function HubDeck({ deck }: { readonly deck: Deck }) {
           {deck.name}
         </a>
         <p className="deck-card__champion small">
-          {champion
-            ? [champion.name, champion.classes].filter(Boolean).join(' · ')
-            : m.deckList.noChampion}
+          {champion ? championLine(champion) : m.deckList.noChampion}
         </p>
         <p className="muted small hub-card__date">{m.deckList.changed(dateTime(deck.updatedAt))}</p>
         <span className="catalog-card__hole" aria-hidden="true" />

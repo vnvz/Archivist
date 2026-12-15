@@ -427,7 +427,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-6);
   margin: 0;
-  padding: var(--space-3) 0 0 var(--space-2);
+  padding: var(--space-3) 0 0;
   list-style: none;
 }
 
@@ -566,7 +566,8 @@
   position: relative;
   height: 132px;
   overflow: hidden;
-  border-radius: 12px 36px 6px 6px;
+  /* Concêntrico com o painel (raio da moldura − respiro), igual nos quatro cantos. */
+  border-radius: var(--radius-sm);
   background: linear-gradient(150deg, var(--surface-3), var(--surface-2));
 }
 
@@ -575,6 +576,27 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg, rgb(0 0 0 / 0.62), transparent 70%);
+}
+
+/*
+ * Legenda das artes sorteadas (índice e convite final): qual carta está ali, como a do
+ * leque no topo. Pequena, no canto de baixo à direita, sobre a arte.
+ */
+.art-caption {
+  position: absolute;
+  z-index: 1;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-3));
+  overflow: hidden;
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* Sobre a arte, igual nos três temas. */
+  color: rgb(246 241 228 / 0.85);
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.8);
 }
 
 .intro-group__name {
@@ -669,10 +691,11 @@
   mask-image: linear-gradient(90deg, transparent, #000 55%);
 }
 
+/* O texto alinha com a coluna da página (sem recuo à esquerda): a seção não tem moldura. */
 .intro-closing__body {
   position: relative;
   max-width: 56%;
-  padding: clamp(24px, 4vw, 44px);
+  padding: clamp(24px, 4vw, 44px) 0;
 }
 
 .intro-closing__title {
@@ -873,6 +896,12 @@
     max-width: none;
     padding-top: 0;
   }
+
+  /* A faixa some para baixo (máscara): a legenda vai para o alto. */
+  .intro-closing__art .art-caption {
+    top: var(--space-2);
+    bottom: auto;
+  }
 }
 
 /*
@@ -882,6 +911,7 @@
  */
 /* Saudação: a mesma moldura de filete duplo das seções da inicial (ornaments.css, .frame). */
 .hub__intro {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -895,6 +925,33 @@
   box-shadow:
     inset 0 0 0 5px var(--surface),
     inset 0 0 0 6px color-mix(in srgb, var(--ornament) 75%, transparent);
+}
+
+/*
+ * Ferros de canto: na encadernação, o filete corre pelas bordas e um ferro marca cada canto.
+ * Só aqui (a moldura da saudação do hub), dentro do filete interno: um arco que acompanha a
+ * curva da moldura e um losango. Um só pseudo-elemento, uma máscara por canto.
+ */
+.hub__intro::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ornament) 85%, transparent);
+  -webkit-mask:
+    var(--corner-tl) top left / 14px no-repeat,
+    var(--corner-tr) top right / 14px no-repeat,
+    var(--corner-br) bottom right / 14px no-repeat,
+    var(--corner-bl) bottom left / 14px no-repeat;
+  mask:
+    var(--corner-tl) top left / 14px no-repeat,
+    var(--corner-tr) top right / 14px no-repeat,
+    var(--corner-br) bottom right / 14px no-repeat,
+    var(--corner-bl) bottom left / 14px no-repeat;
+  --corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate(0 8 8)'%3E%3Cpath d='M1.5 15V7a5.5 5.5 0 0 1 5.5-5.5h8' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M7.5 5 10 7.5 7.5 10 5 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate(90 8 8)'%3E%3Cpath d='M1.5 15V7a5.5 5.5 0 0 1 5.5-5.5h8' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M7.5 5 10 7.5 7.5 10 5 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate(180 8 8)'%3E%3Cpath d='M1.5 15V7a5.5 5.5 0 0 1 5.5-5.5h8' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M7.5 5 10 7.5 7.5 10 5 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
+  --corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg transform='rotate(270 8 8)'%3E%3Cpath d='M1.5 15V7a5.5 5.5 0 0 1 5.5-5.5h8' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3Cpath d='M7.5 5 10 7.5 7.5 10 5 7.5Z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 .hub__title {
@@ -962,6 +1019,15 @@
 
 .hub-card .deck-card__name {
   font-size: 1.05rem;
+}
+
+/*
+ * Pautas: as fichas de catálogo eram vendidas pautadas, e cada linha da ficha fica sobre a
+ * sua pauta (um filete sob cada linha, nunca uma grade de fundo que cruze o texto).
+ */
+.hub-card .deck-card__body > :is(.deck-card__name, .deck-card__champion, .hub-card__date) {
+  padding-bottom: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
 .hub__lists {
@@ -1051,8 +1117,9 @@
 }
 
 @media (max-width: 599px) {
+  /* Respiro maior que os ferros de canto (9 + 14 px), para o título não encostar neles. */
   .hub__intro {
-    padding: var(--space-4);
+    padding: var(--space-6);
   }
 
   .home .hub__actions {

@@ -31,7 +31,8 @@ export const ptBR: Messages = {
     footerBuild: 'Montar',
     footerCollect: 'Colecionar',
     footerPlay: 'Jogar',
-    colophon: (year: string) => `Composto em Cinzel e Alice, ${year}.`,
+    // Colofão da página inicial: o mote em latim (Eclesiastes 1:2), igual nos dois idiomas.
+    colophon: 'Vanitas vanitatum et omnia vanitas',
     version: (version: string) => `Versão ${version}`,
     privacy: 'Privacidade',
     terms: 'Termos',
@@ -124,6 +125,8 @@ export const ptBR: Messages = {
     facts: ['Gratuito', 'Sem cadastro necessário', 'Funciona offline'],
     heroCardsLabel: 'Champions do catálogo',
     heroCaption: (names: readonly string[]) => `Sorteados do catálogo: ${names.join(' · ')}`,
+    /** Legenda das artes sorteadas (índice e convite final): qual carta está ali. */
+    artCaption: (name: string) => `Arte: ${name}`,
     statsLabel: 'O catálogo hoje',
     statCards: 'cartas',
     statChampions: 'Champions',

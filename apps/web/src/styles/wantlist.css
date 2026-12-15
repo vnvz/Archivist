@@ -84,9 +84,15 @@
   font-weight: 600;
 }
 
+/*
+ * `minmax(0, 1fr)`: sem isso a coluna implícita do grid cresce até o conteúdo mínimo (o
+ * nome comprido de uma edição no seletor) e o formulário passava ~26 px da borda do
+ * diálogo da carta em 800 px.
+ */
 .want-add,
 .binder-add {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin-top: var(--space-2);
 }
@@ -96,6 +102,7 @@
   padding: 0;
   border: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
 }
 
@@ -118,5 +125,11 @@
 
 .want-picker {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
+}
+
+.want-add select,
+.binder-add select {
+  max-width: 100%;
 }

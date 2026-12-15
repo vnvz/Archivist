@@ -420,7 +420,8 @@
 }
 
 /* Colofão (fim de livro): a marca do impressor (✧) e com que letras o site foi composto. */
-.app-footer__colophon {
+/* `.app-footer p` zera a margem de todo parágrafo do rodapé: aqui precisa vencer. */
+.app-footer .app-footer__colophon {
   display: flex;
   flex-direction: column;
   align-items: center;
