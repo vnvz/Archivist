@@ -33,6 +33,8 @@ import {
 import { useTierlistList } from './useTierlistList';
 import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 import { SEARCH_MAX_LENGTH } from '../../ui/search';
+import { CopyIcon, PencilIcon, TrashIcon } from '../../ui/icons';
+import { listCallNumber } from '../decks/call-number';
 
 type DialogState =
   | { readonly kind: 'none' }
@@ -147,6 +149,7 @@ export function TierlistList() {
                   className="button button--ghost button--danger-text"
                   onClick={() => askDelete(record.id, t.unreadable)}
                 >
+                  <TrashIcon />
                   {m.common.delete}
                 </button>
               </div>
@@ -206,6 +209,9 @@ function TierlistCard(props: {
         </span>
       </div>
       <div className="deck-card__body">
+        <p className="catalog-card__call" aria-hidden="true">
+          {listCallNumber(m.deckList.callCodes.tierlist, tierlist.id, tierlist.name)}
+        </p>
         <a className="deck-card__name" href={routeHref({ name: 'tierlist', id: tierlist.id })}>
           {tierlist.name}
         </a>
@@ -219,9 +225,11 @@ function TierlistCard(props: {
       </div>
       <div className="deck-card__actions">
         <button type="button" className="button button--ghost" onClick={props.onRename}>
+          <PencilIcon />
           {m.deckList.rename}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
+          <CopyIcon />
           {m.deckList.duplicate}
         </button>
         <button
@@ -229,6 +237,7 @@ function TierlistCard(props: {
           className="button button--ghost button--danger-text"
           onClick={props.onDelete}
         >
+          <TrashIcon />
           {m.common.delete}
         </button>
       </div>

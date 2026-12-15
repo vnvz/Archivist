@@ -617,6 +617,26 @@ Champion ou validação. Especificação do mantenedor (2026-11-19).
   numa placa de vidro, − e + em lentes, botão do meio e "Desfazer" em vidro, com blur real onde há
   suporte; com "reduzir transparência", placas e lentes ficam opacas e a fumaça continua (é ela
   que identifica o jogador). Vale nos três temas; contraste conferido pelo axe em cada um.
+- **Mostrador** (2.1.0, 2026-12-15, §5.30): cada jogador passou a ter uma tinta de rubricação
+  (jogador 1 `--focus`, azul; jogador 2 `--rubric`, vermelho, como as iniciais alternadas dos
+  manuscritos), e o dourado ficou só no botão do meio, que é ação. A placa virou um disco de vidro
+  de filete duplo com uma escala graduada de 30 traços (como a borda de um astrolábio) e um índice
+  que anda um traço por ponto de dano: uma volta inteira são 30 de dano, a vida do Champion mais
+  resistente (decisão do mantenedor); o ângulo não volta a zero em 30, para seguir em frente. O
+  número é gravado em Cinzel (a exceção dos numerais das rubricas); com três algarismos, encolhe.
+  O botão do meio é o selo ✧ sobre uma divisa de filete duplo. No celular deitado (altura até
+  560 px), cada disco desliza para a direita de quem joga, em diagonal, e o selo fica livre: antes,
+  ele cobria as duas placas, que encostavam no alto e no pé da tela.
+- **Prancha de atlas** (2.1.0, 2026-12-15, pedido do mantenedor): a "fumaça" saiu (estática, ficava
+  feia; e era a camada mais cara, com `blur(24px)`). Atrás de cada mostrador fica uma prancha de
+  atlas celeste, na tinta do jogador: anéis concêntricos, uma pequena constelação e a órbita
+  inclinada com dois planetas, a mesma língua das órbitas do hub (`Orrery`). São dois SVGs fixos
+  centrados no disco (que deslizam com ele no celular deitado), um véu leve da tinta e um céu de
+  estrelas em gradientes de passos diferentes no fundo da metade. Foram comparados raios de
+  resplendor (moiré nos traços finos e excesso de riscas com a escala), losangos de iluminura
+  (pareciam cerca), estrelas sozinhas e aguada lisa (fracas). A órbita gira uma volta a cada 240 s
+  (`transform` de um elemento inteiro, composto pela GPU); com "reduzir movimento", fica parada.
+  Com "reduzir transparência", a prancha continua: é ela que identifica o jogador.
 - **Toque:** `touch-action: none`, sem seleção de texto nem menu do toque longo, sem rolagem da
   página atrás. **Acessibilidade:** botões com rótulo ("Jogador 1: aumentar dano"), Enter/Espaço,
   foco visível, valor anunciado em `aria-live`, instruções para leitores de tela; menu e nomes em
@@ -1166,6 +1186,18 @@ ficha, e cada linha (nome, Champion, data) fica sobre um filete, como as pautas 
 vazias do hub: um ✧ sobre uma linha em serifa. A faixa de boas-vindas usa a mesma moldura de
 filete duplo, com um ferro de canto (arco e losango) em cada canto interno, o único lugar do site
 com eles: na encadernação, o filete corre pelas bordas e o ferro marca os cantos.
+
+**Wantlists, binders, tierlists e torneios (2.1.0):** os cartões de wantlist, binder e tierlist
+seguem a ficha de deck: número de chamada com o código da coleção (`WNT`, `BND`, `TRL`, nos
+dicionários), a primeira palavra do nome e o mesmo número estável (`listCallNumber`); ações com
+ícone, e "Excluir" sempre na última coluna. Nos torneios, nomes, títulos e placares passam para
+a Alice (o placar pesado em sans saiu), os raios seguem `--radius-lg` e o "Estatísticas"
+recolhível ganha um ▾ que gira ao abrir. No hub, o nome de cada ficha também vai para a Alice.
+O contador de dano vira um instrumento (§5.12): mostrador graduado em vez da placa, tintas de
+rubricação nos jogadores e o selo ✧ no meio. O fundo é uma prancha de atlas (anéis, constelação e
+órbita inclinada com planetas). O índice e a órbita, que dá uma volta a cada quatro minutos, são
+as únicas coisas que se movem ali além de cor e opacidade (exceção desta tela, que fica parada na
+mesa durante a partida); com "reduzir movimento", o índice pula direto e a órbita fica parada.
 
 **Rodapé:** só na página inicial, um mapa do site (marca e três colunas) e um colofão (✧ e o mote
 "Vanitas vanitatum et omnia vanitas", marcado como latim para o leitor de tela, igual nos dois

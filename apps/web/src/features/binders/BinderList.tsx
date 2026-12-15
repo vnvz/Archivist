@@ -27,6 +27,8 @@ import {
 import { useBinderList } from './useBinderList';
 import { requestDeletion, useHiddenByDeletion } from '../../ui/pending-deletion';
 import { BinderValueTag } from '../prices/BinderValue';
+import { CopyIcon, PencilIcon, TrashIcon } from '../../ui/icons';
+import { listCallNumber } from '../decks/call-number';
 
 type DialogState =
   | { readonly kind: 'none' }
@@ -145,6 +147,7 @@ export function BinderList() {
                   className="button button--ghost button--danger-text"
                   onClick={() => askDelete(record.id, t.unreadable)}
                 >
+                  <TrashIcon />
                   {m.common.delete}
                 </button>
               </div>
@@ -212,6 +215,9 @@ function BinderCard(props: {
         <span className="deck-card__format">{t.badge}</span>
       </div>
       <div className="deck-card__body">
+        <p className="catalog-card__call" aria-hidden="true">
+          {listCallNumber(m.deckList.callCodes.binder, binder.id, binder.name)}
+        </p>
         <a className="deck-card__name" href={routeHref({ name: 'binder', id: binder.id })}>
           {binder.name}
         </a>
@@ -230,9 +236,11 @@ function BinderCard(props: {
       </div>
       <div className="deck-card__actions">
         <button type="button" className="button button--ghost" onClick={props.onRename}>
+          <PencilIcon />
           {m.deckList.rename}
         </button>
         <button type="button" className="button button--ghost" onClick={props.onDuplicate}>
+          <CopyIcon />
           {m.deckList.duplicate}
         </button>
         <button
@@ -240,6 +248,7 @@ function BinderCard(props: {
           className="button button--ghost button--danger-text"
           onClick={props.onDelete}
         >
+          <TrashIcon />
           {m.common.delete}
         </button>
       </div>

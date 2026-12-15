@@ -9,8 +9,8 @@ import {
 import { useI18n } from '../../i18n/store';
 import { goBack } from '../../routing';
 import { Modal } from '../../ui/Modal';
-import { MenuIcon } from '../../ui/icons';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
+import { Sparkle } from '../../ui/Ornaments';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
 import { useWakeLock } from '../../ui/useWakeLock';
 import {
@@ -41,6 +41,89 @@ interface Float {
 }
 
 const FLOAT_MS = 750;
+
+/*
+ * Escala do mostrador: 30 traços (um a cada 12°), maiores a cada cinco, como a borda graduada
+ * de um astrolábio. Uma volta inteira = 30 de dano, a vida do Champion mais resistente
+ * (decisão do mantenedor). Estática: criada uma vez e reaproveitada nas duas metades.
+ */
+const SCALE_TICKS = 30;
+const SCALE = Array.from({ length: SCALE_TICKS }, (_, i) => (
+  <line
+    key={i}
+    className={i % 5 === 0 ? 'counter__tick counter__tick--major' : 'counter__tick'}
+    x1="0"
+    y1="-41"
+    x2="0"
+    y2={i % 5 === 0 ? '-35.5' : '-38'}
+    transform={`rotate(${i * (360 / SCALE_TICKS)})`}
+  />
+));
+
+/*
+ * Prancha de atlas celeste atrás do mostrador (como as da *Harmonia Macrocosmica* de Cellarius,
+ * a mesma língua das órbitas do hub, `ui/Ornaments.tsx`). Unidades: o mostrador tem raio 50, e
+ * o SVG, três vezes o diâmetro dele. Duas camadas: os anéis fixos e a órbita inclinada com os
+ * dois planetas, que gira devagar (styles/counter.css). Estáticas: criadas uma vez.
+ */
+const ATLAS_RINGS = (
+  <svg className="counter__atlas" viewBox="-150 -150 300 300" focusable="false">
+    <g fill="none" stroke="currentColor">
+      <circle r="57" strokeWidth="0.5" opacity="0.7" />
+      <circle r="60" strokeWidth="0.3" opacity="0.5" />
+      <circle r="78" strokeWidth="0.3" opacity="0.45" />
+      <circle r="104" strokeWidth="0.3" opacity="0.32" />
+      <circle r="138" strokeWidth="0.3" opacity="0.2" />
+      <path d="M-80 -74-68 -84-56 -78-50 -94M-68 -84-72 -98" strokeWidth="0.35" opacity="0.6" />
+    </g>
+    <g fill="currentColor" opacity="0.75">
+      <circle cx="-80" cy="-74" r="1" />
+      <circle cx="-68" cy="-84" r="1.3" />
+      <circle cx="-56" cy="-78" r="0.9" />
+      <circle cx="-50" cy="-94" r="1.1" />
+      <circle cx="-72" cy="-98" r="0.8" />
+    </g>
+  </svg>
+);
+const ATLAS_ORBIT = (
+  <svg
+    className="counter__atlas counter__atlas--orbit"
+    viewBox="-150 -150 300 300"
+    focusable="false"
+  >
+    <g transform="rotate(-24)">
+      <circle
+        r="72"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.4"
+        strokeDasharray="1.5 4"
+        opacity="0.4"
+      />
+      <ellipse rx="88" ry="30" fill="none" stroke="currentColor" strokeWidth="0.45" opacity="0.6" />
+      <circle cx="88" cy="0" r="3" fill="currentColor" />
+      <circle cx="-56" cy="23.1" r="1.9" fill="currentColor" opacity="0.8" />
+    </g>
+  </svg>
+);
+
+/**
+ * Mostrador do jogador: a escala graduada e um índice (losango) que anda um traço por ponto
+ * de dano. Decorativo (o número é a informação); o ângulo não zera em 30, para a volta
+ * seguir em frente em vez de girar para trás.
+ */
+function DialScale({ damage }: { readonly damage: number }) {
+  return (
+    <svg className="counter__scale" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+      {SCALE}
+      <path
+        className="counter__index"
+        d="M0 -47 L2.2 -44 L0 -41 L-2.2 -44 Z"
+        style={{ transform: `rotate(${damage * (360 / SCALE_TICKS)}deg)` }}
+      />
+    </svg>
+  );
+}
 /** Sinal de menos tipográfico (U+2212), mais legível que o hífen. */
 const formatDelta = (delta: number) => (delta > 0 ? `+${delta}` : `−${-delta}`);
 
@@ -131,10 +214,21 @@ export function DamageCounter() {
           onStep={(delta, point) => change(player, delta, point)}
         />
         <div className="counter__face" aria-hidden="true">
-          {/* Placa de vidro sobre a "fumaça" da cor do jogador (styles/counter.css). */}
+          {/* Mostrador de vidro no centro de uma prancha de atlas (styles/counter.css). */}
+          {ATLAS_RINGS}
+          {ATLAS_ORBIT}
           <div className="counter__plate">
+            <DialScale damage={state.damage[player]} />
             <span className="counter__name">{name}</span>
-            <span className="counter__value">{state.damage[player]}</span>
+            <span
+              className={
+                state.damage[player] >= 100
+                  ? 'counter__value counter__value--long'
+                  : 'counter__value'
+              }
+            >
+              {state.damage[player]}
+            </span>
           </div>
         </div>
         {floats
@@ -353,7 +447,7 @@ function CenterButton(props: {
         props.onTap();
       }}
     >
-      <MenuIcon />
+      <Sparkle />
     </button>
   );
 }

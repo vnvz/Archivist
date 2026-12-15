@@ -223,6 +223,12 @@ a.deck-card__name:focus-visible {
   padding: var(--space-1) var(--space-2);
 }
 
+/* "Excluir" sempre na última coluna (embaixo à direita): mesma posição em todas as fichas,
+ * com 3 ações (wantlist, Binder, tierlist) ou 4 (deck), sem ficar sozinho à esquerda. */
+.deck-card__actions .button--danger-text {
+  grid-column: -2;
+}
+
 .deck-card__actions svg {
   width: 16px;
   height: 16px;

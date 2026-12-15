@@ -34,6 +34,24 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 2.1.0 (2026-12-15)
+
+O redesenho chega às outras coleções.
+
+-   **Wantlists, binders e tierlists como fichas:** os cartões ganham o número de chamada,
+    como os decks, e as ações ganham ícones; "Excluir" fica sempre no canto.
+-   **Torneios na tipografia nova:** nomes, títulos e placares na serifa de leitura, cantos
+    alinhados ao resto do site e uma seta no "Estatísticas" que mostra que ele abre.
+-   **Hub:** o nome de cada deck ou lista na ficha também vai para a serifa.
+-   **Contador de dano como instrumento:** cada número fica num mostrador graduado, com um
+    índice que anda um traço por ponto de dano e dá uma volta inteira em 30, a vida do Champion
+    mais resistente; números em Cinzel; jogadores em azul e
+    vermelho, como as iniciais dos manuscritos; o botão do meio vira o selo ✧.
+    No fundo, no lugar da fumaça, uma prancha de atlas celeste: anéis, estrelas e uma órbita
+    inclinada com dois planetas, que gira bem devagar (parada com "reduzir movimento").
+-   **Correção:** com o celular deitado, o botão do meio cobria os dois números, que também
+    encostavam no alto e no pé da tela.
+
 ## 2.0.0 (2026-12-15)
 
 Redesenho do site inteiro: uma linguagem de livro e de arquivo, com vidro só na navegação.

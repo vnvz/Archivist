@@ -485,6 +485,8 @@ export const en = {
   },
 
   deckList: {
+    /** Código da coleção no número de chamada das fichas (decorativo, oculto do leitor de tela). */
+    callCodes: { wantlist: 'WNT', binder: 'BND', tierlist: 'TRL' },
     title: 'My decks',
     importButton: 'Import decklist',
     exportAll: 'Export all decks',

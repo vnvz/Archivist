@@ -31,12 +31,32 @@ html.counter-open body {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
+  /* Diâmetro do mostrador: cabe entre as lentes − e + e deixa folga para o selo na divisa. */
+  --dial: min(58vw, calc(50dvh - 76px), 340px);
 }
 
 /*
- * Cada jogador tem uma cor (--player): jogador 1 azulado (--focus), jogador 2 dourado
- * (--accent). Ela aparece como uma "fumaça" atrás do número, como o brilho ambiente do
- * site, sobre o fundo do tema — no Nightframe o resto da tela continua preto puro.
+ * Divisa entre os jogadores: filete duplo de ponta a ponta, como os filetes de uma capa; o
+ * selo (botão do meio) fica sobre ela.
+ */
+.counter::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: 4px;
+  border-block: 1px solid var(--border-strong);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+/*
+ * Cada jogador tem uma tinta (--player), como as iniciais alternadas em azul e vermelho dos
+ * manuscritos rubricados: jogador 1 azul (--focus), jogador 2 vermelho (--rubric). O dourado
+ * fica para o que é ação (o selo do meio). A tinta pinta a prancha de atlas atrás do número,
+ * sobre o fundo do tema — no Nightframe o resto da tela continua preto puro.
  */
 .counter__half {
   position: relative;
@@ -50,57 +70,97 @@ html.counter-open body {
 
 /* Jogador de cima (oponente): girado para quem está do outro lado da mesa. */
 .counter__half--p2 {
-  --player: var(--accent);
+  --player: var(--rubric);
   transform: rotate(180deg);
 }
 
 .counter__half--p1 {
   --player: var(--focus);
-  border-top: 1px solid var(--border-strong);
 }
 
 /*
- * Fumaça: nuvens sobrepostas e deslocadas (mais densa no centro, esgarçada nas bordas),
- * desfocadas uma vez só na pintura. Camada estática, composta pela GPU.
+ * Céu da prancha: estrelas em camadas de passos diferentes (o padrão não se repete à vista).
+ * Só gradientes, sem blur.
  */
 .counter__half::before {
   content: '';
   position: absolute;
-  inset: -15%;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
   background:
     radial-gradient(
-      24% 19% at 45% 54%,
-      color-mix(in srgb, var(--player) 90%, transparent),
-      transparent 72%
-    ),
+        1.4px 1.4px at 23% 41%,
+        color-mix(in srgb, var(--player) 80%, transparent),
+        transparent
+      )
+      0 0 / 97px 89px,
     radial-gradient(
-      20% 16% at 59% 44%,
-      color-mix(in srgb, var(--player) 75%, transparent),
-      transparent 70%
-    ),
+        1px 1px at 71% 13%,
+        color-mix(in srgb, var(--player) 60%, transparent),
+        transparent
+      )
+      0 0 / 131px 113px,
     radial-gradient(
-      28% 13% at 33% 39%,
-      color-mix(in srgb, var(--player) 45%, transparent),
-      transparent 75%
-    ),
+        2px 2px at 37% 77%,
+        color-mix(in srgb, var(--player) 80%, transparent),
+        transparent
+      )
+      0 0 / 173px 157px,
     radial-gradient(
-      32% 15% at 68% 63%,
-      color-mix(in srgb, var(--player) 42%, transparent),
-      transparent 75%
-    ),
+        1px 1px at 88% 62%,
+        color-mix(in srgb, var(--player) 55%, transparent),
+        transparent
+      )
+      0 0 / 61px 71px,
     radial-gradient(
-      18% 24% at 24% 58%,
-      color-mix(in srgb, var(--player) 30%, transparent),
-      transparent 75%
-    ),
+        1.3px 1.3px at 12% 90%,
+        color-mix(in srgb, var(--text) 50%, transparent),
+        transparent
+      )
+      0 0 / 211px 193px,
     radial-gradient(
-      52% 38% at 50% 50%,
-      color-mix(in srgb, var(--player) 26%, transparent),
-      transparent 78%
-    );
-  filter: blur(24px);
+        1px 1px at 52% 30%,
+        color-mix(in srgb, var(--text) 36%, transparent),
+        transparent
+      )
+      0 0 / 79px 101px;
+}
+
+/*
+ * Prancha de atlas (DamageCounter.tsx): anéis, uma pequena constelação e a órbita inclinada
+ * com dois planetas, centrados no mostrador e na tinta do jogador. A órbita dá uma volta a
+ * cada quatro minutos, só `transform` (composta pela GPU); com "reduzir movimento", fica parada.
+ */
+.counter__atlas {
+  position: absolute;
+  /* Centrado pelo canto (não por margem automática: maior que a metade, ele encostaria à esquerda). */
+  top: calc(50% - var(--dial) * 1.5);
+  left: calc(50% - var(--dial) * 1.5);
+  width: calc(var(--dial) * 3);
+  height: calc(var(--dial) * 3);
+  overflow: visible;
+  color: var(--player);
+  pointer-events: none;
+}
+
+/* Véu leve da tinta em volta do mostrador (acompanha o disco quando ele desliza). */
+.counter__atlas:not(.counter__atlas--orbit) {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--player) 16%, transparent),
+    transparent
+  );
+}
+
+.counter__atlas--orbit {
+  animation: counter-orbit 240s linear infinite;
+}
+
+@keyframes counter-orbit {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .counter__side {
@@ -163,16 +223,21 @@ html.counter-open body {
   pointer-events: none;
 }
 
-/* Placa de vidro do número: a fumaça aparece desfocada através dela e em volta. */
+/*
+ * Mostrador de vidro: um disco com filete duplo (a borda e um anel interno na tinta do
+ * jogador), a escala graduada e o número gravado em Cinzel, como os numerais das rubricas.
+ * A prancha de atlas aparece desfocada através dele e em volta.
+ */
 .counter__plate {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  max-width: 62%;
-  padding: var(--space-2) clamp(18px, 6vw, 32px) var(--space-3);
+  justify-content: center;
+  width: var(--dial);
+  height: var(--dial);
   border: 1px solid var(--glass-rim);
-  border-radius: 28px;
+  border-radius: 50%;
   background: var(--glass-bg-strong);
   box-shadow:
     inset 0 1px 0 var(--glass-shine),
@@ -180,31 +245,79 @@ html.counter-open body {
     var(--shadow-2);
 }
 
+.counter__plate::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--dial) * 0.025);
+  border: 1px solid color-mix(in srgb, var(--player) 55%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.counter__scale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.counter__tick {
+  stroke: color-mix(in srgb, var(--text) 38%, transparent);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+}
+
+.counter__tick--major {
+  stroke: color-mix(in srgb, var(--player) 85%, var(--text));
+  stroke-width: 0.8;
+}
+
+/* Índice: anda um traço por ponto de dano (gira em volta do centro do disco). */
+.counter__index {
+  fill: var(--player);
+  transition: transform 0.24s var(--ease-settle);
+}
+
 .counter__name {
-  max-width: 100%;
+  position: relative;
+  max-width: 62%;
   overflow: hidden;
   font-family: var(--font-heading);
+  font-weight: 400;
   font-synthesis: none;
-  font-size: clamp(1rem, 4.6vw, 1.375rem);
-  color: var(--text);
+  font-size: max(0.875rem, calc(var(--dial) * 0.07));
+  line-height: 1.2;
+  color: var(--text-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .counter__value {
-  font-size: clamp(4.5rem, 32vmin, 12rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  position: relative;
+  font-family: var(--font-display);
+  font-size: calc(var(--dial) * 0.38);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+  font-synthesis: none;
   line-height: 1;
   color: var(--text);
+  /* A Cinzel não tem descendentes: sem isto o número fica alto demais no disco. */
+  margin-bottom: calc(var(--dial) * 0.06);
+}
+
+/* Três algarismos ainda cabem dentro da escala. */
+.counter__value--long {
+  font-size: calc(var(--dial) * 0.27);
 }
 
 .counter__float {
   position: absolute;
   z-index: 1;
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 7vw, 2.25rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-synthesis: none;
   color: var(--text);
   text-shadow: 0 0 18px var(--player);
   pointer-events: none;
@@ -237,9 +350,20 @@ html.counter-open body {
   .counter__float {
     animation-name: counter-fade;
   }
+
+  .counter__index {
+    transition: none;
+  }
+
+  .counter__atlas--orbit {
+    animation: none;
+  }
 }
 
-/* Botão do meio: lente de vidro sobre a divisa, refletindo as duas cores. */
+/*
+ * Botão do meio: o selo ✧ do site sobre a divisa, com filete duplo como a moldura das fichas.
+ * Dourado porque é ação (abre o menu; segurado, zera).
+ */
 .counter__center {
   position: absolute;
   top: 50%;
@@ -262,9 +386,18 @@ html.counter-open body {
   transform: translate(-50%, -50%);
 }
 
+.counter__center::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
 .counter__center svg {
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   color: var(--accent);
   transition: transform 0.12s var(--ease-settle);
 }
@@ -317,6 +450,22 @@ html.counter-open body {
     background: var(--surface);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+}
+
+/*
+ * Celular deitado: a metade é baixa demais para o disco caber acima e abaixo do selo. Cada
+ * mostrador desliza para a direita de quem joga (a metade de cima está girada, então os dois
+ * ficam em diagonal) e o selo fica livre no meio da divisa.
+ */
+@media (orientation: landscape) and (max-height: 560px) {
+  .counter {
+    --dial: min(calc(50dvh - 22px), 40vw);
+  }
+
+  .counter__plate,
+  .counter__atlas {
+    translate: calc(var(--dial) / 2 + 40px) 0;
   }
 }
 

@@ -483,6 +483,8 @@ export const ptBR: Messages = {
   },
 
   deckList: {
+    /** Código da coleção no número de chamada das fichas (decorativo, oculto do leitor de tela). */
+    callCodes: { wantlist: 'WNT', binder: 'BND', tierlist: 'TRL' },
     title: 'Meus decks',
     importButton: 'Importar decklist',
     exportAll: 'Exportar todos os decks',

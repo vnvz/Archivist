@@ -29,8 +29,14 @@ const settle = () =>
   page.waitForFunction(() =>
     document
       .getAnimations()
-      // As guiadas pela rolagem ficam sempre "rodando"; só as do relógio contam.
-      .every((a) => !(a.timeline instanceof DocumentTimeline) || a.playState !== 'running'),
+      // As guiadas pela rolagem ficam sempre "rodando", e as sem fim (a órbita do atlas) nunca
+      // terminam; só as do relógio com fim contam.
+      .every(
+        (a) =>
+          !(a.timeline instanceof DocumentTimeline) ||
+          a.effect?.getComputedTiming().iterations === Infinity ||
+          a.playState !== 'running',
+      ),
   );
 
 async function hold(locator, ms) {
@@ -274,14 +280,38 @@ ok(
   (await touch.locator('dialog.modal[open]').count()) === 1,
 );
 ok(
-  'botão do meio mostra o ícone de menu (três linhas)',
-  (await touch.locator('.counter__center svg path').getAttribute('d'))?.startsWith('M4.5 7h15'),
+  'botão do meio é o selo ✧ do site',
+  (await touch.locator('.counter__center svg.sparkle').count()) === 1,
 );
+// Mostrador: número em Cinzel e índice da escala andando um traço (12°) por ponto de dano.
+{
+  await touch.keyboard.press('Escape');
+  await touch.waitForTimeout(200);
+  for (let i = 0; i < 3; i++) await touch.touchscreen.tap(390 - 40, 844 * 0.75);
+  await touch.waitForTimeout(150);
+  const dial = await touch.evaluate(() =>
+    [...document.querySelectorAll('.counter__half')].map((half) => ({
+      value: Number(half.querySelector('.counter__value').textContent),
+      font: getComputedStyle(half.querySelector('.counter__value')).fontFamily,
+      ticks: half.querySelectorAll('.counter__tick').length,
+      index: half.querySelector('.counter__index').style.transform,
+    })),
+  );
+  ok(
+    'mostrador: número em Cinzel, 30 traços e índice a 12° por ponto de dano',
+    dial.some((d) => d.value > 0) &&
+      dial.every(
+        (d) =>
+          d.font.includes('Cinzel') && d.ticks === 30 && d.index === `rotate(${d.value * 12}deg)`,
+      ),
+    JSON.stringify(dial),
+  );
+}
 ok('sem erros de console ou de rede (touch)', touchErrors.length === 0, touchErrors.join(' | '));
 await touchCtx.close();
 
 // ---------- Cores dos jogadores e vidro nos três temas ----------
-// Cada jogador tem uma cor (azulada e dourada) que aparece como "fumaça" atrás do número,
+// Cada jogador tem uma tinta (azul e vermelha, como na rubricação) que pinta o céu atrás do número,
 // sobre o fundo do tema (no Nightframe, o resto continua preto puro). Número numa placa de
 // vidro (blur real), botão do meio em lente de vidro. Contraste conferido pelo axe.
 {
@@ -315,7 +345,7 @@ await touchCtx.close();
     });
     const distance = Math.hypot(...look.p1.map((v, i) => v - look.p2[i]));
     ok(
-      `${theme}: fumaça com a cor de cada jogador, bem diferentes entre si`,
+      `${theme}: céu com a tinta de cada jogador, bem diferentes entre si`,
       distance >= 100 &&
         look.smoke.every((s) => s.includes('radial-gradient')) &&
         look.smoke[0] !== look.smoke[1],
@@ -343,6 +373,77 @@ await touchCtx.close();
     );
   }
   await themed.close();
+}
+
+// ---------- Prancha de atlas atrás do mostrador ----------
+// Anéis e órbita inclinada na tinta do jogador; a órbita gira devagar (4 min por volta) e
+// para com "reduzir movimento".
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  const sky = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion });
+  await sky.goto(`${BASE}#/counter`);
+  await sky.locator('.counter').waitFor({ timeout: 30000 });
+  const atlas = await sky.evaluate(() =>
+    [...document.querySelectorAll('.counter__half')].map((half) => {
+      const orbit = half.querySelector('.counter__atlas--orbit');
+      return {
+        layers: half.querySelectorAll('.counter__atlas').length,
+        planets: orbit.querySelectorAll('circle[fill="currentColor"]').length,
+        animation: getComputedStyle(orbit).animationName,
+        duration: getComputedStyle(orbit).animationDuration,
+      };
+    }),
+  );
+  const moving = reducedMotion === 'no-preference';
+  ok(
+    `atlas (${reducedMotion}): anéis e órbita com dois planetas; órbita ${moving ? 'gira em 240 s' : 'parada'}`,
+    atlas.every(
+      (a) =>
+        a.layers === 2 &&
+        a.planets === 2 &&
+        (moving
+          ? a.animation === 'counter-orbit' && a.duration === '240s'
+          : a.animation === 'none'),
+    ),
+    JSON.stringify(atlas),
+  );
+  await sky.close();
+}
+
+// ---------- Celular deitado ----------
+// A metade fica baixa demais para o disco caber acima e abaixo do selo: os mostradores
+// deslizam em diagonal e nada encosta no selo, nas lentes − e + nem nas bordas da tela.
+for (const [width, height] of [
+  [844, 390],
+  [667, 375],
+]) {
+  const flat = await browser.newPage({ viewport: { width, height } });
+  await flat.goto(`${BASE}#/counter`);
+  await flat.locator('.counter').waitFor({ timeout: 30000 });
+  const boxes = await flat.evaluate(() => {
+    const rect = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+    };
+    return {
+      plates: [...document.querySelectorAll('.counter__plate')].map(rect),
+      glyphs: [...document.querySelectorAll('.counter__glyph')].map(rect),
+      center: rect(document.querySelector('.counter__center')),
+    };
+  });
+  const apart = (a, b) =>
+    a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+  ok(
+    `${width}×${height}: mostradores não encostam no selo, nas lentes nem nas bordas`,
+    boxes.plates.every(
+      (plate) =>
+        apart(plate, boxes.center) &&
+        boxes.glyphs.every((glyph) => apart(plate, glyph)) &&
+        plate.top >= 0 &&
+        plate.bottom <= height,
+    ),
+    JSON.stringify(boxes),
+  );
+  await flat.close();
 }
 
 // ---------- Desktop ----------
