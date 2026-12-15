@@ -21,6 +21,9 @@ import { WantlistList } from './features/wantlists/WantlistList';
 import { parseRoute, routeHref, useHash, type Route } from './routing';
 import { requestPersistentStorage } from './services';
 import { BrandMark } from './ui/BrandMark';
+import { useNavLens } from './ui/nav-lens';
+import { useRunningHeadText } from './ui/running-head';
+import { Sparkle } from './ui/Ornaments';
 import {
   BinderIcon,
   CatalogIcon,
@@ -129,6 +132,9 @@ export function App() {
   // Altura do cabeçalho (fixo no topo no desktop) em `--header-h`, para os painéis
   // que também ficam fixos ao rolar começarem logo abaixo dele.
   const header = useRef<HTMLElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useNavLens(nav, route.name);
+  const runningHead = useRunningHeadText();
   useEffect(() => {
     const element = header.current;
     if (!element || typeof ResizeObserver === 'undefined') return;
@@ -158,7 +164,7 @@ export function App() {
           {m.app.skipLink}
         </a>
         <MovedNotice />
-        <header className="app-header" ref={header}>
+        <header className="app-header" ref={header} data-running={runningHead ? '' : undefined}>
           <h1 className="brand">
             <a
               className="brand__link"
@@ -169,7 +175,12 @@ export function App() {
               <span className="brand__text">Archivist</span>
             </a>
           </h1>
-          <nav className="app-nav" aria-label={m.app.navLabel}>
+          {runningHead && (
+            <p className="running-head" aria-hidden="true">
+              {runningHead}
+            </p>
+          )}
+          <nav className="app-nav" aria-label={m.app.navLabel} ref={nav}>
             <NavLink
               to={{ name: 'decks' }}
               active={
@@ -281,10 +292,13 @@ export function App() {
         <UpdateToast />
         <DeletionToast />
         <FeedbackDialog route={route} />
-        <footer className="app-footer">
+        <footer className={route.name === 'home' ? 'app-footer app-footer--full' : 'app-footer'}>
+          {/* Só na página inicial: mapa do site e o colofão; nas outras telas, a faixa fina. */}
+          {route.name === 'home' && <SiteMap />}
           <div className="app-footer__inner">
+            {/* Na inicial, o aviso completo de projeto de fã (antes repetido acima do rodapé). */}
             <p className="app-footer__about">
-              {m.app.footerFan} {m.app.footerData}
+              {route.name === 'home' ? m.home.fanNote : `${m.app.footerFan} ${m.app.footerData}`}
             </p>
             <p className="app-footer__meta">
               <a href="/privacy.html">{m.app.privacy}</a>
@@ -304,9 +318,96 @@ export function App() {
               <span className="app-footer__version">{m.app.version(appRelease())}</span>
             </p>
           </div>
+          {route.name === 'home' && (
+            <p className="app-footer__colophon">
+              <Sparkle className="app-footer__device" />
+              {m.app.colophon(romanYear(new Date().getFullYear()))}
+            </p>
+          )}
         </footer>
       </PricesProvider>
     </CatalogProvider>
+  );
+}
+
+/** Ano em algarismos romanos, para o colofão (ex.: 2026 → MMXXVI). */
+function romanYear(year: number): string {
+  const numerals: readonly [number, string][] = [
+    [1000, 'M'],
+    [900, 'CM'],
+    [500, 'D'],
+    [400, 'CD'],
+    [100, 'C'],
+    [90, 'XC'],
+    [50, 'L'],
+    [40, 'XL'],
+    [10, 'X'],
+    [9, 'IX'],
+    [5, 'V'],
+    [4, 'IV'],
+    [1, 'I'],
+  ];
+  let rest = year;
+  let out = '';
+  for (const [value, symbol] of numerals) {
+    while (rest >= value) {
+      out += symbol;
+      rest -= value;
+    }
+  }
+  return out;
+}
+
+/** Mapa do site no rodapé da página inicial: a marca e as seções em três colunas. */
+function SiteMap() {
+  const { m } = useI18n();
+  const columns: readonly { title: string; links: readonly [Route, string][] }[] = [
+    {
+      title: m.app.footerBuild,
+      links: [
+        [{ name: 'decks' }, m.app.navDecks],
+        [{ name: 'catalog' }, m.app.navCatalog],
+        [{ name: 'import' }, m.home.importDeck],
+      ],
+    },
+    {
+      title: m.app.footerCollect,
+      links: [
+        [{ name: 'wantlists' }, m.app.navWantlists],
+        [{ name: 'binders' }, m.app.navBinders],
+      ],
+    },
+    {
+      title: m.app.footerPlay,
+      links: [
+        [{ name: 'tierlists' }, m.app.navTierlists],
+        [{ name: 'tournaments' }, m.app.navTournaments],
+        [{ name: 'counter' }, m.app.navCounter],
+      ],
+    },
+  ];
+  return (
+    <div className="site-map">
+      <p className="site-map__brand">
+        <BrandMark className="site-map__mark" />
+        <span className="site-map__name">Archivist</span>
+        <span className="site-map__tagline">{m.home.eyebrow}</span>
+      </p>
+      <nav className="site-map__nav" aria-label={m.app.footerSiteMap}>
+        {columns.map((column) => (
+          <div key={column.title} className="site-map__column">
+            <p className="site-map__title">{column.title}</p>
+            <ul className="site-map__links">
+              {column.links.map(([to, label]) => (
+                <li key={label}>
+                  <a href={routeHref(to)}>{label}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </div>
   );
 }
 

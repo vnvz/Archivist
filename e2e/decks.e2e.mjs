@@ -100,6 +100,8 @@ const addButton = (page, card, zoneLabel) =>
     numbers.join(' / '),
   );
   ok('sem decks: sem o hub', (await page.locator('.hub__intro').count()) === 0);
+  // O índice fica em abas: o contador está no quarto grupo ("Além do deck").
+  await page.getByRole('tab', { name: /Além do deck/ }).click();
   await page.getByRole('link', { name: 'Abrir o contador' }).click();
   await page.waitForURL(/#\/counter$/);
   ok('links do índice levam às seções', true);
@@ -115,7 +117,7 @@ const addButton = (page, card, zoneLabel) =>
     (await homeDialog.locator('input[type=radio]').count()) > 0,
   );
   await page.keyboard.press('Escape');
-  await page.getByRole('link', { name: 'Decks', exact: true }).click();
+  await page.locator('.app-nav').getByRole('link', { name: 'Decks', exact: true }).click();
   await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
   ok('aba Decks leva à lista de decks', page.url().endsWith('#/decks'));
   // O título aparece antes de a lista ser lida do IndexedDB: espera o resultado.
@@ -431,6 +433,11 @@ const addButton = (page, card, zoneLabel) =>
     await page.locator('.more-menu__panel').getByRole('button', { name: 'Duplicar' }).click();
     await waitFor(page, (id) => !location.hash.includes(encodeURIComponent(id)), originalId);
     await page.locator('.deck-tiles').first().waitFor();
+    // A rota muda antes de o editor trocar de deck: espera o nome da cópia aparecer.
+    await waitFor(
+      page,
+      () => document.querySelector('.deck-name-input')?.value === 'Silvie Slime v2 (cópia)',
+    );
     const copyId = deckIdOf(page);
     ok(
       'editor: "Duplicar" abre a cópia com as mesmas cartas',
@@ -484,7 +491,7 @@ const addButton = (page, card, zoneLabel) =>
   ok('o cartão do hub abre o deck', true);
 
   // Lista: duplicar, renomear, excluir
-  await page.getByRole('link', { name: 'Decks', exact: true }).click();
+  await page.locator('.app-nav').getByRole('link', { name: 'Decks', exact: true }).click();
   await page.getByRole('heading', { name: 'Meus decks' }).waitFor();
   const card = page.locator('.deck-card', { hasText: 'Silvie Slime v2' });
   const countsText = await card.locator('.zone-counts').textContent();

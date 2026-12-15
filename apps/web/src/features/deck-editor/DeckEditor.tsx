@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useState } from 'react';
+import { Suspense, useEffect, useId, useRef, useState } from 'react';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
@@ -22,6 +22,7 @@ import { CatalogBrowser, type DeckAddOptions } from '../catalog-browser/CatalogB
 import { useFormatOptions } from '../decks/formats';
 import { deleteDeck, describeDeckError, duplicateExistingDeck } from '../decks/deck-actions';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
+import { useRunningHead } from '../../ui/running-head';
 import { DeckView, type DeckViewMode } from './DeckView';
 import { SaveIndicator } from './SaveIndicator';
 import { useDeckEditor, type DeckEditor as Editor } from './useDeckEditor';
@@ -243,6 +244,9 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
   };
 
   const total = countZone(deck, 'main') + countZone(deck, 'material');
+  // Ao rolar, o nome do deck e o formato sobem para o centro da cápsula do cabeçalho.
+  const titleRow = useRef<HTMLDivElement>(null);
+  useRunningHead(titleRow, `${deck.name} · ${labelOf(deck.format)}`);
   const isEmpty = Object.values(deck.zones).every((entries) => entries.length === 0);
   // No celular as opções de formato mostram só o nome (o rótulo "Formato" fica para o leitor de tela).
   const phone = useMediaQuery(PHONE_QUERY);
@@ -320,7 +324,7 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
 
   return (
     <div className="deck-editor">
-      <div className="editor-header">
+      <div className="editor-header" ref={titleRow}>
         <a
           className="button button--ghost button--compact editor-header__back"
           href={routeHref({ name: 'decks' })}

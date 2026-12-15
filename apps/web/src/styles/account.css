@@ -129,8 +129,9 @@
 
 .account__title {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis: none;
   font-size: 1.05rem;
 }
 
@@ -255,8 +256,8 @@
   }
 }
 
-/* Tablet em uma linha (760–979 px, ver layout.css): também só o ícone, para caber. */
-@media (min-width: 760px) and (max-width: 979px) {
+/* Tablet em uma linha (760–1099 px, ver layout.css): também só o ícone, para caber. */
+@media (min-width: 760px) and (max-width: 1099px) {
   .account__toggle {
     width: 40px;
     padding: 0;

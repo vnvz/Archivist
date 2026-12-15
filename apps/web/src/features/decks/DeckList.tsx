@@ -21,6 +21,7 @@ import { navigate, routeHref } from '../../routing';
 import { BannerArt } from '../../ui/BannerArt';
 import { BrandMark } from '../../ui/BrandMark';
 import { CopyIcon, FolderIcon, PencilIcon, TrashIcon } from '../../ui/icons';
+import { callNumber } from './call-number';
 import { deckChampion } from './deck-champion';
 import { elementAccent } from '../stats/element-colors';
 import { useDeckValidation } from '../deck-editor/validation';
@@ -354,6 +355,9 @@ function DeckCard(props: {
         </button>
       </div>
       <div className="deck-card__body">
+        <p className="catalog-card__call" aria-hidden="true">
+          {callNumber(deck, champion?.name)}
+        </p>
         <a className="deck-card__name" href={routeHref({ name: 'deck', id: deck.id })}>
           {deck.name}
         </a>

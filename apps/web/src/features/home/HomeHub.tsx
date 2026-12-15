@@ -12,6 +12,7 @@ import {
   type Wantlist,
 } from '@ga-deckbuilder/core';
 import { useAccount } from '../../account/account';
+import { callNumber } from '../decks/call-number';
 import { useCatalogContext } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { routeHref, type Route } from '../../routing';
@@ -145,11 +146,14 @@ function HubDeck({ deck }: { readonly deck: Deck }) {
   const { m, dateTime } = useI18n();
   const champion = useMemo(() => deckChampion(deck, data), [deck, data]);
   return (
-    <li className="deck-card hub-card" style={elementAccent(champion?.elements ?? [])}>
+    <li className="deck-card hub-card catalog-card" style={elementAccent(champion?.elements ?? [])}>
       <div className="deck-card__banner">
         <BannerArt imageUrl={champion?.imageUrl} />
       </div>
       <div className="deck-card__body">
+        <p className="catalog-card__call" aria-hidden="true">
+          {callNumber(deck, champion?.name)}
+        </p>
         <a className="deck-card__name" href={routeHref({ name: 'deck', id: deck.id })}>
           {deck.name}
         </a>
@@ -159,6 +163,7 @@ function HubDeck({ deck }: { readonly deck: Deck }) {
             : m.deckList.noChampion}
         </p>
         <p className="muted small hub-card__date">{m.deckList.changed(dateTime(deck.updatedAt))}</p>
+        <span className="catalog-card__hole" aria-hidden="true" />
       </div>
     </li>
   );

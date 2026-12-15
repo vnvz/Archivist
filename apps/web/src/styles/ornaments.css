@@ -1,0 +1,151 @@
+/* ---------- Ornamentos (ui/Ornaments.tsx) ---------- */
+
+/*
+ * Linguagem ornamental, com a contenção dos livros impressos (Doves Press; Owen Jones:
+ * ornamento marca a estrutura, nunca a cria). Três tintas, três funções: dourado para a
+ * douração (filetes, estado ativo, ação), vermelho de rubrica só nos numerais de seção e
+ * lavanda como segunda tinta (detalhes). Uma marca de impressor (✧), molduras de filete
+ * duplo e rubricas. Só CSS e SVG em linha; nada anima além de cor e opacidade.
+ */
+
+.sparkle {
+  display: inline-block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  vertical-align: middle;
+}
+
+/* Palavra-chave de título em dourado liso (douração é chapada, sem degradê). */
+.ink {
+  color: var(--accent);
+}
+
+/*
+ * Moldura de encadernação: filete duplo reto (borda + linha interna), como os filetes de
+ * uma capa. Cantos iguais: os assimétricos não vêm nem do livro nem da douração.
+ */
+.frame {
+  position: relative;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(90% 60% at 12% -8%, var(--wash-gold), transparent 100%), var(--surface);
+  /* Filete interno: um anel da cor da superfície e uma linha fina, como o filete de capa. */
+  box-shadow:
+    inset 0 0 0 5px var(--surface),
+    inset 0 0 0 6px color-mix(in srgb, var(--ornament) 75%, transparent);
+  transition: border-color var(--dur-base) ease;
+}
+
+.frame__panel {
+  position: relative;
+  height: 100%;
+  padding: var(--space-6);
+}
+
+.frame__panel > :last-child {
+  margin-bottom: 0;
+}
+
+.frame__icon {
+  display: inline-grid;
+  margin-bottom: var(--space-2);
+  /* Segunda tinta (lavanda): detalhe, não ação. */
+  color: var(--iris);
+}
+
+.frame__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.frame:hover,
+.frame:focus-within {
+  border-color: var(--accent-line);
+}
+
+@media (max-width: 599px) {
+  .frame__panel {
+    padding: var(--space-4);
+  }
+}
+
+/*
+ * Rubrica de seção: o numeral romano na tinta vermelha de rubrica (nos manuscritos, o
+ * vermelho marcava as divisões do texto, não enfeitava), um filete neutro e o rótulo em
+ * maiúsculas espaçadas na cor do texto secundário. Uma só cor de destaque por rubrica.
+ */
+.rubric {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.rubric__numeral {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rubric);
+}
+
+.rubric__rule {
+  flex: none;
+  width: 28px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/*
+ * Grão de papel: um ladrilho de ruído pequeno (SVG em linha, rasterizado uma vez e
+ * repetido), fixo atrás do conteúdo e sobre o brilho ambiente. Só no tema claro (papel é
+ * claro; no fundo noturno o grão vira ruído): nos escuros, `--grain-opacity` é 0. Os painéis opacos o cobrem;
+ * só o fundo da página ganha textura. Fora no celular (tela pequena, ganho mínimo).
+ */
+@media (min-width: 600px) {
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px;
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
+  }
+}
+
+/* Sublinhado que se desenha da esquerda (links soltos de índice e do mapa do site). */
+.sweep-link,
+.intro-feature__link,
+.app-footer .site-map__links a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
+  transition:
+    background-size var(--dur-base) cubic-bezier(0.16, 1, 0.3, 1),
+    color var(--dur-fast) ease;
+}
+
+.sweep-link:hover,
+.sweep-link:focus-visible,
+.intro-feature__link:hover,
+.intro-feature__link:focus-visible,
+.app-footer .site-map__links a:hover,
+.app-footer .site-map__links a:focus-visible {
+  text-decoration: none;
+  background-size: 100% 1px;
+}

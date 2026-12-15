@@ -10,6 +10,7 @@ import {
 import type { CatalogData } from '../../catalog/CatalogContext';
 import { useI18n } from '../../i18n/store';
 import { CardImage } from '../../ui/CardImage';
+import { usePointerLight } from '../../ui/pointer-light';
 import { elementAccent } from '../stats/element-colors';
 import type { DeckAddOptions } from './CatalogBrowser';
 import { AddToMenu } from './AddToMenu';
@@ -130,6 +131,9 @@ function CardDetail({
       getDefaultEdition(card),
   );
   const [showBack, setShowBack] = useState(false);
+  // A carta ampliada inclina e reflete a luz seguindo o ponteiro.
+  const frame = useRef<HTMLDivElement>(null);
+  usePointerLight(frame, { maxTilt: 6 });
   const { facets } = data;
   const { m, locale } = useI18n();
   const t = m.card;
@@ -214,7 +218,7 @@ function CardDetail({
        */}
       <div className="card-detail__media">
         <div className="card-detail__art">
-          <div className="card-frame">
+          <div className="card-frame" ref={frame}>
             <CardImage
               src={imageUrl}
               alt={showBack && backFace ? backFace.name : card.name}

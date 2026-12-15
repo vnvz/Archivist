@@ -364,3 +364,22 @@ export function CopyIcon() {
 export function TrashIcon() {
   return <StrokeIcon d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />;
 }
+
+/** Escudo com visto: validação de regras (pilares da página inicial). */
+export function RulesIcon() {
+  return <StrokeIcon d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3zM8.5 12l2.5 2.5 4.5-5" />;
+}
+
+/** Seta saindo da caixa: levar a lista para fora (exportar, compartilhar). */
+export function ShareIcon() {
+  return (
+    <StrokeIcon d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12" />
+  );
+}
+
+/** Celular ao lado do monitor: em qualquer aparelho. */
+export function DevicesIcon() {
+  return (
+    <StrokeIcon d="M3 15V5.5A1.5 1.5 0 0 1 4.5 4h13A1.5 1.5 0 0 1 19 5.5V8M3 15h10M7 19h6M16 10h4.5a.5.5 0 0 1 .5.5v9a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5z" />
+  );
+}

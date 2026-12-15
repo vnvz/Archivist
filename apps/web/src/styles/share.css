@@ -45,7 +45,9 @@
 
 .shared-deck__invalid h2 {
   margin-top: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-synthesis: none;
 }
 
 /* Link da exportação: o endereço inteiro fica visível e selecionável. */

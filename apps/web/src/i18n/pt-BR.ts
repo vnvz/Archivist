@@ -27,6 +27,11 @@ export const ptBR: Messages = {
     navCounter: 'Contador',
     footerData: 'Dados e imagens das cartas: fontes oficiais de Grand Archive.',
     footerFan: 'Projeto de fã, não oficial.',
+    footerSiteMap: 'Mapa do site',
+    footerBuild: 'Montar',
+    footerCollect: 'Colecionar',
+    footerPlay: 'Jogar',
+    colophon: (year: string) => `Composto em Cinzel e Alice, ${year}.`,
     version: (version: string) => `Versão ${version}`,
     privacy: 'Privacidade',
     terms: 'Termos',
@@ -141,6 +146,33 @@ export const ptBR: Messages = {
     createBinder: 'Criar um binder',
     noTierlists: 'Nenhuma tierlist ainda.',
     createTierlist: 'Criar uma tierlist',
+    statement: [
+      { text: 'Um deckbuilder que confere o deck ' },
+      { text: 'com as regras oficiais', ink: true },
+      { text: ' enquanto você monta, e leva a lista ' },
+      { text: 'para onde você joga' },
+      { text: '.' },
+    ],
+    pillarsLabel: 'Por que o Archivist',
+    rubrics: ['O catálogo hoje', 'O que é', 'Princípios', 'O índice', 'Comece aqui'],
+    pillars: [
+      {
+        title: 'Catálogo oficial',
+        text: 'Todas as cartas da base oficial, com as imagens oficiais, atualizadas todo dia.',
+      },
+      {
+        title: 'Regras enquanto monta',
+        text: 'Erros e avisos citam a regra e as cartas envolvidas, no formato que você escolher.',
+      },
+      {
+        title: 'Onde você jogar',
+        text: 'Omnidex, texto simples, imagem, link ou Print & Play, a partir da mesma lista.',
+      },
+      {
+        title: 'Seu, em qualquer aparelho',
+        text: 'Salvo no navegador, sem cadastro. Instale para usar offline ou entre na conta para sincronizar.',
+      },
+    ],
     featuresTitle: 'Tudo o que o Archivist faz',
     groups: [
       {
