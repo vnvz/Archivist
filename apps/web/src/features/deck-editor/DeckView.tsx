@@ -41,6 +41,9 @@ import type { DeckViewMode } from '../../ui/ViewModeToggle';
 import { Bump } from '../../ui/Bump';
 export type { DeckViewMode };
 
+/** Notas a partir deste tamanho (três linhas, mais ou menos) ganham a inicial capitular. */
+const NOTES_INITIAL_MIN = 140;
+
 const WANT_PICK: WantAddMode = { kind: 'pick' };
 const BINDER_PICK: BinderAddMode = { kind: 'pick' };
 
@@ -257,7 +260,9 @@ export function DeckView({
               {zone === 'sideboard' && sideboardSummary ? (
                 <SideboardPoints summary={sideboardSummary} />
               ) : (
-                <span className="deck-zone__count">{countZone(deck, zone)}</span>
+                <span className="deck-zone__count">
+                  <Bump value={countZone(deck, zone)}>{countZone(deck, zone)}</Bump>
+                </span>
               )}
             </h3>
             {blockedReason && (
@@ -300,7 +305,16 @@ export function DeckView({
             <h3 id="deck-notes-title" className="field__label">
               {t.notes}
             </h3>
-            <p className="deck-notes__text">{deck.notes}</p>
+            {/* Notas longas abrem com uma inicial capitular (styles/editor.css). */}
+            <p
+              className={
+                deck.notes.trim().length >= NOTES_INITIAL_MIN
+                  ? 'deck-notes__text deck-notes__text--initial'
+                  : 'deck-notes__text'
+              }
+            >
+              {deck.notes.trim()}
+            </p>
           </section>
         )
       ) : (

@@ -30,7 +30,7 @@
     },
     "apps/web": {
       "name": "@ga-deckbuilder/web",
-      "version": "1.2.0",
+      "version": "2.2.0",
       "dependencies": {
         "@fontsource-variable/cinzel": "^5.3.0",
         "@fontsource/alice": "5.3.1",

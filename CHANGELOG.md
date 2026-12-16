@@ -34,6 +34,32 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 2.2.0 (2026-12-15)
+
+Mais detalhes de livro e de arquivo, cada um marcando algo que acontece de verdade.
+
+-   **Texto da carta:** a barra dourada saiu (dourado é só para ação); com dois parágrafos ou
+    mais, cada um abre com um ¶ na margem, como o rubricador fazia.
+-   **Estatísticas:** a curva de custo ganha uma grade fina atrás das barras, como as pranchas
+    de um atlas celeste, com uma linha a cada passo redondo de cópias.
+-   **Favoritos:** o corte da ficha fica dourado, como o corte de um livro de luxo na estante.
+-   **Zonas na ficha do deck:** entre uma zona e outra, uma nervura de lombada.
+-   **Fim do catálogo:** quando a lista inteira já está à vista, um ornamento de fim de
+    capítulo.
+-   **Carregando o catálogo:** uma ficha pautada cujas linhas acendem uma a uma. As cartas que
+    ainda carregam pulsam devagar (mais leve que o brilho de antes).
+-   **Editor:** o total de cada zona (e o da aba Deck no celular) dá um pulo ao mudar, e o selo
+    de validade "carimba" quando o deck fica válido.
+-   **Imagem do deck:** a marca do rodapé vira um ex-libris, com o número de chamada do deck.
+-   **Notas do deck:** no modo leitura, notas longas abrem com uma inicial capitular.
+-   **Movimento:** a carta clicada no catálogo voa até o detalhe; na troca de tela, o cabeçalho
+    fica parado e a tela nova chega levemente do lado de onde vem (avançar ou voltar).
+-   **Rodapé:** o mapa do site da página inicial saiu; fica a faixa fina em todas as telas,
+    com o colofão embaixo na inicial.
+-   **Correções:** trocar o tema não rola mais a página até o topo; as colunas da curva de
+    custo ficam alinhadas mesmo quando só algumas têm número; na imagem do deck, as margens e
+    os vãos entre as partes batem.
+
 ## 2.1.0 (2026-12-15)
 
 O redesenho chega às outras coleções.
@@ -44,8 +70,7 @@ O redesenho chega às outras coleções.
     alinhados ao resto do site e uma seta no "Estatísticas" que mostra que ele abre.
 -   **Hub:** o nome de cada deck ou lista na ficha também vai para a serifa.
 -   **Contador de dano como instrumento:** cada número fica num mostrador graduado, com um
-    índice que anda um traço por ponto de dano e dá uma volta inteira em 30, a vida do Champion
-    mais resistente; números em Cinzel; jogadores em azul e
+    índice que anda um traço por ponto de dano e dá uma volta inteira em 30 de dano; números em Cinzel; jogadores em azul e
     vermelho, como as iniciais dos manuscritos; o botão do meio vira o selo ✧.
     No fundo, no lugar da fumaça, uma prancha de atlas celeste: anéis, estrelas e uma órbita
     inclinada com dois planetas, que gira bem devagar (parada com "reduzir movimento").

@@ -143,6 +143,11 @@ export interface DeckImageInput {
   readonly summary?: ImageSummary | null;
   /** Rodapé (créditos) no idioma. */
   readonly footer: string;
+  /**
+   * Número de chamada do deck (`features/decks/call-number.ts`). Com ele, a marca do rodapé
+   * vira um ex-libris: plaquinha de filete duplo com a marca, o nome do site e o número.
+   */
+  readonly callNumber?: string;
   readonly canvasUnavailable: string;
 }
 
@@ -621,14 +626,36 @@ export async function renderDeckImage(
   ctx.textAlign = 'left';
   // No 16:9 a coluna é estreita: crédito numa segunda linha.
   const brandY = wide ? footerY : footerY + footerH / 2;
-  drawBrandMark(ctx, pad - 6 * u, brandY - 17 * u, 34 * u, colors.accent);
-  const brandX = pad + 32 * u;
+  // Ex-libris (etiqueta de posse dos livros): com o número de chamada, a marca ganha uma
+  // plaquinha de filete duplo, o único ornamento da imagem, fechando a lista.
+  const plate = input.callNumber ? 20 * u : 0;
+  drawBrandMark(ctx, pad - 6 * u + plate, brandY - 17 * u, 34 * u, colors.accent);
+  const brandX = pad + 32 * u + plate;
   ctx.font = `600 ${24 * u}px ${display}`;
   setTracking(ctx, 0.5 * u);
   // Nome do site (rebrand "Archivist", 2026-11-18), em dourado como no cabeçalho.
   ctx.fillStyle = colors.accent;
   ctx.fillText('Archivist', brandX, brandY);
+  let plateRight = brandX + ctx.measureText('Archivist').width;
   setTracking(ctx, 0);
+  if (input.callNumber) {
+    ctx.font = `400 ${15 * u}px ${family}`;
+    setTracking(ctx, 2 * u);
+    ctx.fillStyle = colors.muted;
+    const callX = plateRight + 22 * u;
+    ctx.fillText(input.callNumber, callX, brandY + 1 * u);
+    plateRight = callX + ctx.measureText(input.callNumber).width;
+    setTracking(ctx, 0);
+    // Alinhada à esquerda com o painel de estatísticas e a grade.
+    const px = pad;
+    const ph = 46 * u;
+    const py = brandY - ph / 2;
+    const pw = plateRight + plate - px;
+    ctx.strokeStyle = colors.border;
+    ctx.lineWidth = Math.max(1, u);
+    ctx.strokeRect(px, py, pw, ph);
+    ctx.strokeRect(px + 4 * u, py + 4 * u, pw - 8 * u, ph - 8 * u);
+  }
   ctx.textAlign = wide ? 'left' : 'right';
   ctx.font = `400 ${17 * u}px ${family}`;
   ctx.fillStyle = colors.muted;
@@ -682,8 +709,21 @@ export async function renderDeckImage(
   const gridW = W - pad - gridX;
   const gridH = (wide ? H - pad : statsTop - 24 * u) - gridY;
   const layout = fitGrid(input.sections, gridW, gridH, u);
-  const rowW = (n: number) => n * (layout.tileW + layout.gap) - layout.gap;
-  let y = gridY;
+  // A sobra de largura vai para o vão entre as colunas (até 1,5× o vão normal), para a grade
+  // ocupar a largura inteira e alinhar com a carta do topo, o painel e o ex-libris. Só se
+  // sobrar mais que isso (poucas colunas), a grade fica centrada.
+  const spread = layout.cols > 1 ? (gridW - layout.cols * layout.tileW) / (layout.cols - 1) : 0;
+  const gapX = spread >= layout.gap && spread <= layout.gap * 1.5 ? spread : layout.gap;
+  const rowW = (n: number) => n * (layout.tileW + gapX) - gapX;
+  // A sobra de altura fica dividida acima e abaixo da grade (antes ia toda para baixo, e o vão
+  // até o painel ficava o dobro do vão até o cabeçalho).
+  const rowH = layout.tileW * CARD_RATIO + layout.nameH + layout.gap;
+  const usedH =
+    input.sections.reduce(
+      (sum, section) => sum + layout.labelH + Math.ceil(section.tiles.length / layout.cols) * rowH,
+      0,
+    ) - layout.gap;
+  let y = gridY + (wide ? 0 : Math.max(0, (gridH - usedH) / 2));
   for (const section of input.sections) {
     const x0 = gridX + (gridW - rowW(layout.cols)) / 2;
     const midY = y + layout.labelH / 2;
@@ -714,7 +754,7 @@ export async function renderDeckImage(
     section.tiles.forEach((tile, i) => {
       const col = i % layout.cols;
       const row = Math.floor(i / layout.cols);
-      const x = x0 + col * (layout.tileW + layout.gap);
+      const x = x0 + col * (layout.tileW + gapX);
       const ty2 = y + row * (layout.tileW * CARD_RATIO + layout.nameH + layout.gap);
       drawCard(tile, x, ty2, layout.tileW);
       drawQuantity(tile.quantity, x, ty2, layout.tileW);
@@ -880,10 +920,16 @@ function drawStats(
   }
   // Legenda: "● Nome  N · %" por elemento, em colunas se faltar altura; o que
   // não couber vira "+N outros".
-  const lineH = 24 * u;
   const legendTop = barY + barH + 12 * u;
-  const legendRows = Math.max(1, Math.floor((legendBottom - legendTop + 4 * u) / lineH));
+  const legendRows = Math.max(1, Math.floor((legendBottom - legendTop + 4 * u) / (24 * u)));
   const legendCols = Math.max(1, Math.min(3, Math.ceil(stats.elements.length / legendRows)));
+  // Com a legenda ocupando todas as linhas, a sobra do arredondamento vira entrelinha (até
+  // 32 px), para o painel não ficar com o dobro de folga embaixo.
+  const usedRows = Math.min(legendRows, Math.ceil(stats.elements.length / legendCols));
+  const lineH =
+    usedRows === legendRows && legendRows > 1
+      ? Math.min(32 * u, (legendBottom - legendTop + 4 * u) / legendRows)
+      : 24 * u;
   const capacity = legendRows * legendCols;
   const overflow = stats.elements.length > capacity;
   const legend = overflow ? stats.elements.slice(0, capacity - 1) : stats.elements;

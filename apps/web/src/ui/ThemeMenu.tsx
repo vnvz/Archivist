@@ -75,7 +75,8 @@ export function ThemeMenu() {
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !open) return;
         setOpen(false);
-        toggle.current?.focus();
+        // Sem rolar: o botão fica no cabeçalho fixo, e o foco rolava a página até a posição dele no fluxo.
+        toggle.current?.focus({ preventScroll: true });
       }}
       onBlur={(event) => {
         if (open && !root.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
@@ -117,7 +118,7 @@ export function ThemeMenu() {
                   setOpen(false);
                 });
               });
-              toggle.current?.focus();
+              toggle.current?.focus({ preventScroll: true });
             }}
           >
             <ThemeIcon option={value} />

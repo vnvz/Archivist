@@ -27,10 +27,6 @@ export const ptBR: Messages = {
     navCounter: 'Contador',
     footerData: 'Dados e imagens das cartas: fontes oficiais de Grand Archive.',
     footerFan: 'Projeto de fã, não oficial.',
-    footerSiteMap: 'Mapa do site',
-    footerBuild: 'Montar',
-    footerCollect: 'Colecionar',
-    footerPlay: 'Jogar',
     // Colofão da página inicial: o mote em latim (Eclesiastes 1:2), igual nos dois idiomas.
     colophon: 'Vanitas vanitatum et omnia vanitas',
     version: (version: string) => `Versão ${version}`,

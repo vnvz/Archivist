@@ -205,21 +205,44 @@ export function navigate(route: Route): void {
  * num fade curto (`styles/transitions.css`). Sem suporte, com
  * "reduzir movimento" ou com a aba em segundo plano, a troca é imediata.
  */
-function withViewTransition(update: () => void) {
+function withViewTransition(update: () => void, direction: NavDirection) {
   const reduce =
     typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (typeof document.startViewTransition !== 'function' || reduce || document.hidden) {
     update();
     return;
   }
+  // Sentido da leitura (styles/transitions.css): por atributo, não por "types" da API, que o
+  // Firefox ainda não tem.
+  const root = document.documentElement;
+  if (direction) root.dataset.nav = direction;
+  else delete root.dataset.nav;
+  // O conteúdo só ganha nome de transição durante a troca (styles/transitions.css).
+  root.dataset.routing = '';
   const transition = document.startViewTransition(() => flushSync(update));
   // Duas trocas seguidas (ex.: um redirecionamento) cancelam a primeira animação; a tela
   // é atualizada do mesmo jeito, então a rejeição de `ready` não é erro.
   transition.ready.catch(() => undefined);
+  transition.finished.finally(() => {
+    if (root.dataset.nav === direction) delete root.dataset.nav;
+    delete root.dataset.routing;
+  });
 }
 
+type NavDirection = 'forward' | 'back' | '';
+
+/** Profundidade do endereço (`#/decks` = 2, `#/decks/<id>` = 3), para saber se a tela avança ou volta. */
+const hashDepth = (hash: string) => hash.split('/').filter(Boolean).length;
+let shownHash = typeof window === 'undefined' ? '' : window.location.hash;
+
 function subscribe(callback: () => void) {
-  const onChange = () => withViewTransition(callback);
+  const onChange = () => {
+    const next = window.location.hash;
+    const from = hashDepth(shownHash);
+    const to = hashDepth(next);
+    shownHash = next;
+    withViewTransition(callback, to > from ? 'forward' : to < from ? 'back' : '');
+  };
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
 }

@@ -428,6 +428,21 @@
   white-space: pre-wrap;
 }
 
+/*
+ * Inicial capitular nas notas longas do modo leitura, como as iniciais que abrem o texto nas
+ * edições da Doves Press: na serifa dos títulos, na tinta do texto (sem cor: o vermelho é só
+ * dos numerais das rubricas), descendo cerca de três linhas. Leitores de tela leem o texto igual.
+ */
+.deck-notes__text--initial::first-letter {
+  float: inline-start;
+  margin: 0.06em 0.1em 0 0;
+  font-family: var(--font-heading);
+  font-size: 3.4em;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 0.8;
+}
+
 /* O editor usa toda a largura da tela. */
 .app-main:has(.deck-editor) {
   max-width: none;

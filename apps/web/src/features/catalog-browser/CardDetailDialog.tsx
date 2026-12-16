@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   getDefaultEdition,
   getFormatLimit,
@@ -68,7 +68,9 @@ export function CardDetailDialog({
 }: CardDetailDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  // Layout effect: abre no mesmo commit, para a foto "depois" da carta voando (ui/card-morph.ts)
+  // já pegar o diálogo aberto.
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
     if (card && !element.open) element.showModal();
@@ -291,11 +293,11 @@ function CardDetail({
           <AddToDeck card={card} deck={deck} />
         )}
 
-        {card.effectText && <p className="card-text">{card.effectText}</p>}
+        {card.effectText && <CardText text={card.effectText} />}
         {printedText && (
           <details className="small">
             <summary>{t.printedText}</summary>
-            <p className="card-text">{printedText}</p>
+            <CardText text={printedText} />
           </details>
         )}
         {(edition?.flavor ?? card.flavor) && (
@@ -389,5 +391,24 @@ function BinderSection({
       </summary>
       <AddToBinder card={card} edition={edition} mode={mode} />
     </details>
+  );
+}
+
+/**
+ * Texto de regras da carta. Com dois parágrafos ou mais, cada um ganha um ¶ pendurado na margem,
+ * como o *capitulum* do rubricador (styles/card-dialog.css); com um só, fica o bloco simples.
+ */
+function CardText({ text }: { readonly text: string }) {
+  const paragraphs = text
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (paragraphs.length < 2) return <p className="card-text">{text.trim()}</p>;
+  return (
+    <div className="card-text card-text--paragraphs">
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>{paragraph}</p>
+      ))}
+    </div>
   );
 }

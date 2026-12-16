@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Bump } from '../../ui/Bump';
 import type { Deck, ValidationReport } from '@ga-deckbuilder/core';
 import { useI18n } from '../../i18n/store';
 import { PriceDetails, useDeckPrice, usePriceSummary } from '../prices/PricePanel';
@@ -73,7 +74,8 @@ export function DeckSummary({
           <>
             <span className="deck-summary__title">
               <span className="validation__icon" aria-hidden="true">
-                {headline.icon}
+                {/* Ao ficar válido, o selo "carimba" (styles/microinteractions.css). */}
+                <Bump value={status}>{headline.icon}</Bump>
               </span>
               <span className="visually-hidden">{headline.text}</span>
               <span aria-hidden="true">{headline.short}</span>

@@ -133,10 +133,3 @@ a.button {
   min-height: 36px;
   font-size: 0.875rem;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
-  }
-}

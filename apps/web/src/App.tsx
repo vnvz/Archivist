@@ -292,9 +292,8 @@ export function App() {
         <UpdateToast />
         <DeletionToast />
         <FeedbackDialog route={route} />
-        <footer className={route.name === 'home' ? 'app-footer app-footer--full' : 'app-footer'}>
-          {/* Só na página inicial: mapa do site e o colofão; nas outras telas, a faixa fina. */}
-          {route.name === 'home' && <SiteMap />}
+        <footer className="app-footer">
+          {/* A faixa fina em todas as telas; só a página inicial ganha o colofão embaixo. */}
           <div className="app-footer__inner">
             {/* Na inicial, o aviso completo de projeto de fã (antes repetido acima do rodapé). */}
             <p className="app-footer__about">
@@ -327,59 +326,6 @@ export function App() {
         </footer>
       </PricesProvider>
     </CatalogProvider>
-  );
-}
-
-/** Mapa do site no rodapé da página inicial: a marca e as seções em três colunas. */
-function SiteMap() {
-  const { m } = useI18n();
-  const columns: readonly { title: string; links: readonly [Route, string][] }[] = [
-    {
-      title: m.app.footerBuild,
-      links: [
-        [{ name: 'decks' }, m.app.navDecks],
-        [{ name: 'catalog' }, m.app.navCatalog],
-        [{ name: 'import' }, m.home.importDeck],
-      ],
-    },
-    {
-      title: m.app.footerCollect,
-      links: [
-        [{ name: 'wantlists' }, m.app.navWantlists],
-        [{ name: 'binders' }, m.app.navBinders],
-      ],
-    },
-    {
-      title: m.app.footerPlay,
-      links: [
-        [{ name: 'tierlists' }, m.app.navTierlists],
-        [{ name: 'tournaments' }, m.app.navTournaments],
-        [{ name: 'counter' }, m.app.navCounter],
-      ],
-    },
-  ];
-  return (
-    <div className="site-map">
-      <p className="site-map__brand">
-        <BrandMark className="site-map__mark" />
-        <span className="site-map__name">Archivist</span>
-        <span className="site-map__tagline">{m.home.eyebrow}</span>
-      </p>
-      <nav className="site-map__nav" aria-label={m.app.footerSiteMap}>
-        {columns.map((column) => (
-          <div key={column.title} className="site-map__column">
-            <p className="site-map__title">{column.title}</p>
-            <ul className="site-map__links">
-              {column.links.map(([to, label]) => (
-                <li key={label}>
-                  <a href={routeHref(to)}>{label}</a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </nav>
-    </div>
   );
 }
 

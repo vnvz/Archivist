@@ -7,6 +7,7 @@ import {
   useState,
   type DragEvent,
 } from 'react';
+import { openWithCardMorph } from '../../ui/card-morph';
 import {
   DEFAULT_SORT,
   EMPTY_QUERY,
@@ -80,6 +81,14 @@ export function CatalogBrowser({ deck, want, binder, compact = false }: CatalogB
     return (
       <section className="panel" aria-busy={phase === 'loading'}>
         <h2>{phase === 'error' ? m.catalog.unavailable : m.catalog.loading}</h2>
+        {phase === 'loading' && (
+          // Ficha pautada se enchendo enquanto o catálogo chega (styles/catalog.css).
+          <div className="ruled-loading" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((line) => (
+              <span key={line} style={{ ['--line' as string]: line }} />
+            ))}
+          </div>
+        )}
         {message && <p className="muted">{message}</p>}
         {phase === 'error' && (
           <button type="button" className="button" onClick={reload}>
@@ -289,7 +298,7 @@ function Browser({
               limit={limit}
               imageBaseUrl={data.imageBaseUrl}
               onShowMore={showMore}
-              onSelect={setSelected}
+              onSelect={(result, source) => openWithCardMorph(source, () => setSelected(result))}
               deck={deck}
               size={cardSize}
             />

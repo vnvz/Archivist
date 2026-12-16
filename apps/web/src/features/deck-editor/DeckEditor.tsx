@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useId, useRef, useState } from 'react';
+import { Bump } from '../../ui/Bump';
 import {
   DECK_NAME_MAX_LENGTH,
   PANTHEON_FORMAT,
@@ -453,7 +454,10 @@ function Editor({ deck, editor }: { readonly deck: Deck; readonly editor: Editor
           className="editor-tab"
           onClick={() => setPane('deck')}
         >
-          {t.deckTab(total)}
+          {/* Na aba de busca do celular, o pulo do total mostra que a carta entrou no deck. */}
+          <Bump value={total} className="editor-tab__count">
+            {t.deckTab(total)}
+          </Bump>
         </button>
       </div>
 

@@ -305,3 +305,72 @@
   justify-content: center;
   padding: var(--space-6) 0;
 }
+
+/*
+ * Carregando o catálogo: uma ficha pautada cujas linhas acendem uma depois da outra, como tinta
+ * correndo na pauta. Só opacidade; com "reduzir movimento", as linhas ficam paradas e visíveis.
+ */
+.ruled-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 320px;
+  margin-block: var(--space-4);
+}
+
+.ruled-loading span {
+  height: 1px;
+  background: var(--ornament);
+  opacity: 0.35;
+  animation: rule-ink 1.6s ease-in-out infinite;
+  animation-delay: calc(var(--line) * 140ms);
+}
+
+.ruled-loading span:nth-child(odd) {
+  width: 100%;
+}
+
+.ruled-loading span:nth-child(even) {
+  width: 82%;
+}
+
+.ruled-loading span:last-child {
+  width: 48%;
+}
+
+@keyframes rule-ink {
+  40% {
+    opacity: 1;
+  }
+}
+
+/*
+ * Cul-de-lampe ("fundo de lâmpada"): o ornamento de fim de capítulo dos livros impressos, aqui
+ * três filetes que afinam e o ✧. Só aparece quando a lista inteira já está à vista.
+ */
+.card-grid__end {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: var(--space-6) 0 var(--space-4);
+}
+
+.card-grid__end::before {
+  content: '';
+  width: 72px;
+  height: 9px;
+  background:
+    linear-gradient(var(--ornament), var(--ornament)) center top / 72px 1px no-repeat,
+    linear-gradient(var(--ornament), var(--ornament)) center 4px / 42px 1px no-repeat,
+    linear-gradient(var(--ornament), var(--ornament)) center bottom / 16px 1px no-repeat;
+}
+
+.card-grid__end::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  background: var(--ornament);
+  -webkit-mask: var(--sparkle-mask) center / contain no-repeat;
+  mask: var(--sparkle-mask) center / contain no-repeat;
+}

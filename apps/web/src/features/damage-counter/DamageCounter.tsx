@@ -44,8 +44,8 @@ const FLOAT_MS = 750;
 
 /*
  * Escala do mostrador: 30 traços (um a cada 12°), maiores a cada cinco, como a borda graduada
- * de um astrolábio. Uma volta inteira = 30 de dano, a vida do Champion mais resistente
- * (decisão do mantenedor). Estática: criada uma vez e reaproveitada nas duas metades.
+ * de um astrolábio. Uma volta inteira = 30 de dano (decisão do mantenedor: a vida dos Champions
+ * mais resistentes; a Lorraine, Ascendant Wings, com 32, passa um pouco da volta). Estática: criada uma vez e reaproveitada nas duas metades.
  */
 const SCALE_TICKS = 30;
 const SCALE = Array.from({ length: SCALE_TICKS }, (_, i) => (

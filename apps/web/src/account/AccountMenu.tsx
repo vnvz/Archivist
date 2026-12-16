@@ -37,7 +37,7 @@ export function AccountMenu() {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setOpen(false);
-      toggle.current?.focus();
+      toggle.current?.focus({ preventScroll: true });
     };
     document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKeyDown);
@@ -179,7 +179,7 @@ export function AccountMenu() {
                   .finally(() => {
                     setBusy(null);
                     setOpen(false);
-                    toggle.current?.focus();
+                    toggle.current?.focus({ preventScroll: true });
                   });
               }}
             >
@@ -240,7 +240,7 @@ export function AccountMenu() {
         open={deleteOpen}
         onClose={() => {
           setDeleteOpen(false);
-          toggle.current?.focus();
+          toggle.current?.focus({ preventScroll: true });
         }}
       />
     </div>

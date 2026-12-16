@@ -289,12 +289,38 @@
   font-weight: 600;
 }
 
+/*
+ * Texto de regras: bloco neutro (a barra dourada saiu: dourado é só para ação). Com dois
+ * parágrafos ou mais, cada um abre com um ¶ pendurado na margem em íris, a tinta de detalhe,
+ * como o capitulum que o rubricador pintava no começo de cada parágrafo. O ¶ não é lido.
+ */
 .card-text {
   white-space: pre-line;
   background: var(--surface-2);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: var(--space-3);
+}
+
+.card-text--paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline-start: calc(var(--space-3) + 1.1em);
+}
+
+.card-text--paragraphs p {
+  position: relative;
+  margin: 0;
+}
+
+.card-text--paragraphs p::before {
+  content: '¶';
+  content: '¶' / '';
+  position: absolute;
+  inset-inline-start: -1.1em;
+  font-family: var(--font-heading);
+  color: var(--iris);
 }
 
 .card-flavor {

@@ -136,7 +136,7 @@
 
 .stats-curve {
   display: flex;
-  gap: 6px;
+  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -152,16 +152,31 @@
 }
 
 .stats-curve__value {
-  min-height: 1.2em;
+  /* Altura fixa: com min-height, a linha de quem tem número ficava mais alta que a das colunas
+     vazias e as faixas (e a grade) desalinhavam entre si. */
+  height: 1.2em;
+  line-height: 1.2;
   font-size: 0.75rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * Graticule, como a grade gravada das pranchas da Uranometria de Bayer (1603): linhas finas a
+ * cada `--grid` (um passo redondo de cópias, calculado em stats.tsx) e a linha de base. As
+ * colunas não têm vão entre si (o espaço é padding da faixa), para a grade correr contínua.
+ */
 .stats-curve__track {
   height: 80px;
   display: flex;
   align-items: flex-end;
+  padding-inline: 3px;
+  border-bottom: 1px solid var(--border-strong);
+  background: repeating-linear-gradient(
+    to top,
+    transparent 0 calc(var(--grid, 100%) - 1px),
+    var(--ornament) calc(var(--grid, 100%) - 1px) var(--grid, 100%)
+  );
 }
 
 .stats-curve__bar {

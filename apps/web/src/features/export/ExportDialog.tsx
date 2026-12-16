@@ -29,6 +29,8 @@ import { shareUrl } from '../share/share-link';
 import { track } from '../../usage/usage';
 import { CopyButton, ImageExportView, download, fileBase } from './export-ui';
 import { ShortLinkSection } from '../share/ShortLinkSection';
+import { callNumber } from '../decks/call-number';
+import { deckChampion } from '../decks/deck-champion';
 
 type Tab = 'image' | 'omnidex' | 'code';
 
@@ -429,6 +431,8 @@ export function buildImageInput(
     sections: sections.map(({ label, count, detail, tiles }) => ({ label, count, detail, tiles })),
     stats,
     footer: t.footer,
+    // O mesmo número de chamada da ficha do deck, no ex-libris do rodapé.
+    callNumber: callNumber(deck, deckChampion(deck, data)?.name),
     canvasUnavailable: t.canvasUnavailable,
   };
 }

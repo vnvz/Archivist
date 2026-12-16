@@ -167,6 +167,8 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
   if (!data) return null;
   const known = stats.total - stats.unknown;
   const curveMax = Math.max(1, ...stats.costCurve.map((b) => b.count));
+  // Graticule atrás das barras: uma linha a cada `step` cópias (no máximo quatro linhas).
+  const curveStep = [1, 2, 5, 10, 20, 50, 100].find((step) => curveMax / step <= 4) ?? 100;
   const costTitle =
     stats.costKind === 'memory'
       ? t.curveMemory
@@ -185,7 +187,11 @@ function StatsBody({ stats }: { readonly stats: ReturnType<typeof zoneStats> }) 
           <p className="muted small">{t.noCost}</p>
         ) : (
           <>
-            <ol className="stats-curve" aria-label={t.curveLabel}>
+            <ol
+              className="stats-curve"
+              aria-label={t.curveLabel}
+              style={{ ['--grid' as string]: `${(curveStep / curveMax) * 100}%` }}
+            >
               {stats.costCurve.map((b) => (
                 <li key={b.label} title={t.costBar(b.label, b.count)}>
                   <span className="visually-hidden">{t.costBarSr(b.label, b.count)}</span>

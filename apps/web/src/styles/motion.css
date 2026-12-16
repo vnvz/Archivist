@@ -6,8 +6,20 @@
  * pousando). Fechar: o mesmo movimento ao contrário, ~40% mais rápido, como transição
  * do estado fechado; `transition-behavior: allow-discrete` mantém o elemento à vista
  * até o fim. Navegadores sem esse suporte fecham na hora, como antes.
- * Com "reduzir movimento" no sistema, nada anima (regra global acima + pseudo-elementos aqui).
+ * Com "reduzir movimento" no sistema, nada anima (regra global logo abaixo + pseudo-elementos aqui).
  */
+/*
+ * Regra global de "reduzir movimento": com a preferência do sistema, nada anima nem transita
+ * (as exceções que precisam de um estado final, como o índice do contador, pulam direto).
+ * Morava no fim de import.css desde a divisão do CSS; ficou aqui, junto das animações.
+ */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
 :root {
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-leave: cubic-bezier(0.4, 0, 1, 1);
@@ -51,6 +63,25 @@
 .card-dialog[open]::backdrop,
 .modal[open]::backdrop {
   animation: fade-in 180ms ease-out;
+}
+
+/*
+ * Carta "voando" da grade até o diálogo (ui/card-morph.ts): a moldura da carta anima sozinha
+ * (FLIP, em JS); o diálogo não faz o próprio `glass-pop` e o conteúdo em volta da carta entra em
+ * fade, para não haver dois movimentos ao mesmo tempo.
+ */
+.card-dialog[open][data-morphed] {
+  animation: none;
+}
+
+/* A carta já chega pronta: sem o fade de imagem carregada por cima do voo. */
+.card-dialog[open][data-morphed] .card-frame .card-image {
+  animation: none;
+}
+
+.card-dialog[open][data-morphed] .card-detail > :not(.card-detail__media),
+.card-dialog[open][data-morphed] .card-detail__media > :not(.card-detail__art) {
+  animation: fade-in 200ms ease-out;
 }
 
 /* Menu "Mais" do editor: cresce a partir do botão (canto superior direito). */

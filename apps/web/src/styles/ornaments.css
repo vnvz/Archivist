@@ -129,10 +129,9 @@
   }
 }
 
-/* Sublinhado que se desenha da esquerda (links soltos de índice e do mapa do site). */
+/* Sublinhado que se desenha da esquerda (links soltos de índice). */
 .sweep-link,
-.intro-feature__link,
-.app-footer .site-map__links a {
+.intro-feature__link {
   text-decoration: none;
   background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat;
   transition:
@@ -143,9 +142,7 @@
 .sweep-link:hover,
 .sweep-link:focus-visible,
 .intro-feature__link:hover,
-.intro-feature__link:focus-visible,
-.app-footer .site-map__links a:hover,
-.app-footer .site-map__links a:focus-visible {
+.intro-feature__link:focus-visible {
   text-decoration: none;
   background-size: 100% 1px;
 }

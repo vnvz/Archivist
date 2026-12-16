@@ -14,7 +14,8 @@ interface CardGridProps {
   readonly limit: number;
   readonly imageBaseUrl: string;
   readonly onShowMore: () => void;
-  readonly onSelect: (result: CardSearchResult) => void;
+  /** `source`: a imagem clicada, para a carta "voar" até o diálogo (ui/card-morph.ts). */
+  readonly onSelect: (result: CardSearchResult, source?: HTMLElement | null) => void;
   /** Quando presente, cada carta ganha um botão para adicioná-la ao deck. */
   readonly deck?: DeckAddOptions | undefined;
   /** Densidade da grade escolhida pelo usuário. */
@@ -67,7 +68,19 @@ export function CardGrid({
               onDragStart={deck?.drag ? (event) => deck.drag?.start(event, card) : undefined}
               onDragEnd={deck?.drag?.end}
             >
-              <button type="button" className="card-tile" onClick={() => onSelect(result)}>
+              <button
+                type="button"
+                className="card-tile"
+                onClick={(event) =>
+                  // Pelo teclado (`detail === 0`) abre direto, sem o voo da carta.
+                  onSelect(
+                    result,
+                    event.detail === 0
+                      ? null
+                      : event.currentTarget.querySelector<HTMLElement>('.foil'),
+                  )
+                }
+              >
                 {/* Arte e brilho foil da edição exibida (a da coleção filtrada, se houver). */}
                 <span className="foil" data-foil={foilTier(edition?.rarity)}>
                   <CardImage src={editionImageUrl(imageBaseUrl, edition)} alt={card.name} />
@@ -107,12 +120,17 @@ export function CardGrid({
           );
         })}
       </ul>
-      {remaining > 0 && (
+      {remaining > 0 ? (
         <div ref={sentinel} className="card-grid__more">
           <button type="button" className="button button--secondary" onClick={onShowMore}>
             {t.showMore(remaining)}
           </button>
         </div>
+      ) : (
+        results.length > 0 && (
+          // Fim da lista: um cul-de-lampe, o ornamento de fim de capítulo (styles/catalog.css).
+          <div className="card-grid__end" aria-hidden="true" />
+        )
       )}
     </>
   );

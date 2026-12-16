@@ -31,10 +31,6 @@ export const en = {
     navCounter: 'Counter',
     footerData: 'Card data and images: official Grand Archive sources.',
     footerFan: 'Fan project, not official.',
-    footerSiteMap: 'Site map',
-    footerBuild: 'Build',
-    footerCollect: 'Collect',
-    footerPlay: 'Play',
     // Colofão da página inicial: o mote em latim (Eclesiastes 1:2), igual nos dois idiomas.
     colophon: 'Vanitas vanitatum et omnia vanitas',
     version: (version: string) => `Version ${version}`,

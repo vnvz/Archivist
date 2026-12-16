@@ -21,6 +21,54 @@
   animation: view-in 160ms var(--ease-settle) both;
 }
 
+/*
+ * Sentido da leitura (routing.ts marca `data-nav` ao entrar numa tela mais funda ou voltar): só
+ * o conteúdo (`.app-main`, nomeado `page` apenas durante a troca, com `data-routing`) chega 6 px
+ * do lado de onde vem, como a folha seguinte de um livro, sem virar página. O cabeçalho fica
+ * na foto da tela inteira, que só faz o fade: é o mesmo nas duas telas e não sai do lugar.
+ *
+ * O nome não fica fixo no elemento de propósito: um elemento com `view-transition-name` vira
+ * raiz do backdrop, e o vidro (`backdrop-filter`) de quem está dentro dele deixa de desfocar o
+ * que está atrás. No cabeçalho, isso quebrava o blur o tempo todo.
+ */
+:root[data-routing] .app-main {
+  view-transition-name: page;
+}
+
+::view-transition-group(page) {
+  animation: none;
+}
+
+::view-transition-old(page) {
+  animation: view-out 100ms var(--ease-leave) both;
+}
+
+::view-transition-new(page) {
+  animation: view-in 160ms var(--ease-settle) both;
+}
+
+@keyframes view-in-forward {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+@keyframes view-in-back {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+}
+
+:root[data-nav='forward']::view-transition-new(page) {
+  animation-name: view-in-forward;
+}
+
+:root[data-nav='back']::view-transition-new(page) {
+  animation-name: view-in-back;
+}
+
 /* ---------- Troca de tema ---------- */
 
 /*

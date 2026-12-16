@@ -621,8 +621,9 @@ Champion ou validação. Especificação do mantenedor (2026-11-19).
   (jogador 1 `--focus`, azul; jogador 2 `--rubric`, vermelho, como as iniciais alternadas dos
   manuscritos), e o dourado ficou só no botão do meio, que é ação. A placa virou um disco de vidro
   de filete duplo com uma escala graduada de 30 traços (como a borda de um astrolábio) e um índice
-  que anda um traço por ponto de dano: uma volta inteira são 30 de dano, a vida do Champion mais
-  resistente (decisão do mantenedor); o ângulo não volta a zero em 30, para seguir em frente. O
+  que anda um traço por ponto de dano: uma volta inteira são 30 de dano (decisão do
+  mantenedor: a vida dos Champions mais resistentes; a Lorraine, Ascendant Wings, com 32, passa um
+  pouco da volta); o ângulo não volta a zero em 30, para seguir em frente. O
   número é gravado em Cinzel (a exceção dos numerais das rubricas); com três algarismos, encolhe.
   O botão do meio é o selo ✧ sobre uma divisa de filete duplo. No celular deitado (altura até
   560 px), cada disco desliza para a direita de quem joga, em diagonal, e o selo fica livre: antes,
@@ -1193,17 +1194,64 @@ dicionários), a primeira palavra do nome e o mesmo número estável (`listCallN
 ícone, e "Excluir" sempre na última coluna. Nos torneios, nomes, títulos e placares passam para
 a Alice (o placar pesado em sans saiu), os raios seguem `--radius-lg` e o "Estatísticas"
 recolhível ganha um ▾ que gira ao abrir. No hub, o nome de cada ficha também vai para a Alice.
+**Detalhes de livro e de arquivo (2.2.0):** escolhidos pelo mantenedor de uma pesquisa em
+quatro frentes (tipografia de livro e manuscrito; instrumentos e atlas; biblioteca e
+encadernação; movimento), cada um ligado a um estado real:
+
+- **¶ no texto da carta** (`CardDetailDialog.tsx`, `CardText`): com dois parágrafos ou mais, cada
+  um abre com um capitulum em íris pendurado na margem (`content: '¶' / ''`, não lido). A barra
+  dourada do bloco saiu: dourado é só para ação.
+- **Graticule na curva de custo** (`stats.tsx`, `stats.css`): linhas finas a cada passo redondo de
+  cópias (1, 2, 5, 10…; no máximo quatro), como a grade das pranchas da *Uranometria*. As colunas
+  perderam o vão (agora é padding da faixa) para a grade correr contínua.
+- **Corte dourado nos favoritos** (`deck-list.css`, `:has(.favorite-toggle[aria-pressed='true'])`):
+  filete chapado na borda direita da ficha. **Nervuras** entre as zonas da ficha (dois filetes
+  curtos; a da primeira zona de cada linha fica fora da caixa e é cortada).
+- **Cul-de-lampe** no fim da grade do catálogo, quando não há mais nada a carregar.
+- **Ficha pautada** no carregamento do catálogo (linhas que acendem em sequência, só
+  opacidade). O brilho das imagens carregando (`background-position`, que repintava a cada
+  quadro) virou um pulso de opacidade.
+- **Pulo do total da zona e da aba Deck; carimbo do selo de validade** ao ficar válido
+  (`Bump`, `microinteractions.css`).
+- **Ex-libris na imagem do deck** (`deck-image.ts`, campo `callNumber`): plaquinha de filete duplo
+  com a marca, o nome e o número de chamada da ficha; só nas imagens de deck.
+- **Inicial capitular** nas notas do modo leitura com 140 caracteres ou mais, na serifa dos
+  títulos e na tinta do texto (sem cor).
+- **Carta voando até o detalhe** (`ui/card-morph.ts`): FLIP com Web Animations (só `transform`),
+  com o resto do diálogo em fade. Foi feita primeiro com View Transitions e trocada: durante uma,
+  o Chromium entrega os cliques à raiz do documento, e um clique no diálogo logo depois de abrir
+  se perdia (o e2e do catálogo pegou). Pelo teclado e com "reduzir movimento", abre direto.
+- **Troca de tela** (`routing.ts`, `transitions.css`): só o `.app-main` ganha
+  `view-transition-name: page`, e só durante a troca de rota (`data-routing` na raiz); o
+  cabeçalho fica fora do fade e parado. Nomear o próprio cabeçalho não serve: um elemento com
+  `view-transition-name` vira raiz de backdrop, e o `backdrop-filter` do vidro (no `::before`)
+  parava de desfocar o conteúdo atrás. A tela nova chega 6 px do lado de onde vem
+  (`data-nav="forward|back"`, pela profundidade do endereço; atributo em vez de "types", que o
+  Firefox não tem). A troca de tema não usa o nome e segue revelando a tela inteira.
+- **Correções da mesma rodada:** os menus de tema e de conta devolvem o foco ao botão com
+  `preventScroll` (trocar o tema rolava a página até o cabeçalho); o número em cima de cada
+  coluna da curva de custo tem altura fixa (com `min-height`, colunas com número ficavam mais
+  altas que as vazias e as faixas desalinhavam); na imagem do deck, o vão entre as cartas acompanha
+  o das colunas de cima quando é parecido, a sobra vertical da grade se divide e a legenda das
+  estatísticas se espalha quando ocupa todas as linhas, para as margens baterem.
+- A regra global de "reduzir movimento" saiu do fim de `import.css` (onde ficou na divisão do
+  CSS) e foi para `motion.css`.
+
+Descartados na pesquisa: papel marmorizado (filtro caro, multicolorido), brilho de douração no
+hover (degradê), virada de página 3D, rosa dos ventos como gráfico, lacre vermelho. Ficaram para
+depois: volvelle no seletor de turnos das probabilidades e nota de procedência do deck (precisa de
+campo novo no modelo).
+
 O contador de dano vira um instrumento (§5.12): mostrador graduado em vez da placa, tintas de
 rubricação nos jogadores e o selo ✧ no meio. O fundo é uma prancha de atlas (anéis, constelação e
 órbita inclinada com planetas). O índice e a órbita, que dá uma volta a cada quatro minutos, são
 as únicas coisas que se movem ali além de cor e opacidade (exceção desta tela, que fica parada na
 mesa durante a partida); com "reduzir movimento", o índice pula direto e a órbita fica parada.
 
-**Rodapé:** só na página inicial, um mapa do site (marca e três colunas) e um colofão (✧ e o mote
-"Vanitas vanitatum et omnia vanitas", marcado como latim para o leitor de tela, igual nos dois
-idiomas). O aviso completo de projeto de
-fã fica no rodapé da página inicial (antes repetido acima dele); nas outras telas continua a faixa
-fina.
+**Rodapé:** a faixa fina em todas as telas; na página inicial ela traz o aviso completo de projeto
+de fã (antes repetido acima dela) e, embaixo, um colofão (✧ e o mote "Vanitas vanitatum et omnia
+vanitas", marcado como latim para o leitor de tela, igual nos dois idiomas). O mapa do site que a
+2.0.0 pôs ali saiu na 2.2.0, por decisão do mantenedor (a navegação já está no cabeçalho).
 
 **Telas 4:3 e intermediárias:** de 760 a 1339 px o cabeçalho fica em uma linha, com o idioma só
 no globo; até 1099 px a marca vira só o emblema e a navegação perde a trilha em volta (fica só a

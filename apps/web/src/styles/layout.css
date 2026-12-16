@@ -335,90 +335,6 @@
   }
 }
 
-/*
- * Rodapé da página inicial: mapa do site (marca e três colunas de seções) acima da faixa
- * fina e, por último, "Archivist" enorme em Cinzel, quase transparente, sumindo para baixo.
- */
-.app-footer--full {
-  position: relative;
-  overflow: hidden;
-  margin-top: clamp(32px, 6vw, 72px);
-}
-
-.site-map {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-  gap: var(--space-6);
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--space-6) 0 clamp(24px, 4vw, 40px);
-  border-top: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-  font-size: 0.875rem;
-}
-
-.site-map__brand {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: var(--space-2);
-  row-gap: var(--space-1);
-  align-content: start;
-  margin: 0;
-}
-
-.app-footer--full .app-footer__inner {
-  max-width: 1200px;
-}
-
-.site-map__mark {
-  width: 28px;
-  height: 28px;
-  color: var(--accent);
-}
-
-.site-map__name {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: var(--text);
-  translate: 0 0.1em;
-}
-
-.site-map__tagline {
-  grid-column: 2;
-}
-
-.site-map__nav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.site-map__title {
-  margin: 0 0 var(--space-3);
-  font-family: var(--font-heading);
-  font-size: 1.125rem;
-  color: var(--text);
-}
-
-.site-map__links {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.app-footer .site-map__links a {
-  color: var(--text-muted);
-}
-
-.app-footer .site-map__links a:hover,
-.app-footer .site-map__links a:focus-visible {
-  color: var(--accent);
-}
-
 /* Colofão (fim de livro): a marca do impressor (✧) e com que letras o site foi composto. */
 /* `.app-footer p` zera a margem de todo parágrafo do rodapé: aqui precisa vencer. */
 .app-footer .app-footer__colophon {
@@ -438,18 +354,6 @@
   width: 14px;
   height: 14px;
   color: var(--accent);
-}
-
-@media (max-width: 759px) {
-  .site-map {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 599px) {
-  .site-map__nav {
-    text-align: left;
-  }
 }
 
 .panel {

@@ -3,7 +3,7 @@
 /*
  * Retornos curtos às ações mais comuns. Só `transform`, opacidade, cor e recorte (nada que
  * recalcule o layout), entre 100 e 250 ms e sem nada contínuo. Com "reduzir movimento", a
- * regra global (`*`, em "Validação"… ver `prefers-reduced-motion`) desliga tudo.
+ * regra global (`*`, em motion.css) desliga tudo.
  */
 
 /* Imagem da carta: entra em fade quando termina de carregar (em vez de surgir de uma vez). */
@@ -22,6 +22,32 @@
 .deck-entry__qty .bump {
   display: inline-block;
   animation: bump 0.22s var(--ease-settle);
+}
+
+/* Total da zona: o mesmo pulo, mais contido; mostra onde a carta caiu. */
+.deck-zone__count .bump,
+.editor-tab__count.bump {
+  display: inline-block;
+  animation: bump-soft 0.22s var(--ease-settle);
+}
+
+@keyframes bump-soft {
+  40% {
+    transform: scale(1.18);
+  }
+}
+
+/* Selo de validade: só ao passar a válido, um "carimbo" (desce um pouco maior e assenta). */
+.deck-summary[data-status='valid'] .validation__icon .bump {
+  display: inline-block;
+  animation: stamp 0.26s var(--ease-settle);
+}
+
+@keyframes stamp {
+  from {
+    transform: scale(1.4);
+    opacity: 0.4;
+  }
 }
 
 @keyframes bump {

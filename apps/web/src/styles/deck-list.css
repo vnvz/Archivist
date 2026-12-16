@@ -35,6 +35,21 @@
   transform: translateY(-2px);
 }
 
+/*
+ * Favorito: o corte da ficha fica dourado, como o corte dianteiro de um livro de luxo na
+ * estante (dourado = estado ativo). Filete chapado na borda direita, por cima da arte.
+ */
+.deck-card:has(.favorite-toggle[aria-pressed='true'])::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  width: 3px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
 .deck-card--unreadable {
   border-color: var(--warn);
 }
@@ -239,16 +254,34 @@ a.deck-card__name:focus-visible {
   padding-bottom: var(--space-3);
 }
 
+/*
+ * Entre uma zona e outra, uma nervura de lombada: dois filetes curtos, como os cordões da
+ * costura que levantam a lombada entre os títulos. A nervura fica no meio do vão, à esquerda
+ * de cada zona; a da primeira zona de cada linha cai fora da caixa e é cortada (overflow).
+ */
 .zone-counts {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
   margin: 0;
+  overflow: hidden;
 }
 
 .zone-counts div {
+  position: relative;
   display: flex;
   gap: var(--space-1);
+}
+
+.zone-counts div::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(var(--space-3) / -2 - 2px);
+  width: 4px;
+  height: 0.85em;
+  border-inline: 1px solid var(--border-strong);
+  translate: 0 -50%;
 }
 
 .zone-counts dt {
