@@ -220,7 +220,7 @@ Protector entrava sem ter essa edição).
 | `server/client-errors`, `api/client-error.ts`, `web/errors/report-errors.ts` | `POST /api/client-error` (2026-11-27): erros não tratados do código do site, só em produção, no máximo 5 por visita, sem dados pessoais (rota sem ids, arquivo e linha, versão, idioma, navegador); viram uma linha `client-error` no log da Vercel, nada em banco. Política de privacidade atualizada | — |
 | `core/moderation` | Filtro de palavrões nos nomes (`checkName`, lista de termos, allowlist; `DECK-VALIDATION.md` §8) | — |
 | `web/ui/NameProblem.tsx` | Aviso do filtro ao digitar e bloqueio de exportação com nome recusado | — |
-| `web/features/damage-counter`, `web/ui/useWakeLock.ts` | Contador de dano de dois jogadores (`#/counter`, §5.12): lógica pura, persistência local, tela cheia, tela sempre acesa | — |
+| `web/features/damage-counter`, `web/ui/useWakeLock.ts`, `web/ui/useFullscreen.ts` | Contador de dano de dois jogadores (`#/counter`, §5.12): lógica pura, persistência local, tela cheia, tela sempre acesa | — |
 | `web/features/feedback` | Formulário de contato (diálogo, rascunho, contexto técnico, atalhos nas telas de erro) | — |
 | `core/prices` | Tipos do snapshot de preços, tabela set → grupo do TCGplayer (e inferência de sets novos), casamento edição → produto, preço do deck (centavos), moeda local (§5.16) | 17 |
 | `prices-api` | Clientes do TCGCSV (User-Agent, 100 ms entre requisições) e do Frankfurter, com validação de JSON | 17 |
@@ -610,6 +610,18 @@ Champion ou validação. Especificação do mantenedor (2026-11-19).
   inicial e campos inválidos são corrigidos. Nome vazio = nome padrão no idioma atual.
 - **Tela acesa:** `useWakeLock` (Screen Wake Lock API) pede o bloqueio ao abrir, de novo quando a
   aba volta a ficar visível, e solta ao sair. Sem a API ou se o pedido falhar, nada muda.
+- **Tela cheia de verdade** (2.2.1, 2026-12-16, pedido do mantenedor): em telas de toque
+  (`pointer: coarse`), `useFullscreen` (`web/ui/useFullscreen.ts`, Fullscreen API com
+  `navigationUI: 'hide'`) esconde a barra do navegador e a de status do sistema. O navegador só
+  aceita o pedido logo após um gesto, então ele é feito ao abrir (vale se o toque que abriu a tela
+  ainda conta) e a cada toque (`pointerup`/`click`) enquanto a página não estiver em tela cheia;
+  ao sair do contador, sai da tela cheia se foi ele que entrou. No Android, o "voltar" em tela
+  cheia só sai dela, sem navegar; para não exigir dois, a saída da tela cheia que não veio do
+  hook chama `onSystemExit` (no contador, `goBack`). Ela só conta se a página continuar visível
+  por `EXIT_SETTLE_MS` (250 ms) sem ter ficado oculta nesse meio-tempo: troca de app ou tela
+  bloqueada também tiram da tela cheia, e aí o contador fica e o próximo toque volta a ela. No desktop não é pedido (um clique
+  no contador não deve tomar o monitor). Sem a API (iPhone, que só tem tela cheia de vídeo) ou se
+  o pedido falhar, nada muda.
 - **Visual** (2026-11-19, pedido do mantenedor): cada jogador tem uma cor (`--player`: jogador 1
   `--focus`, azulado; jogador 2 `--accent`, dourado) que aparece como uma "fumaça" atrás do
   número — nuvens de `radial-gradient` desfocadas, como o brilho ambiente do site —, sobre o fundo

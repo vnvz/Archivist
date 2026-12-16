@@ -246,6 +246,11 @@ ok(
     (await touch.locator('.counter__undo').count()) === 0,
   `menu=${await touch.locator('dialog.modal[open]').count()} valores=${await touchValues()}`,
 );
+// Tela cheia de verdade no celular (2.2.1): o primeiro toque pede a Fullscreen API, que
+// esconde a barra do navegador e a de status do sistema.
+const fullscreenOn = () =>
+  touch.evaluate(() => document.fullscreenElement === document.documentElement);
+ok('toque (touch): entra em tela cheia de verdade', await fullscreenOn());
 await touch.keyboard.press('Escape');
 await touch.waitForTimeout(200);
 
@@ -307,6 +312,44 @@ ok(
     JSON.stringify(dial),
   );
 }
+// Página oculta (troca de app, tela bloqueada) e a tela cheia cai: continua no contador, e o
+// próximo toque volta para a tela cheia.
+await touch.evaluate(() => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+  document.dispatchEvent(new Event('visibilitychange'));
+  return document.exitFullscreen();
+});
+await touch.waitForTimeout(500);
+await touch.evaluate(() => {
+  delete document.visibilityState;
+  document.dispatchEvent(new Event('visibilitychange'));
+});
+ok(
+  'tela cheia cai com a página oculta: continua no contador',
+  new URL(touch.url()).hash === '#/counter',
+);
+await touch.touchscreen.tap(390 - 40, 844 * 0.75);
+await touch.waitForTimeout(300);
+ok('…e o próximo toque volta à tela cheia', await fullscreenOn());
+// Sair da tela cheia pelo sistema com a página visível (o "voltar" do Android, que em tela
+// cheia só sai dela): um único "voltar" sai do contador. Aberto direto: vai para a inicial.
+await touch.evaluate(() => document.exitFullscreen());
+await touch.waitForFunction(() => location.hash === '#/', null, { timeout: 5000 });
+ok('sair da tela cheia pelo sistema (touch): sai do contador de uma vez', true);
+// Sair pelo menu sai também da tela cheia.
+await touch.goto(`${BASE}#/counter`);
+await touch.locator('.counter').waitFor();
+await touch.waitForTimeout(300);
+await touch.touchscreen.tap(cx, cy);
+await touch.waitForTimeout(300);
+ok('reaberto, o toque entra em tela cheia de novo', await fullscreenOn());
+await touch.locator('dialog.modal[open]').getByRole('button', { name: 'Sair' }).tap();
+await touch.waitForFunction(() => !location.hash.startsWith('#/counter'));
+await touch.waitForTimeout(400);
+ok(
+  'Sair do contador pelo menu (touch): sai da tela cheia',
+  await touch.evaluate(() => document.fullscreenElement === null),
+);
 ok('sem erros de console ou de rede (touch)', touchErrors.length === 0, touchErrors.join(' | '));
 await touchCtx.close();
 
@@ -462,6 +505,10 @@ await direct.goto(`${BASE}#/counter`);
 await direct.locator('.counter').waitFor({ timeout: 30000 });
 ok('desktop: a rota abre pela URL', await direct.locator('.counter__value').first().isVisible());
 await direct.getByRole('button', { name: 'Menu da partida (segure para zerar)' }).click();
+ok(
+  'desktop (mouse): clicar não põe a página em tela cheia',
+  await direct.evaluate(() => document.fullscreenElement === null),
+);
 await direct.locator('dialog.modal[open]').getByRole('button', { name: 'Sair' }).click();
 await direct.waitForFunction(() => location.hash === '#/');
 ok('Sair sem tela anterior no app: vai para a página inicial (não sai do site)', true);

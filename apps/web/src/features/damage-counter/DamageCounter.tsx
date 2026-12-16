@@ -12,6 +12,7 @@ import { Modal } from '../../ui/Modal';
 import { NameProblem, useNameProblem } from '../../ui/NameProblem';
 import { Sparkle } from '../../ui/Ornaments';
 import { useDocumentTitle } from '../../ui/useDocumentTitle';
+import { useFullscreen } from '../../ui/useFullscreen';
 import { useWakeLock } from '../../ui/useWakeLock';
 import {
   HOLD_DELAY_MS,
@@ -150,6 +151,9 @@ export function DamageCounter() {
 
   useDocumentTitle(t.title);
   useWakeLock();
+  // No celular, tela cheia de verdade: sem a barra do navegador nem a de status. Sair dela
+  // pelo sistema (o "voltar" do Android, que em tela cheia não navega) sai do contador.
+  useFullscreen(goBack);
   useEffect(() => {
     saveCounter(state);
   }, [state]);

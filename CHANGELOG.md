@@ -34,6 +34,15 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 2.2.1 (2026-12-16)
+
+-   **Contador em tela cheia de verdade no celular:** ao tocar no contador, a página entra em
+    tela cheia e some a barra do navegador e a barra de status do sistema. Um único "voltar"
+    (que em tela cheia só sairia dela) já sai do contador, e sair pelo menu sai também da tela
+    cheia. Se a tela cheia cair porque você trocou de app ou bloqueou a tela, você continua no
+    contador, e o próximo toque volta para ela. No computador nada muda. O iPhone não permite tela cheia em páginas,
+    então lá o contador continua como antes.
+
 ## 2.2.0 (2026-12-15)
 
 Mais detalhes de livro e de arquivo, cada um marcando algo que acontece de verdade.
