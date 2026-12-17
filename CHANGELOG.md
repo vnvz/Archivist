@@ -34,6 +34,19 @@ internos (`core`, `gatcg-api`, `server`) não são publicados e ficam em
 As versões anteriores a 0.4.5 foram atribuídas em 2026-11-19, a partir
 do histórico da `main`, quando a versão passou a aparecer no site.
 
+## 3.0.0 (2026-12-17)
+
+-   **Conecte o Claude à sua conta:** o Archivist agora tem um conector para o Claude (no site,
+    nos apps e no Claude Code), no endereço `https://archivist.moe/mcp`. Depois de entrar e
+    permitir, o Claude consegue pesquisar o catálogo oficial, ler as cartas com rulings e
+    limites, ver seus decks, wantlists, binders e log de torneios, conferir decklists com as
+    regras do Archivist e montar o pacote de metagame. Tudo é só leitura: ele não altera nem
+    apaga nada na sua conta. As listas sugeridas voltam pelo importador, como antes.
+-   **Página de conexão:** quando um app pede para se conectar, uma página do Archivist mostra
+    quem está pedindo, o que ele poderá ver e para onde você volta, com **Permitir** e
+    **Recusar**. Pedidos de apps que o Archivist não reconhece só podem ser recusados.
+-   **Privacidade:** a política ganhou a seção "Apps conectados".
+
 ## 2.2.1 (2026-12-16)
 
 -   **Contador em tela cheia de verdade no celular:** ao tocar no contador, a página entra em

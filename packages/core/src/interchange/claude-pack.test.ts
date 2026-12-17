@@ -201,6 +201,16 @@ describe('buildClaudePack', () => {
     expect(markdown).not.toContain('## Binders');
   });
 
+  it('só as seções: sem título, sem linha de geração e sem instruções', () => {
+    const full = buildClaudePack(input({ decks: [silvie] })).markdown;
+    const { markdown } = buildClaudePack({ ...input({ decks: [silvie] }), sectionsOnly: true });
+    expect(markdown.startsWith('## Decks (1)\n\n### Silvie Slimes\n')).toBe(true);
+    expect(markdown).not.toContain('# Archivist');
+    expect(markdown).not.toContain('## Como ler e devolver listas');
+    expect(full.endsWith(markdown)).toBe(true);
+    expect(buildClaudePack({ ...input(), sectionsOnly: true }).markdown).toBe('');
+  });
+
   it('Maybeboard ligado (marcado como fora do deck) e desligado', () => {
     const deck = addCard(silvie, 'maybeboard', {
       cardId: card('Inferno Slime').id,

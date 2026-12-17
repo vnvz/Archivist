@@ -2145,6 +2145,30 @@ export const ptBR: Messages = {
     tooSmall:
       'Cartas demais para este formato: elas ficaram pequenas. Tente Stories (9:16) ou X e Facebook (16:9).',
   },
+  connect: {
+    title: 'Conectar um app',
+    unavailable: 'As contas não estão disponíveis neste site.',
+    noRequest:
+      'Esta página abre quando um app pede para se conectar à sua conta do Archivist. Comece a conexão de novo pelo app.',
+    signIn: 'Entre na sua conta do Archivist para continuar. Depois você volta para esta página.',
+    lead: (app: string) => `${app} quer se conectar à sua conta do Archivist.`,
+    account: (name: string) => `Conta: ${name}.`,
+    canTitle: (app: string) => `${app} poderá:`,
+    can: [
+      'Ver os decks, wantlists, binders e o log de torneios salvos na sua conta.',
+      'Pesquisar o catálogo de cartas e conferir decklists.',
+    ],
+    cannot: 'Ele não poderá alterar nem apagar nada na sua conta.',
+    returnTo: (host: string) => `Depois de responder, você volta para ${host}.`,
+    untrusted:
+      'O Archivist não reconhece o app que fez este pedido, então ele não pode ser permitido. Se alguém mandou este link para você, ignore.',
+    allow: 'Permitir',
+    deny: 'Recusar',
+    leaving: 'Voltando para o app…',
+    expired: 'Este pedido de conexão expirou ou já foi respondido. Comece de novo pelo app.',
+    failed: 'Não foi possível concluir a conexão. Confira a internet e comece de novo pelo app.',
+    unnamedApp: 'Um app',
+  },
   metagame: {
     title: 'Metagame',
     intro:

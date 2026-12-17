@@ -31,6 +31,8 @@ export function routePattern(route: Route): string {
       return '#/admin';
     case 'metagame':
       return '#/metagame';
+    case 'connect':
+      return '#/connect';
     case 'counter':
       return '#/counter';
     case 'backup':

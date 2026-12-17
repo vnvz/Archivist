@@ -40,6 +40,7 @@
 @import './tournaments.css'; /* Log de torneios */
 @import './admin.css'; /* Painel de administração */
 @import './metagame.css'; /* Metagame (pacote para o projeto de metagame) */
+@import './connect.css'; /* Consentimento para um app conectado */
 @import './share-links.css'; /* Links curtos com prévia */
 @import './moved-notice.css'; /* Aviso de mudança de endereço */
 @import './compact-short.css'; /* Editores em telas baixas (4:3 pequenas) */

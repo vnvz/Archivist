@@ -225,6 +225,15 @@ variáveis do formulário de contato (§2.1): `SUPABASE_URL`, `SUPABASE_SECRET_K
 e depois `supabase/checks/20261204_am_i_admin_tests.sql` (todos os casos "ok"; nada fica gravado).
 A ordem em relação ao deploy não importa: sem a função, o app só não mostra o link.
 
+## 2.6 Conector MCP (3.0.0, 2026-12-17)
+
+Passo a passo em [`MCP.md`](MCP.md) §6: migração `20261217000000_connected_apps_read_only.sql`
+**antes** de ligar o servidor OAuth no Supabase (*Authentication → OAuth Server*, *Authorization
+Path* `/oauth/consent`, registro dinâmico ligado). Na Vercel, as variáveis dos links curtos
+(§2.3) bastam; o `vercel.json` já tem a função `api/mcp.ts` e as reescritas `/mcp`,
+`/.well-known/oauth-protected-resource[/mcp]` e `/oauth/consent` (→ `index.html`). Só existe na
+Vercel: o servidor Bun (opções A e B) e a prévia local não montam `/mcp`.
+
 ## 3. Opção A — um único serviço (com servidor Bun)
 
 O servidor também entrega o frontend. Um processo, uma URL, sem CORS.

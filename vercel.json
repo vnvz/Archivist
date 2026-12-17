@@ -21,6 +21,10 @@
     "api/share-page.ts": {
       "maxDuration": 10,
       "includeFiles": "{apps/server/src/share/**,packages/core/src/interchange/share-link.ts,packages/core/src/moderation/**}"
+    },
+    "api/mcp.ts": {
+      "maxDuration": 30,
+      "includeFiles": "{apps/server/src/mcp/**,packages/core/src/**,apps/web/package.json}"
     }
   },
   "rewrites": [
@@ -43,6 +47,22 @@
     {
       "source": "/s/:id",
       "destination": "/api/share-page?id=:id"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/mcp",
+      "destination": "/api/mcp?metadata=1"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/api/mcp?metadata=1"
+    },
+    {
+      "source": "/oauth/consent",
+      "destination": "/index.html"
     }
   ],
   "headers": [

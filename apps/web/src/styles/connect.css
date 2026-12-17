@@ -1,0 +1,38 @@
+/* ---------- Consentimento para um app conectado (#/connect; docs/MCP.md) ---------- */
+
+.connect {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 36rem;
+}
+
+.connect__card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.connect__card > p {
+  margin: 0;
+}
+
+.connect__lead {
+  font-size: 1.125rem;
+}
+
+.connect__list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.connect__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

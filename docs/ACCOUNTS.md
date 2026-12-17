@@ -534,3 +534,17 @@ id.
   row violates row-level security policy"), não pela chave estrangeira; a imagem da prévia
   conta 1; as exclusões no Storage saem `negado` pelo gatilho do Supabase e as políticas de
   exclusão têm o mesmo filtro da leitura e valem só para `authenticated`.
+
+## 14. Apps conectados (conector MCP; 2026-12-17, versão 3.0.0)
+
+A conta pode ser conectada ao Claude pelo servidor MCP do Archivist (`/mcp`). O login usa o
+servidor OAuth 2.1 do próprio Supabase, e o consentimento é a tela `#/connect`. Detalhes,
+segurança e configuração em [`MCP.md`](MCP.md).
+
+- **Banco:** `20261217000000_connected_apps_read_only.sql`. Tokens de app conectado (com
+  `client_id`) só leem: políticas restritivas em `user_records`, `user_profiles`, `shared_links`
+  e `storage.objects`, e `delete_my_account` recusa. Verificação:
+  `supabase/checks/20261217_connected_apps_tests.sql`, com 15 de 15 "ok" num Postgres local com
+  `auth`/`storage` simulados. Falta rodar no banco real.
+- **Painel:** *Authentication → OAuth Server* ligado, *Authorization Path* `/oauth/consent` e
+  registro dinâmico de clientes ligado (`MCP.md` §6). Os endereços de retorno do login não mudam.

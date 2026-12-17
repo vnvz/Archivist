@@ -234,6 +234,8 @@ Protector entrava sem ter essa edição).
 | `web/account/admin-status.ts` | "Esta conta é admin?" (`am_i_admin()`, uma vez por login; erro = não) para o menu da conta e a tela Metagame (§5.29) | 0.15.1 |
 | `core/interchange/claude-pack.ts` | Pacote Markdown de metagame (decks escolhidos, wantlists, torneios, binders) reaproveitando os exportadores e estatísticas (`IMPORT-EXPORT.md` §9) | 29 |
 | `web/features/metagame` | Tela Metagame (`#/metagame`, só admin, carregada sob demanda): escolha dos decks, opções, resumo, baixar e copiar (§5.29) | 29 |
+| `server/mcp`, `api/mcp.ts` | Conector MCP (`/mcp`): protocolo, login pelo servidor OAuth do Supabase, catálogo e registros da conta, seis ferramentas só de leitura (§5.31, `MCP.md`) | 3.0.0 |
+| `web/features/connect` | Tela de consentimento (`/oauth/consent` → `#/connect`) para um app conectado ler a conta (§5.31) | 3.0.0 |
 
 ## 5. Decisões principais
 
@@ -1287,6 +1289,25 @@ uma "emenda" que não existe na rolagem real.
 `--ornament`, `--ornament-active`, `--star`, `--rubric`, `--grain-opacity` (grão de papel só no
 tema claro), `--glass-spec`, `--glass-gold-rim`, `--glass-lift-strong`, `--nav-lens`,
 `--font-heading` e as durações `--dur-fast`/`--dur-base`/`--dur-slow` (140/220/420 ms).
+
+### 5.31 Conector MCP (3.0.0, 2026-12-17)
+
+Detalhes em [`MCP.md`](MCP.md). Resumo das decisões:
+
+- **Onde roda:** função da Vercel (`api/mcp.ts` → `apps/server/src/mcp/`), como os links curtos;
+  o handler é `(Request) => Response` puro e testado sem rede. Sem SSE nem sessão: cada `POST
+  /mcp` leva uma mensagem JSON-RPC e recebe JSON.
+- **Sem dependências novas:** protocolo escrito aqui (só `initialize`, `ping`, `tools/list`,
+  `tools/call`). O token é conferido pelo próprio Supabase (`/auth/v1/user`), o que dispensa
+  biblioteca de JWT e funciona com qualquer tipo de chave.
+- **Login:** servidor OAuth 2.1 do Supabase Auth com registro dinâmico de clientes. O consentimento
+  é uma tela do app (`features/connect`), que só permite retornos do Claude ou do próprio computador.
+- **Só leitura em duas camadas:** as ferramentas não gravam, e o banco barra gravações de tokens
+  com `client_id` (migração `20261217000000_connected_apps_read_only.sql`, políticas restritivas).
+- **Reaproveitamento:** busca (`searchCatalogTolerant`), validação, importador Omnidex e o pacote de
+  metagame (`buildClaudePack`, que ganhou `sectionsOnly` para devolver só as seções).
+- **Dados da conta:** só o que sincronizou (`user_records`), lido com o token da pessoa e os mesmos
+  `parseStored…` do app.
 
 ## 6. Execução e implantação
 

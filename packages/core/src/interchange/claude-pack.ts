@@ -73,6 +73,12 @@ export interface ClaudePackInput {
   readonly options: ClaudePackOptions;
   readonly meta: ClaudePackMeta;
   readonly locale: Locale;
+  /**
+   * Só as seções (decks, wantlists, torneios, binders), sem o título, a linha de geração e o
+   * bloco "como ler e devolver listas". Usado pelas ferramentas do conector (`docs/MCP.md`),
+   * que já explicam o formato na própria descrição. Padrão: `false` (pacote completo).
+   */
+  readonly sectionsOnly?: boolean;
 }
 
 export interface ClaudePackResult {
@@ -548,6 +554,10 @@ export function buildClaudePack(input: ClaudePackInput): ClaudePackResult {
     sections.push(lines);
   }
 
+  if (input.sectionsOnly) {
+    const body = sections.map((section) => section.join('\n')).join('\n\n');
+    return { markdown: body ? `${body}\n` : '', warnings };
+  }
   if (sections.length > 0) {
     out.push(
       '',

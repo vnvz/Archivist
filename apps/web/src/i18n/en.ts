@@ -2155,6 +2155,33 @@ export const en = {
     tooSmall:
       'Too many cards for this format: they came out small. Try Stories (9:16) or X and Facebook (16:9).',
   },
+  connect: {
+    title: 'Connect an app',
+    unavailable: 'Accounts are not available on this site.',
+    noRequest:
+      'This page opens when an app asks to connect to your Archivist account. Start the connection again from that app.',
+    signIn:
+      'Sign in to your Archivist account to continue. You will come back to this page afterwards.',
+    lead: (app: string) => `${app} wants to connect to your Archivist account.`,
+    account: (name: string) => `Signed in as ${name}.`,
+    canTitle: (app: string) => `${app} will be able to:`,
+    can: [
+      'See the decks, wantlists, binders and tournament log saved in your account.',
+      'Search the card catalog and check decklists.',
+    ],
+    cannot: 'It will not be able to change or delete anything in your account.',
+    returnTo: (host: string) => `After you answer, you go back to ${host}.`,
+    untrusted:
+      'Archivist does not recognize the app that made this request, so it cannot be allowed. If someone sent you this link, ignore it.',
+    allow: 'Allow',
+    deny: 'Deny',
+    leaving: 'Going back to the app…',
+    expired:
+      'This connection request has expired or was already answered. Start again from the app.',
+    failed:
+      'Could not finish the connection. Check your internet connection and start again from the app.',
+    unnamedApp: 'An app',
+  },
   metagame: {
     title: 'Metagame',
     intro:

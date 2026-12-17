@@ -67,6 +67,11 @@ describe('vercel.json', () => {
       { source: '/api/prices/meta', destination: `/${STATIC_PRICE_FILES.meta}` },
       // Links curtos com prévia (spec 03): a função monta a página com as metatags.
       { source: '/s/:id', destination: '/api/share-page?id=:id' },
+      // Conector MCP (docs/MCP.md): mensagens, metadados do recurso e tela de consentimento.
+      { source: '/mcp', destination: '/api/mcp' },
+      { source: '/.well-known/oauth-protected-resource/mcp', destination: '/api/mcp?metadata=1' },
+      { source: '/.well-known/oauth-protected-resource', destination: '/api/mcp?metadata=1' },
+      { source: '/oauth/consent', destination: '/index.html' },
     ]);
   });
 
@@ -78,6 +83,15 @@ describe('vercel.json', () => {
     const headers = await headersFor('/s/abcDEF1234');
     expect(headers.get('cache-control')).toBe('public, s-maxage=300, stale-while-revalidate=86400');
     expect(headers.get('x-robots-tag')).toBe('noindex, nofollow');
+  });
+
+  it('conector MCP: função publicada com o core e a versão do site', async () => {
+    const config = (await configPromise) as unknown as {
+      functions: Record<string, { includeFiles?: string }>;
+    };
+    const include = config.functions['api/mcp.ts']?.includeFiles ?? '';
+    expect(include).toContain('apps/server/src/mcp/**');
+    expect(include).toContain('packages/core/src/**');
   });
 
   it('usa a mesma CSP e os mesmos cabeçalhos de segurança do servidor', async () => {

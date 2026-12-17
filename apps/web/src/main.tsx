@@ -10,6 +10,10 @@ import '@fontsource/alice';
 import './styles/index.css';
 import { installErrorReporting } from './errors/report-errors';
 import { startUsage } from './usage/usage';
+import { adoptConsentRequest } from './features/connect/consent-request';
+
+// Pedido de conexão de um app (`/oauth/consent`): vira a tela `#/connect` antes de montar o app.
+adoptConsentRequest();
 
 registerServiceWorker();
 // Erros não tratados em produção: relatório técnico, sem dados pessoais (errors/report-errors.ts).

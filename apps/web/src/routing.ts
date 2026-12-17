@@ -27,6 +27,8 @@ import { flushSync } from 'react-dom';
  *                 da conta, para administradores)
  *   #/metagame    pacote de metagame para o Claude, só admin (features/metagame; sem link
  *                 fora do menu da conta)
+ *   #/connect     consentimento para um app conectado ler a conta (features/connect; chega
+ *                 por `/oauth/consent`, ver consent-request.ts)
  *   #/feedback    abre o formulário de contato sobre a página inicial (link das
  *                 páginas estáticas de privacidade e termos; ver features/feedback)
  */
@@ -42,6 +44,7 @@ export type Route =
   | { readonly name: 'feedback' }
   | { readonly name: 'admin' }
   | { readonly name: 'metagame' }
+  | { readonly name: 'connect' }
   | { readonly name: 'counter' }
   | { readonly name: 'backup' }
   | { readonly name: 'print'; readonly source: PrintSource }
@@ -65,6 +68,7 @@ export function parseRoute(hash: string): Route {
   if (first === 'feedback') return { name: 'feedback' };
   if (first === 'admin') return { name: 'admin' };
   if (first === 'metagame') return { name: 'metagame' };
+  if (first === 'connect') return { name: 'connect' };
   if (first === 'counter') return { name: 'counter' };
   if (first === 'backup') return { name: 'backup' };
   if (first === 'tournaments') {
@@ -151,6 +155,8 @@ export function routeHref(route: Route): string {
       return '#/admin';
     case 'metagame':
       return '#/metagame';
+    case 'connect':
+      return '#/connect';
     case 'counter':
       return '#/counter';
     case 'backup':
